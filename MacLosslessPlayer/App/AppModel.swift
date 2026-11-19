@@ -77,6 +77,7 @@ final class AppModel {
     let servers: ServerStore
     let output: OutputSettings
     let player: PlayerController
+    let downloads = DownloadStore()
     private(set) var client: SubsonicClient?
     private(set) var connection: ConnectionState = .noServer
     var showsLogin = false
@@ -90,9 +91,17 @@ final class AppModel {
         guard let device = output.resolveDevice() else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }
         player = PlayerController(device: device, hogMode: output.hogMode)
         nowPlaying = NowPlayingBridge(player: player)
-        player.onTrackChange = { [weak self] in self?.updateNowPlaying() }
+        player.onTrackChange = { [weak self] in
+            self?.updateNowPlaying()
+            self?.scheduleQueueSave()
+        }
         player.gainFor = { [output] song in output.gain(for: song) }
         player.onDeviceListChange = { [weak self] in self?.deviceListChanged() }
+        player.localLookup = { [downloads] song, serverID in downloads.localEntry(for: song, serverID: serverID) }
+        player.onScrobble = { [weak self] song, submission in
+            guard let client = self?.client else { return }
+            Task { try? await client.scrobble(songID: song.id, submission: submission) }
+        }
         output.onChange = { [weak self] change in
             switch change {
             case .device: self?.applyOutputDevice()
@@ -133,6 +142,13 @@ final class AppModel {
             do {
                 let info = try await client.ping()
                 connection = .connected(info)
+                let extensions = try await client.openSubsonicExtensions()
+                if extensions.contains(where: { $0.name == "formPost" }) {
+                    self.client?.supportsFormPost = true
+                    if let c = self.client { player.source = (c, profile.id) }
+                }
+                await refreshPlaylists()
+                await restorePlayQueue()
             } catch {
                 // 離線時仍可播已快取的歌，只標示狀態
                 connection = .failed(error.localizedDescription)
@@ -161,6 +177,147 @@ final class AppModel {
     func removeServer(_ id: UUID) {
         servers.remove(id)
         connectCurrent()
+    }
+
+    // MARK: 離線下載
+
+    func download(_ songs: [Song], as collection: DownloadCollection, coverArt: String?) {
+        guard let client, let serverID = servers.currentID else { return }
+        downloads.download(songs, as: collection, coverArt: coverArt, client: client, serverID: serverID)
+    }
+
+    /// 封面：已下載就用本機檔案（離線也看得到），否則向伺服器要。
+    func coverURL(id: String, size: Int) -> URL? {
+        if let serverID = servers.currentID, let local = downloads.localCover(id: id, serverID: serverID) {
+            return local
+        }
+        return client?.coverArtURL(id: id, size: size)
+    }
+
+    // MARK: 播放清單、星號、評分
+
+    private(set) var playlists: [Playlist] = []
+    /// 播放清單或星號有變動就 +1，讓相關畫面重新載入。
+    private(set) var libraryRevision = 0
+    /// 使用者剛改過、伺服器資料還沒重新載入前的狀態。
+    private var starOverrides: [String: Bool] = [:]
+    private var ratingOverrides: [String: Int] = [:]
+    var lastActionError: String?
+
+    func refreshPlaylists() async {
+        guard let client else { return }
+        if let lists = try? await client.playlists() { playlists = lists }
+    }
+
+    func isStarred(_ song: Song) -> Bool { starOverrides[song.id] ?? (song.starred != nil) }
+    func rating(_ song: Song) -> Int { ratingOverrides[song.id] ?? (song.userRating ?? 0) }
+
+    func setStarred(_ starred: Bool, songs: [Song]) {
+        for song in songs { starOverrides[song.id] = starred }
+        perform { client in
+            for song in songs { try await client.setStarred(starred, .song(song.id)) }
+        }
+    }
+
+    func setStarred(_ starred: Bool, album: Album) {
+        starOverrides["album:" + album.id] = starred
+        perform { try await $0.setStarred(starred, .album(album.id)) }
+    }
+
+    func isStarred(album: Album, serverValue: Bool) -> Bool { starOverrides["album:" + album.id] ?? serverValue }
+
+    func setRating(_ rating: Int, songs: [Song]) {
+        for song in songs { ratingOverrides[song.id] = rating }
+        perform { client in
+            for song in songs { try await client.setRating(songID: song.id, rating: rating) }
+        }
+    }
+
+    func createPlaylist(name: String, songs: [Song]) {
+        perform { _ = try await $0.createPlaylist(name: name, songIDs: songs.map(\.id)) }
+    }
+
+    func addToPlaylist(_ playlistID: String, songs: [Song]) {
+        perform { try await $0.updatePlaylist(id: playlistID, adding: songs.map(\.id)) }
+    }
+
+    func removeFromPlaylist(_ playlistID: String, indexes: [Int]) {
+        perform { try await $0.updatePlaylist(id: playlistID, removingIndexes: indexes) }
+    }
+
+    func renamePlaylist(_ playlistID: String, to name: String) {
+        perform { try await $0.updatePlaylist(id: playlistID, name: name) }
+    }
+
+    func deletePlaylist(_ playlistID: String) {
+        perform { try await $0.deletePlaylist(id: playlistID) }
+    }
+
+    /// 執行寫入伺服器的操作；完成後重新載入播放清單並通知畫面更新，失敗時保留錯誤訊息。
+    private func perform(_ action: @escaping @Sendable (SubsonicClient) async throws -> Void) {
+        guard let client else { return }
+        Task {
+            do {
+                try await action(client)
+                lastActionError = nil
+            } catch {
+                lastActionError = error.localizedDescription
+                starOverrides.removeAll()
+                ratingOverrides.removeAll()
+            }
+            await refreshPlaylists()
+            libraryRevision += 1
+        }
+    }
+
+    // MARK: 跨裝置播放佇列
+
+    @ObservationIgnored private var queueSaveTask: Task<Void, Never>?
+
+    /// 本機佇列是空的時候，從伺服器還原上次的佇列（可能是在別台裝置播的）。
+    private func restorePlayQueue() async {
+        guard player.queue.isEmpty, let client, let saved = try? await client.playQueue(),
+            let songs = saved.entry, !songs.isEmpty
+        else { return }
+        player.restore(songs, currentID: saved.current, position: TimeInterval(saved.position ?? 0) / 1000)
+    }
+
+    /// 佇列、曲目、播放狀態改變後 3 秒存回伺服器（連續操作只存最後一次）。
+    private func scheduleQueueSave() {
+        queueSaveTask?.cancel()
+        guard let client, !player.queue.isEmpty else { return }
+        queueSaveTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            let ids = player.queue.map(\.id)
+            // 不支援 POST 時網址長度有限，只存目前曲目附近的 300 首
+            let limited = client.supportsFormPost ? ids : Self.window(ids, around: player.currentIndex ?? 0, size: 300)
+            try? await client.savePlayQueue(
+                songIDs: limited, current: player.current?.id, positionMs: Int(player.position * 1000))
+        }
+    }
+
+    nonisolated static func window(_ ids: [String], around index: Int, size: Int) -> [String] {
+        guard ids.count > size else { return ids }
+        let start = min(max(0, index - size / 2), ids.count - size)
+        return Array(ids[start..<(start + size)])
+    }
+
+    // MARK: 歌詞
+
+    @ObservationIgnored private var lyricsCache: [String: LyricsTimeline?] = [:]
+
+    /// 取得歌詞（同一首只向伺服器要一次）；沒有歌詞回傳 nil。
+    func lyrics(for song: Song) async -> LyricsTimeline? {
+        if let cached = lyricsCache[song.id] { return cached }
+        guard let client else { return nil }
+        do {
+            let timeline = try await client.lyrics(for: song).map(LyricsTimeline.init)
+            lyricsCache[song.id] = timeline  // 「沒有歌詞」也快取
+            return timeline
+        } catch {
+            return nil  // 網路錯誤不快取，下次再試
+        }
     }
 
     // MARK: 輸出

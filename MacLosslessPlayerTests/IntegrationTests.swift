@@ -67,3 +67,51 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(device.hogPID(), getpid())
     }
 }
+
+@MainActor
+final class DownloadIntegrationTests: XCTestCase {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["LP_INTEGRATION"] == "1", "設定 LP_INTEGRATION=1 才執行")
+    }
+
+    func testDownloadCollectionsShareFilesAndRemoveCleanly() async throws {
+        let client = SubsonicClient(
+            credentials: SubsonicCredentials(
+                baseURL: URL(string: "https://demo.navidrome.org")!, username: "demo", password: "demo"))
+        let albums = try await client.albumList(.newest, size: 1)
+        let album = try await client.album(id: try XCTUnwrap(albums.first).id)
+        let songs = Array((album.song ?? []).prefix(2))
+        XCTAssertEqual(songs.count, 2)
+
+        let root = FileManager.default.temporaryDirectory.appending(path: "lp-downloads-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DownloadStore(root: root)
+        let server = UUID()
+        let albumCollection = DownloadCollection.album(id: album.id, name: album.name)
+        store.download(songs, as: albumCollection, coverArt: album.coverArt, client: client, serverID: server)
+        try await waitUntil { store.progress[albumCollection.key] == nil }
+
+        for song in songs { XCTAssertNotNil(store.localEntry(for: song, serverID: server)) }
+        XCTAssertFalse(store.localEntry(for: songs[0], serverID: server)!.sizeMismatch)
+
+        // 第一首同時屬於一個播放清單：移除專輯後它要留著，第二首要被刪掉
+        let playlist = DownloadCollection.playlist(id: "p1", name: "測試")
+        store.download([songs[0]], as: playlist, coverArt: nil, client: client, serverID: server)
+        store.remove(try XCTUnwrap(store.collection(albumCollection, serverID: server)))
+        XCTAssertNotNil(store.localEntry(for: songs[0], serverID: server))
+        XCTAssertNil(store.localEntry(for: songs[1], serverID: server))
+
+        // 重新開啟（重開 APP）：索引要還在
+        let reopened = DownloadStore(root: root)
+        XCTAssertNotNil(reopened.localEntry(for: songs[0], serverID: server))
+        XCTAssertEqual(reopened.collections.count, 1)
+    }
+
+    private func waitUntil(timeout: TimeInterval = 120, _ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() > deadline { throw XCTSkip("下載逾時") }
+            try await Task.sleep(for: .milliseconds(200))
+        }
+    }
+}

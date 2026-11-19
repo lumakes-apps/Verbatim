@@ -104,7 +104,29 @@ final class SubsonicDecodingTests: XCTestCase {
         let song = Song(
             id: "x", title: "x", album: nil, albumId: nil, artist: nil, artistId: nil, track: nil, discNumber: nil,
             duration: nil, year: nil, suffix: "flac", contentType: nil, bitRate: nil, size: nil, coverArt: nil,
-            bitDepth: 24, samplingRate: 88200, channelCount: 2, replayGain: nil)
+            bitDepth: 24, samplingRate: 88200, channelCount: 2, replayGain: nil, starred: nil, userRating: nil)
         XCTAssertEqual(song.formatLabel, "FLAC 24/88.2")
+    }
+}
+
+final class FormPostTests: XCTestCase {
+    func testPostPutsParametersInBody() throws {
+        let client = SubsonicClient(
+            credentials: SubsonicCredentials(baseURL: URL(string: "https://m.example.com")!, username: "a", password: "p"),
+            salt: "s1")
+        let request = client.urlRequest("savePlayQueue", [URLQueryItem(name: "id", value: "a+b c")], post: true)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertNil(request.url?.query, "POST 時網址不帶參數（也不帶 token）")
+        let body = String(data: try XCTUnwrap(request.httpBody), encoding: .utf8)!
+        XCTAssertTrue(body.contains("id=a%2Bb%20c"), body)
+        XCTAssertTrue(body.contains("u=a"))
+    }
+
+    func testQueueWindowKeepsCurrentInRange() {
+        let ids = (0..<1000).map(String.init)
+        let w = AppModel.window(ids, around: 990, size: 300)
+        XCTAssertEqual(w.count, 300)
+        XCTAssertTrue(w.contains("990"))
+        XCTAssertEqual(AppModel.window(["a"], around: 0, size: 300), ["a"])
     }
 }

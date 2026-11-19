@@ -10,7 +10,8 @@ final class GainPolicyTests: XCTestCase {
             id: "s", title: "t", album: nil, albumId: nil, artist: nil, artistId: nil, track: nil, discNumber: nil,
             duration: nil, year: nil, suffix: "flac", contentType: nil, bitRate: nil, size: nil, coverArt: nil,
             bitDepth: 24, samplingRate: 96000, channelCount: 2,
-            replayGain: ReplayGain(trackGain: trackGain, albumGain: albumGain, trackPeak: trackPeak, albumPeak: albumPeak))
+            replayGain: ReplayGain(trackGain: trackGain, albumGain: albumGain, trackPeak: trackPeak, albumPeak: albumPeak),
+            starred: nil, userRating: nil)
     }
 
     func testBitPerfectModeIgnoresEverything() {

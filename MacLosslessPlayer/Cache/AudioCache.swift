@@ -39,27 +39,7 @@ actor AudioCache {
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> Entry {
         let destination = fileURL(for: song, serverID: serverID)
-        let delegate = DownloadProgressDelegate(onProgress: progress)
-        let (temp, response) = try await URLSession.shared.download(from: url, delegate: delegate)
-        defer { try? FileManager.default.removeItem(at: temp) }
-
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw SubsonicError.http(http.statusCode)
-        }
-        // stream 失敗時 Subsonic 會用 200 回一段 JSON 錯誤
-        if let type = response.mimeType, type.contains("json") || type.contains("xml") {
-            let data = (try? Data(contentsOf: temp)) ?? Data()
-            if let decoded = try? SubsonicResponse<EmptyBody>.decode(data, bodyKey: nil), let error = decoded.error {
-                throw SubsonicError.api(error)
-            }
-            throw SubsonicError.invalidResponse("預期音訊，收到 \(type)")
-        }
-
-        let fm = FileManager.default
-        try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? fm.removeItem(at: destination)
-        try fm.moveItem(at: temp, to: destination)
-        let size = Self.fileSize(destination) ?? 0
+        let size = try await FileDownloader.download(from: url, to: destination, progress: progress)
         evictIfNeeded(keeping: keeping.union([destination]))
         return Entry(url: destination, sizeMismatch: Self.isSizeMismatch(fileSize: size, expected: song.size))
     }
@@ -116,6 +96,36 @@ actor AudioCache {
     /// 歌曲 ID 當檔名前先去掉路徑字元。
     static func safeName(_ id: String) -> String {
         String(id.map { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" ? $0 : "_" })
+    }
+}
+
+/// 下載音檔（或封面）到指定位置：先寫暫存檔，成功才搬過去，中斷不會留下半個檔案。
+enum FileDownloader {
+    /// 回傳檔案大小。Subsonic 失敗時會用 HTTP 200 回 JSON 錯誤，這裡會轉成 SubsonicError。
+    @discardableResult
+    static func download(from url: URL, to destination: URL, progress: @escaping @Sendable (Double) -> Void)
+        async throws -> Int64
+    {
+        let delegate = DownloadProgressDelegate(onProgress: progress)
+        let (temp, response) = try await URLSession.shared.download(from: url, delegate: delegate)
+        defer { try? FileManager.default.removeItem(at: temp) }
+
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw SubsonicError.http(http.statusCode)
+        }
+        if let type = response.mimeType, type.contains("json") || type.contains("xml") {
+            let data = (try? Data(contentsOf: temp)) ?? Data()
+            if let decoded = try? SubsonicResponse<EmptyBody>.decode(data, bodyKey: nil), let error = decoded.error {
+                throw SubsonicError.api(error)
+            }
+            throw SubsonicError.invalidResponse("預期音訊，收到 \(type)")
+        }
+
+        let fm = FileManager.default
+        try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.removeItem(at: destination)
+        try fm.moveItem(at: temp, to: destination)
+        return AudioCache.fileSize(destination) ?? 0
     }
 }
 

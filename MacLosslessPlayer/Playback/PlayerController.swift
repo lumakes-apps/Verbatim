@@ -54,6 +54,8 @@ final class PlayerController {
     @ObservationIgnored var source: (client: SubsonicClient, serverID: UUID)?
     @ObservationIgnored let cache: AudioCache
     @ObservationIgnored var onTrackChange: (() -> Void)?
+    /// 離線下載的檔案（優先於快取與網路）。
+    @ObservationIgnored var localLookup: ((Song, UUID) -> AudioCache.Entry?)?
     /// 依目前設定算出某首歌的增益；Bit-perfect 模式一律回傳 unity。
     @ObservationIgnored var gainFor: (Song) -> GainDecision = { _ in .unity }
 
@@ -69,6 +71,9 @@ final class PlayerController {
     @ObservationIgnored private var currentEntry: (entry: AudioCache.Entry, fromCache: Bool)?
     @ObservationIgnored private var preloaded: (index: Int, songID: String, entry: AudioCache.Entry, fromCache: Bool)?
     @ObservationIgnored private var currentGain: GainDecision = .unity
+    @ObservationIgnored private var scrobble: ScrobbleTracker?
+    /// (歌曲, submission)：false = 正在播放，true = 已聽完一首（計入播放次數）。
+    @ObservationIgnored var onScrobble: ((Song, Bool) -> Void)?
 
     init(device: AudioDevice, hogMode: Bool, cache: AudioCache = AudioCache()) {
         engine = PlaybackEngine(device: device, hogMode: hogMode)
@@ -87,6 +92,17 @@ final class PlayerController {
         queue = songs
         currentIndex = index
         loadCurrent(autoplay: true)
+    }
+
+    /// 還原伺服器上保存的佇列：只設定佇列與位置，不自動播放（按播放才下載、從該位置開始）。
+    func restore(_ songs: [Song], currentID: String?, position: TimeInterval) {
+        guard !songs.isEmpty, queue.isEmpty else { return }
+        queue = songs
+        currentIndex = songs.firstIndex { $0.id == currentID } ?? 0
+        self.position = position
+        duration = TimeInterval(current?.duration ?? 0)
+        status = .idle
+        onTrackChange?()
     }
 
     func enqueue(_ songs: [Song]) {
@@ -155,6 +171,7 @@ final class PlayerController {
         guard let track else { return }
         let frame = Int(max(0, min(seconds, track.duration)) * track.sampleRate)
         position = Double(frame) / track.sampleRate
+        scrobble?.resetPosition(position)
         withEngine { try? $0.seek(toFrame: frame) }
         onTrackChange?()
     }
@@ -218,9 +235,10 @@ final class PlayerController {
         onTrackChange?()
 
         let gain = gainFor(song)
+        let local = localLookup?(song, source.serverID)
         loadTask = Task { [weak self, cache] in
             do {
-                let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache) { p in
+                let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache, local: local) { p in
                     Task { @MainActor in
                         if let self, self.generation == gen { self.status = .loading(progress: p) }
                     }
@@ -240,6 +258,7 @@ final class PlayerController {
                 self.currentEntry = (entry, fromCache)
                 self.currentGain = gain
                 self.status = autoplay ? .playing : .paused
+                self.startScrobble(song, at: startAt)
                 self.onTrackChange?()
                 self.refreshSignalPath()
                 self.startPolling(gen)
@@ -254,9 +273,10 @@ final class PlayerController {
     }
 
     private static func fetch(
-        _ song: Song, source: (client: SubsonicClient, serverID: UUID), cache: AudioCache,
+        _ song: Song, source: (client: SubsonicClient, serverID: UUID), cache: AudioCache, local: AudioCache.Entry?,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> (AudioCache.Entry, fromCache: Bool) {
+        if let local { return (local, true) }
         if let hit = await cache.cached(song, serverID: source.serverID) { return (hit, true) }
         let entry = try await cache.download(
             song, serverID: source.serverID, from: source.client.streamURL(songID: song.id), progress: progress)
@@ -271,9 +291,11 @@ final class PlayerController {
         let keepURL = cache.fileURL(for: current, serverID: source.serverID)
         let gen = generation
         prefetchTask?.cancel()
+        let local = localLookup?(next, source.serverID)
         prefetchTask = Task { [weak self, cache] in
             var fromCache = true
-            var entry = await cache.cached(next, serverID: source.serverID)
+            var entry = local
+            if entry == nil { entry = await cache.cached(next, serverID: source.serverID) }
             if entry == nil {
                 fromCache = false
                 entry = try? await cache.download(
@@ -309,6 +331,10 @@ final class PlayerController {
                 if transitioned { self.didChainToNext(format: format) }
                 if self.status == .playing { self.position = time }
                 self.underruns = underruns
+                if var tracker = self.scrobble, let song = self.current, tracker.songID == song.id {
+                    if tracker.update(position: time, isPlaying: self.status == .playing) { self.onScrobble?(song, true) }
+                    self.scrobble = tracker
+                }
                 if finished, self.status == .playing {
                     self.next()
                     return
@@ -327,9 +353,19 @@ final class PlayerController {
         preloaded = nil
         track = format
         duration = format.duration
-        if let song = current { currentGain = gainFor(song) }
+        if let song = current {
+            currentGain = gainFor(song)
+            startScrobble(song, at: 0)
+        }
         onTrackChange?()
         prefetchNext()
+    }
+
+    private func startScrobble(_ song: Song, at position: TimeInterval) {
+        var tracker = ScrobbleTracker(songID: song.id, duration: duration)
+        tracker.resetPosition(position)
+        scrobble = tracker
+        onScrobble?(song, false)
     }
 
     // MARK: 訊號路徑與裝置事件

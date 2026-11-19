@@ -24,6 +24,8 @@ struct SubsonicClient: Sendable {
     let credentials: SubsonicCredentials
     let salt: String
     let session: URLSession
+    /// 伺服器支援 OpenSubsonic formPost 擴充時，參數多的請求改用 POST（避免網址過長）。
+    var supportsFormPost = false
 
     /// API 請求用：15 秒逾時，連不上就盡快回報錯誤，不要讓畫面一直停在「連線中」。
     static let apiSession: URLSession = {
@@ -106,13 +108,30 @@ struct SubsonicClient: Sendable {
 
     // MARK: 請求
 
+    /// 把請求做成 URLRequest：GET 參數放網址；POST 參數放 body（application/x-www-form-urlencoded）。
+    func urlRequest(_ method: String, _ params: [URLQueryItem], post: Bool) -> URLRequest {
+        let full = url(method, params)
+        guard post, var components = URLComponents(url: full, resolvingAgainstBaseURL: false) else {
+            return URLRequest(url: full)
+        }
+        // URLComponents 不會編碼「+」，但表單裡的「+」代表空白，要手動編碼
+        let body = (components.percentEncodedQuery ?? "").replacingOccurrences(of: "+", with: "%2B")
+        components.query = nil
+        var request = URLRequest(url: components.url!)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(body.utf8)
+        return request
+    }
+
     func request<Body: Decodable>(
-        _ method: String, _ params: [URLQueryItem] = [], bodyKey: String?, as: Body.Type = Body.self
+        _ method: String, _ params: [URLQueryItem] = [], bodyKey: String?, as: Body.Type = Body.self,
+        post: Bool = false
     ) async throws -> SubsonicResponse<Body> {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(from: url(method, params))
+            (data, response) = try await session.data(for: urlRequest(method, params, post: post && supportsFormPost))
         } catch let error as URLError {
             throw SubsonicError.network(error)
         }
@@ -166,6 +185,114 @@ struct SubsonicClient: Sendable {
 
     func album(id: String) async throws -> Album {
         try await body("getAlbum", [URLQueryItem(name: "id", value: id)], key: "album")
+    }
+
+    // MARK: 播放清單
+
+    func playlists() async throws -> [Playlist] {
+        try await body("getPlaylists", key: "playlists", as: PlaylistList.self).playlist ?? []
+    }
+
+    func playlist(id: String) async throws -> Playlist {
+        try await body("getPlaylist", [URLQueryItem(name: "id", value: id)], key: "playlist")
+    }
+
+    @discardableResult
+    func createPlaylist(name: String, songIDs: [String]) async throws -> Playlist? {
+        try await request(
+            "createPlaylist",
+            [URLQueryItem(name: "name", value: name)] + songIDs.map { URLQueryItem(name: "songId", value: $0) },
+            bodyKey: "playlist", as: Playlist.self, post: true
+        ).body
+    }
+
+    /// 新增歌曲到結尾、依索引移除歌曲、改名。
+    func updatePlaylist(id: String, name: String? = nil, adding: [String] = [], removingIndexes: [Int] = [])
+        async throws
+    {
+        var params = [URLQueryItem(name: "playlistId", value: id)]
+        if let name { params.append(URLQueryItem(name: "name", value: name)) }
+        params += adding.map { URLQueryItem(name: "songIdToAdd", value: $0) }
+        params += removingIndexes.map { URLQueryItem(name: "songIndexToRemove", value: String($0)) }
+        _ = try await request("updatePlaylist", params, bodyKey: nil, as: EmptyBody.self, post: true)
+    }
+
+    func deletePlaylist(id: String) async throws {
+        _ = try await request("deletePlaylist", [URLQueryItem(name: "id", value: id)], bodyKey: nil, as: EmptyBody.self)
+    }
+
+    // MARK: 星號、評分、播放紀錄
+
+    enum StarTarget: Sendable {
+        case song(String), album(String), artist(String)
+        var item: URLQueryItem {
+            switch self {
+            case .song(let id): URLQueryItem(name: "id", value: id)
+            case .album(let id): URLQueryItem(name: "albumId", value: id)
+            case .artist(let id): URLQueryItem(name: "artistId", value: id)
+            }
+        }
+    }
+
+    func setStarred(_ starred: Bool, _ target: StarTarget) async throws {
+        _ = try await request(starred ? "star" : "unstar", [target.item], bodyKey: nil, as: EmptyBody.self)
+    }
+
+    /// rating 0 = 清除評分。
+    func setRating(songID: String, rating: Int) async throws {
+        _ = try await request(
+            "setRating", [URLQueryItem(name: "id", value: songID), URLQueryItem(name: "rating", value: String(rating))],
+            bodyKey: nil, as: EmptyBody.self)
+    }
+
+    func starred() async throws -> Starred {
+        try await body("getStarred2", key: "starred2")
+    }
+
+    /// submission=false：「正在播放」；true：播放完成，計入播放次數。
+    func scrobble(songID: String, submission: Bool, at date: Date = Date()) async throws {
+        _ = try await request(
+            "scrobble",
+            [
+                URLQueryItem(name: "id", value: songID),
+                URLQueryItem(name: "submission", value: submission ? "true" : "false"),
+                URLQueryItem(name: "time", value: String(Int64(date.timeIntervalSince1970 * 1000))),
+            ],
+            bodyKey: nil, as: EmptyBody.self)
+    }
+
+    // MARK: 播放佇列（跨裝置）
+
+    func playQueue() async throws -> SavedPlayQueue? {
+        try await request("getPlayQueue", bodyKey: "playQueue", as: SavedPlayQueue.self).body
+    }
+
+    func savePlayQueue(songIDs: [String], current: String?, positionMs: Int) async throws {
+        var params = songIDs.map { URLQueryItem(name: "id", value: $0) }
+        if let current { params.append(URLQueryItem(name: "current", value: current)) }
+        params.append(URLQueryItem(name: "position", value: String(positionMs)))
+        _ = try await request("savePlayQueue", params, bodyKey: nil, as: EmptyBody.self, post: true)
+    }
+
+    // MARK: 歌詞
+
+    /// 先用 OpenSubsonic 的 getLyricsBySongId（可能有時間軸），沒有再退回舊的 getLyrics（純文字）。
+    func lyrics(for song: Song) async throws -> StructuredLyrics? {
+        if let list = try? await body(
+            "getLyricsBySongId", [URLQueryItem(name: "id", value: song.id)], key: "lyricsList", as: LyricsList.self),
+            let all = list.structuredLyrics, !all.isEmpty
+        {
+            return all.first { $0.synced } ?? all[0]
+        }
+        guard let artist = song.artist else { return nil }
+        let plain = try await request(
+            "getLyrics", [URLQueryItem(name: "artist", value: artist), URLQueryItem(name: "title", value: song.title)],
+            bodyKey: "lyrics", as: PlainLyrics.self
+        ).body
+        guard let text = plain?.value, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return StructuredLyrics(
+            lang: nil, synced: false, offset: nil,
+            line: text.components(separatedBy: .newlines).map { .init(start: nil, value: $0) })
     }
 
     func search(

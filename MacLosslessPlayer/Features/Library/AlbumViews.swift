@@ -95,6 +95,15 @@ struct AlbumDetailView: View {
                     } label: {
                         Label("隨機播放", systemImage: "shuffle")
                     }
+                    DownloadButton(songs: a.song ?? [], collection: .album(id: a.id, name: a.name), coverArt: a.coverArt)
+                    let starred = model.isStarred(album: a, serverValue: a.starred != nil)
+                    Button {
+                        model.setStarred(!starred, album: a)
+                    } label: {
+                        Image(systemName: starred ? "heart.fill" : "heart")
+                            .foregroundStyle(starred ? Color.pink : Color.primary)
+                    }
+                    .help(starred ? "移除星號" : "加星號")
                 }
                 .padding(.top, 6)
             }

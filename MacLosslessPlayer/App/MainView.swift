@@ -3,7 +3,7 @@ import SwiftUI
 /// Apple Music 式三欄：側欄 / 內容區 / 右側檢視器（佇列、歌詞、訊號路徑）。
 struct MainView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: SidebarItem? = .albums
+    @State private var selection: SidebarSelection? = .library(.albums)
     @State private var path = NavigationPath()
     @State private var searchText = ""
     @State private var showsInspector = true
@@ -56,29 +56,60 @@ struct MainView: View {
         } else if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
             SearchResultsView(query: searchText)
         } else {
-            switch selection ?? .albums {
-            case .recentlyAdded: AlbumGridView(title: "最近加入", type: .newest)
-            case .albums: AlbumGridView(title: "專輯", type: .alphabeticalByName)
-            case .artists: ArtistListView()
-            case .songs: SongListView()
-            case .downloads:
-                ContentUnavailableView("已下載", systemImage: "arrow.down.circle", description: Text("離線下載在 Phase 3 加入"))
+            switch selection ?? .library(.albums) {
+            case .library(.recentlyAdded): AlbumGridView(title: "最近加入", type: .newest)
+            case .library(.albums): AlbumGridView(title: "專輯", type: .alphabeticalByName)
+            case .library(.artists): ArtistListView()
+            case .library(.songs): SongListView()
+            case .library(.starred): StarredView()
+            case .library(.downloads): DownloadsView()
+            case .playlist(let id): PlaylistDetailView(playlistID: id)
             }
         }
     }
 }
 
+enum SidebarSelection: Hashable {
+    case library(SidebarItem)
+    case playlist(String)
+}
+
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
-    @Binding var selection: SidebarItem?
+    @Binding var selection: SidebarSelection?
+    @State private var creatingPlaylist = false
+    @State private var newName = ""
 
     var body: some View {
         List(selection: $selection) {
             Section("資料庫") {
                 ForEach(SidebarItem.library) { item in
-                    Label(item.title, systemImage: item.symbol).tag(item)
+                    Label(item.title, systemImage: item.symbol).tag(SidebarSelection.library(item))
                 }
             }
+            Section {
+                ForEach(model.playlists) { list in
+                    Label(list.name, systemImage: "music.note.list").tag(SidebarSelection.playlist(list.id))
+                }
+            } header: {
+                HStack {
+                    Text("播放清單")
+                    Spacer()
+                    Button {
+                        newName = ""
+                        creatingPlaylist = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("新增播放清單")
+                }
+            }
+        }
+        .alert("新增播放清單", isPresented: $creatingPlaylist) {
+            TextField("名稱", text: $newName)
+            Button("建立") { if !newName.isEmpty { model.createPlaylist(name: newName, songs: []) } }
+            Button("取消", role: .cancel) {}
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 220)
         .safeAreaInset(edge: .bottom) { ServerMenu().padding(10) }
@@ -155,8 +186,7 @@ struct InspectorPanel: View {
             Group {
                 switch tab {
                 case .queue: QueueView()
-                case .lyrics:
-                    ContentUnavailableView("歌詞", systemImage: "quote.bubble", description: Text("同步歌詞在 Phase 3 加入"))
+                case .lyrics: LyricsView()
                 case .signalPath: SignalPathView()
                 }
             }
@@ -167,9 +197,9 @@ struct InspectorPanel: View {
 }
 
 enum SidebarItem: String, Identifiable, Hashable {
-    case recentlyAdded, artists, albums, songs, downloads
+    case recentlyAdded, artists, albums, songs, starred, downloads
 
-    static let library: [SidebarItem] = [.recentlyAdded, .artists, .albums, .songs, .downloads]
+    static let library: [SidebarItem] = [.recentlyAdded, .artists, .albums, .songs, .starred, .downloads]
     var id: String { rawValue }
 
     var title: String {
@@ -178,6 +208,7 @@ enum SidebarItem: String, Identifiable, Hashable {
         case .artists: "藝人"
         case .albums: "專輯"
         case .songs: "歌曲"
+        case .starred: "喜愛"
         case .downloads: "已下載"
         }
     }
@@ -188,6 +219,7 @@ enum SidebarItem: String, Identifiable, Hashable {
         case .artists: "music.mic"
         case .albums: "square.stack"
         case .songs: "music.note"
+        case .starred: "heart"
         case .downloads: "arrow.down.circle"
         }
     }

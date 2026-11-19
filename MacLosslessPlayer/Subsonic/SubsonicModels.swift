@@ -2,7 +2,7 @@ import Foundation
 
 // Subsonic / OpenSubsonic 回應模型。只宣告用得到的欄位；Navidrome 回傳的其他欄位會被忽略。
 
-struct Song: Decodable, Identifiable, Hashable, Sendable {
+struct Song: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let title: String
     let album: String?
@@ -23,6 +23,10 @@ struct Song: Decodable, Identifiable, Hashable, Sendable {
     let samplingRate: Int?
     let channelCount: Int?
     let replayGain: ReplayGain?
+    /// 加星號的時間；nil = 沒加星號。
+    var starred: String?
+    /// 1–5；nil / 0 = 沒評分。
+    var userRating: Int?
 
     /// 例：`FLAC 24/96`、`MP3 320k`。
     var formatLabel: String {
@@ -40,7 +44,7 @@ struct Song: Decodable, Identifiable, Hashable, Sendable {
 }
 
 /// OpenSubsonic 的 ReplayGain 欄位（dB 與線性峰值）。Navidrome 沒有資料時會給 0。
-struct ReplayGain: Decodable, Hashable, Sendable {
+struct ReplayGain: Codable, Hashable, Sendable {
     let trackGain: Double?
     let albumGain: Double?
     let trackPeak: Double?
@@ -57,6 +61,7 @@ struct Album: Decodable, Identifiable, Hashable, Sendable {
     let duration: Int?
     let year: Int?
     let genre: String?
+    let starred: String?
     /// 只有 getAlbum 會帶。
     let song: [Song]?
 }
@@ -86,6 +91,60 @@ struct SearchResult: Decodable, Sendable {
     let artist: [Artist]?
     let album: [Album]?
     let song: [Song]?
+}
+
+struct Playlist: Decodable, Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let songCount: Int?
+    let duration: Int?
+    let owner: String?
+    let coverArt: String?
+    let readonly: Bool?
+    /// 只有 getPlaylist 會帶。
+    let entry: [Song]?
+}
+
+struct PlaylistList: Decodable, Sendable {
+    let playlist: [Playlist]?
+}
+
+struct Starred: Decodable, Sendable {
+    let artist: [Artist]?
+    let album: [Album]?
+    let song: [Song]?
+}
+
+/// 伺服器上保存的播放佇列（跨裝置接續播放）。
+struct SavedPlayQueue: Decodable, Sendable {
+    let entry: [Song]?
+    let current: String?
+    /// 毫秒。
+    let position: Int?
+    let changedBy: String?
+}
+
+/// OpenSubsonic songLyrics 擴充：`getLyricsBySongId`。
+struct LyricsList: Decodable, Sendable {
+    let structuredLyrics: [StructuredLyrics]?
+}
+
+struct StructuredLyrics: Decodable, Sendable, Equatable {
+    struct Line: Decodable, Sendable, Equatable {
+        /// 毫秒；未同步的歌詞沒有。
+        let start: Int?
+        let value: String
+    }
+    let lang: String?
+    let synced: Bool
+    /// 毫秒，正值代表歌詞要提早。
+    let offset: Int?
+    let line: [Line]?
+}
+
+/// 舊版 `getLyrics`（只有純文字）。
+struct PlainLyrics: Decodable, Sendable {
+    let value: String?
 }
 
 struct OpenSubsonicExtension: Decodable, Hashable, Sendable {

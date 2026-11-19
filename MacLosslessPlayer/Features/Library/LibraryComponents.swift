@@ -8,7 +8,7 @@ struct CoverArtView: View {
     var cornerRadius: CGFloat = 6
 
     var body: some View {
-        AsyncImage(url: coverID.flatMap { model.client?.coverArtURL(id: $0, size: Int(size * 2)) }) { phase in
+        AsyncImage(url: coverID.flatMap { model.coverURL(id: $0, size: Int(size * 2)) }) { phase in
             if let image = phase.image {
                 image.resizable().aspectRatio(contentMode: .fill)
             } else {
@@ -61,46 +61,108 @@ struct LoadingContainer<Content: View>: View {
     }
 }
 
-/// 歌曲表格：雙擊播放（從這首開始播整個列表）。
+/// 歌曲表格：雙擊播放（從這首開始播整個列表）。列以索引識別，所以同一首歌重複出現（播放清單）也沒問題。
 struct SongTable: View {
     @Environment(AppModel.self) private var model
     let songs: [Song]
     var showsAlbum = true
     var showsTrackNumber = false
-    @State private var selection = Set<Song.ID>()
+    /// 設定時右鍵選單多一個「從播放清單移除」。
+    var playlistID: String?
+    @State private var selection = Set<Int>()
+    @State private var newPlaylistSongs: [Song]?
+    @State private var newPlaylistName = ""
+
+    private struct Row: Identifiable {
+        let id: Int
+        let song: Song
+    }
 
     var body: some View {
-        Table(songs, selection: $selection) {
-            TableColumn("#") { song in
-                if model.player.current?.id == song.id {
+        let rows = songs.enumerated().map { Row(id: $0.offset, song: $0.element) }
+        Table(rows, selection: $selection) {
+            TableColumn("") { row in
+                Button {
+                    model.setStarred(!model.isStarred(row.song), songs: [row.song])
+                } label: {
+                    Image(systemName: model.isStarred(row.song) ? "heart.fill" : "heart")
+                        .foregroundStyle(model.isStarred(row.song) ? Color.pink : Color.secondary.opacity(0.4))
+                }
+                .buttonStyle(.borderless)
+                .help(model.isStarred(row.song) ? "移除星號" : "加星號")
+            }
+            .width(20)
+            TableColumn("#") { row in
+                if model.player.current?.id == row.song.id {
                     Image(systemName: model.player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
                         .foregroundStyle(Color.accentColor)
                 } else {
-                    Text(showsTrackNumber ? (song.track.map(String.init) ?? "") : "")
+                    Text(showsTrackNumber ? (row.song.track.map(String.init) ?? "") : "")
                         .foregroundStyle(.secondary).monospacedDigit()
                 }
             }
             .width(28)
-            TableColumn("標題", value: \.title)
-            TableColumn("藝人") { Text($0.artist ?? "") }
-            TableColumn("專輯") { Text(showsAlbum ? ($0.album ?? "") : "") }
+            TableColumn("標題") { Text($0.song.title) }
+            TableColumn("藝人") { Text($0.song.artist ?? "") }
+            TableColumn("專輯") { Text(showsAlbum ? ($0.song.album ?? "") : "") }
                 .width(min: showsAlbum ? 80 : 0, ideal: showsAlbum ? 160 : 0)
-            TableColumn("格式") { Text($0.formatLabel).font(.caption.monospaced()).foregroundStyle(.secondary) }
+            TableColumn("評分") { row in
+                let r = model.rating(row.song)
+                Text(r > 0 ? String(repeating: "★", count: r) : "").foregroundStyle(.secondary).font(.caption)
+            }
+            .width(min: 40, ideal: 60)
+            TableColumn("格式") { Text($0.song.formatLabel).font(.caption.monospaced()).foregroundStyle(.secondary) }
                 .width(min: 70, ideal: 100)
-            TableColumn("時間") { Text(formatDuration($0.duration)).monospacedDigit().foregroundStyle(.secondary) }
+            TableColumn("時間") { Text(formatDuration($0.song.duration)).monospacedDigit().foregroundStyle(.secondary) }
                 .width(50)
         }
-        .contextMenu(forSelectionType: Song.ID.self) { ids in
-            Button("播放") { play(ids) }
-            Button("加到佇列") { model.player.enqueue(songs.filter { ids.contains($0.id) }) }
-        } primaryAction: { ids in
-            play(ids)
+        .contextMenu(forSelectionType: Int.self) { indexes in
+            menu(for: indexes)
+        } primaryAction: { indexes in
+            if let first = indexes.min() { model.player.play(songs, startAt: first) }
+        }
+        .alert("新增播放清單", isPresented: Binding(get: { newPlaylistSongs != nil }, set: { if !$0 { newPlaylistSongs = nil } })) {
+            TextField("名稱", text: $newPlaylistName)
+            Button("建立") {
+                if let songs = newPlaylistSongs, !newPlaylistName.isEmpty {
+                    model.createPlaylist(name: newPlaylistName, songs: songs)
+                }
+                newPlaylistSongs = nil
+            }
+            Button("取消", role: .cancel) { newPlaylistSongs = nil }
         }
     }
 
-    private func play(_ ids: Set<Song.ID>) {
-        guard let index = songs.firstIndex(where: { ids.contains($0.id) }) else { return }
-        model.player.play(songs, startAt: index)
+    @ViewBuilder private func menu(for indexes: Set<Int>) -> some View {
+        let picked = indexes.sorted().compactMap { songs.indices.contains($0) ? songs[$0] : nil }
+        if !picked.isEmpty {
+            Button("播放") { if let first = indexes.min() { model.player.play(songs, startAt: first) } }
+            Button("加到佇列") { model.player.enqueue(picked) }
+            Divider()
+            Menu("加入播放清單") {
+                Button("新增播放清單…") {
+                    newPlaylistName = ""
+                    newPlaylistSongs = picked
+                }
+                Divider()
+                ForEach(model.playlists.filter { $0.readonly != true && $0.id != playlistID }) { list in
+                    Button(list.name) { model.addToPlaylist(list.id, songs: picked) }
+                }
+            }
+            if let playlistID {
+                Button("從播放清單移除") { model.removeFromPlaylist(playlistID, indexes: indexes.sorted()) }
+            }
+            Divider()
+            let allStarred = picked.allSatisfy { model.isStarred($0) }
+            Button(allStarred ? "移除星號" : "加星號") { model.setStarred(!allStarred, songs: picked) }
+            Menu("評分") {
+                ForEach((0...5).reversed(), id: \.self) { stars in
+                    Button(stars == 0 ? "清除評分" : String(repeating: "★", count: stars)) {
+                        model.setRating(stars, songs: picked)
+                    }
+                }
+            }
+        }
     }
 }
 
