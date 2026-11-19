@@ -61,65 +61,50 @@ struct LoadingContainer<Content: View>: View {
     }
 }
 
-/// 歌曲表格：雙擊播放（從這首開始播整個列表）。列以索引識別，所以同一首歌重複出現（播放清單）也沒問題。
+/// 獨立使用的曲目列表（歌曲、喜愛、搜尋）：自己帶 ScrollView，底部留空間給浮動播放列。
 struct SongTable: View {
+    let songs: [Song]
+    var showsAlbum = true
+    var showsTrackNumber = false
+    var playlistID: String?
+
+    var body: some View {
+        ScrollView {
+            TrackList(songs: songs, showsAlbum: showsAlbum, showsTrackNumber: showsTrackNumber, playlistID: playlistID)
+                .padding(.horizontal, 32)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+        }
+    }
+}
+
+/// 扁平曲目列表（嵌在頁面的 ScrollView 裡）：點一下選取（⌘ 加選、⇧ 範圍）、雙擊播放、右鍵對選取的歌操作。
+/// 列以索引識別，所以同一首歌重複出現（播放清單）也沒問題。
+struct TrackList: View {
     @Environment(AppModel.self) private var model
     let songs: [Song]
     var showsAlbum = true
     var showsTrackNumber = false
+    /// 專輯頁：和專輯藝人相同的就不重複顯示藝人。
+    var albumArtist: String?
     /// 設定時右鍵選單多一個「從播放清單移除」。
     var playlistID: String?
+    /// 雙擊播放時要放進佇列的完整清單（例如依字母分段的歌曲：只顯示一段，但要從整份清單接著播）。
+    var queue: [Song]? = nil
+    /// 這一段在 `queue` 裡的起始位置。
+    var queueOffset = 0
+
     @State private var selection = Set<Int>()
+    @State private var anchor: Int?
+    @State private var hovered: Int?
     @State private var newPlaylistSongs: [Song]?
     @State private var newPlaylistName = ""
 
-    private struct Row: Identifiable {
-        let id: Int
-        let song: Song
-    }
-
     var body: some View {
-        let rows = songs.enumerated().map { Row(id: $0.offset, song: $0.element) }
-        Table(rows, selection: $selection) {
-            TableColumn("") { row in
-                Button {
-                    model.setStarred(!model.isStarred(row.song), songs: [row.song])
-                } label: {
-                    Image(systemName: model.isStarred(row.song) ? "heart.fill" : "heart")
-                        .foregroundStyle(model.isStarred(row.song) ? Color.pink : Color.secondary.opacity(0.4))
-                }
-                .buttonStyle(.borderless)
-                .help(model.isStarred(row.song) ? "移除星號" : "加星號")
+        LazyVStack(spacing: 2) {
+            ForEach(songs.indices, id: \.self) { index in
+                row(index)
             }
-            .width(20)
-            TableColumn("#") { row in
-                if model.player.current?.id == row.song.id {
-                    Image(systemName: model.player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
-                        .foregroundStyle(Color.accentColor)
-                } else {
-                    Text(showsTrackNumber ? (row.song.track.map(String.init) ?? "") : "")
-                        .foregroundStyle(.secondary).monospacedDigit()
-                }
-            }
-            .width(28)
-            TableColumn("標題") { Text($0.song.title) }
-            TableColumn("藝人") { Text($0.song.artist ?? "") }
-            TableColumn("專輯") { Text(showsAlbum ? ($0.song.album ?? "") : "") }
-                .width(min: showsAlbum ? 80 : 0, ideal: showsAlbum ? 160 : 0)
-            TableColumn("評分") { row in
-                let r = model.rating(row.song)
-                Text(r > 0 ? String(repeating: "★", count: r) : "").foregroundStyle(.secondary).font(.caption)
-            }
-            .width(min: 40, ideal: 60)
-            TableColumn("格式") { Text($0.song.formatLabel).font(.caption.monospaced()).foregroundStyle(.secondary) }
-                .width(min: 70, ideal: 100)
-            TableColumn("時間") { Text(formatDuration($0.song.duration)).monospacedDigit().foregroundStyle(.secondary) }
-                .width(50)
-        }
-        .contextMenu(forSelectionType: Int.self) { indexes in
-            menu(for: indexes)
-        } primaryAction: { indexes in
-            if let first = indexes.min() { model.player.play(songs, startAt: first) }
         }
         .alert("新增播放清單", isPresented: Binding(get: { newPlaylistSongs != nil }, set: { if !$0 { newPlaylistSongs = nil } })) {
             TextField("名稱", text: $newPlaylistName)
@@ -133,10 +118,111 @@ struct SongTable: View {
         }
     }
 
+    private func row(_ index: Int) -> some View {
+        let song = songs[index]
+        let playing = model.player.current?.id == song.id
+        let starred = model.isStarred(song)
+        return HStack(spacing: 12) {
+            Group {
+                if playing {
+                    Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
+                        .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
+                        .foregroundStyle(Sakura.accent)
+                } else {
+                    Text(showsTrackNumber ? (song.track.map(String.init) ?? "") : "\(index + 1)")
+                        .foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            .font(.system(size: 13))
+            .frame(width: 28, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(song.title)
+                    .font(.system(size: 15, weight: playing ? .semibold : .medium))
+                    .foregroundStyle(playing ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.primary))
+                    .lineLimit(1)
+                if let subtitle = subtitle(song) {
+                    Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                model.setStarred(!starred, songs: [song])
+            } label: {
+                Image(systemName: starred ? "heart.fill" : "heart")
+                    .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.tertiary))
+                    .opacity(starred || hovered == index ? 1 : 0)
+            }
+            .buttonStyle(.plain)
+            .frame(width: 24)
+            .help(starred ? "移除星號" : "加星號")
+
+            let rating = model.rating(song)
+            Text(rating > 0 ? String(repeating: "★", count: rating) : "")
+                .font(.system(size: 10)).foregroundStyle(.secondary)
+                .frame(width: 52, alignment: .leading)
+            Text(song.formatLabel)
+                .font(.system(size: 11).monospaced()).foregroundStyle(.secondary)
+                .frame(width: 92, alignment: .leading)
+            Text(formatDuration(song.duration))
+                .font(.system(size: 13).monospacedDigit()).foregroundStyle(.secondary)
+                .frame(width: 44, alignment: .trailing)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: subtitle(song) == nil ? 44 : 52)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(background(index: index, playing: playing))
+        )
+        .contentShape(Rectangle())
+        .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
+        .onTapGesture(count: 2) { play(from: index) }
+        .onTapGesture { select(index) }
+        .contextMenu { menu(for: selection.contains(index) ? selection : [index]) }
+    }
+
+    private func play(from index: Int) {
+        if let queue {
+            model.player.play(queue, startAt: queueOffset + index)
+        } else {
+            model.player.play(songs, startAt: index)
+        }
+    }
+
+    private func subtitle(_ song: Song) -> String? {
+        if showsAlbum {
+            let parts = [song.artist, song.album].compactMap { $0 }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        }
+        if let artist = song.artist, artist != albumArtist { return artist }
+        return nil
+    }
+
+    private func background(index: Int, playing: Bool) -> Color {
+        if selection.contains(index) { return Sakura.rowSelected }
+        if playing { return Sakura.rowActive }
+        if hovered == index { return Sakura.rowHover }
+        return .clear
+    }
+
+    private func select(_ index: Int) {
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.command) {
+            if selection.contains(index) { selection.remove(index) } else { selection.insert(index) }
+            anchor = index
+        } else if flags.contains(.shift), let anchor {
+            selection = Set(min(anchor, index)...max(anchor, index))
+        } else {
+            selection = [index]
+            anchor = index
+        }
+    }
+
     @ViewBuilder private func menu(for indexes: Set<Int>) -> some View {
         let picked = indexes.sorted().compactMap { songs.indices.contains($0) ? songs[$0] : nil }
         if !picked.isEmpty {
-            Button("播放") { if let first = indexes.min() { model.player.play(songs, startAt: first) } }
+            Button("播放") { if let first = indexes.min() { play(from: first) } }
             Button("加到佇列") { model.player.enqueue(picked) }
             Divider()
             Menu("加入播放清單") {
@@ -150,7 +236,10 @@ struct SongTable: View {
                 }
             }
             if let playlistID {
-                Button("從播放清單移除") { model.removeFromPlaylist(playlistID, indexes: indexes.sorted()) }
+                Button("從播放清單移除") {
+                    model.removeFromPlaylist(playlistID, indexes: indexes.sorted())
+                    selection.removeAll()
+                }
             }
             Divider()
             let allStarred = picked.allSatisfy { model.isStarred($0) }

@@ -12,3 +12,6 @@ build/
 
 # Phase 0 測試檔（由 Packages/AudioCore/scripts/make-test-files.sh 產生）
 Packages/AudioCore/testdata/
+
+# macOS
+.DS_Store

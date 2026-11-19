@@ -12,10 +12,40 @@ struct PlaylistDetailView: View {
     var body: some View {
         LoadingContainer(isLoading: playlist == nil, error: error, retry: { Task { await load() } }) {
             if let playlist {
-                VStack(alignment: .leading, spacing: 0) {
-                    header(playlist)
-                    SongTable(songs: playlist.entry ?? [], playlistID: playlist.readonly == true ? nil : playlist.id)
+                let songs = playlist.entry ?? []
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        DetailHeader(
+                            coverID: playlist.coverArt, kind: "播放清單", title: playlist.name,
+                            meta: ["\(playlist.songCount ?? 0) 首", playlist.duration.map { "\($0 / 60) 分鐘" }, playlist.owner.map { "由 \($0) 建立" }]
+                                .compactMap { $0 }.joined(separator: " · "),
+                            songs: songs
+                        ) {
+                            EmptyView()
+                        } actions: {
+                            DownloadButton(songs: songs, collection: .playlist(id: playlist.id, name: playlist.name), coverArt: playlist.coverArt)
+                            if playlist.readonly != true {
+                                Menu {
+                                    Button("重新命名…") {
+                                        newName = playlist.name
+                                        renaming = true
+                                    }
+                                    Button("刪除播放清單…", role: .destructive) { confirmingDelete = true }
+                                } label: {
+                                    Image(systemName: "ellipsis")
+                                }
+                                .menuStyle(.button)
+                                .buttonStyle(CircleIconButtonStyle())
+                                .menuIndicator(.hidden)
+                                .fixedSize()
+                            }
+                        }
+                        TrackList(songs: songs, showsAlbum: true, playlistID: playlist.readonly == true ? nil : playlist.id)
+                            .padding(.horizontal, 32)
+                            .padding(.bottom, 24)
+                    }
                 }
+                .ignoresSafeArea(edges: .top)
             }
         }
         .navigationTitle(playlist?.name ?? "播放清單")
@@ -30,52 +60,6 @@ struct PlaylistDetailView: View {
         } message: {
             Text("伺服器上的播放清單會被刪除，歌曲本身不受影響。")
         }
-    }
-
-    private func header(_ p: Playlist) -> some View {
-        HStack(alignment: .bottom, spacing: 20) {
-            CoverArtView(coverID: p.coverArt, size: 160, cornerRadius: 10)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(p.name).font(.largeTitle.weight(.bold)).lineLimit(2)
-                Text(
-                    ["\(p.songCount ?? 0) 首", p.duration.map { formatDuration($0) }, p.owner.map { "由 \($0) 建立" }]
-                        .compactMap { $0 }.joined(separator: " · ")
-                )
-                .font(.callout).foregroundStyle(.secondary)
-                HStack {
-                    Button {
-                        model.player.play(p.entry ?? [])
-                    } label: {
-                        Label("播放", systemImage: "play.fill").frame(minWidth: 70)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled((p.entry ?? []).isEmpty)
-                    Button {
-                        model.player.play((p.entry ?? []).shuffled())
-                    } label: {
-                        Label("隨機播放", systemImage: "shuffle")
-                    }
-                    .disabled((p.entry ?? []).isEmpty)
-                    DownloadButton(songs: p.entry ?? [], collection: .playlist(id: p.id, name: p.name), coverArt: p.coverArt)
-                    if p.readonly != true {
-                        Menu {
-                            Button("重新命名…") {
-                                newName = p.name
-                                renaming = true
-                            }
-                            Button("刪除播放清單…", role: .destructive) { confirmingDelete = true }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                        }
-                        .menuIndicator(.hidden)
-                        .fixedSize()
-                    }
-                }
-                .padding(.top, 6)
-            }
-            Spacer()
-        }
-        .padding(20)
     }
 
     private func load() async {
@@ -135,5 +119,90 @@ struct StarredView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+/// 所有播放清單，以卡片格狀排列（跟專輯牆一樣）。
+struct PlaylistGridView: View {
+    @Environment(AppModel.self) private var model
+    @State private var creating = false
+    @State private var newName = ""
+
+    var body: some View {
+        let lists = model.playlists
+        Group {
+            if lists.isEmpty {
+                ContentUnavailableView {
+                    Label("還沒有播放清單", systemImage: "music.note.list")
+                } description: {
+                    Text("在歌曲上按右鍵 › 加入播放清單，或從這裡新增")
+                } actions: {
+                    Button("新增播放清單…") { creating = true }
+                }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("\(lists.count) 個播放清單").font(.callout).foregroundStyle(.secondary)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
+                            ForEach(lists) { list in
+                                NavigationLink(value: list) { PlaylistCard(playlist: list) }
+                                    .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button("播放") { play(list, shuffled: false) }
+                                        Button("隨機播放") { play(list, shuffled: true) }
+                                    }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 32)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
+                }
+            }
+        }
+        .navigationTitle("播放清單")
+        .toolbar {
+            ToolbarItem {
+                Button {
+                    newName = ""
+                    creating = true
+                } label: {
+                    Label("新增播放清單", systemImage: "plus")
+                }
+            }
+        }
+        .alert("新增播放清單", isPresented: $creating) {
+            TextField("名稱", text: $newName)
+            Button("建立") { if !newName.isEmpty { model.createPlaylist(name: newName, songs: []) } }
+            Button("取消", role: .cancel) {}
+        }
+        .task(id: model.servers.currentID) { await model.refreshPlaylists() }
+    }
+
+    /// 右鍵直接播放：先取得播放清單內容再播。
+    private func play(_ list: Playlist, shuffled: Bool) {
+        guard let client = model.client else { return }
+        Task {
+            guard let songs = try? await client.playlist(id: list.id).entry, !songs.isEmpty else { return }
+            model.player.play(shuffled ? songs.shuffled() : songs)
+        }
+    }
+}
+
+struct PlaylistCard: View {
+    let playlist: Playlist
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            CoverArtView(coverID: playlist.coverArt, size: 170, cornerRadius: 8)
+                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+            Text(playlist.name).font(.callout.weight(.medium)).lineLimit(1)
+            Text(
+                ["\(playlist.songCount ?? 0) 首", playlist.duration.map { "\($0 / 60) 分鐘" }].compactMap { $0 }
+                    .joined(separator: " · ")
+            )
+            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .frame(width: 170)
     }
 }

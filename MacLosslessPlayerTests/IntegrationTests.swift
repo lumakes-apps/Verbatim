@@ -107,6 +107,32 @@ final class DownloadIntegrationTests: XCTestCase {
         XCTAssertEqual(reopened.collections.count, 1)
     }
 
+    func testCancelDownloadLeavesNothingBehind() async throws {
+        let client = SubsonicClient(
+            credentials: SubsonicCredentials(
+                baseURL: URL(string: "https://demo.navidrome.org")!, username: "demo", password: "demo"))
+        let albums = try await client.albumList(.newest, size: 1)
+        let album = try await client.album(id: try XCTUnwrap(albums.first).id)
+        let songs = Array((album.song ?? []).prefix(3))
+
+        let root = FileManager.default.temporaryDirectory.appending(path: "lp-cancel-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DownloadStore(root: root)
+        let server = UUID()
+        let collection = DownloadCollection.album(id: album.id, name: album.name)
+        store.download(songs, as: collection, coverArt: nil, client: client, serverID: server)
+        try await Task.sleep(for: .milliseconds(300))  // 第一首正在下載
+        store.remove(try XCTUnwrap(store.collection(collection, serverID: server)))
+        XCTAssertNil(store.progress[collection.key])
+        try await Task.sleep(for: .seconds(3))  // 給被中斷的那首時間收尾
+
+        for song in songs { XCTAssertNil(store.localEntry(for: song, serverID: server)) }
+        XCTAssertTrue(store.collections.isEmpty)
+        let audioFiles = (FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? [])
+            .filter { !$0.path.contains("/covers/") && $0.lastPathComponent != "index.json" && !$0.hasDirectoryPath }
+        XCTAssertEqual(audioFiles.filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }, [])
+    }
+
     private func waitUntil(timeout: TimeInterval = 120, _ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {

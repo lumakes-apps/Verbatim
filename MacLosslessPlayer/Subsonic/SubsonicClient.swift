@@ -158,6 +158,10 @@ struct SubsonicClient: Sendable {
         try await request("ping", bodyKey: nil, as: EmptyBody.self).info
     }
 
+    func scanStatus() async throws -> ScanStatus {
+        try await body("getScanStatus", key: "scanStatus")
+    }
+
     func openSubsonicExtensions() async throws -> [OpenSubsonicExtension] {
         (try? await body("getOpenSubsonicExtensions", key: "openSubsonicExtensions", as: [OpenSubsonicExtension].self))
             ?? []
@@ -282,7 +286,8 @@ struct SubsonicClient: Sendable {
             "getLyricsBySongId", [URLQueryItem(name: "id", value: song.id)], key: "lyricsList", as: LyricsList.self),
             let all = list.structuredLyrics, !all.isEmpty
         {
-            return all.first { $0.synced } ?? all[0]
+            // 有多份同步歌詞（例如原文＋翻譯）就依時間合併
+            return LyricsTimeline.merged(all)
         }
         guard let artist = song.artist else { return nil }
         let plain = try await request(

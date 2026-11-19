@@ -67,6 +67,7 @@ final class DownloadStore {
     @ObservationIgnored let root: URL
     @ObservationIgnored private var queue: [(serverID: UUID, song: Song, key: String, client: SubsonicClient)] = []
     @ObservationIgnored private var worker: Task<Void, Never>?
+    @ObservationIgnored private var currentJob: (serverID: UUID, key: String, task: Task<Void, Never>)?
 
     init(root: URL? = nil) {
         self.root =
@@ -142,8 +143,10 @@ final class DownloadStore {
     }
 
     /// 移除一組下載；只刪掉沒有被其他組引用的檔案。
+    /// 移除一組下載（下載中就是取消）：排隊中的不再下載，正在下載的那首立刻中斷。
     func remove(_ info: CollectionInfo) {
         queue.removeAll { $0.serverID == info.serverID && $0.key == info.key }
+        if let job = currentJob, job.serverID == info.serverID, job.key == info.key { job.task.cancel() }
         progress[info.key] = nil
         collections.removeAll { $0.id == info.id }
         for songID in info.songIDs {
@@ -177,7 +180,11 @@ final class DownloadStore {
         worker = Task { [weak self] in
             while let self, !Task.isCancelled, !self.queue.isEmpty {
                 let job = self.queue.removeFirst()
-                await self.run(job)
+                // 每首歌一個子任務，取消整組時可以立刻中斷正在下載的這首
+                let task = Task { await self.run(job) }
+                self.currentJob = (job.serverID, job.key, task)
+                await task.value
+                self.currentJob = nil
             }
             self?.worker = nil
         }

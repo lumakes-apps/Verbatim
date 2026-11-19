@@ -1,143 +1,465 @@
 import AudioCore
 import SwiftUI
 
-/// 工具列中央的播放器：控制鍵、目前曲目、進度、格式徽章。
-struct PlayerBar: View {
+/// 內容區底部的寬版玻璃播放列（參考新版 Apple Music）：
+/// 左邊播放控制，中間目前曲目＋細進度線（點開「正在播放」），右邊燈號、更多、歌詞、佇列、音量。
+struct FloatingPlayerBar: View {
     @Environment(AppModel.self) private var model
-    let showSignalPath: () -> Void
+    @Environment(UIState.self) private var ui
+
+    private var player: PlayerController { model.player }
+
+    var body: some View {
+        HStack(spacing: 20) {
+            TransportControls(size: .bar)
+            nowPlaying.frame(maxWidth: .infinity)
+            trailing
+        }
+        .padding(.horizontal, 22)
+        .frame(maxWidth: 980)
+        .frame(height: 64)
+        .sakuraGlass(in: .capsule)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity)  // 視窗很寬時置中，不再無限拉長
+    }
+
+    /// 封面獨立垂直置中；歌名、「藝人 — 專輯」和細進度線是右邊的一組，進度線只在文字下方。
+    private var nowPlaying: some View {
+        HStack(spacing: 12) {
+            Button {
+                ui.openNowPlaying()
+            } label: {
+                CoverArtView(coverID: player.current?.coverArt, size: 40, cornerRadius: 6)
+            }
+            .buttonStyle(.plain)
+            .disabled(player.current == nil)
+            .help("打開正在播放")
+
+            VStack(alignment: .leading, spacing: 4) {
+                Button {
+                    ui.openNowPlaying()
+                } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(player.current?.title ?? "沒有播放中的歌曲")
+                            .font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        subtitle
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(player.current == nil)
+                ScrubBar(compact: true, showsTimes: false)
+            }
+        }
+        .frame(maxWidth: 560)
+    }
+
+    @ViewBuilder private var subtitle: some View {
+        switch player.status {
+        case .loading(let p):
+            Text(p.map { "下載中 \(Int($0 * 100))%" } ?? "載入中…").font(.system(size: 12)).foregroundStyle(.secondary)
+        case .failed(let message), .deviceLost(let message):
+            Text(message).font(.system(size: 12)).foregroundStyle(.red).lineLimit(1).help(message)
+        default:
+            Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
+                .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+
+    private var trailing: some View {
+        @Bindable var ui = ui
+        return HStack(spacing: 16) {
+            if let track = player.track {
+                Button {
+                    ui.showsSignalPath.toggle()
+                } label: {
+                    HStack(spacing: 5) {
+                        QualityDot(quality: player.quality, size: 7)
+                        Text(FormatBadge(track: track, quality: nil).label)
+                        if let p = player.streamProgress { Text("\(Int(p * 100))%").foregroundStyle(.tertiary) }
+                    }
+                    .font(.system(size: 10, weight: .semibold).monospaced())
+                    .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $ui.showsSignalPath, arrowEdge: .top) {
+                    SignalPathPanel().frame(width: 400)
+                }
+                .help("訊號路徑：\(player.quality?.title ?? "檢查中")")
+            }
+            moreMenu
+            Button { ui.openNowPlaying(.lyrics) } label: { Image(systemName: "quote.bubble") }
+                .help("歌詞")
+            Button { ui.openNowPlaying(.queue) } label: { Image(systemName: "list.bullet") }
+                .help("佇列")
+            VolumeControl()
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 16))
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            if let song = player.current {
+                let starred = model.isStarred(song)
+                Button(starred ? "移除星號" : "加星號") { model.setStarred(!starred, songs: [song]) }
+                if let id = song.albumId, let name = song.album {
+                    Button("前往專輯") { ui.go(to: .album(id: id, name: name)) }
+                }
+                if let id = song.artistId, let name = song.artist {
+                    Button("前往藝人") { ui.go(to: .artist(id: id, name: name)) }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(player.current == nil)
+        .help("更多")
+    }
+}
+
+/// 上一首／播放暫停／下一首。`regular` 用在正在播放畫面（含隨機與重複）。
+struct TransportControls: View {
+    @Environment(AppModel.self) private var model
+    enum Size { case compact, bar, regular }
+    let size: Size
+
+    private var player: PlayerController { model.player }
+
+    var body: some View {
+        if size == .bar { bar } else { full }
+    }
+
+    /// 播放列用：一排單純的圖示（隨機、上一首、播放、下一首、重複）。
+    private var bar: some View {
+        HStack(spacing: 18) {
+            Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
+                .font(.system(size: 13)).foregroundStyle(.secondary)
+                .help("隨機排序接下來的歌")
+            Button(action: player.previous) { Image(systemName: "backward.fill") }
+                .font(.system(size: 17))
+            Button(action: player.togglePlayPause) {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 22))
+                    .frame(width: 24)
+            }
+            .help(player.isPlaying ? "暫停" : "播放")
+            Button(action: player.next) { Image(systemName: "forward.fill") }
+                .font(.system(size: 17))
+            Button { player.cycleRepeat() } label: {
+                Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
+            .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
+        }
+        .buttonStyle(.plain)
+        .disabled(player.current == nil)
+    }
+
+    private var full: some View {
+        HStack(spacing: size == .compact ? 18 : 40) {
+            if size == .regular {
+                Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
+                    .font(.system(size: 18)).foregroundStyle(.secondary)
+                    .help("隨機排序接下來的歌")
+            }
+            Button(action: player.previous) { Image(systemName: "backward.end.fill") }
+                .font(.system(size: size == .compact ? 16 : 26))
+            Button(action: player.togglePlayPause) {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: size == .compact ? 13 : 24, weight: .bold))
+                    .frame(width: size == .compact ? 34 : 68, height: size == .compact ? 34 : 68)
+                    .background(Circle().fill(Sakura.primaryFill))
+                    .foregroundStyle(Sakura.onPrimary)
+            }
+            Button(action: player.next) { Image(systemName: "forward.end.fill") }
+                .font(.system(size: size == .compact ? 16 : 26))
+            if size == .regular {
+                Button { player.cycleRepeat() } label: {
+                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+                }
+                .font(.system(size: 18))
+                .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
+                .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(player.current == nil)
+    }
+}
+
+/// 進度條：拖動時只更新顯示，放開才 seek。
+struct ScrubBar: View {
+    @Environment(AppModel.self) private var model
+    let compact: Bool
+    var showsTimes = true
     @State private var scrubbing: Double?
 
     private var player: PlayerController { model.player }
 
     var body: some View {
-        HStack(spacing: 14) {
-            HStack(spacing: 4) {
-                Button(action: player.previous) { Image(systemName: "backward.fill") }
-                Button(action: player.togglePlayPause) {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3)
-                        .frame(width: 22)
-                }
-                Button(action: player.next) { Image(systemName: "forward.fill") }
+        let value = scrubbing ?? player.position
+        let total = max(player.duration, 0.01)
+        if compact, !showsTimes {
+            track(value: value, total: total, height: 3)
+                .help("\(formatTime(value)) / \(formatTime(player.duration))")
+        } else if compact {
+            HStack(spacing: 8) {
+                Text(formatTime(value)).frame(width: 34, alignment: .leading)
+                track(value: value, total: total, height: 3)
+                Text(formatTime(player.duration)).frame(width: 34, alignment: .trailing)
             }
-            .buttonStyle(.borderless)
-            .disabled(player.current == nil)
-
-            CoverArtView(coverID: player.current?.coverArt, size: 30, cornerRadius: 4)
-
-            // 工具列高度有限：只放兩行（標題・藝人＋狀態 / 進度條）
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 6) {
-                    titleLine
-                    Spacer(minLength: 4)
-                    statusView
+            .font(.system(size: 10).monospacedDigit())
+            .foregroundStyle(.secondary)
+        } else {
+            VStack(spacing: 6) {
+                track(value: value, total: total, height: 4)
+                HStack {
+                    Text(formatTime(value))
+                    Spacer()
+                    Text("−" + formatTime(max(0, player.duration - value)))
                 }
-                progress
-            }
-            .frame(width: 380)
-        }
-        .frame(height: 34)
-        .padding(.horizontal, 6)
-    }
-
-    private var titleLine: some View {
-        Group {
-            if let song = player.current {
-                Text(song.title).fontWeight(.medium)
-                    + Text(song.artist.map { "  ·  \($0)" } ?? "").foregroundStyle(.secondary)
-            } else {
-                Text("沒有播放中的歌曲").foregroundStyle(.secondary)
-            }
-        }
-        .font(.caption)
-        .lineLimit(1)
-        .help([player.current?.title, player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
-    }
-
-    @ViewBuilder private var statusView: some View {
-        switch player.status {
-        case .loading(let p):
-            HStack(spacing: 4) {
-                ProgressView().controlSize(.mini)
-                Text(p.map { "下載 \(Int($0 * 100))%" } ?? "下載中").font(.caption2).foregroundStyle(.secondary)
-            }
-        case .failed(let message), .deviceLost(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.red)
-                .lineLimit(1).help(message)
-        default:
-            HStack(spacing: 6) {
-                if let p = player.streamProgress {
-                    Text("下載 \(Int(p * 100))%").font(.caption2).foregroundStyle(.secondary).monospacedDigit()
-                        .help("邊下載邊播放中")
-                }
-                if let track = player.track {
-                    FormatBadge(track: track, quality: player.quality).onTapGesture(perform: showSignalPath)
-                }
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
             }
         }
     }
 
-    private var progress: some View {
-        HStack(spacing: 6) {
-            Text(formatTime(scrubbing ?? player.position)).frame(width: 36, alignment: .leading)
-            Slider(
-                value: Binding(get: { scrubbing ?? player.position }, set: { scrubbing = $0 }),
-                in: 0...max(player.duration, 1)
-            ) { editing in
-                if !editing, let target = scrubbing {
-                    player.seek(to: target)
-                    scrubbing = nil
+    /// 細的軌道；已播放的部分畫在軌道「裡面」並跟著軌道裁切，所以只有一組圓角。只有拖拉圓點比較大。
+    private func track(value: Double, total: Double, height: CGFloat) -> some View {
+        GeometryReader { geo in
+            let fraction = min(max(value / total, 0), 1)
+            let knob: CGFloat = compact ? 0 : 12
+            ZStack(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(.primary.opacity(0.18))
+                    Rectangle().fill(.primary).frame(width: geo.size.width * fraction)
+                }
+                .frame(height: height)
+                .clipShape(Capsule())
+                if knob > 0 {
+                    Circle().fill(.primary)
+                        .frame(width: knob, height: knob)
+                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                        .offset(x: min(max(geo.size.width * fraction - knob / 2, 0), geo.size.width - knob))
                 }
             }
-            .controlSize(.mini)
-            .disabled(player.track == nil)
-            Text(formatTime(player.duration)).frame(width: 36, alignment: .trailing)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { g in scrubbing = min(max(g.location.x / geo.size.width, 0), 1) * total }
+                    .onEnded { _ in
+                        if let target = scrubbing { player.seek(to: target) }
+                        scrubbing = nil
+                    })
         }
-        .font(.caption2.monospacedDigit())
-        .foregroundStyle(.secondary)
+        .frame(height: compact ? 8 : 16)
+        .disabled(player.track == nil)
     }
 }
 
+/// 播放列上的格式標籤：燈號＋格式；邊下載邊播時顯示下載進度。
 struct FormatBadge: View {
     let track: TrackFormat
     let quality: SignalQuality?
+    var streamProgress: Double?
 
     var body: some View {
-        HStack(spacing: 4) {
-            Circle().fill(quality?.color ?? .gray).frame(width: 6, height: 6)
+        HStack(spacing: 6) {
+            QualityDot(quality: quality)
             Text(label)
+            if let p = streamProgress {
+                Text("\(Int(p * 100))%").foregroundStyle(.secondary).help("邊下載邊播放中")
+            }
         }
-        .font(.caption2.weight(.semibold).monospaced())
-        .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(Capsule().fill(.quaternary))
-        .help("\(quality?.title ?? "檢查中")（點擊查看訊號路徑）")
+        .font(.system(size: 11, weight: .semibold).monospaced())
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 10)
+        .frame(height: 26)
+        .background(Capsule().fill(Sakura.field))
     }
 
-    private var label: String {
+    var label: String {
         let rate = Song.kHz(Int(track.sampleRate))
         if let bits = track.sourceBitDepth, bits > 0, !track.isLossy { return "\(track.codecName) \(bits)/\(rate)" }
         return "\(track.codecName) \(rate)k"
     }
 }
 
-/// 工具列右側的音量：Bit-perfect 模式鎖定（請用 DAC 調整），一般模式是軟體音量。
+/// Bit-perfect 模式鎖定（請用 DAC 調音量）；一般模式點開軟體音量。
 struct VolumeControl: View {
     @Environment(AppModel.self) private var model
+    @State private var showsSlider = false
 
     var body: some View {
         @Bindable var output = model.output
         if output.mode == .bitPerfect {
-            Image(systemName: "lock.fill")
-                .foregroundStyle(.secondary)
-                .help("Bit-perfect 模式：APP 不調整音量，請用 DAC 的旋鈕")
+            // 喇叭＋小鎖：一看就知道是「音量被鎖住」；點開說明原因，需要時可一鍵切到一般模式
+            Button {
+                showsSlider.toggle()
+            } label: {
+                Image(systemName: "speaker.wave.2")
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 8, weight: .bold))
+                            .padding(2)
+                            .background(Circle().fill(.background))
+                            .offset(x: 5, y: 4)
+                    }
+            }
+            .popover(isPresented: $showsSlider, arrowEdge: .top) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("音量已鎖定", systemImage: "lock.fill").font(.headline)
+                    Text("Bit-perfect 模式下，APP 不調整音量，資料原樣送到 DAC。請用 DAC 本機的旋鈕調整音量。")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("切換到一般模式") {
+                        output.mode = .normal
+                        showsSlider = false
+                    }
+                    .help("一般模式可以用軟體調音量，但樣本值會被改變（訊號路徑變成 Enhanced）")
+                }
+                .padding(16)
+                .frame(width: 280)
+            }
+            .help("音量已鎖定（Bit-perfect 模式）")
         } else {
-            HStack(spacing: 4) {
-                Image(systemName: output.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .foregroundStyle(.secondary)
-                Slider(value: $output.volume, in: 0...1)
-                    .controlSize(.mini)
-                    .frame(width: 80)
+            Button {
+                showsSlider.toggle()
+            } label: {
+                Image(systemName: output.volume == 0 ? "speaker.slash" : "speaker.wave.2")
+            }
+            .popover(isPresented: $showsSlider, arrowEdge: .top) {
+                HStack {
+                    Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                    Slider(value: $output.volume, in: 0...1).frame(width: 160)
+                    Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                }
+                .padding(14)
             }
             .help("軟體音量（會改變樣本值）")
         }
+    }
+}
+
+/// 訊號路徑面板：總評、快速切換、六個步驟的時間軸。
+struct SignalPathPanel: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let player = model.player
+        VStack(alignment: .leading, spacing: 16) {
+            if let quality = player.quality {
+                HStack(alignment: .top, spacing: 12) {
+                    QualityDot(quality: quality, size: 14).padding(.top, 5)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(quality.title).font(.system(size: 20, weight: .bold))
+                        Text(quality.explanation).font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            } else {
+                Text("開始播放後顯示訊號路徑").foregroundStyle(.secondary)
+            }
+            OutputQuickControls()
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Sakura.field))
+            if !player.signalPath.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(player.signalPath.enumerated()), id: \.element.id) { index, node in
+                        NodeRow(node: node, isLast: index == player.signalPath.count - 1)
+                    }
+                }
+            }
+        }
+        .padding(20)
+    }
+}
+
+private struct NodeRow: View {
+    let node: SignalPathNode
+    let isLast: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Circle().fill(node.quality.color).frame(width: 10, height: 10).padding(.top, 4)
+                if !isLast {
+                    Rectangle().fill(node.quality.color.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
+                        .padding(.vertical, 3)
+                }
+            }
+            .frame(width: 14)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(node.title).font(.system(size: 13, weight: .semibold))
+                    if !node.verified {
+                        Text("未驗證").font(.caption2).padding(.horizontal, 5)
+                            .background(Capsule().fill(Sakura.field))
+                            .help("這一步無法從系統讀回實際值")
+                    }
+                }
+                ForEach(Array(node.lines.enumerated()), id: \.offset) { i, line in
+                    Text(line)
+                        .font(i == 0 ? .system(size: 12) : .system(size: 11).monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                ForEach(node.notes, id: \.self) { note in
+                    Label(note, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(node.quality.color)
+                }
+            }
+            .padding(.bottom, 12)
+        }
+    }
+}
+
+/// 輸出裝置、播放模式、獨占的快速切換（與設定視窗共用同一份設定）。
+struct OutputQuickControls: View {
+    @Environment(AppModel.self) private var model
+    @State private var devices: [AudioDevice] = []
+
+    var body: some View {
+        @Bindable var output = model.output
+        // 右欄的控制項推滿寬度；每列以垂直置中對齊（開關沒有文字基線，用基線對齊會上下偏移）
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+            GridRow(alignment: .center) {
+                Text("輸出").foregroundStyle(.secondary)
+                Picker("輸出裝置", selection: $output.deviceUID) {
+                    Text("系統預設").tag("")
+                    ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
+                }
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+            }
+            GridRow(alignment: .center) {
+                Text("模式").foregroundStyle(.secondary)
+                Picker("播放模式", selection: $output.mode) {
+                    ForEach(OutputMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+            }
+            GridRow(alignment: .center) {
+                Text("獨占").foregroundStyle(.secondary)
+                Toggle("獨占輸出裝置", isOn: $output.hogMode)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .help("播放時獨占輸出裝置，避免其他 APP 與系統提示音混入；暫停時會自動釋放")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.callout)
+        .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
     }
 }

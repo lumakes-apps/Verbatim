@@ -78,6 +78,7 @@ final class AppModel {
     let output: OutputSettings
     let player: PlayerController
     let downloads = DownloadStore()
+    let libraryCache = LibraryCache()
     private(set) var client: SubsonicClient?
     private(set) var connection: ConnectionState = .noServer
     var showsLogin = false
@@ -86,6 +87,11 @@ final class AppModel {
     @ObservationIgnored private var connectTask: Task<Void, Never>?
 
     init(servers: ServerStore = ServerStore(), output: OutputSettings = OutputSettings()) {
+        // 封面快取：存在硬碟、上限 500 MB（Navidrome 的封面回應可快取一年）。要在第一次網路請求前設定
+        URLCache.shared = URLCache(
+            memoryCapacity: 64 * 1024 * 1024, diskCapacity: 500 * 1024 * 1024,
+            directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+                .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "covers"))
         self.servers = servers
         self.output = output
         guard let device = output.resolveDevice() else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }
@@ -134,7 +140,8 @@ final class AppModel {
             showsLogin = true
             return
         }
-        let client = SubsonicClient(credentials: credentials)
+        // 每台伺服器固定一個 salt：token 不變，封面網址才會一樣、才能被快取重複使用
+        let client = SubsonicClient(credentials: credentials, salt: Self.stableSalt(for: profile.id))
         self.client = client
         player.source = (client, profile.id)
         connection = .connecting
@@ -179,6 +186,74 @@ final class AppModel {
         connectCurrent()
     }
 
+    /// 每台伺服器固定的 salt（存在 UserDefaults）。Subsonic 伺服器本來就不檢查 salt 是否重複使用。
+    static func stableSalt(for serverID: UUID, defaults: UserDefaults = .standard) -> String {
+        let key = "server.salt.\(serverID.uuidString)"
+        if let saved = defaults.string(forKey: key) { return saved }
+        let salt = SubsonicClient.makeSalt()
+        defaults.set(salt, forKey: key)
+        return salt
+    }
+
+    // MARK: 媒體庫快取
+
+    /// 按下「立即同步」的時間：比它舊的快取一律視為過期（但同步期間仍先顯示舊資料，不會變空白）。
+    private(set) var forcedSyncAt: Date?
+    private(set) var isSyncing = false
+
+    /// 強制重新向伺服器抓取媒體庫資料：各頁面的 task 以 libraryRevision 為 id，會自動重新載入。
+    func syncNow() {
+        guard client != nil, !isSyncing else { return }
+        forcedSyncAt = Date()
+        isSyncing = true
+        Task {
+            await refreshPlaylists()
+            connectCurrentKeepingQueue()
+            libraryRevision += 1
+            // 頁面各自在背景抓；這裡只讓「同步中」顯示一小段時間給回饋
+            try? await Task.sleep(for: .seconds(1.5))
+            isSyncing = false
+        }
+    }
+
+    /// 重新確認連線（ping），但不清空播放器與佇列。
+    private func connectCurrentKeepingQueue() {
+        guard let client else { return }
+        Task {
+            if let info = try? await client.ping() { connection = .connected(info) }
+        }
+    }
+
+    /// 先把本機快取交給 `update`（如果有），再視需要向伺服器重新抓取並更新。
+    /// 伺服器的 lastScan 沒變就不重抓；有快取時抓取失敗（例如離線）會保留快取、不丟錯。
+    func cachedLibrary<T: Codable & Sendable>(
+        _ key: String, fetch: () async throws -> T, update: (T) -> Void
+    ) async throws {
+        guard let serverID = servers.currentID else { return }
+        let cached = await libraryCache.load(key, serverID: serverID, as: T.self)
+        if let cached { update(cached.items) }
+        guard let client else {
+            if cached == nil { throw SubsonicError.invalidResponse("尚未連線") }
+            return
+        }
+        let serverScan = try? await client.scanStatus().lastScan
+        // 按過「立即同步」而且快取是在那之前存的 → 一律重抓
+        var forced = false
+        if let syncAt = forcedSyncAt { forced = (cached?.savedAt).map { $0 < syncAt } ?? true }
+        if let cached, !forced,
+            !LibraryCache.isStale(cachedScan: cached.lastScan, savedAt: cached.savedAt, serverScan: serverScan)
+        {
+            return
+        }
+        do {
+            let fresh = try await fetch()
+            update(fresh)
+            await libraryCache.save(fresh, key: key, serverID: serverID, lastScan: serverScan)
+        } catch {
+            if cached == nil { throw error }
+        }
+    }
+
     // MARK: 離線下載
 
     func download(_ songs: [Song], as collection: DownloadCollection, coverArt: String?) {
@@ -204,9 +279,16 @@ final class AppModel {
     private var ratingOverrides: [String: Int] = [:]
     var lastActionError: String?
 
+    /// 播放清單列表：先顯示本機快取（離線也看得到），再向伺服器更新。
+    /// 播放清單不受媒體庫掃描影響，所以有連線就一律更新。
     func refreshPlaylists() async {
-        guard let client else { return }
-        if let lists = try? await client.playlists() { playlists = lists }
+        guard let serverID = servers.currentID else { return }
+        if playlists.isEmpty, let cached = await libraryCache.load("playlists", serverID: serverID, as: [Playlist].self) {
+            playlists = cached.items
+        }
+        guard let client, let lists = try? await client.playlists() else { return }
+        playlists = lists
+        await libraryCache.save(lists, key: "playlists", serverID: serverID, lastScan: nil)
     }
 
     func isStarred(_ song: Song) -> Bool { starOverrides[song.id] ?? (song.starred != nil) }

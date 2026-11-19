@@ -18,6 +18,10 @@ enum PlaybackStatus: Equatable {
     }
 }
 
+enum RepeatMode: String, CaseIterable, Sendable {
+    case off, all, one
+}
+
 /// 這首歌要套用的增益（由 AppModel 依「模式／ReplayGain／音量」設定計算）。
 struct GainDecision: Sendable, Equatable {
     var linear: Float
@@ -50,6 +54,12 @@ final class PlayerController {
     var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
+    var repeatMode: RepeatMode = .off
+    /// 目前曲目之後的歌。
+    var upcoming: ArraySlice<Song> {
+        guard let i = currentIndex, i + 1 < queue.count else { return [] }
+        return queue[(i + 1)...]
+    }
     var isPlaying: Bool { status == .playing }
 
     /// 由 AppModel 在登入／切換伺服器時設定。
@@ -72,6 +82,8 @@ final class PlayerController {
     /// 目前曲目與已預載（gapless）下一首的下載資訊。
     @ObservationIgnored private var currentEntry: (entry: AudioCache.Entry, fromCache: Bool)?
     @ObservationIgnored private var preloaded: (index: Int, songID: String, entry: AudioCache.Entry, fromCache: Bool)?
+    /// 已交給引擎無縫接續的那首歌（佇列被編輯、它被移除時用來放回去：引擎已經在播它了）。
+    @ObservationIgnored private var preloadedSong: Song?
     @ObservationIgnored private var currentGain: GainDecision = .unity
     @ObservationIgnored private var streaming: StreamingDownload?
     /// 串流還沒下載完：傳輸是否被轉碼還無法判斷。
@@ -131,6 +143,8 @@ final class PlayerController {
         guard let i = currentIndex else { return }
         if i + 1 < queue.count {
             jump(to: i + 1)
+        } else if repeatMode == .all, !queue.isEmpty {
+            jump(to: 0)
         } else {
             // 佇列播完：停在最後一首的結尾
             withEngine { $0.stop() }
@@ -147,6 +161,59 @@ final class PlayerController {
         } else {
             jump(to: i - 1)
         }
+    }
+
+    // MARK: 佇列編輯（只動「接下來」的部分，目前曲目不受影響）
+
+    /// 把接下來的第 `from` 首移到第 `to` 個位置（以 upcoming 的索引計，與 SwiftUI onMove 相同語意）。
+    func moveUpcoming(from offsets: IndexSet, to destination: Int) {
+        guard let i = currentIndex else { return }
+        var rest = Array(queue[(i + 1)...])
+        rest.move(fromOffsets: offsets, toOffset: destination)
+        queue = Array(queue[...i]) + rest
+        queueEdited()
+    }
+
+    func removeUpcoming(at offsets: IndexSet) {
+        guard let i = currentIndex else { return }
+        var rest = Array(queue[(i + 1)...])
+        rest.remove(atOffsets: offsets)
+        queue = Array(queue[...i]) + rest
+        queueEdited()
+    }
+
+    func clearUpcoming() {
+        guard let i = currentIndex else { return }
+        queue = Array(queue[...i])
+        queueEdited()
+    }
+
+    func shuffleUpcoming() {
+        guard let i = currentIndex else { return }
+        queue = Array(queue[...i]) + queue[(i + 1)...].shuffled()
+        queueEdited()
+    }
+
+    func cycleRepeat() {
+        repeatMode = switch repeatMode {
+        case .off: .all
+        case .all: .one
+        case .one: .off
+        }
+    }
+
+    /// 接下來那首換了：取消引擎的無縫預載，重新準備。
+    private func queueEdited() {
+        if let p = preloaded, let i = currentIndex, queue.indices.contains(i + 1), queue[i + 1].id == p.songID {
+            preloaded = (i + 1, p.songID, p.entry, p.fromCache)  // 同一首，只是位置變了
+        } else if preloaded != nil {
+            preloaded = nil
+            withEngine { $0.clearNext() }
+            if track != nil { prefetchNext() }
+        } else if track != nil {
+            prefetchNext()
+        }
+        onTrackChange?()
     }
 
     // MARK: 播放控制
@@ -384,6 +451,7 @@ final class PlayerController {
             let chained = (try? await self.onEngine { try engine.preloadNext(url: entry.url, gain: gain) }) ?? false
             guard self.generation == gen, chained else { return }
             self.preloaded = (nextIndex, next.id, entry, fromCache)
+            self.preloadedSong = next
         }
     }
 
@@ -410,6 +478,10 @@ final class PlayerController {
                     self.scrobble = tracker
                 }
                 if finished, self.status == .playing {
+                    if self.repeatMode == .one {
+                        self.seek(to: 0)
+                        continue
+                    }
                     self.next()
                     return
                 }
@@ -421,8 +493,17 @@ final class PlayerController {
 
     /// 引擎已無縫接到下一首：同步佇列狀態，再預先準備下下首。
     private func didChainToNext(format: TrackFormat?) {
-        guard let p = preloaded, let format else { return }
-        currentIndex = p.index
+        guard let p = preloaded, let format, let i = currentIndex else { return }
+        // 預載之後佇列可能被改過：以歌曲 ID 找它的位置；找不到（被移除了）就插回下一首
+        if let found = queue.indices.first(where: { $0 > i && queue[$0].id == p.songID }) {
+            currentIndex = found
+        } else if let song = preloadedSong, song.id == p.songID {
+            queue.insert(song, at: i + 1)
+            currentIndex = i + 1
+        } else {
+            currentIndex = min(i + 1, queue.count - 1)
+        }
+        preloadedSong = nil
         currentEntry = (p.entry, p.fromCache)
         preloaded = nil
         track = format

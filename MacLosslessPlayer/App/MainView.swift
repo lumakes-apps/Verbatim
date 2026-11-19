@@ -1,50 +1,64 @@
 import SwiftUI
 
-/// Apple Music 式三欄：側欄 / 內容區 / 右側檢視器（佇列、歌詞、訊號路徑）。
+/// 主視窗：原生玻璃側欄＋內容區；內容區底部是浮動玻璃播放列（內容會捲到它後面），
+/// 「正在播放」以全畫面疊在最上層。
 struct MainView: View {
     @Environment(AppModel.self) private var model
+    @State private var ui = UIState()
     @State private var selection: SidebarSelection? = .library(.albums)
     @State private var path = NavigationPath()
     @State private var searchText = ""
-    @State private var showsInspector = true
-    @State private var inspectorTab: InspectorTab = .queue
 
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
-            Sidebar(selection: $selection)
-        } detail: {
-            NavigationStack(path: $path) {
-                content
-                    .navigationDestination(for: Album.self) { AlbumDetailView(album: $0) }
-                    .navigationDestination(for: Artist.self) { ArtistDetailView(artist: $0) }
-            }
-        }
-        .searchable(text: $searchText, placement: .sidebar, prompt: "搜尋")
-        .inspector(isPresented: $showsInspector) {
-            InspectorPanel(tab: $inspectorTab)
-                .inspectorColumnWidth(min: 260, ideal: 320)
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                PlayerBar {
-                    inspectorTab = .signalPath
-                    showsInspector = true
+        ZStack {
+            NavigationSplitView {
+                Sidebar(selection: $selection)
+            } detail: {
+                // macOS 的 NavigationStack 會把推入的頁面放在自己的 AppKit 圖層，蓋過兄弟 view；
+                // 所以播放列改成「每一頁各自掛一份」（根頁面＋每個推入頁），狀態都來自同一個 player
+                NavigationStack(path: $path) {
+                    content
+                        // 空狀態頁（只有一段提示）也要撐滿整個內容區，否則底色只畫一小塊
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .withPlayerBar()
+                        .navigationDestination(for: Album.self) { AlbumDetailView(album: $0).withPlayerBar() }
+                        .navigationDestination(for: Artist.self) { ArtistDetailView(artist: $0).withPlayerBar() }
+                        .navigationDestination(for: Playlist.self) {
+                            PlaylistDetailView(playlistID: $0.id).withPlayerBar()
+                        }
                 }
+                .background(Sakura.background)
             }
-            ToolbarItem(placement: .primaryAction) {
-                VolumeControl()
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showsInspector.toggle()
-                } label: {
-                    Label("檢視器", systemImage: "sidebar.right")
-                }
+            .searchable(text: $searchText, placement: .sidebar, prompt: "搜尋")
+            // 正在播放是全畫面：把視窗工具列（側欄按鈕、頁面標題）藏起來，只留紅綠燈
+            .toolbarVisibility(ui.showsNowPlaying ? .hidden : .automatic, for: .windowToolbar)
+
+            if ui.showsNowPlaying {
+                NowPlayingView()
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(1)
             }
         }
+        .environment(ui)
+        .tint(Sakura.accent)
         .onChange(of: selection) { path = NavigationPath() }
         .onChange(of: searchText) { path = NavigationPath() }
+        .onChange(of: model.player.current == nil) { _, isEmpty in if isEmpty { ui.closeNowPlaying() } }
+        .onChange(of: ui.pendingDestination) { _, destination in
+            guard let destination else { return }
+            searchText = ""
+            switch destination {
+            case .album(let id, let name):
+                path.append(
+                    Album(
+                        id: id, name: name, artist: nil, artistId: nil, coverArt: nil, songCount: nil, duration: nil,
+                        year: nil, genre: nil, starred: nil, song: nil))
+            case .artist(let id, let name):
+                path.append(Artist(id: id, name: name, albumCount: nil, coverArt: nil, album: nil))
+            }
+            ui.pendingDestination = nil
+        }
         .sheet(isPresented: $model.showsLogin) {
             LoginView(canCancel: model.servers.current != nil)
         }
@@ -57,11 +71,12 @@ struct MainView: View {
             SearchResultsView(query: searchText)
         } else {
             switch selection ?? .library(.albums) {
-            case .library(.recentlyAdded): AlbumGridView(title: "最近加入", type: .newest)
-            case .library(.albums): AlbumGridView(title: "專輯", type: .alphabeticalByName)
+            case .library(.recentlyAdded): RecentSongsView()
+            case .library(.albums): AlphabeticalAlbumsView()
             case .library(.artists): ArtistListView()
             case .library(.songs): SongListView()
             case .library(.starred): StarredView()
+            case .library(.playlists): PlaylistGridView()
             case .library(.downloads): DownloadsView()
             case .playlist(let id): PlaylistDetailView(playlistID: id)
             }
@@ -78,6 +93,8 @@ struct Sidebar: View {
     @Environment(AppModel.self) private var model
     @Binding var selection: SidebarSelection?
     @State private var creatingPlaylist = false
+    /// 播放清單很多時可以把側欄這區收起來（記住狀態）。
+    @AppStorage("sidebar.playlistsExpanded") private var playlistsExpanded = true
     @State private var newName = ""
 
     var body: some View {
@@ -87,7 +104,7 @@ struct Sidebar: View {
                     Label(item.title, systemImage: item.symbol).tag(SidebarSelection.library(item))
                 }
             }
-            Section {
+            Section(isExpanded: $playlistsExpanded) {
                 ForEach(model.playlists) { list in
                     Label(list.name, systemImage: "music.note.list").tag(SidebarSelection.playlist(list.id))
                 }
@@ -100,8 +117,13 @@ struct Sidebar: View {
                         creatingPlaylist = true
                     } label: {
                         Image(systemName: "plus")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    // 跟下方列表的右緣對齊，並讓出滑鼠移上去時才出現的收合箭頭位置
+                    .padding(.trailing, 18)
                     .help("新增播放清單")
                 }
             }
@@ -112,7 +134,8 @@ struct Sidebar: View {
             Button("取消", role: .cancel) {}
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 220)
-        .safeAreaInset(edge: .bottom) { ServerMenu().padding(10) }
+        // 卡片有自己的玻璃底，清單捲到下面會被模糊，不會直接透出文字
+        .safeAreaInset(edge: .bottom, spacing: 6) { ServerMenu().padding(.horizontal, 10).padding(.bottom, 10) }
     }
 }
 
@@ -134,23 +157,38 @@ struct ServerMenu: View {
                 }
             }
             Divider()
+            Button("立即同步") { model.syncNow() }
+                .disabled(model.client == nil || model.isSyncing)
+            Divider()
             Button("新增伺服器…") { model.showsLogin = true }
             if let current = model.servers.current {
                 Button("移除「\(current.name)」", role: .destructive) { model.removeServer(current.id) }
             }
         } label: {
-            HStack(spacing: 8) {
-                Circle().fill(statusColor).frame(width: 8, height: 8)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(model.servers.current?.name ?? "未登入").font(.callout.weight(.medium))
-                    Text(statusText).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            // 設計稿：伺服器名稱＋右側狀態燈，下一行是連線狀態；整塊是一張圓角卡片
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(model.servers.current?.name ?? "未登入").font(.system(size: 13, weight: .semibold))
+                    Circle().fill(statusColor).frame(width: 7, height: 7)
+                    Spacer(minLength: 0)
+                    if model.isSyncing {
+                        ProgressView().controlSize(.mini)
+                    }
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tertiary)
                 }
-                Spacer(minLength: 0)
+                Text(model.isSyncing ? "同步中…" : statusText).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassEffect(.regular.tint(Sakura.glassTint), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
+        .help("切換或新增伺服器")
     }
 
     private var statusColor: Color {
@@ -172,34 +210,10 @@ struct ServerMenu: View {
     }
 }
 
-struct InspectorPanel: View {
-    @Binding var tab: InspectorTab
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Picker("", selection: $tab) {
-                ForEach(InspectorTab.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(12)
-            Group {
-                switch tab {
-                case .queue: QueueView()
-                case .lyrics: LyricsView()
-                case .signalPath: SignalPathView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-}
-
 enum SidebarItem: String, Identifiable, Hashable {
-    case recentlyAdded, artists, albums, songs, starred, downloads
+    case recentlyAdded, artists, albums, songs, playlists, starred, downloads
 
-    static let library: [SidebarItem] = [.recentlyAdded, .artists, .albums, .songs, .starred, .downloads]
+    static let library: [SidebarItem] = [.recentlyAdded, .artists, .albums, .songs, .playlists, .starred, .downloads]
     var id: String { rawValue }
 
     var title: String {
@@ -208,6 +222,7 @@ enum SidebarItem: String, Identifiable, Hashable {
         case .artists: "藝人"
         case .albums: "專輯"
         case .songs: "歌曲"
+        case .playlists: "播放清單"
         case .starred: "喜愛"
         case .downloads: "已下載"
         }
@@ -219,22 +234,18 @@ enum SidebarItem: String, Identifiable, Hashable {
         case .artists: "music.mic"
         case .albums: "square.stack"
         case .songs: "music.note"
+        case .playlists: "music.note.list"
         case .starred: "heart"
         case .downloads: "arrow.down.circle"
         }
     }
 }
 
-enum InspectorTab: String, CaseIterable, Identifiable {
-    case queue, lyrics, signalPath
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .queue: "佇列"
-        case .lyrics: "歌詞"
-        case .signalPath: "訊號路徑"
+extension View {
+    /// 頁面底部的浮動播放列：內容可以捲到它後面，捲到底時最後一列會停在播放列上方。
+    func withPlayerBar() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            FloatingPlayerBar().padding(.top, 10).padding(.bottom, 14)
         }
     }
 }

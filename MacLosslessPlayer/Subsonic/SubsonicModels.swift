@@ -27,6 +27,10 @@ struct Song: Codable, Identifiable, Hashable, Sendable {
     var starred: String?
     /// 1–5；nil / 0 = 沒評分。
     var userRating: Int?
+    /// 加入媒體庫的時間（ISO 8601）。
+    var created: String? = nil
+    /// OpenSubsonic：排序用標題（來自 TITLESORT 標籤，沒有時是小寫標題）。
+    var sortName: String? = nil
 
     /// 例：`FLAC 24/96`、`MP3 320k`。
     var formatLabel: String {
@@ -51,7 +55,7 @@ struct ReplayGain: Codable, Hashable, Sendable {
     let albumPeak: Double?
 }
 
-struct Album: Decodable, Identifiable, Hashable, Sendable {
+struct Album: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     let artist: String?
@@ -64,15 +68,19 @@ struct Album: Decodable, Identifiable, Hashable, Sendable {
     let starred: String?
     /// 只有 getAlbum 會帶。
     let song: [Song]?
+    /// OpenSubsonic：排序用名稱（來自 ALBUMSORT 標籤）。
+    var sortName: String? = nil
 }
 
-struct Artist: Decodable, Identifiable, Hashable, Sendable {
+struct Artist: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     let albumCount: Int?
     let coverArt: String?
     /// 只有 getArtist 會帶。
     let album: [Album]?
+    /// OpenSubsonic：排序用名稱（Navidrome 會用音樂檔的 ARTISTSORT 標籤，沒有標籤時是小寫的名稱）。
+    var sortName: String? = nil
 }
 
 struct ArtistIndex: Decodable, Sendable {
@@ -93,7 +101,7 @@ struct SearchResult: Decodable, Sendable {
     let song: [Song]?
 }
 
-struct Playlist: Decodable, Identifiable, Hashable, Sendable {
+struct Playlist: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     let songCount: Int?
@@ -145,6 +153,13 @@ struct StructuredLyrics: Decodable, Sendable, Equatable {
 /// 舊版 `getLyrics`（只有純文字）。
 struct PlainLyrics: Decodable, Sendable {
     let value: String?
+}
+
+/// getScanStatus：lastScan 是 Navidrome 的擴充欄位，用來判斷本機快取的媒體庫資料是否過期。
+struct ScanStatus: Decodable, Sendable {
+    let scanning: Bool
+    let count: Int?
+    let lastScan: String?
 }
 
 struct OpenSubsonicExtension: Decodable, Hashable, Sendable {

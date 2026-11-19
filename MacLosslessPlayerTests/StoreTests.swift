@@ -72,3 +72,31 @@ final class AudioCacheTests: XCTestCase {
         XCTAssertEqual(AudioCache.safeName("../a/b c"), "___a_b_c")
     }
 }
+
+final class LibraryCacheTests: XCTestCase {
+    func testRoundTripAndStaleness() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "lp-library-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cache = LibraryCache(root: root)
+        let server = UUID()
+        let playlists = [Playlist(id: "p1", name: "通勤", songCount: 3, duration: 600, owner: "me", coverArt: nil, readonly: false, entry: nil)]
+        await cache.save(playlists, key: "playlists", serverID: server, lastScan: "2026-11-13T07:49:24Z")
+        let loaded = await cache.load("playlists", serverID: server, as: [Playlist].self)
+        XCTAssertEqual(loaded?.items, playlists)
+
+        let saved = try XCTUnwrap(loaded)
+        XCTAssertFalse(LibraryCache.isStale(cachedScan: saved.lastScan, savedAt: saved.savedAt, serverScan: "2026-11-13T07:49:24Z"))
+        XCTAssertTrue(LibraryCache.isStale(cachedScan: saved.lastScan, savedAt: saved.savedAt, serverScan: "2026-11-19T00:00:00Z"), "伺服器重新掃描過")
+        XCTAssertFalse(LibraryCache.isStale(cachedScan: nil, savedAt: Date(), serverScan: nil), "拿不到 lastScan、快取還很新")
+        XCTAssertTrue(LibraryCache.isStale(cachedScan: nil, savedAt: Date().addingTimeInterval(-7200), serverScan: nil), "拿不到 lastScan、快取超過一小時")
+    }
+
+    @MainActor
+    func testStableSaltIsPerServerAndPersistent() {
+        let defaults = UserDefaults(suiteName: "SaltTests")!
+        defer { defaults.removePersistentDomain(forName: "SaltTests") }
+        let a = UUID(), b = UUID()
+        XCTAssertEqual(AppModel.stableSalt(for: a, defaults: defaults), AppModel.stableSalt(for: a, defaults: defaults))
+        XCTAssertNotEqual(AppModel.stableSalt(for: a, defaults: defaults), AppModel.stableSalt(for: b, defaults: defaults))
+    }
+}

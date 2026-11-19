@@ -1,49 +1,69 @@
 import SwiftUI
 
-/// 所有歌曲：Navidrome 的 search3 接受空字串查詢，用 songOffset 分頁。
+/// 所有歌曲（依字母）：search3 空字串可列出全部歌曲（伺服器依加入時間排），所以一次載完（每批 500），
+/// 再依 TITLESORT 標籤或標題（中文轉拼音）分 A–Z。雙擊從整份清單接著播。
 struct SongListView: View {
     @Environment(AppModel.self) private var model
-    @State private var songs: [Song] = []
+    @State private var sections: [(letter: String, items: [Song])] = []
+    @State private var ordered: [Song] = []
+    @State private var loaded = 0
     @State private var isLoading = true
-    @State private var hasMore = true
     @State private var error: String?
-    private let pageSize = 200
 
     var body: some View {
-        LoadingContainer(isLoading: isLoading && songs.isEmpty, error: error, retry: { Task { await load(reset: true) } }) {
-            VStack(spacing: 0) {
-                SongTable(songs: songs)
-                if hasMore {
-                    Divider()
-                    HStack {
-                        Text("已載入 \(songs.count) 首").foregroundStyle(.secondary)
-                        Spacer()
-                        Button("載入更多") { Task { await load(reset: false) } }.disabled(isLoading)
+        LoadingContainer(isLoading: false, error: error, retry: { Task { await load() } }) {
+            if isLoading {
+                VStack(spacing: 10) {
+                    ProgressView()
+                    Text(loaded > 0 ? "已載入 \(loaded) 首歌…" : "載入中…").font(.callout).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                IndexedScroll(letters: sections.map(\.letter)) {
+                    ForEach(Array(sections.enumerated()), id: \.element.letter) { i, section in
+                        VStack(alignment: .leading, spacing: 8) {
+                            SectionLetter(section.letter).padding(.leading, 12)
+                            TrackList(
+                                songs: section.items, showsAlbum: true, queue: ordered,
+                                queueOffset: sections[..<i].reduce(0) { $0 + $1.items.count })
+                        }
+                        .id(section.letter)
                     }
-                    .padding(8)
                 }
             }
         }
         .navigationTitle("歌曲")
-        .task(id: model.servers.currentID) { await load(reset: true) }
+        .task(id: "\(model.servers.currentID?.uuidString ?? "")-\(model.libraryRevision)") { await load() }
     }
 
-    private func load(reset: Bool) async {
-        guard let client = model.client else { return }
-        isLoading = true
-        if reset { error = nil }
-        defer { isLoading = false }
+    /// 先顯示本機快取，伺服器重新掃描過（或按了立即同步）才重抓全部歌曲。
+    private func load() async {
+        error = nil
+        loaded = 0
         do {
-            let page =
-                try await client.search(
-                    "", artistCount: 0, albumCount: 0, songCount: pageSize, songOffset: reset ? 0 : songs.count
-                ).song ?? []
-            songs = reset ? page : songs + page
-            hasMore = page.count == pageSize
+            try await model.cachedLibrary("songs") {
+                guard let client = model.client else { throw SubsonicError.invalidResponse("尚未連線") }
+                var all: [Song] = []
+                while true {
+                    let page =
+                        try await client.search("", artistCount: 0, albumCount: 0, songCount: 500, songOffset: all.count)
+                        .song ?? []
+                    all += page
+                    loaded = all.count
+                    if page.count < 500 { break }
+                }
+                return all
+            } update: { (all: [Song]) in
+                let groups = ArtistIndexing.grouped(all, name: \.title, sortName: \.sortName)
+                sections = groups
+                ordered = groups.flatMap(\.items)
+                isLoading = false
+            }
         } catch is CancellationError {
         } catch {
-            if songs.isEmpty { self.error = error.localizedDescription }
+            self.error = error.localizedDescription
         }
+        isLoading = false
     }
 }
 
@@ -124,5 +144,105 @@ struct SearchResultsView: View {
                 SongTable(songs: songs)
             }
         }
+    }
+}
+
+/// 最近加入（以歌曲呈現）：Subsonic 只有「最新專輯」，所以取最新的專輯、展開成歌曲，
+/// 再依每首歌實際的加入時間排序（新的在前）。捲到底再載入下一批專輯。
+struct RecentSongsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var songs: [Song] = []
+    @State private var nextOffset = 0
+    @State private var hasMore = true
+    /// 正在載入某一批（同一時間只會有一批）。
+    @State private var isLoadingPage = false
+    @State private var didLoadOnce = false
+    /// 底部的「載入更多」列目前是否在畫面上：每批載完時如果它還看得到，就接著載下一批。
+    @State private var sentinelVisible = false
+    /// 每次重新整理 +1；舊的請求回來時發現版本不同就丟掉，不會蓋掉新資料。
+    @State private var generation = 0
+    @State private var error: String?
+    private let albumsPerPage = 8
+
+    var body: some View {
+        LoadingContainer(isLoading: !didLoadOnce, error: error, retry: { Task { await reload() } }) {
+            ScrollView {
+                // LazyVStack：底部的「載入更多」只有捲到附近才會出現在畫面上
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    Text("最近加入").font(.system(size: 34, weight: .bold))
+                        .padding(.horizontal, 44).padding(.top, 24).padding(.bottom, 12)
+                    TrackList(songs: songs, showsAlbum: true)
+                        .padding(.horizontal, 32)
+                    if hasMore {
+                        ProgressView().controlSize(.small)
+                            .frame(maxWidth: .infinity).padding(20)
+                            .onAppear {
+                                sentinelVisible = true
+                                Task { await loadNextPage() }
+                            }
+                            .onDisappear { sentinelVisible = false }
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+        }
+        .navigationTitle("最近加入")
+        .task(id: "\(model.servers.currentID?.uuidString ?? "")-\(model.libraryRevision)") { await reload() }
+    }
+
+    private func reload() async {
+        generation += 1
+        songs = []
+        nextOffset = 0
+        hasMore = true
+        isLoadingPage = false
+        error = nil
+        didLoadOnce = false
+        await loadNextPage()
+        didLoadOnce = true
+    }
+
+    private func loadNextPage() async {
+        guard let client = model.client, hasMore, !isLoadingPage else { return }
+        let gen = generation
+        isLoadingPage = true
+        do {
+            let albums = try await client.albumList(.newest, size: albumsPerPage, offset: nextOffset)
+            // 平行取各專輯的歌，保持專輯原本的順序
+            let fetched: [Song] = try await withThrowingTaskGroup(of: (Int, [Song]).self) { group -> [Song] in
+                for (i, album) in albums.enumerated() {
+                    group.addTask { (i, try await client.album(id: album.id).song ?? []) }
+                }
+                var result: [(Int, [Song])] = []
+                for try await item in group { result.append(item) }
+                return result.sorted { $0.0 < $1.0 }.flatMap { $0.1 }
+            }
+            guard gen == generation else { return }  // 載入途中被重新整理：丟掉
+            songs = Self.sortedByAdded(songs + fetched)
+            nextOffset += albums.count
+            hasMore = albums.count == albumsPerPage
+            isLoadingPage = false
+        } catch {
+            guard gen == generation else { return }
+            isLoadingPage = false
+            if !(error is CancellationError), songs.isEmpty { self.error = error.localizedDescription }
+            return
+        }
+        // 底部列還在畫面上（這批歌太少、填不滿畫面）：接著載下一批
+        if sentinelVisible, hasMore { await loadNextPage() }
+    }
+
+    /// 依加入時間排序（新的在前）；同一時間（同一張專輯）維持光碟、曲目順序。
+    static func sortedByAdded(_ songs: [Song]) -> [Song] {
+        songs.enumerated().sorted { a, b in
+            let ka = String((a.element.created ?? "").prefix(19))
+            let kb = String((b.element.created ?? "").prefix(19))
+            if ka != kb { return ka > kb }
+            let da = a.element.discNumber ?? 0, db = b.element.discNumber ?? 0
+            if da != db { return da < db }
+            let ta = a.element.track ?? 0, tb = b.element.track ?? 0
+            if ta != tb { return ta < tb }
+            return a.offset < b.offset
+        }.map(\.element)
     }
 }
