@@ -1,7 +1,7 @@
 import AudioToolbox
 import Foundation
 
-/// 用 AudioToolbox 把整個檔案解碼成 Float32 non-interleaved（Phase 0 用，正式版改成串流解碼）。
+/// 用 AudioToolbox 把整個檔案解碼成 Float32 non-interleaved。只用在驗證（null test 的參考資料），播放走 PlaybackEngine。
 /// client format 的取樣率、聲道數與檔案相同，ExtAudioFile 只做「整數 → float」，不重新取樣。
 public final class DecodedAudio {
     public let url: URL
@@ -76,18 +76,21 @@ public final class DecodedAudio {
             mChannelsPerFrame: UInt32(channels), mBitsPerChannel: 32, mReserved: 0)
     }
 
-    public var isLossyCodec: Bool {
-        ![kAudioFormatLinearPCM, kAudioFormatFLAC, kAudioFormatAppleLossless].contains(fileFormat.mFormatID)
+    public var isLossyCodec: Bool { Self.isLossy(fileFormat.mFormatID) }
+    public var codecName: String { Self.codecName(fileFormat.mFormatID) }
+
+    static func isLossy(_ formatID: AudioFormatID) -> Bool {
+        ![kAudioFormatLinearPCM, kAudioFormatFLAC, kAudioFormatAppleLossless].contains(formatID)
     }
 
-    public var codecName: String {
-        switch fileFormat.mFormatID {
+    static func codecName(_ formatID: AudioFormatID) -> String {
+        switch formatID {
         case kAudioFormatLinearPCM: return "PCM"
         case kAudioFormatFLAC: return "FLAC"
         case kAudioFormatAppleLossless: return "ALAC"
         case kAudioFormatMPEGLayer3: return "MP3"
         case kAudioFormatMPEG4AAC: return "AAC"
-        default: return fourCC(fileFormat.mFormatID)
+        default: return fourCC(formatID)
         }
     }
 
@@ -105,7 +108,7 @@ public final class DecodedAudio {
         return nil
     }
 
-    private static func sourceBitDepth(file: ExtAudioFileRef, format: AudioStreamBasicDescription) -> Int? {
+    static func sourceBitDepth(file: ExtAudioFileRef, format: AudioStreamBasicDescription) -> Int? {
         var audioFile: AudioFileID?
         var size = UInt32(MemoryLayout<AudioFileID?>.size)
         if ExtAudioFileGetProperty(file, kExtAudioFileProperty_AudioFile, &size, &audioFile) == noErr, let audioFile {

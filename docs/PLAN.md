@@ -237,6 +237,13 @@ Packages/AudioCore/         Swift Package：CoreAudio 裝置控制、解碼、AU
 **Phase 1 — MVP**
 登入（多伺服器、Keychain）→ 瀏覽藝人 / 專輯 / 搜尋 → `format=raw` 下載後播放 + 快取 → 播放佇列 → 媒體鍵 / Now Playing。
 
+Phase 1 進度（2026-11-19）：
+- AudioCore 新增串流播放引擎 `PlaybackEngine`：解碼執行緒 → lock-free ring buffer（C11 atomics，2 秒）→ AUHAL；支援 seek、換曲時依檔案重設裝置取樣率。**暫停時釋放獨占、播放時重新取得並重新確認裝置格式**；換曲／seek 期間保留獨占。
+- 用新引擎重跑 BlackHole null test：8 個檔案＋ seek 後的資料全部差值 0、underrun 0。
+- APP：多伺服器登入（ping 成功才存；密碼在 Keychain）、專輯牆／專輯頁／藝人／歌曲／搜尋、雙擊播放、佇列、預載下一首、LRU 快取（預設 20 GB）、媒體鍵與「正在播放」、設定頁（輸出裝置、獨占開關、快取）、Phase 1 版的輸出鏈路摘要。
+- 測試：APP 14 個 unit test ＋ 1 個整合測試（Navidrome 公開 demo → format=raw 下載大小 = 伺服器 size → 引擎輸出到 BlackHole、裝置取樣率跟隨、seek、暫停釋放獨占）。
+- 待使用者實測：自己的 Navidrome 登入與瀏覽、經 N7 播放 FLAC 24-bit、換曲時 N7 取樣率切換。
+
 **Phase 2 — Bit-perfect 與訊號路徑**
 訊號路徑面板、Bit-perfect / 一般模式切換、gapless + 預載、ReplayGain（一般模式）、轉碼偵測、裝置變更即時更新、「Bit-perfect 檢查清單」說明頁。
 

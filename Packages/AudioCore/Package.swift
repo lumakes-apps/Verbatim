@@ -11,7 +11,8 @@ let package = Package(
         .executable(name: "bitprobe", targets: ["bitprobe"]),
     ],
     targets: [
-        .target(name: "AudioCore"),
+        .target(name: "CAtomic"),
+        .target(name: "AudioCore", dependencies: ["CAtomic"]),
         .executableTarget(name: "bitprobe", dependencies: ["AudioCore"]),
         .testTarget(name: "AudioCoreTests", dependencies: ["AudioCore"]),
     ],

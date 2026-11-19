@@ -2,7 +2,7 @@ import CoreAudio
 import Foundation
 
 /// 播放前把裝置調成「跟檔案一致」：獨占、實體格式、取樣率，並把讀回的實際值記下來。
-public struct OutputConfiguration {
+public struct OutputConfiguration: Sendable {
     public var requestedSampleRate: Double
     public var nominalSampleRate: Double?
     public var requestedPhysicalFormat: AudioStreamBasicDescription?
@@ -26,7 +26,10 @@ public enum OutputConfigurator {
             requested = stream.bestPhysicalFormat(
                 sampleRate: rate, channels: channels, allowNonMixable: device.hogPID() == getpid())
             if let requested {
-                do { try stream.setPhysicalFormat(requested) } catch { problems.append("設定實體格式：\(error)") }
+                let alreadySet = stream.physicalFormat.map { sameFormat($0, requested) } ?? false
+                if !alreadySet {
+                    do { try stream.setPhysicalFormat(requested) } catch { problems.append("設定實體格式：\(error)") }
+                }
             } else {
                 problems.append("找不到 \(formatRate(rate)) 可用的實體格式")
             }

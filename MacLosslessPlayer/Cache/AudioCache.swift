@@ -1,0 +1,137 @@
+import Foundation
+
+/// 原始音檔快取：`~/Library/Caches/<bundle>/audio/<server>/<songID>.<suffix>`。
+/// 存的是伺服器送來的原始位元組，不影響 bit-perfect。超過上限時刪掉最久沒用到的檔案。
+actor AudioCache {
+    struct Entry: Sendable {
+        let url: URL
+        /// 下載大小與伺服器回報的 `size` 不同 → 很可能被轉碼。
+        let sizeMismatch: Bool
+    }
+
+    let root: URL
+    private(set) var limitBytes: Int64
+
+    init(root: URL? = nil, limitBytes: Int64 = 20 * 1024 * 1024 * 1024) {
+        self.root =
+            root
+            ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "audio")
+        self.limitBytes = limitBytes
+    }
+
+    nonisolated func fileURL(for song: Song, serverID: UUID) -> URL {
+        let ext = song.suffix.flatMap { $0.isEmpty ? nil : $0 } ?? "audio"
+        return root.appending(path: serverID.uuidString).appending(path: "\(Self.safeName(song.id)).\(ext)")
+    }
+
+    /// 已快取而且大小正確的檔案；順便更新存取時間（給 LRU 用）。
+    func cached(_ song: Song, serverID: UUID) -> Entry? {
+        let url = fileURL(for: song, serverID: serverID)
+        guard let size = Self.fileSize(url) else { return nil }
+        touch(url)
+        return Entry(url: url, sizeMismatch: Self.isSizeMismatch(fileSize: size, expected: song.size))
+    }
+
+    /// 下載完整檔案（先寫暫存，完成後才搬進快取，中斷不會留下半個檔案）。
+    func download(
+        _ song: Song, serverID: UUID, from url: URL, keeping: Set<URL> = [],
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> Entry {
+        let destination = fileURL(for: song, serverID: serverID)
+        let delegate = DownloadProgressDelegate(onProgress: progress)
+        let (temp, response) = try await URLSession.shared.download(from: url, delegate: delegate)
+        defer { try? FileManager.default.removeItem(at: temp) }
+
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw SubsonicError.http(http.statusCode)
+        }
+        // stream 失敗時 Subsonic 會用 200 回一段 JSON 錯誤
+        if let type = response.mimeType, type.contains("json") || type.contains("xml") {
+            let data = (try? Data(contentsOf: temp)) ?? Data()
+            if let decoded = try? SubsonicResponse<EmptyBody>.decode(data, bodyKey: nil), let error = decoded.error {
+                throw SubsonicError.api(error)
+            }
+            throw SubsonicError.invalidResponse("預期音訊，收到 \(type)")
+        }
+
+        let fm = FileManager.default
+        try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.removeItem(at: destination)
+        try fm.moveItem(at: temp, to: destination)
+        let size = Self.fileSize(destination) ?? 0
+        evictIfNeeded(keeping: keeping.union([destination]))
+        return Entry(url: destination, sizeMismatch: Self.isSizeMismatch(fileSize: size, expected: song.size))
+    }
+
+    func totalSize() -> Int64 {
+        allFiles().reduce(0) { $0 + ($1.size) }
+    }
+
+    func clear() {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    func setLimit(_ bytes: Int64) {
+        limitBytes = bytes
+        evictIfNeeded(keeping: [])
+    }
+
+    // MARK: 內部
+
+    private func evictIfNeeded(keeping: Set<URL>) {
+        var files = allFiles()
+        var total = files.reduce(0) { $0 + $1.size }
+        guard total > limitBytes else { return }
+        files.sort { $0.date < $1.date }
+        for file in files where total > limitBytes && !keeping.contains(file.url) {
+            try? FileManager.default.removeItem(at: file.url)
+            total -= file.size
+        }
+    }
+
+    private func allFiles() -> [(url: URL, size: Int64, date: Date)] {
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+        guard let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys) else { return [] }
+        return e.compactMap { item in
+            guard let url = item as? URL, let v = try? url.resourceValues(forKeys: Set(keys)), v.isRegularFile == true
+            else { return nil }
+            return (url, Int64(v.fileSize ?? 0), v.contentModificationDate ?? .distantPast)
+        }
+    }
+
+    private func touch(_ url: URL) {
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+    }
+
+    static func fileSize(_ url: URL) -> Int64? {
+        (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value
+    }
+
+    static func isSizeMismatch(fileSize: Int64, expected: Int64?) -> Bool {
+        guard let expected, expected > 0 else { return false }
+        return fileSize != expected
+    }
+
+    /// 歌曲 ID 當檔名前先去掉路徑字元。
+    static func safeName(_ id: String) -> String {
+        String(id.map { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" ? $0 : "_" })
+    }
+}
+
+/// 透過 `didCreateTask` 拿到 download task，觀察它的 progress。
+private final class DownloadProgressDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    private let onProgress: @Sendable (Double) -> Void
+    private var observation: NSKeyValueObservation?
+
+    init(onProgress: @escaping @Sendable (Double) -> Void) {
+        self.onProgress = onProgress
+    }
+
+    func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+        let callback = onProgress
+        observation = task.progress.observe(\.fractionCompleted) { progress, _ in
+            callback(progress.fractionCompleted)
+        }
+    }
+}

@@ -9,9 +9,10 @@ let usage = """
       bitprobe devices                                   列出所有音訊裝置與支援的格式
       bitprobe play <檔案...> --device <名稱> [--no-hog] [--seconds N]
                                                          依每個檔案設定裝置後播放，印出讀回的輸出鏈路
-      bitprobe nulltest <檔案...> [--device <名稱>] [--no-hog] [--keep-device-format]
+      bitprobe nulltest <檔案...> [--device <名稱>] [--no-hog] [--keep-device-format] [--seek <frame>]
                                                          輸出到 loopback 裝置（預設 BlackHole）並錄回，逐樣本比對
                                                          --keep-device-format：不改裝置取樣率／格式（反向對照用，預期失敗）
+                                                         --seek <frame>：播一小段後跳到該 frame，驗證跳轉後的資料
     """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -91,8 +92,9 @@ struct PathReport {
 }
 
 func buildReport(
-    device: AudioDevice, audio: DecodedAudio, config: OutputConfiguration, player: HALPlayer
+    device: AudioDevice, audio: DecodedAudio, engine: PlaybackEngine
 ) -> PathReport {
+    let config = engine.output!
     var r = PathReport()
     let bits = audio.sourceBitDepth
     let bitsText = bits.map { $0 < 0 ? "Float\(-$0)" : "\($0)-bit" } ?? "?-bit"
@@ -110,8 +112,8 @@ func buildReport(
         if let b = bits, b > 24 { r.problem("來源 \(b)-bit 超過 Float32 的 24-bit 精度") }
     }
 
-    let deviceSide = player.deviceSideFormat
-    r.line("④ AUHAL　client \(describe(player.clientFormat)) → 裝置端 \(deviceSide.map(describe) ?? "?")")
+    let deviceSide = engine.deviceSideFormat
+    r.line("④ AUHAL　client \(engine.clientFormat.map(describe) ?? "?") → 裝置端 \(deviceSide.map(describe) ?? "?")")
     if let ds = deviceSide, ds.mSampleRate != audio.sampleRate {
         r.problem("AUHAL 會重新取樣：\(formatRate(audio.sampleRate)) → \(formatRate(ds.mSampleRate))")
     }
@@ -165,59 +167,67 @@ func findDevice(_ query: String) throws -> AudioDevice {
 }
 
 func play(files: [String], deviceName: String, hog: Bool, seconds: Double?) throws {
-    let device = try findDevice(deviceName)
-    let snapshot = DeviceSnapshot(device)
-    defer { snapshot.restore() }
+    let engine = PlaybackEngine(device: try findDevice(deviceName), hogMode: hog)
+    defer { engine.shutdown() }
     for path in files {
         print("\n▶ \(path)")
-        let audio = try DecodedAudio(url: URL(fileURLWithPath: path))
-        let config = OutputConfigurator.configure(device: device, sampleRate: audio.sampleRate, hog: hog)
-        let player = try HALPlayer(device: device, audio: audio)
-        try player.start()
+        let url = URL(fileURLWithPath: path)
+        let audio = try DecodedAudio(url: url)  // 只用來檢查解碼結果是否在整數格點上
+        let track = try engine.load(url: url)
+        try engine.play()
         Thread.sleep(forTimeInterval: 0.3)  // 讓 process 狀態更新後再檢查
-        buildReport(device: device, audio: audio, config: config, player: player).print()
-        let limit = seconds.map { Int($0 * audio.sampleRate) } ?? Int.max
-        while !player.isFinished, player.position < limit { Thread.sleep(forTimeInterval: 0.05) }
-        Thread.sleep(forTimeInterval: 0.3)
-        player.stop()
+        buildReport(device: engine.device, audio: audio, engine: engine).print()
+        let limit = seconds.map { Int($0 * track.sampleRate) } ?? Int.max
+        while !engine.hasFinished, engine.currentFrame < limit { Thread.sleep(forTimeInterval: 0.05) }
+        engine.stop()
+        print("  播放 \(engine.currentFrame) frames，underrun \(engine.underrunCount) 次")
     }
 }
 
-func nullTest(files: [String], deviceName: String, hog: Bool, keepFormat: Bool) throws {
+/// 用 PlaybackEngine 播到 loopback 裝置並錄回，逐樣本比對。
+/// `seekTo`：先從頭播一小段，再跳到這個 frame，驗證 seek 之後的資料也完全正確。
+func nullTest(files: [String], deviceName: String, hog: Bool, keepFormat: Bool, seekTo: Int?) throws {
     let device = try findDevice(deviceName)
-    let snapshot = DeviceSnapshot(device)
-    defer { snapshot.restore() }
+    let engine = PlaybackEngine(device: device, hogMode: hog)
+    engine.configuresDevice = !keepFormat
+    defer { engine.shutdown() }
     var failures = 0
     for path in files {
         print("\n▶ \(path)")
-        let audio = try DecodedAudio(url: URL(fileURLWithPath: path))
-        let config =
-            keepFormat
-            ? OutputConfigurator.readCurrent(device: device, sampleRate: audio.sampleRate, hog: hog)
-            : OutputConfigurator.configure(device: device, sampleRate: audio.sampleRate, hog: hog)
-        let player = try HALPlayer(device: device, audio: audio)
-        let recordRate = config.nominalSampleRate ?? audio.sampleRate
+        let url = URL(fileURLWithPath: path)
+        let audio = try DecodedAudio(url: url)
+        try engine.load(url: url)
+        if let seekTo {
+            // 先播 0.5 秒再跳轉；錄音只從跳轉後開始
+            try engine.play()
+            Thread.sleep(forTimeInterval: 0.5)
+            engine.pause()
+            try engine.seek(toFrame: seekTo)
+        }
+        let recordRate = engine.output?.nominalSampleRate ?? audio.sampleRate
         let recorder = try HALRecorder(
             device: device, sampleRate: recordRate,
             channels: min(audio.channelCount, device.channelCount(output: false)),
             seconds: Double(audio.frameCount) / audio.sampleRate + 2)
         try recorder.start()
         Thread.sleep(forTimeInterval: 0.2)
-        try player.start()
+        try engine.play()
         Thread.sleep(forTimeInterval: 0.3)
-        buildReport(device: device, audio: audio, config: config, player: player).print()
-        while !player.isFinished { Thread.sleep(forTimeInterval: 0.05) }
+        buildReport(device: device, audio: audio, engine: engine).print()
+        while !engine.hasFinished { Thread.sleep(forTimeInterval: 0.05) }
         Thread.sleep(forTimeInterval: 0.5)
-        player.stop()
+        engine.stop()
         recorder.stop()
 
         print("  錄音端：\(recorder.deviceSideFormat.map(describe) ?? "?") → client \(describe(recorder.clientFormat))")
+        print("  underrun \(engine.underrunCount) 次")
         let bits = audio.sourceBitDepth.flatMap { $0 > 0 ? $0 : nil } ?? 24
+        let start = seekTo ?? 0
         let result = NullTest.compare(
-            reference: audio.channels.map { UnsafePointer($0) }, referenceFrames: audio.frameCount,
+            reference: audio.channels.map { UnsafePointer($0 + start) }, referenceFrames: audio.frameCount - start,
             captured: recorder.channels.map { UnsafePointer($0) }, capturedFrames: recorder.capturedFrames,
             bits: bits)
-        print("── Null test ──")
+        print("── Null test\(seekTo.map { "（seek 到 frame \($0)）" } ?? "") ──")
         print("  延遲 \(result.offset.map { "\($0) frames" } ?? "找不到對齊點")，比對 \(result.framesCompared) frames，缺少 \(result.framesMissing) frames")
         if recorder.overflowed { print("  ⚠️ 錄音緩衝滿了") }
         if result.isBitPerfect {
@@ -249,8 +259,9 @@ do {
     case "nulltest":
         let device = takeOption("--device") ?? "BlackHole"
         let keepFormat = takeFlag("--keep-device-format")
+        let seekTo = takeOption("--seek").flatMap(Int.init)
         guard !args.isEmpty else { fail(usage) }
-        try nullTest(files: args, deviceName: device, hog: hog, keepFormat: keepFormat)
+        try nullTest(files: args, deviceName: device, hog: hog, keepFormat: keepFormat, seekTo: seekTo)
     default:
         fail(usage)
     }

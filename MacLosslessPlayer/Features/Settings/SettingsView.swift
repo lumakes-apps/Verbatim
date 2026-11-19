@@ -1,0 +1,43 @@
+import AudioCore
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var devices: [AudioDevice] = []
+    @State private var cacheSize: Int64?
+
+    var body: some View {
+        @Bindable var output = model.output
+        Form {
+            Section("輸出") {
+                Picker("輸出裝置", selection: $output.deviceUID) {
+                    Text("系統預設").tag("")
+                    ForEach(devices, id: \.uid) { device in
+                        Text("\(device.name)（\(device.transportName)）").tag(device.uid)
+                    }
+                }
+                .onChange(of: output.deviceUID) { model.applyOutputDevice() }
+                Toggle(isOn: $output.hogMode) {
+                    Text("獨占模式")
+                    Text("播放時獨占輸出裝置，避免其他 APP 和系統提示音混入。開啟時其他 APP 會沒有聲音。")
+                }
+                .onChange(of: output.hogMode) { model.applyHogMode() }
+            }
+            Section("快取") {
+                LabeledContent("目前大小", value: cacheSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "計算中…")
+                Button("清除快取") {
+                    Task {
+                        await model.player.cache.clear()
+                        cacheSize = await model.player.cache.totalSize()
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 460)
+        .task {
+            devices = (try? AudioDevice.outputDevices()) ?? []
+            cacheSize = await model.player.cache.totalSize()
+        }
+    }
+}

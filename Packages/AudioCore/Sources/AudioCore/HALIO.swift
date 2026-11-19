@@ -2,43 +2,6 @@ import AudioToolbox
 import CoreAudio
 import Foundation
 
-/// render thread 讀取的播放狀態。只放原始指標與整數，render callback 不配置記憶體、不上鎖。
-final class PlaybackState {
-    let channels: [UnsafeMutablePointer<Float>]
-    let frameCount: Int
-    var position = 0
-    init(_ audio: DecodedAudio) {
-        channels = audio.channels
-        frameCount = audio.frameCount
-    }
-}
-
-private func renderCallback(
-    refCon: UnsafeMutableRawPointer,
-    flags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
-    timestamp: UnsafePointer<AudioTimeStamp>,
-    bus: UInt32,
-    frames: UInt32,
-    ioData: UnsafeMutablePointer<AudioBufferList>?
-) -> OSStatus {
-    let state = Unmanaged<PlaybackState>.fromOpaque(refCon).takeUnretainedValue()
-    guard let ioData else { return noErr }
-    let buffers = UnsafeMutableAudioBufferListPointer(ioData)
-    let n = Int(frames)
-    let pos = state.position
-    let count = max(0, min(n, state.frameCount - pos))
-    for (i, buffer) in buffers.enumerated() {
-        guard let dst = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
-        if i < state.channels.count, count > 0 {
-            dst.update(from: state.channels[i] + pos, count: count)
-        }
-        let silentFrom = i < state.channels.count ? count : 0
-        if silentFrom < n { (dst + silentFrom).update(repeating: 0, count: n - silentFrom) }
-    }
-    state.position = pos + count
-    return noErr
-}
-
 func makeHALUnit() throws -> AudioUnit {
     var desc = AudioComponentDescription(
         componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
@@ -62,50 +25,6 @@ func getUnitFormat(_ unit: AudioUnit, _ scope: AudioUnitScope, _ element: UInt32
     var f = AudioStreamBasicDescription()
     var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
     return AudioUnitGetProperty(unit, kAudioUnitProperty_StreamFormat, scope, element, &f, &size) == noErr ? f : nil
-}
-
-/// AUHAL 輸出：client format = 檔案原生取樣率的 Float32；裝置取樣率必須事先設好，
-/// 否則 AUHAL 內建的轉換器會「默默」重新取樣。
-public final class HALPlayer {
-    private let unit: AudioUnit
-    private let state: PlaybackState
-    public let clientFormat: AudioStreamBasicDescription
-
-    public init(device: AudioDevice, audio: DecodedAudio) throws {
-        unit = try makeHALUnit()
-        state = PlaybackState(audio)
-        clientFormat = DecodedAudio.clientFormat(sampleRate: audio.sampleRate, channels: audio.channelCount)
-        try setUnitProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, device.id)
-        try setUnitProperty(unit, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Input, 0, clientFormat)
-        let callback = AURenderCallbackStruct(
-            inputProc: renderCallback, inputProcRefCon: Unmanaged.passUnretained(state).toOpaque())
-        try setUnitProperty(unit, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, 0, callback)
-        try check(AudioUnitInitialize(unit), "初始化 AUHAL")
-    }
-
-    deinit {
-        AudioOutputUnitStop(unit)
-        AudioUnitUninitialize(unit)
-        AudioComponentInstanceDispose(unit)
-    }
-
-    /// AUHAL 送進裝置那一側的格式（= 裝置的 virtual format）。
-    public var deviceSideFormat: AudioStreamBasicDescription? { getUnitFormat(unit, kAudioUnitScope_Output, 0) }
-
-    public var isFinished: Bool { state.position >= state.frameCount }
-    public var position: Int { state.position }
-
-    public func start() throws { try check(AudioOutputUnitStart(unit), "開始播放") }
-    public func stop() { AudioOutputUnitStop(unit) }
-
-    /// 播放到結束（或 `maxSeconds`），再多等一點讓裝置緩衝送完。
-    public func playToEnd(maxSeconds: Double? = nil) throws {
-        try start()
-        let limit = maxSeconds.map { Int($0 * clientFormat.mSampleRate) } ?? Int.max
-        while !isFinished, state.position < limit { Thread.sleep(forTimeInterval: 0.05) }
-        Thread.sleep(forTimeInterval: 0.3)
-        stop()
-    }
 }
 
 /// 錄音狀態：預先配置好的緩衝，input callback 只負責 AudioUnitRender 進去。

@@ -21,6 +21,16 @@ public struct AudioDevice: Sendable {
         try all().filter { !$0.streams(output: true).isEmpty }
     }
 
+    /// 系統目前的預設輸出裝置。
+    public static func defaultOutput() -> AudioDevice? {
+        guard
+            let id = try? getValue(
+                AudioObjectID(kAudioObjectSystemObject), address(kAudioHardwarePropertyDefaultOutputDevice),
+                initial: AudioObjectID(0)), id != 0
+        else { return nil }
+        return try? all().first { $0.id == id }
+    }
+
     /// 名稱包含 `query`（不分大小寫）的第一個輸出裝置。
     public static func findOutput(_ query: String) throws -> AudioDevice? {
         try outputDevices().first { $0.name.localizedCaseInsensitiveContains(query) }

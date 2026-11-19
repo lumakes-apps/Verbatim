@@ -27,6 +27,11 @@ targets:
         CFBundleVersion: "1"
         LSApplicationCategoryType: public.app-category.music
         LSMinimumSystemVersion: "14.0"
+        # 自架 Navidrome 常在區網：需要「區域網路」權限，沒有這段說明系統不會詢問，連線會直接卡住
+        NSLocalNetworkUsageDescription: 連線到你在區域網路上的 Navidrome 伺服器。
+        NSAppTransportSecurity:
+          # 允許區網位址（IP、.local）用 http；網際網路上的伺服器仍需 https
+          NSAllowsLocalNetworking: true
     entitlements:
       path: MacLosslessPlayer/MacLosslessPlayer.entitlements
       properties:
@@ -40,3 +45,29 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "-"
+
+  MacLosslessPlayerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - MacLosslessPlayerTests
+    dependencies:
+      - target: MacLosslessPlayer
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LosslessPlayer.app/Contents/MacOS/LosslessPlayer"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  MacLosslessPlayer:
+    build:
+      targets:
+        MacLosslessPlayer: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MacLosslessPlayerTests
