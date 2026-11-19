@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MacLosslessPlayerApp: App {
+struct VerbatimApp: App {
     /// 單元測試會以這個 APP 當 host 啟動：這時不建立 AppModel，避免讀取真正的 Keychain、設定與音訊裝置
     /// （重新建置後 Keychain 會跳出授權視窗，測試就卡住了）。
     static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil

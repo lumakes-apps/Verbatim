@@ -19,7 +19,7 @@ enum AlbumListType: String, Sendable {
 /// 同一個 client 的 salt 固定，讓封面 URL 穩定、可被 URLCache 快取。
 struct SubsonicClient: Sendable {
     static let apiVersion = "1.16.1"
-    static let clientName = "LosslessPlayer"
+    static let clientName = "Verbatim"
 
     let credentials: SubsonicCredentials
     let salt: String

@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 final class SubsonicClientTests: XCTestCase {
     private let client = SubsonicClient(

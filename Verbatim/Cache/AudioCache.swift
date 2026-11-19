@@ -16,7 +16,7 @@ actor AudioCache {
         self.root =
             root
             ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "audio")
+            .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "audio")
         self.limitBytes = limitBytes
     }
 

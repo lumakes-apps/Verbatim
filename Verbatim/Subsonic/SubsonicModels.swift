@@ -200,7 +200,7 @@ enum SubsonicError: LocalizedError, Equatable {
         case .invalidServerURL: return "伺服器網址格式不正確"
         case .network(let e):
             switch e.code {
-            case .timedOut: return "連線逾時：確認網址、連接埠，以及「系統設定 › 隱私權與安全性 › 區域網路」是否允許 LosslessPlayer"
+            case .timedOut: return "連線逾時：確認網址、連接埠，以及「系統設定 › 隱私權與安全性 › 區域網路」是否允許 Verbatim"
             case .appTransportSecurityRequiresSecureConnection:
                 return "這個網址需要 https（只有區網位址可以用 http）"
             case .cannotFindHost: return "找不到伺服器，請確認網址"

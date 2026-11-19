@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 final class InMemoryPasswordStore: PasswordStore, @unchecked Sendable {
     private var storage: [UUID: String] = [:]

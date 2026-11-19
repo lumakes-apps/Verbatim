@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 final class GainPolicyTests: XCTestCase {
     private func song(trackGain: Double? = -8, albumGain: Double? = -6, trackPeak: Double? = 0.9, albumPeak: Double? = 0.95)

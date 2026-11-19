@@ -1,11 +1,11 @@
 import AudioCore
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 /// 端到端：Navidrome 公開 demo 伺服器 → format=raw 下載 → PlaybackEngine 輸出到 BlackHole。
 /// 需要網路與 BlackHole，預設跳過；執行方式：
-///   TEST_RUNNER_LP_INTEGRATION=1 xcodebuild test -scheme MacLosslessPlayer -only-testing:MacLosslessPlayerTests/IntegrationTests
+///   TEST_RUNNER_LP_INTEGRATION=1 xcodebuild test -scheme Verbatim -only-testing:VerbatimTests/IntegrationTests
 final class IntegrationTests: XCTestCase {
     override func setUpWithError() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["LP_INTEGRATION"] == "1", "設定 LP_INTEGRATION=1 才執行")

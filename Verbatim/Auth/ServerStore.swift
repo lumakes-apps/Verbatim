@@ -25,7 +25,7 @@ struct KeychainError: LocalizedError {
 
 /// Subsonic token 驗證需要原始密碼，所以密碼必須保存；放在 Keychain，以伺服器設定的 UUID 為帳號。
 struct KeychainPasswordStore: PasswordStore {
-    let service = "app.losslessplayer.mac.server"
+    let service = "com.lumakes.verbatim.server"
 
     private func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
@@ -39,7 +39,7 @@ struct KeychainPasswordStore: PasswordStore {
             var item = query(id)
             item[kSecValueData as String] = data
             item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            item[kSecAttrLabel as String] = "LosslessPlayer 伺服器密碼"
+            item[kSecAttrLabel as String] = "Verbatim 伺服器密碼"
             let addStatus = SecItemAdd(item as CFDictionary, nil)
             guard addStatus == errSecSuccess else { throw KeychainError(status: addStatus) }
         } else if status != errSecSuccess {

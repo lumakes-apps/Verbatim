@@ -1,0 +1,3 @@
+/* 系統語言為繁體中文時，Dock、Finder、選單列顯示的名稱 */
+"CFBundleDisplayName" = "原音";
+"CFBundleName" = "原音";

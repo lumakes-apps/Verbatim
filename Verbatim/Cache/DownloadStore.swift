@@ -73,7 +73,7 @@ final class DownloadStore {
         self.root =
             root
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "downloads")
+            .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "downloads")
         load()
     }
 

@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 final class LyricsTimelineTests: XCTestCase {
     private func synced(_ starts: [Int], offset: Int? = nil) -> StructuredLyrics {

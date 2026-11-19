@@ -1,7 +1,7 @@
 import AudioCore
 import XCTest
 
-@testable import LosslessPlayer
+@testable import Verbatim
 
 @MainActor
 final class QueueEditingTests: XCTestCase {

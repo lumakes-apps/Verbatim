@@ -1,4 +1,4 @@
-# MacLosslessPlayer：Navidrome 無損播放 macOS APP — 規劃與技術選型
+# Verbatim（原音）：Navidrome 無損播放 macOS APP — 規劃與技術選型
 
 > 2026-11-19 起草。之前做過一個 Android 版（Cayin N7），2026-11-19 決定改成 Mac 專案、git 歷史從頭開始（舊程式碼與歷史不保留）。文中「Android 版查到」的結論是當時的研究，與平台無關的部分沿用。
 
@@ -208,7 +208,7 @@ URL Builder (format=raw) ──► Downloader / Cache ──► Decoder ──�
 ### 專案結構
 ```
 project.yml                 XcodeGen 設定（.xcodeproj 由它產生，不進 git）
-MacLosslessPlayer/          APP target（SwiftUI）
+Verbatim/          APP target（SwiftUI）
   App/                      進入點、三欄主視窗
   Features/                 Library、Album、Artist、Playlist、Search、NowPlaying、Queue、Lyrics、SignalPath、Settings、Login（Phase 1 起）
   Subsonic/                 API client、URL builder、模型、OpenSubsonic 能力偵測
@@ -220,7 +220,7 @@ Packages/AudioCore/         Swift Package：CoreAudio 裝置控制、解碼、AU
   Tests/                    AudioCore 單元測試
   scripts/                  產生測試檔
 ```
-建置：`xcodegen generate && open MacLosslessPlayer.xcodeproj`；AudioCore 測試：`cd Packages/AudioCore && swift test`。
+建置：`xcodegen generate && open Verbatim.xcodeproj`；AudioCore 測試：`cd Packages/AudioCore && swift test`。
 
 ---
 

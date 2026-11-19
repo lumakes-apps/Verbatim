@@ -91,7 +91,7 @@ final class AppModel {
         URLCache.shared = URLCache(
             memoryCapacity: 64 * 1024 * 1024, diskCapacity: 500 * 1024 * 1024,
             directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-                .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "covers"))
+                .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "covers"))
         self.servers = servers
         self.output = output
         guard let device = output.resolveDevice() else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }

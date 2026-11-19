@@ -72,7 +72,7 @@ final class PlayerController {
     @ObservationIgnored var gainFor: (Song) -> GainDecision = { _ in .unity }
 
     @ObservationIgnored private let engine: PlaybackEngine
-    @ObservationIgnored private let engineQueue = DispatchQueue(label: "app.losslessplayer.engine", qos: .userInitiated)
+    @ObservationIgnored private let engineQueue = DispatchQueue(label: "com.lumakes.verbatim.engine", qos: .userInitiated)
     @ObservationIgnored private var watcher: DeviceWatcher?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?

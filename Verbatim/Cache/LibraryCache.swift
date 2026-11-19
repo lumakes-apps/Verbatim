@@ -17,7 +17,7 @@ actor LibraryCache {
         self.root =
             root
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: Bundle.main.bundleIdentifier ?? "LosslessPlayer").appending(path: "library")
+            .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "library")
     }
 
     func load<T: Codable & Sendable>(_ key: String, serverID: UUID, as: T.Type = T.self) -> Entry<T>? {
