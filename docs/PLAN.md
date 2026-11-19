@@ -271,6 +271,9 @@ Phase 3 進度（2026-11-19）：
 **Phase 4（選配）**
 參數 EQ（Float64，訊號路徑標 Enhanced）、高品質重新取樣（給不支援某些速率的 DAC 用）、AirPlay。DSD（DoP）目前沒有 DSD 檔案，**暫不排程**。
 
+**本機音樂資料夾（評估完成，未排程）**
+傾向內嵌 Navidrome：APP 管理一個只聽 127.0.0.1 的 Navidrome 程序，介面照常用 Subsonic 連線。評估、三個方案比較與概念驗證步驟見 [`LOCAL-LIBRARY.md`](LOCAL-LIBRARY.md)。
+
 ### Phase 0 實測紀錄（2026-11-19，macOS 27.2.1，Apple Silicon）
 程式：`Packages/AudioCore`（`swift run bitprobe devices | play | nulltest`；測試檔由 `Packages/AudioCore/scripts/make-test-files.sh` 產生）。
 
@@ -320,6 +323,8 @@ Phase 3 進度（2026-11-19）：
 | DSD | 目前沒有 DSD 檔案，不排程 |
 | 介面 | ~~Apple Music 式三欄~~ → 2026-11-19 改版方向：Roon 式扁平內容 × Liquid Glass 操作層（浮動側欄、底部浮動播放列、全畫面「正在播放」、從播放列展開的訊號路徑面板）。配色：櫻粉（深色強調 #F5BDCB、淺色強調 #A8405F、淺色底 #FFF8F9、深色底 #110E11）。設計稿已於 2026-11-19 實作完成後刪除 |
 | 最低版本（改版後） | **macOS 26**（使用 Liquid Glass API）；外觀跟隨系統深淺色 |
+| 名稱 | **Verbatim**（繁體中文系統顯示「原音」）；Bundle ID `com.lumakes.verbatim` |
+| 本機音樂資料夾 | 傾向**內嵌 Navidrome**（第一次使用時下載），尚未排程，見 `LOCAL-LIBRARY.md` |
 
 ---
 
