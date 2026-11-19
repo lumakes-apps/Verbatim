@@ -1,0 +1,259 @@
+import AudioCore
+import CoreAudio
+import Foundation
+
+setvbuf(stdout, nil, _IONBF, 0)
+
+let usage = """
+    用法：
+      bitprobe devices                                   列出所有音訊裝置與支援的格式
+      bitprobe play <檔案...> --device <名稱> [--no-hog] [--seconds N]
+                                                         依每個檔案設定裝置後播放，印出讀回的輸出鏈路
+      bitprobe nulltest <檔案...> [--device <名稱>] [--no-hog] [--keep-device-format]
+                                                         輸出到 loopback 裝置（預設 BlackHole）並錄回，逐樣本比對
+                                                         --keep-device-format：不改裝置取樣率／格式（反向對照用，預期失敗）
+    """
+
+var args = Array(CommandLine.arguments.dropFirst())
+
+func takeOption(_ name: String) -> String? {
+    guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+    let v = args[i + 1]
+    args.removeSubrange(i...i + 1)
+    return v
+}
+
+func takeFlag(_ name: String) -> Bool {
+    guard let i = args.firstIndex(of: name) else { return false }
+    args.remove(at: i)
+    return true
+}
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write((message + "\n").data(using: .utf8)!)
+    exit(1)
+}
+
+// MARK: - devices
+
+func listDevices() throws {
+    for d in try AudioDevice.all() {
+        let outs = d.streams(output: true)
+        let ins = d.streams(output: false)
+        print("■ \(d.name)  [\(d.transportName)]  id=\(d.id)")
+        print("  UID：\(d.uid)")
+        print("  輸出 \(d.channelCount(output: true))ch / 輸入 \(d.channelCount(output: false))ch")
+        if let rate = try? d.nominalSampleRate() { print("  目前取樣率：\(formatRate(rate))") }
+        let rates = d.availableNominalSampleRates().map {
+            $0.mMinimum == $0.mMaximum ? formatRate($0.mMinimum) : "\(formatRate($0.mMinimum))–\(formatRate($0.mMaximum))"
+        }
+        print("  可用取樣率：\(rates.joined(separator: ", "))")
+        for (i, s) in outs.enumerated() {
+            print("  輸出 stream \(i)：實體 \(s.physicalFormat.map(describe) ?? "?")／虛擬 \(s.virtualFormat.map(describe) ?? "?")")
+            var seen = Set<String>()
+            for r in s.availablePhysicalFormats {
+                var f = r.mFormat
+                f.mSampleRate = 0
+                let text = describe(f)
+                if seen.insert(text).inserted { print("    可用實體格式：\(text)") }
+            }
+        }
+        if !outs.isEmpty {
+            let vols = d.outputVolumes()
+            print(
+                "  輸出音量：" + (vols.isEmpty ? "無音量控制" : vols.map { "el\($0.element)=\($0.scalar)" }.joined(separator: " ")))
+            print("  獨占：\(d.hogPID() == -1 ? "無" : "pid \(d.hogPID())")　其他程式使用中：\(d.isRunningSomewhere ? "是" : "否")")
+        }
+        _ = ins
+        print("")
+    }
+}
+
+// MARK: - 輸出鏈路報告
+
+struct PathReport {
+    var lines: [String] = []
+    var problems: [String] = []
+
+    mutating func line(_ s: String) { lines.append(s) }
+    mutating func problem(_ s: String) { problems.append(s) }
+
+    func print() {
+        Swift.print("── 輸出鏈路 ──")
+        lines.forEach { Swift.print("  " + $0) }
+        if problems.isEmpty {
+            Swift.print("  總評：✅ Bit-perfect（APP → 裝置這一段沒有改動資料）")
+        } else {
+            Swift.print("  總評：❌ 非 bit-perfect")
+            problems.forEach { Swift.print("    - " + $0) }
+        }
+    }
+}
+
+func buildReport(
+    device: AudioDevice, audio: DecodedAudio, config: OutputConfiguration, player: HALPlayer
+) -> PathReport {
+    var r = PathReport()
+    let bits = audio.sourceBitDepth
+    let bitsText = bits.map { $0 < 0 ? "Float\(-$0)" : "\($0)-bit" } ?? "?-bit"
+    r.line("① 來源　\(audio.url.lastPathComponent)　\(audio.codecName) \(bitsText) \(formatRate(audio.sampleRate)) \(audio.channelCount)ch")
+    if audio.isLossyCodec { r.line("　　（有損格式：只能確認解碼結果原樣送出）") }
+
+    if let b = bits, b > 0, b <= 24, !audio.isLossyCodec {
+        if let off = audio.firstOffGridSample(bits: b) {
+            r.problem("解碼結果不在 \(b)-bit 格點上（聲道 \(off.channel)、frame \(off.frame)）")
+        } else {
+            r.line("③ 解碼　AudioToolbox → Float32，\(audio.frameCount) frames 全在 \(b)-bit 格點上 ✓")
+        }
+    } else {
+        r.line("③ 解碼　AudioToolbox → Float32，\(audio.frameCount) frames")
+        if let b = bits, b > 24 { r.problem("來源 \(b)-bit 超過 Float32 的 24-bit 精度") }
+    }
+
+    let deviceSide = player.deviceSideFormat
+    r.line("④ AUHAL　client \(describe(player.clientFormat)) → 裝置端 \(deviceSide.map(describe) ?? "?")")
+    if let ds = deviceSide, ds.mSampleRate != audio.sampleRate {
+        r.problem("AUHAL 會重新取樣：\(formatRate(audio.sampleRate)) → \(formatRate(ds.mSampleRate))")
+    }
+
+    let nominal = config.nominalSampleRate
+    r.line("⑥ 裝置取樣率　要求 \(formatRate(config.requestedSampleRate))，讀回 \(nominal.map(formatRate) ?? "?")")
+    if nominal != audio.sampleRate { r.problem("裝置取樣率不等於檔案取樣率") }
+
+    if let pf = config.physicalFormat {
+        let match = config.requestedPhysicalFormat.map { sameFormat($0, pf) } ?? false
+        r.line("　 實體格式　讀回 \(describe(pf))\(match ? " ✓" : "（與要求不同：\(config.requestedPhysicalFormat.map(describe) ?? "?")）")")
+        if let cap = losslessCapacityBits(pf), let b = bits, b > 0, !audio.isLossyCodec, cap < b {
+            r.problem("實體格式只有 \(cap)-bit，來源 \(b)-bit 會被截斷")
+        }
+    } else {
+        r.line("　 實體格式　讀不到")
+    }
+
+    if config.hoggedByMe {
+        r.line("　 獨占　本程式 ✓")
+    } else {
+        let others = AudioProcesses.othersRunningOutput(on: device.id)
+        r.line("　 獨占　未開啟；其他正在輸出的程式：\(others.isEmpty ? "無" : others.map { "\($0.bundleID)(\($0.pid))" }.joined(separator: ", "))")
+        if !others.isEmpty { r.problem("其他程式同時對這個裝置輸出，會被混音") }
+    }
+
+    let vols = device.outputVolumes()
+    if vols.isEmpty {
+        r.line("　 音量　裝置沒有音量控制（固定輸出）")
+    } else {
+        r.line("　 音量　" + vols.map { "el\($0.element)=\(String(format: "%.3f", $0.scalar))" }.joined(separator: " "))
+        if vols.contains(where: { $0.scalar < 1 }) {
+            r.problem("裝置音量不是 100%（如果是軟體音量就會數位衰減，需實測確認）")
+        }
+    }
+
+    r.line("⑦ 裝置　\(device.name)（\(device.transportName)）")
+    if [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE].contains(device.transportType) {
+        r.problem("藍牙輸出一定經過有損編碼")
+    }
+    if device.transportType == kAudioDeviceTransportTypeAirPlay { r.problem("AirPlay 會轉成 16/44.1") }
+    config.problems.forEach { r.problem($0) }
+    return r
+}
+
+// MARK: - play / nulltest
+
+func findDevice(_ query: String) throws -> AudioDevice {
+    guard let d = try AudioDevice.findOutput(query) else { fail("找不到名稱包含「\(query)」的輸出裝置") }
+    return d
+}
+
+func play(files: [String], deviceName: String, hog: Bool, seconds: Double?) throws {
+    let device = try findDevice(deviceName)
+    let snapshot = DeviceSnapshot(device)
+    defer { snapshot.restore() }
+    for path in files {
+        print("\n▶ \(path)")
+        let audio = try DecodedAudio(url: URL(fileURLWithPath: path))
+        let config = OutputConfigurator.configure(device: device, sampleRate: audio.sampleRate, hog: hog)
+        let player = try HALPlayer(device: device, audio: audio)
+        try player.start()
+        Thread.sleep(forTimeInterval: 0.3)  // 讓 process 狀態更新後再檢查
+        buildReport(device: device, audio: audio, config: config, player: player).print()
+        let limit = seconds.map { Int($0 * audio.sampleRate) } ?? Int.max
+        while !player.isFinished, player.position < limit { Thread.sleep(forTimeInterval: 0.05) }
+        Thread.sleep(forTimeInterval: 0.3)
+        player.stop()
+    }
+}
+
+func nullTest(files: [String], deviceName: String, hog: Bool, keepFormat: Bool) throws {
+    let device = try findDevice(deviceName)
+    let snapshot = DeviceSnapshot(device)
+    defer { snapshot.restore() }
+    var failures = 0
+    for path in files {
+        print("\n▶ \(path)")
+        let audio = try DecodedAudio(url: URL(fileURLWithPath: path))
+        let config =
+            keepFormat
+            ? OutputConfigurator.readCurrent(device: device, sampleRate: audio.sampleRate, hog: hog)
+            : OutputConfigurator.configure(device: device, sampleRate: audio.sampleRate, hog: hog)
+        let player = try HALPlayer(device: device, audio: audio)
+        let recordRate = config.nominalSampleRate ?? audio.sampleRate
+        let recorder = try HALRecorder(
+            device: device, sampleRate: recordRate,
+            channels: min(audio.channelCount, device.channelCount(output: false)),
+            seconds: Double(audio.frameCount) / audio.sampleRate + 2)
+        try recorder.start()
+        Thread.sleep(forTimeInterval: 0.2)
+        try player.start()
+        Thread.sleep(forTimeInterval: 0.3)
+        buildReport(device: device, audio: audio, config: config, player: player).print()
+        while !player.isFinished { Thread.sleep(forTimeInterval: 0.05) }
+        Thread.sleep(forTimeInterval: 0.5)
+        player.stop()
+        recorder.stop()
+
+        print("  錄音端：\(recorder.deviceSideFormat.map(describe) ?? "?") → client \(describe(recorder.clientFormat))")
+        let bits = audio.sourceBitDepth.flatMap { $0 > 0 ? $0 : nil } ?? 24
+        let result = NullTest.compare(
+            reference: audio.channels.map { UnsafePointer($0) }, referenceFrames: audio.frameCount,
+            captured: recorder.channels.map { UnsafePointer($0) }, capturedFrames: recorder.capturedFrames,
+            bits: bits)
+        print("── Null test ──")
+        print("  延遲 \(result.offset.map { "\($0) frames" } ?? "找不到對齊點")，比對 \(result.framesCompared) frames，缺少 \(result.framesMissing) frames")
+        if recorder.overflowed { print("  ⚠️ 錄音緩衝滿了") }
+        if result.isBitPerfect {
+            print("  ✅ 差值全為 0（\(result.framesCompared * audio.channelCount) 個樣本）")
+        } else {
+            failures += 1
+            let first = result.firstMismatch.map { "，第一個在聲道 \($0.channel) frame \($0.frame)" } ?? ""
+            print("  ❌ 不一致樣本 \(result.mismatchedSamples) 個，最大差 \(String(format: "%.2f", result.maxDiffLSB)) LSB\(first)")
+        }
+    }
+    print("\n共 \(files.count) 個檔案，\(failures == 0 ? "全部通過" : "\(failures) 個未通過")")
+    if failures > 0 { exit(2) }
+}
+
+// MARK: - main
+
+do {
+    guard let command = args.first else { fail(usage) }
+    args.removeFirst()
+    let hog = !takeFlag("--no-hog")
+    switch command {
+    case "devices":
+        try listDevices()
+    case "play":
+        guard let device = takeOption("--device") else { fail("play 需要 --device") }
+        let seconds = takeOption("--seconds").flatMap(Double.init)
+        guard !args.isEmpty else { fail(usage) }
+        try play(files: args, deviceName: device, hog: hog, seconds: seconds)
+    case "nulltest":
+        let device = takeOption("--device") ?? "BlackHole"
+        let keepFormat = takeFlag("--keep-device-format")
+        guard !args.isEmpty else { fail(usage) }
+        try nullTest(files: args, deviceName: device, hog: hog, keepFormat: keepFormat)
+    default:
+        fail(usage)
+    }
+} catch {
+    fail("錯誤：\(error)")
+}

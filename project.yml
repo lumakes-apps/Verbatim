@@ -1,0 +1,42 @@
+name: MacLosslessPlayer
+
+options:
+  bundleIdPrefix: app.losslessplayer
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  AudioCore:
+    path: Packages/AudioCore
+
+targets:
+  MacLosslessPlayer:
+    type: application
+    platform: macOS
+    sources:
+      - MacLosslessPlayer
+    dependencies:
+      - package: AudioCore
+        product: AudioCore
+    info:
+      path: MacLosslessPlayer/Info.plist
+      properties:
+        CFBundleDisplayName: LosslessPlayer
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSApplicationCategoryType: public.app-category.music
+        LSMinimumSystemVersion: "14.0"
+    entitlements:
+      path: MacLosslessPlayer/MacLosslessPlayer.entitlements
+      properties:
+        # 自用、Developer ID 發佈，不開沙盒（避免限制 CoreAudio 裝置控制與自架伺服器連線）
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.losslessplayer.mac
+        PRODUCT_NAME: LosslessPlayer
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"

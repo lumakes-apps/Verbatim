@@ -1,0 +1,14 @@
+.DS_Store
+
+# Xcode（.xcodeproj 由 XcodeGen 從 project.yml 產生，不進 git）
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+build/
+
+# Swift Package
+.build/
+.swiftpm/
+
+# Phase 0 測試檔（由 Packages/AudioCore/scripts/make-test-files.sh 產生）
+Packages/AudioCore/testdata/
