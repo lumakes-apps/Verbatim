@@ -104,7 +104,7 @@ final class SubsonicDecodingTests: XCTestCase {
         let song = Song(
             id: "x", title: "x", album: nil, albumId: nil, artist: nil, artistId: nil, track: nil, discNumber: nil,
             duration: nil, year: nil, suffix: "flac", contentType: nil, bitRate: nil, size: nil, coverArt: nil,
-            bitDepth: 24, samplingRate: 88200, channelCount: 2)
+            bitDepth: 24, samplingRate: 88200, channelCount: 2, replayGain: nil)
         XCTAssertEqual(song.formatLabel, "FLAC 24/88.2")
     }
 }

@@ -13,6 +13,8 @@ let usage = """
                                                          輸出到 loopback 裝置（預設 BlackHole）並錄回，逐樣本比對
                                                          --keep-device-format：不改裝置取樣率／格式（反向對照用，預期失敗）
                                                          --seek <frame>：播一小段後跳到該 frame，驗證跳轉後的資料
+                                                         --gapless：多個檔案連續播放，驗證交界處樣本完全連續
+                                                         --gain-db <dB>：套用軟體增益，驗證增益是精確的乘法
     """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -242,6 +244,77 @@ func nullTest(files: [String], deviceName: String, hog: Bool, keepFormat: Bool, 
     if failures > 0 { exit(2) }
 }
 
+/// Gapless：把多個檔案當成連續曲目播放（引擎預載下一首、無縫接續），錄回後與「全部接起來」的參考資料比對。
+/// `gainDB`：套用軟體增益，參考資料也乘上同一個增益（驗證增益路徑本身是精確的乘法）。
+func gaplessTest(files: [String], deviceName: String, hog: Bool, gainDB: Float?, perTrackGain: Bool) throws {
+    let device = try findDevice(deviceName)
+    let engine = PlaybackEngine(device: device, hogMode: hog)
+    defer { engine.shutdown() }
+    let urls = files.map { URL(fileURLWithPath: $0) }
+    let decoded = try urls.map { try DecodedAudio(url: $0) }
+    let channels = decoded[0].channelCount
+    let total = decoded.reduce(0) { $0 + $1.frameCount }
+    let gain: Float = gainDB.map { powf(10, $0 / 20) } ?? 1
+
+    // 參考資料：所有檔案依序接起來（再乘上增益）
+    let reference = (0..<channels).map { _ in UnsafeMutablePointer<Float>.allocate(capacity: total) }
+    defer { reference.forEach { $0.deallocate() } }
+    // 每首歌的增益：--gain-db 套在全部；--per-track-gain 時第 n 首額外 -n dB（驗證交界處精確換增益）
+    let trackGains = decoded.indices.map { i in gain * (perTrackGain ? powf(10, -Float(i) / 20) : 1) }
+    var offset = 0
+    for (i, audio) in decoded.enumerated() {
+        for c in 0..<channels {
+            for f in 0..<audio.frameCount { reference[c][offset + f] = audio.channels[c][f] * trackGains[i] }
+        }
+        offset += audio.frameCount
+    }
+
+    let first = try engine.load(url: urls[0])
+    engine.setGain(trackGains[0])
+    var nextIndex = 1
+    if nextIndex < urls.count {
+        let ok = try engine.preloadNext(url: urls[nextIndex], gain: trackGains[nextIndex])
+        print("預載 \(files[nextIndex])：\(ok ? "可無縫接續" : "格式不同，無法無縫")")
+        if !ok { fail("gapless 測試需要相同取樣率與聲道數的檔案") }
+        nextIndex += 1
+    }
+    let recorder = try HALRecorder(
+        device: device, sampleRate: first.sampleRate, channels: min(channels, device.channelCount(output: false)),
+        seconds: Double(total) / first.sampleRate + 3)
+    try recorder.start()
+    Thread.sleep(forTimeInterval: 0.2)
+    try engine.play()
+    var transitions = 0
+    while !engine.hasFinished {
+        if engine.pollTransition() {
+            transitions += 1
+            print("  換曲 → 第 \(transitions + 1) 首")
+            if nextIndex < urls.count {
+                _ = try engine.preloadNext(url: urls[nextIndex], gain: trackGains[nextIndex])
+                nextIndex += 1
+            }
+        }
+        Thread.sleep(forTimeInterval: 0.02)
+    }
+    Thread.sleep(forTimeInterval: 0.5)
+    engine.stop()
+    recorder.stop()
+
+    let bits = decoded[0].sourceBitDepth.flatMap { $0 > 0 ? $0 : nil } ?? 24
+    let result = NullTest.compare(
+        reference: reference.map { UnsafePointer($0) }, referenceFrames: total,
+        captured: recorder.channels.map { UnsafePointer($0) }, capturedFrames: recorder.capturedFrames, bits: bits)
+    print("── Gapless null test（\(files.count) 首、換曲 \(transitions) 次\(gainDB.map { "、增益 \($0) dB" } ?? "")）──")
+    print("  比對 \(result.framesCompared) frames，缺少 \(result.framesMissing) frames，underrun \(engine.underrunCount) 次")
+    if result.isBitPerfect, transitions == files.count - 1 {
+        print("  ✅ 差值全為 0：交界處沒有多出或缺少任何樣本")
+    } else {
+        let first = result.firstMismatch.map { "，第一個在聲道 \($0.channel) frame \($0.frame)" } ?? ""
+        print("  ❌ 不一致樣本 \(result.mismatchedSamples) 個\(first)")
+        exit(2)
+    }
+}
+
 // MARK: - main
 
 do {
@@ -260,8 +333,15 @@ do {
         let device = takeOption("--device") ?? "BlackHole"
         let keepFormat = takeFlag("--keep-device-format")
         let seekTo = takeOption("--seek").flatMap(Int.init)
+        let gapless = takeFlag("--gapless")
+        let gainDB = takeOption("--gain-db").flatMap(Float.init)
+        let perTrackGain = takeFlag("--per-track-gain")
         guard !args.isEmpty else { fail(usage) }
-        try nullTest(files: args, deviceName: device, hog: hog, keepFormat: keepFormat, seekTo: seekTo)
+        if gapless || gainDB != nil || perTrackGain {
+            try gaplessTest(files: args, deviceName: device, hog: hog, gainDB: gainDB, perTrackGain: perTrackGain)
+        } else {
+            try nullTest(files: args, deviceName: device, hog: hog, keepFormat: keepFormat, seekTo: seekTo)
+        }
     default:
         fail(usage)
     }

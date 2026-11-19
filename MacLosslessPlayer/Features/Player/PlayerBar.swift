@@ -60,12 +60,12 @@ struct PlayerBar: View {
                 ProgressView().controlSize(.mini)
                 Text(p.map { "下載 \(Int($0 * 100))%" } ?? "下載中").font(.caption2).foregroundStyle(.secondary)
             }
-        case .failed(let message):
+        case .failed(let message), .deviceLost(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.red)
                 .lineLimit(1).help(message)
         default:
             if let track = player.track {
-                FormatBadge(track: track, quality: OutputCheck.evaluate(player)).onTapGesture(perform: showSignalPath)
+                FormatBadge(track: track, quality: player.quality).onTapGesture(perform: showSignalPath)
             }
         }
     }
@@ -93,17 +93,17 @@ struct PlayerBar: View {
 
 struct FormatBadge: View {
     let track: TrackFormat
-    let quality: OutputCheck.Quality
+    let quality: SignalQuality?
 
     var body: some View {
         HStack(spacing: 4) {
-            Circle().fill(quality.color).frame(width: 6, height: 6)
+            Circle().fill(quality?.color ?? .gray).frame(width: 6, height: 6)
             Text(label)
         }
         .font(.caption2.weight(.semibold).monospaced())
         .padding(.horizontal, 6).padding(.vertical, 2)
         .background(Capsule().fill(.quaternary))
-        .help("\(quality.title)（點擊查看輸出鏈路）")
+        .help("\(quality?.title ?? "檢查中")（點擊查看訊號路徑）")
     }
 
     private var label: String {
@@ -113,46 +113,25 @@ struct FormatBadge: View {
     }
 }
 
-/// Phase 1 的簡易判定（Phase 2 會換成完整的訊號路徑評等）。
-enum OutputCheck {
-    enum Quality {
-        case bitPerfect, altered, lossySource
-        var color: Color {
-            switch self {
-            case .bitPerfect: .purple
-            case .altered: .orange
-            case .lossySource: .yellow
-            }
-        }
-        var title: String {
-            switch self {
-            case .bitPerfect: "Bit-perfect"
-            case .altered: "輸出有被改動"
-            case .lossySource: "來源為有損格式"
-            }
-        }
-    }
+/// 工具列右側的音量：Bit-perfect 模式鎖定（請用 DAC 調整），一般模式是軟體音量。
+struct VolumeControl: View {
+    @Environment(AppModel.self) private var model
 
-    @MainActor
-    static func evaluate(_ player: PlayerController) -> Quality {
-        problems(player).isEmpty ? ((player.track?.isLossy ?? false) ? .lossySource : .bitPerfect) : .altered
-    }
-
-    @MainActor
-    static func problems(_ player: PlayerController) -> [String] {
-        guard let track = player.track, let output = player.output else { return [] }
-        var list: [String] = []
-        if output.nominalSampleRate != track.sampleRate {
-            list.append("裝置取樣率 \(output.nominalSampleRate.map { formatRate($0) } ?? "?") ≠ 檔案 \(formatRate(track.sampleRate))，會被重新取樣")
+    var body: some View {
+        @Bindable var output = model.output
+        if output.mode == .bitPerfect {
+            Image(systemName: "lock.fill")
+                .foregroundStyle(.secondary)
+                .help("Bit-perfect 模式：APP 不調整音量，請用 DAC 的旋鈕")
+        } else {
+            HStack(spacing: 4) {
+                Image(systemName: output.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .foregroundStyle(.secondary)
+                Slider(value: $output.volume, in: 0...1)
+                    .controlSize(.mini)
+                    .frame(width: 80)
+            }
+            .help("軟體音量（會改變樣本值）")
         }
-        if let pf = output.physicalFormat, let cap = losslessCapacityBits(pf), let bits = track.sourceBitDepth,
-            bits > 0, !track.isLossy, cap < bits
-        {
-            list.append("裝置實體格式只有 \(cap)-bit")
-        }
-        if !output.hoggedByMe { list.append("沒有獨占裝置，其他 APP 的聲音可能混入") }
-        if player.sizeMismatch { list.append("下載大小與伺服器記錄不同，可能被轉碼") }
-        list.append(contentsOf: output.problems)
-        return list
     }
 }

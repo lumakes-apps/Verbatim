@@ -1,0 +1,103 @@
+import CoreAudio
+import XCTest
+
+@testable import AudioCore
+
+final class SignalPathTests: XCTestCase {
+    private let flac2496 = TrackFormat(
+        sampleRate: 96000, channelCount: 2, frameCount: 96000 * 200, sourceBitDepth: 24, codecName: "FLAC",
+        isLossy: false)
+
+    private func int32(_ rate: Double) -> AudioStreamBasicDescription {
+        AudioStreamBasicDescription(
+            mSampleRate: rate, mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked, mBytesPerPacket: 8,
+            mFramesPerPacket: 1, mBytesPerFrame: 8, mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0)
+    }
+
+    private func output(rate: Double, physical: AudioStreamBasicDescription? = nil, hogged: Bool = true)
+        -> OutputConfiguration
+    {
+        OutputConfiguration(
+            requestedSampleRate: 96000, nominalSampleRate: rate, requestedPhysicalFormat: nil,
+            physicalFormat: physical ?? int32(rate), hogOwner: hogged ? getpid() : -1)
+    }
+
+    private func input(
+        track: TrackFormat? = nil, sizeMatches: Bool? = true, gains: [SignalPathInput.Gain] = [],
+        output out: OutputConfiguration? = nil, others: [String] = [],
+        transport: UInt32 = kAudioDeviceTransportTypeUSB, volumes: [Float32] = []
+    ) -> SignalPathInput {
+        SignalPathInput(
+            source: .init(title: "Good Day", track: track ?? flac2496),
+            transport: .init(rawRequested: true, sizeMatches: sizeMatches, fromCache: false),
+            gains: gains, output: out ?? output(rate: 96000), deviceSideFormat: nil, otherProcesses: others,
+            device: .init(name: "Cayin N7", transportType: transport, volumes: volumes))
+    }
+
+    func testCleanPathIsBitPerfect() {
+        let nodes = SignalPath.build(input())
+        XCTAssertEqual(nodes.map(\.stage), [.source, .transport, .decoder, .dsp, .coreAudio, .device])
+        XCTAssertEqual(SignalPath.overall(nodes), .bitPerfect)
+        XCTAssertTrue(nodes.allSatisfy { $0.notes.isEmpty })
+    }
+
+    func testResamplingIsHighQuality() {
+        let nodes = SignalPath.build(input(output: output(rate: 48000)))
+        XCTAssertEqual(SignalPath.overall(nodes), .highQuality)
+        XCTAssertTrue(nodes.first { $0.stage == .coreAudio }!.notes.contains { $0.contains("重新取樣") })
+    }
+
+    func test16BitPhysicalFormatTruncates24BitSource() {
+        var pf = int32(96000)
+        pf.mBitsPerChannel = 16
+        let nodes = SignalPath.build(input(output: output(rate: 96000, physical: pf)))
+        XCTAssertEqual(nodes.first { $0.stage == .coreAudio }?.quality, .highQuality)
+    }
+
+    func testReplayGainIsEnhanced() {
+        let nodes = SignalPath.build(input(gains: [.init(decibels: -6.2, reason: "ReplayGain（專輯）")]))
+        XCTAssertEqual(SignalPath.overall(nodes), .enhanced)
+    }
+
+    func testZeroGainStaysBitPerfect() {
+        let nodes = SignalPath.build(input(gains: [.init(decibels: 0, reason: "音量")]))
+        XCTAssertEqual(SignalPath.overall(nodes), .bitPerfect)
+    }
+
+    func testTranscodedDownloadIsLowQuality() {
+        XCTAssertEqual(SignalPath.overall(SignalPath.build(input(sizeMatches: false))), .lowQuality)
+    }
+
+    func testUnknownSizeIsNotVerified() {
+        let node = SignalPath.build(input(sizeMatches: nil)).first { $0.stage == .transport }!
+        XCTAssertFalse(node.verified)
+        XCTAssertEqual(node.quality, .bitPerfect)
+    }
+
+    func testMixingWithOtherAppsWhenNotHogged() {
+        let quiet = SignalPath.build(input(output: output(rate: 96000, hogged: false)))
+        XCTAssertEqual(SignalPath.overall(quiet), .bitPerfect, "沒獨占但沒有人發聲：資料仍未被改動")
+        let mixed = SignalPath.build(input(output: output(rate: 96000, hogged: false), others: ["Safari"]))
+        XCTAssertEqual(SignalPath.overall(mixed), .highQuality)
+    }
+
+    func testLossySourceAndBluetooth() {
+        let mp3 = TrackFormat(
+            sampleRate: 44100, channelCount: 2, frameCount: 1, sourceBitDepth: nil, codecName: "MP3", isLossy: true)
+        XCTAssertEqual(SignalPath.overall(SignalPath.build(input(track: mp3, output: output(rate: 44100)))), .lowQuality)
+        let bt = SignalPath.build(input(transport: kAudioDeviceTransportTypeBluetooth))
+        XCTAssertEqual(SignalPath.overall(bt), .lowQuality)
+    }
+
+    func testSystemVolumeBelowFullIsFlagged() {
+        let nodes = SignalPath.build(input(volumes: [0.5]))
+        XCTAssertEqual(nodes.last?.quality, .enhanced)
+    }
+
+    func test32BitIntegerSourceLosesPrecisionInFloat32() {
+        let t = TrackFormat(
+            sampleRate: 96000, channelCount: 2, frameCount: 1, sourceBitDepth: 32, codecName: "FLAC", isLossy: false)
+        XCTAssertEqual(SignalPath.build(input(track: t)).first { $0.stage == .decoder }?.quality, .highQuality)
+    }
+}

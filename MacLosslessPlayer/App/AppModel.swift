@@ -14,12 +14,37 @@ enum ConnectionState: Equatable {
 @MainActor @Observable
 final class OutputSettings {
     /// 空字串 = 跟隨系統預設輸出裝置。
+    enum Change { case device, hogMode, gain }
+
     var deviceUID: String {
-        didSet { defaults.set(deviceUID, forKey: "output.deviceUID") }
+        didSet { if deviceUID != oldValue { defaults.set(deviceUID, forKey: "output.deviceUID"); onChange?(.device) } }
     }
     var hogMode: Bool {
-        didSet { defaults.set(hogMode, forKey: "output.hogMode") }
+        didSet { if hogMode != oldValue { defaults.set(hogMode, forKey: "output.hogMode"); onChange?(.hogMode) } }
     }
+    var mode: OutputMode {
+        didSet { if mode != oldValue { defaults.set(mode.rawValue, forKey: "output.mode"); onChange?(.gain) } }
+    }
+    var replayGain: ReplayGainMode {
+        didSet {
+            if replayGain != oldValue { defaults.set(replayGain.rawValue, forKey: "output.replayGain"); onChange?(.gain) }
+        }
+    }
+    var preventClipping: Bool {
+        didSet {
+            if preventClipping != oldValue {
+                defaults.set(preventClipping, forKey: "output.preventClipping")
+                onChange?(.gain)
+            }
+        }
+    }
+    /// 一般模式的軟體音量（0…1）；Bit-perfect 模式不使用。
+    var volume: Double {
+        didSet { if volume != oldValue { defaults.set(volume, forKey: "output.volume"); onChange?(.gain) } }
+    }
+
+    /// 設定改變時由 AppModel 套用到播放器。放在 model 裡，不管從設定視窗或訊號路徑面板改都只觸發一次。
+    @ObservationIgnored var onChange: ((Change) -> Void)?
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -27,6 +52,15 @@ final class OutputSettings {
         self.defaults = defaults
         deviceUID = defaults.string(forKey: "output.deviceUID") ?? ""
         hogMode = defaults.object(forKey: "output.hogMode") as? Bool ?? true  // 預設開啟
+        mode = defaults.string(forKey: "output.mode").flatMap(OutputMode.init(rawValue:)) ?? .bitPerfect
+        replayGain = defaults.string(forKey: "output.replayGain").flatMap(ReplayGainMode.init(rawValue:)) ?? .album
+        preventClipping = defaults.object(forKey: "output.preventClipping") as? Bool ?? true
+        volume = defaults.object(forKey: "output.volume") as? Double ?? 1
+    }
+
+    func gain(for song: Song) -> GainDecision {
+        GainPolicy.decide(
+            song: song, mode: mode, replayGain: replayGain, preventClipping: preventClipping, volume: volume)
     }
 
     /// 設定的裝置；找不到（例如 DAC 沒接）就退回系統預設。
@@ -57,6 +91,15 @@ final class AppModel {
         player = PlayerController(device: device, hogMode: output.hogMode)
         nowPlaying = NowPlayingBridge(player: player)
         player.onTrackChange = { [weak self] in self?.updateNowPlaying() }
+        player.gainFor = { [output] song in output.gain(for: song) }
+        player.onDeviceListChange = { [weak self] in self?.deviceListChanged() }
+        output.onChange = { [weak self] change in
+            switch change {
+            case .device: self?.applyOutputDevice()
+            case .hogMode: self?.applyHogMode()
+            case .gain: self?.applyGainSettings()
+            }
+        }
         connectCurrent()
 
         NotificationCenter.default.addObserver(
@@ -129,6 +172,20 @@ final class AppModel {
 
     func applyHogMode() {
         player.setHogMode(output.hogMode)
+    }
+
+    /// 模式、ReplayGain、音量改變時呼叫。
+    func applyGainSettings() {
+        player.reapplyGain()
+    }
+
+    /// 裝置清單變動：設定的 DAC 重新接上時切回去。
+    private func deviceListChanged() {
+        guard !output.deviceUID.isEmpty,
+            let device = try? AudioDevice.outputDevices().first(where: { $0.uid == output.deviceUID }),
+            device.name != player.deviceName || player.status.isDeviceFailure
+        else { return }
+        player.setDevice(device)
     }
 
     private func updateNowPlaying() {

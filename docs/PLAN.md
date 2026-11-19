@@ -247,6 +247,14 @@ Phase 1 進度（2026-11-19）：
 **Phase 2 — Bit-perfect 與訊號路徑**
 訊號路徑面板、Bit-perfect / 一般模式切換、gapless + 預載、ReplayGain（一般模式）、轉碼偵測、裝置變更即時更新、「Bit-perfect 檢查清單」說明頁。
 
+Phase 2 進度（2026-11-19）：
+- Gapless：解碼執行緒讀到檔尾時直接接上預載的下一首（取樣率與聲道數相同時），交界由 render 端的 frame 計數判定。BlackHole null test：3 首連續播放、2 次換曲，**交界處樣本完全連續**（差值 0）。不同取樣率之間照常換曲（有短暫間隙）。
+- 增益：Bit-perfect 模式固定 1.0（render callback 不做任何運算）；一般模式套用 ReplayGain（單曲／專輯、防削波）與軟體音量（平方曲線）。null test 驗證增益是精確乘法，且 gapless 交界處會**在正確的 frame 切換**到下一首的增益。
+- 訊號路徑：`SignalPath.build`（純函式，11 個測試）依讀回值產生 來源／傳輸／解碼／處理／CoreAudio／輸出裝置 六個節點與五級評等（Bit-perfect／Lossless／Enhanced／High quality／Low quality），整條路徑取最差；面板附 Bit-perfect 檢查清單。
+- 裝置監聽：取樣率、實體格式、獨占、音量被改動時即時更新訊號路徑；DAC 被拔掉時停止並提示，重新接上後自動切回。
+- 測試：AudioCore 20 個、APP 21 個（含整合測試）全部通過。
+- 待使用者實測：N7 上的 gapless（同專輯連續曲目）、一般模式的 ReplayGain、拔插 N7。
+
 **Phase 3 — Feishin 級功能**
 播放清單編輯、星號 / 評分、scrobble、同步歌詞、跨裝置佇列（`savePlayQueue`）、離線下載整張專輯 / 播放清單、邊下載邊播、迷你播放器 / 選單列控制。
 

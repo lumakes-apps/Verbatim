@@ -33,6 +33,9 @@ struct MainView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
+                VolumeControl()
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     showsInspector.toggle()
                 } label: {
@@ -154,7 +157,7 @@ struct InspectorPanel: View {
                 case .queue: QueueView()
                 case .lyrics:
                     ContentUnavailableView("歌詞", systemImage: "quote.bubble", description: Text("同步歌詞在 Phase 3 加入"))
-                case .signalPath: SignalPathSummaryView()
+                case .signalPath: SignalPathView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

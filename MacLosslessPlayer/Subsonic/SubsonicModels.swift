@@ -22,6 +22,7 @@ struct Song: Decodable, Identifiable, Hashable, Sendable {
     let bitDepth: Int?
     let samplingRate: Int?
     let channelCount: Int?
+    let replayGain: ReplayGain?
 
     /// 例：`FLAC 24/96`、`MP3 320k`。
     var formatLabel: String {
@@ -36,6 +37,14 @@ struct Song: Decodable, Identifiable, Hashable, Sendable {
     static func kHz(_ rate: Int) -> String {
         rate % 1000 == 0 ? "\(rate / 1000)" : String(format: "%.1f", Double(rate) / 1000)
     }
+}
+
+/// OpenSubsonic 的 ReplayGain 欄位（dB 與線性峰值）。Navidrome 沒有資料時會給 0。
+struct ReplayGain: Decodable, Hashable, Sendable {
+    let trackGain: Double?
+    let albumGain: Double?
+    let trackPeak: Double?
+    let albumPeak: Double?
 }
 
 struct Album: Decodable, Identifiable, Hashable, Sendable {

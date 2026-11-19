@@ -9,6 +9,25 @@ enum PlaybackStatus: Equatable {
     case playing
     case paused
     case failed(String)
+    /// 輸出裝置被拔掉。
+    case deviceLost(String)
+
+    var isDeviceFailure: Bool {
+        if case .deviceLost = self { return true }
+        return false
+    }
+}
+
+/// 這首歌要套用的增益（由 AppModel 依「模式／ReplayGain／音量」設定計算）。
+struct GainDecision: Sendable, Equatable {
+    var linear: Float
+    var steps: [SignalPathInput.Gain]
+
+    static let unity = GainDecision(linear: 1, steps: [])
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.linear == b.linear && a.steps.map(\.decibels) == b.steps.map(\.decibels)
+    }
 }
 
 /// 播放佇列與狀態。所有 PlaybackEngine 呼叫都在 `engineQueue` 這條序列佇列上執行
@@ -20,12 +39,13 @@ final class PlayerController {
     private(set) var status: PlaybackStatus = .idle
     private(set) var position: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
-    /// 目前曲目的解碼格式與輸出設定（讀回值）。
+    /// 目前曲目的解碼格式（讀回值）。
     private(set) var track: TrackFormat?
-    private(set) var output: OutputConfiguration?
     private(set) var deviceName: String = ""
-    private(set) var sizeMismatch = false
     private(set) var underruns = 0
+    /// 訊號路徑（全部是讀回值），約每秒與裝置事件時更新。
+    private(set) var signalPath: [SignalPathNode] = []
+    var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
     var isPlaying: Bool { status == .playing }
@@ -34,19 +54,30 @@ final class PlayerController {
     @ObservationIgnored var source: (client: SubsonicClient, serverID: UUID)?
     @ObservationIgnored let cache: AudioCache
     @ObservationIgnored var onTrackChange: (() -> Void)?
+    /// 依目前設定算出某首歌的增益；Bit-perfect 模式一律回傳 unity。
+    @ObservationIgnored var gainFor: (Song) -> GainDecision = { _ in .unity }
 
     @ObservationIgnored private let engine: PlaybackEngine
     @ObservationIgnored private let engineQueue = DispatchQueue(label: "app.losslessplayer.engine", qos: .userInitiated)
+    @ObservationIgnored private var watcher: DeviceWatcher?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
-    /// 每次換曲 +1；非同步完成時用來丟掉過期結果。
+    /// 每次（非 gapless）換曲 +1；非同步完成時用來丟掉過期結果。
     @ObservationIgnored private var generation = 0
+    /// 目前曲目與已預載（gapless）下一首的下載資訊。
+    @ObservationIgnored private var currentEntry: (entry: AudioCache.Entry, fromCache: Bool)?
+    @ObservationIgnored private var preloaded: (index: Int, songID: String, entry: AudioCache.Entry, fromCache: Bool)?
+    @ObservationIgnored private var currentGain: GainDecision = .unity
 
     init(device: AudioDevice, hogMode: Bool, cache: AudioCache = AudioCache()) {
         engine = PlaybackEngine(device: device, hogMode: hogMode)
         deviceName = device.name
         self.cache = cache
+        watcher = DeviceWatcher { [weak self] event in
+            Task { @MainActor in self?.handle(event) }
+        }
+        watcher?.watch(device)
     }
 
     // MARK: 佇列操作
@@ -59,10 +90,13 @@ final class PlayerController {
     }
 
     func enqueue(_ songs: [Song]) {
+        let wasLast = currentIndex.map { $0 == queue.count - 1 } ?? false
         queue.append(contentsOf: songs)
         if currentIndex == nil, !queue.isEmpty {
             currentIndex = 0
             loadCurrent(autoplay: true)
+        } else if wasLast, track != nil {
+            prefetchNext()
         }
     }
 
@@ -81,6 +115,7 @@ final class PlayerController {
             withEngine { $0.stop() }
             status = .paused
             position = duration
+            onTrackChange?()
         }
     }
 
@@ -101,14 +136,16 @@ final class PlayerController {
             withEngine { $0.pause() }
             status = .paused
             onTrackChange?()
+            refreshSignalPath()
         case .paused:
             if currentIndex != nil, track != nil {
                 withEngine { try? $0.play() }
                 status = .playing
                 onTrackChange?()
+                refreshSignalPath()
             }
-        case .idle, .failed:
-            if currentIndex != nil { loadCurrent(autoplay: true) }
+        case .idle, .failed, .deviceLost:
+            if currentIndex != nil { loadCurrent(autoplay: true, startAt: position) }
         case .loading:
             break
         }
@@ -127,13 +164,33 @@ final class PlayerController {
         let resumeAt = position
         let wasPlaying = isPlaying
         deviceName = device.name
+        watcher?.watch(device)
         withEngine { $0.setDevice(device) }
-        if currentIndex != nil, track != nil { loadCurrent(autoplay: wasPlaying, startAt: resumeAt) }
+        if currentIndex != nil, track != nil || status.isDeviceFailure {
+            loadCurrent(autoplay: wasPlaying, startAt: resumeAt)
+        }
     }
 
     func setHogMode(_ on: Bool) {
         withEngine { $0.setHogMode(on) }
-        refreshOutput()
+        refreshSignalPath()
+    }
+
+    /// 設定改變（模式、ReplayGain、音量）後重新套用增益；已預載的下一首也重新預載。
+    func reapplyGain() {
+        guard let song = current else { return }
+        let decision = gainFor(song)
+        currentGain = decision
+        withEngine { $0.setGain(decision.linear) }
+        if let p = preloaded, queue.indices.contains(p.index) {
+            let nextGain = gainFor(queue[p.index]).linear
+            let url = p.entry.url
+            withEngine { engine in
+                engine.clearNext()
+                _ = try? engine.preloadNext(url: url, gain: nextGain)
+            }
+        }
+        refreshSignalPath()
     }
 
     /// APP 結束前呼叫：還原裝置格式、釋放獨占。
@@ -150,36 +207,41 @@ final class PlayerController {
         loadTask?.cancel()
         prefetchTask?.cancel()
         pollTask?.cancel()
+        preloaded = nil
+        currentEntry = nil
         status = .loading(progress: nil)
         position = startAt
         duration = TimeInterval(song.duration ?? 0)
         track = nil
-        sizeMismatch = false
+        signalPath = []
         withEngine { $0.stop() }
         onTrackChange?()
 
+        let gain = gainFor(song)
         loadTask = Task { [weak self, cache] in
             do {
-                let entry = try await Self.fetch(song, source: source, cache: cache) { p in
+                let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache) { p in
                     Task { @MainActor in
                         if let self, self.generation == gen { self.status = .loading(progress: p) }
                     }
                 }
                 guard let self, self.generation == gen, !Task.isCancelled else { return }
                 let engine = self.engine
-                let result = try await self.onEngine { () throws -> (TrackFormat, OutputConfiguration?) in
+                let track = try await self.onEngine { () throws -> TrackFormat in
                     let track = try engine.load(url: entry.url)
+                    engine.setGain(gain.linear)
                     if startAt > 0 { try engine.seek(toFrame: Int(startAt * track.sampleRate)) }
                     if autoplay { try engine.play() }
-                    return (track, engine.output)
+                    return track
                 }
                 guard self.generation == gen else { return }
-                self.track = result.0
-                self.output = result.1
-                self.duration = result.0.duration
-                self.sizeMismatch = entry.sizeMismatch
+                self.track = track
+                self.duration = track.duration
+                self.currentEntry = (entry, fromCache)
+                self.currentGain = gain
                 self.status = autoplay ? .playing : .paused
                 self.onTrackChange?()
+                self.refreshSignalPath()
                 self.startPolling(gen)
                 self.prefetchNext()
             } catch is CancellationError {
@@ -194,54 +256,131 @@ final class PlayerController {
     private static func fetch(
         _ song: Song, source: (client: SubsonicClient, serverID: UUID), cache: AudioCache,
         progress: @escaping @Sendable (Double) -> Void
-    ) async throws -> AudioCache.Entry {
-        if let hit = await cache.cached(song, serverID: source.serverID) { return hit }
-        return try await cache.download(
+    ) async throws -> (AudioCache.Entry, fromCache: Bool) {
+        if let hit = await cache.cached(song, serverID: source.serverID) { return (hit, true) }
+        let entry = try await cache.download(
             song, serverID: source.serverID, from: source.client.streamURL(songID: song.id), progress: progress)
+        return (entry, false)
     }
 
-    /// 預先下載下一首，換曲時不用等。
+    /// 預先下載下一首，下載好就交給引擎預載（格式相同時可無縫接續）。
     private func prefetchNext() {
         guard let i = currentIndex, i + 1 < queue.count, let source, let current else { return }
-        let next = queue[i + 1]
+        let nextIndex = i + 1
+        let next = queue[nextIndex]
         let keepURL = cache.fileURL(for: current, serverID: source.serverID)
-        prefetchTask = Task { [cache] in
-            if await cache.cached(next, serverID: source.serverID) != nil { return }
-            _ = try? await cache.download(
-                next, serverID: source.serverID, from: source.client.streamURL(songID: next.id), keeping: [keepURL],
-                progress: { _ in })
+        let gen = generation
+        prefetchTask?.cancel()
+        prefetchTask = Task { [weak self, cache] in
+            var fromCache = true
+            var entry = await cache.cached(next, serverID: source.serverID)
+            if entry == nil {
+                fromCache = false
+                entry = try? await cache.download(
+                    next, serverID: source.serverID, from: source.client.streamURL(songID: next.id),
+                    keeping: [keepURL], progress: { _ in })
+            }
+            guard let self, let entry, self.generation == gen, !Task.isCancelled,
+                self.currentIndex == i, self.queue.indices.contains(nextIndex), self.queue[nextIndex].id == next.id
+            else { return }
+            let engine = self.engine
+            let gain = self.gainFor(next).linear
+            let chained = (try? await self.onEngine { try engine.preloadNext(url: entry.url, gain: gain) }) ?? false
+            guard self.generation == gen, chained else { return }
+            self.preloaded = (nextIndex, next.id, entry, fromCache)
         }
     }
 
-    /// 每 0.25 秒讀一次播放位置；播完自動換下一首。
+    /// 每 0.25 秒讀一次播放位置；處理 gapless 換曲與播完自動換下一首；約每秒更新訊號路徑。
     private func startPolling(_ gen: Int) {
         pollTask = Task { [weak self] in
+            var tick = 0
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 guard let self, self.generation == gen else { return }
                 let engine = self.engine
                 guard
-                    let (time, finished, underruns) = try? await self.onEngine({
-                        (engine.currentTime, engine.hasFinished, engine.underrunCount)
+                    let snapshot = try? await self.onEngine({
+                        let transitioned = engine.pollTransition()
+                        return (transitioned, engine.currentTime, engine.hasFinished, engine.underrunCount, engine.format)
                     }), self.generation == gen
                 else { return }
+                let (transitioned, time, finished, underruns, format) = snapshot
+                if transitioned { self.didChainToNext(format: format) }
                 if self.status == .playing { self.position = time }
                 self.underruns = underruns
                 if finished, self.status == .playing {
                     self.next()
                     return
                 }
+                tick += 1
+                if transitioned || tick % 4 == 0 { self.refreshSignalPath() }
             }
         }
     }
 
-    private func refreshOutput() {
+    /// 引擎已無縫接到下一首：同步佇列狀態，再預先準備下下首。
+    private func didChainToNext(format: TrackFormat?) {
+        guard let p = preloaded, let format else { return }
+        currentIndex = p.index
+        currentEntry = (p.entry, p.fromCache)
+        preloaded = nil
+        track = format
+        duration = format.duration
+        if let song = current { currentGain = gainFor(song) }
+        onTrackChange?()
+        prefetchNext()
+    }
+
+    // MARK: 訊號路徑與裝置事件
+
+    func refreshSignalPath() {
+        guard let song = current, track != nil else {
+            signalPath = []
+            return
+        }
+        let transport = currentEntry.map {
+            SignalPathInput.Transport(
+                rawRequested: true, sizeMatches: song.size == nil ? nil : !$0.entry.sizeMismatch, fromCache: $0.fromCache)
+        }
+        let gains = currentGain.steps
+        let title = [song.title, song.artist].compactMap { $0 }.joined(separator: " — ")
         let engine = engine
         Task {
-            let output = try? await onEngine { engine.output }
-            self.output = output ?? nil
+            guard
+                let input = try? await onEngine({ () -> SignalPathInput? in
+                    engine.refreshOutput()
+                    guard let track = engine.format else { return nil }
+                    let device = engine.device
+                    return SignalPathInput(
+                        source: .init(title: title, track: track), transport: transport, gains: gains,
+                        output: engine.output, deviceSideFormat: engine.deviceSideFormat,
+                        otherProcesses: AudioProcesses.othersRunningOutput(on: device.id).map(\.bundleID),
+                        device: .init(
+                            name: device.name, transportType: device.transportType,
+                            volumes: device.outputVolumes().map(\.scalar)))
+                })
+            else { return }
+            self.signalPath = SignalPath.build(input)
         }
     }
+
+    private func handle(_ event: DeviceWatcher.Event) {
+        switch event {
+        case .propertiesChanged:
+            refreshSignalPath()
+        case .deviceDied:
+            withEngine { $0.stop() }
+            status = .deviceLost("輸出裝置「\(deviceName)」已中斷連線")
+            signalPath = []
+            onTrackChange?()
+        case .deviceListChanged:
+            onDeviceListChange?()
+        }
+    }
+
+    /// 裝置清單改變時通知 AppModel（例如 DAC 重新接上，要切回設定的裝置）。
+    @ObservationIgnored var onDeviceListChange: (() -> Void)?
 
     // MARK: 引擎佇列
 

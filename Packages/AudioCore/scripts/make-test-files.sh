@@ -19,3 +19,10 @@ afconvert -f m4af -d alac noise_24_96000.wav noise_24_96000_alac.m4a
 ffmpeg -loglevel error -y -i noise_16_44100.wav -b:a 320k noise_16_44100.mp3
 rm -f *.wav
 ls -lh
+
+# gapless：三段不同的噪音（同格式），以及一段不同取樣率的
+for name in gapA gapB gapC; do
+  sox -q -n -r 96000 -b 24 -c 2 ${name}_24_96000.wav synth 2.3 whitenoise vol 0.5
+  flac -s -f -o ${name}_24_96000.flac ${name}_24_96000.wav
+done
+rm -f *.wav

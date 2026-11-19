@@ -47,6 +47,19 @@ final class IntegrationTests: XCTestCase {
         XCTAssertGreaterThan(engine.currentFrame, Int(track.sampleRate * 30.5))
         XCTAssertEqual(engine.underrunCount, 0)
 
+        // 用實際讀回值建立的訊號路徑：BlackHole 是虛擬裝置、沒有處理，整條路徑應該是 bit-perfect（MP3 來源則是有損）
+        engine.refreshOutput()
+        let path = SignalPath.build(
+            SignalPathInput(
+                source: .init(title: song.title, track: track),
+                transport: .init(rawRequested: true, sizeMatches: !entry.sizeMismatch, fromCache: false),
+                gains: [], output: engine.output, deviceSideFormat: engine.deviceSideFormat, otherProcesses: [],
+                device: .init(
+                    name: device.name, transportType: device.transportType,
+                    volumes: device.outputVolumes().map(\.scalar))))
+        let expected: SignalQuality = track.isLossy ? .lowQuality : .bitPerfect
+        XCTAssertEqual(SignalPath.overall(path), expected, path.flatMap(\.notes).joined(separator: "；"))
+
         // 暫停要釋放獨占（讓其他 APP 出聲），繼續播放要重新取得
         engine.pause()
         XCTAssertEqual(device.hogPID(), -1)
