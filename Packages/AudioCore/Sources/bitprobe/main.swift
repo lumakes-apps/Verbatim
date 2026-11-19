@@ -9,6 +9,8 @@ let usage = """
       bitprobe devices                                   列出所有音訊裝置與支援的格式
       bitprobe play <檔案...> --device <名稱> [--no-hog] [--seconds N]
                                                          依每個檔案設定裝置後播放，印出讀回的輸出鏈路
+      bitprobe progressive <檔案> [--kbps N] [--seek <frame>]   邊下載邊播（模擬下載速度）並做 null test
+      bitprobe stalltest <檔案> <另一個檔案>                    下載卡住時換曲不能卡死
       bitprobe nulltest <檔案...> [--device <名稱>] [--no-hog] [--keep-device-format] [--seek <frame>]
                                                          輸出到 loopback 裝置（預設 BlackHole）並錄回，逐樣本比對
                                                          --keep-device-format：不改裝置取樣率／格式（反向對照用，預期失敗）
@@ -315,6 +317,106 @@ func gaplessTest(files: [String], deviceName: String, hog: Bool, gainDB: Float?,
     }
 }
 
+/// 模擬下載：把檔案以 `bytesPerSecond` 的速度寫進 ProgressiveSource；`stopAfter` 位元組後停住（模擬斷線卡住）。
+@discardableResult
+func feed(_ src: URL, into source: ProgressiveSource, bytesPerSecond: Int, stopAfter: Int? = nil) -> Thread {
+    let thread = Thread {
+        guard let data = try? Data(contentsOf: src), let handle = try? FileHandle(forWritingTo: source.fileURL) else {
+            source.fail("無法讀取測試檔")
+            return
+        }
+        let chunk = 64 * 1024
+        var offset = 0
+        while offset < data.count {
+            if let stopAfter, offset >= stopAfter { return }
+            let end = min(offset + chunk, data.count)
+            handle.write(data[offset..<end])
+            offset = end
+            source.didAppend(totalBytes: Int64(offset))
+            Thread.sleep(forTimeInterval: Double(chunk) / Double(bytesPerSecond))
+        }
+        try? handle.close()
+        source.finish()
+    }
+    thread.start()
+    return thread
+}
+
+/// 邊下載邊播：以指定速度餵資料，錄回後逐樣本比對（下載速度要比播放快，否則會 underrun 插入靜音）。
+func progressiveTest(file: String, deviceName: String, bytesPerSecond: Int, seekTo: Int?) throws {
+    let device = try findDevice(deviceName)
+    let engine = PlaybackEngine(device: device, hogMode: true)
+    defer { engine.shutdown() }
+    let url = URL(fileURLWithPath: file)
+    let audio = try DecodedAudio(url: url)
+    let temp = FileManager.default.temporaryDirectory.appending(path: "bitprobe-\(UUID().uuidString).part")
+    defer { try? FileManager.default.removeItem(at: temp) }
+    // 總長度一定要在開檔前就知道（App 用 HTTP Content-Length 或伺服器的 size）：AudioToolbox 開檔時只問一次大小
+    let size = Int64((try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)??.int64Value ?? 0)
+    let source = try ProgressiveSource(fileURL: temp, expectedLength: size)
+    feed(url, into: source, bytesPerSecond: bytesPerSecond)
+
+    let started = Date()
+    let track = try engine.load(progressive: source, typeHint: ProgressiveSource.typeHint(forSuffix: url.pathExtension))
+    print("開檔等待 \(String(format: "%.2f", Date().timeIntervalSince(started))) 秒（已下載 \(source.downloadedBytes) bytes）")
+    if let seekTo {
+        let t = Date()
+        try engine.seek(toFrame: seekTo)
+        print("seek 到 frame \(seekTo)：等待 \(String(format: "%.2f", Date().timeIntervalSince(t))) 秒（已下載 \(source.downloadedBytes) bytes）")
+    }
+    let start = seekTo ?? 0
+    let recorder = try HALRecorder(
+        device: device, sampleRate: track.sampleRate, channels: min(audio.channelCount, device.channelCount(output: false)),
+        seconds: Double(audio.frameCount - start) / audio.sampleRate + 3)
+    try recorder.start()
+    Thread.sleep(forTimeInterval: 0.2)
+    let t0 = Date()
+    try engine.play()
+    print("play() 等待緩衝 \(String(format: "%.2f", Date().timeIntervalSince(t0))) 秒，currentFrame=\(engine.currentFrame)")
+    while !engine.hasFinished { Thread.sleep(forTimeInterval: 0.05) }
+    print("播放結束 currentFrame=\(engine.currentFrame)，錄到 \(recorder.capturedFrames) frames")
+    Thread.sleep(forTimeInterval: 0.5)
+    engine.stop()
+    recorder.stop()
+    let bits = audio.sourceBitDepth.flatMap { $0 > 0 ? $0 : nil } ?? 24
+    let result = NullTest.compare(
+        reference: audio.channels.map { UnsafePointer($0 + start) }, referenceFrames: audio.frameCount - start,
+        captured: recorder.channels.map { UnsafePointer($0) }, capturedFrames: recorder.capturedFrames, bits: bits)
+    print("── Progressive null test（\(bytesPerSecond / 1024) KB/s\(seekTo.map { "、seek \($0)" } ?? "")）──")
+    print("  比對 \(result.framesCompared) frames，缺少 \(result.framesMissing)，underrun \(engine.underrunCount) 次")
+    if result.isBitPerfect {
+        print("  ✅ 差值全為 0")
+    } else {
+        print("  ❌ 不一致樣本 \(result.mismatchedSamples) 個")
+        exit(2)
+    }
+}
+
+/// 下載卡住時：播放中途換曲／停止不能卡死。
+func stallTest(file: String, other: String, deviceName: String) throws {
+    let engine = PlaybackEngine(device: try findDevice(deviceName), hogMode: true)
+    defer { engine.shutdown() }
+    let url = URL(fileURLWithPath: file)
+    let temp = FileManager.default.temporaryDirectory.appending(path: "bitprobe-\(UUID().uuidString).part")
+    defer { try? FileManager.default.removeItem(at: temp) }
+    let size = Int64((try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)??.int64Value ?? 0)
+    let source = try ProgressiveSource(fileURL: temp, expectedLength: size)
+    feed(url, into: source, bytesPerSecond: 8 * 1024 * 1024, stopAfter: 300 * 1024)  // 只下載 300 KB 就卡住
+    try engine.load(progressive: source, typeHint: ProgressiveSource.typeHint(forSuffix: url.pathExtension))
+    try engine.play()
+    Thread.sleep(forTimeInterval: 3)  // 播完已下載的部分，解碼執行緒卡在等資料
+    print("卡住時 underrun \(engine.underrunCount) 次（預期 > 0）")
+    let t = Date()
+    try engine.load(url: URL(fileURLWithPath: other))
+    let waited = Date().timeIntervalSince(t)
+    print("換曲花了 \(String(format: "%.2f", waited)) 秒")
+    try engine.play()
+    Thread.sleep(forTimeInterval: 1)
+    let ok = waited < 2 && engine.currentFrame > 0
+    print(ok ? "  ✅ 卡住的串流可以被中斷，換曲後正常播放" : "  ❌ 換曲卡住或沒有播放")
+    if !ok { exit(2) }
+}
+
 // MARK: - main
 
 do {
@@ -329,6 +431,16 @@ do {
         let seconds = takeOption("--seconds").flatMap(Double.init)
         guard !args.isEmpty else { fail(usage) }
         try play(files: args, deviceName: device, hog: hog, seconds: seconds)
+    case "progressive":
+        let device = takeOption("--device") ?? "BlackHole"
+        let kbps = takeOption("--kbps").flatMap(Int.init) ?? 4096
+        let seekTo = takeOption("--seek").flatMap(Int.init)
+        guard let file = args.first else { fail(usage) }
+        try progressiveTest(file: file, deviceName: device, bytesPerSecond: kbps * 1024, seekTo: seekTo)
+    case "stalltest":
+        let device = takeOption("--device") ?? "BlackHole"
+        guard args.count == 2 else { fail(usage) }
+        try stallTest(file: args[0], other: args[1], deviceName: device)
     case "nulltest":
         let device = takeOption("--device") ?? "BlackHole"
         let keepFormat = takeFlag("--keep-device-format")

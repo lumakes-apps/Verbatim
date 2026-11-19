@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var devices: [AudioDevice] = []
     @State private var cacheSize: Int64?
+    @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = true
 
     var body: some View {
         @Bindable var output = model.output
@@ -36,6 +37,9 @@ struct SettingsView: View {
                 .disabled(output.mode == .bitPerfect)
                 Toggle("避免削波", isOn: $output.preventClipping)
                     .disabled(output.mode == .bitPerfect || output.replayGain == .off)
+            }
+            Section("一般") {
+                Toggle("在選單列顯示迷你播放器", isOn: $showsMenuBarPlayer)
             }
             Section("快取") {
                 LabeledContent("目前大小", value: cacheSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "計算中…")

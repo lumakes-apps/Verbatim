@@ -64,8 +64,14 @@ struct PlayerBar: View {
             Label(message, systemImage: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.red)
                 .lineLimit(1).help(message)
         default:
-            if let track = player.track {
-                FormatBadge(track: track, quality: player.quality).onTapGesture(perform: showSignalPath)
+            HStack(spacing: 6) {
+                if let p = player.streamProgress {
+                    Text("下載 \(Int(p * 100))%").font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                        .help("邊下載邊播放中")
+                }
+                if let track = player.track {
+                    FormatBadge(track: track, quality: player.quality).onTapGesture(perform: showSignalPath)
+                }
             }
         }
     }

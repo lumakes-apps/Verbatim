@@ -258,6 +258,16 @@ Phase 2 進度（2026-11-19）：
 **Phase 3 — Feishin 級功能**
 播放清單編輯、星號 / 評分、scrobble、同步歌詞、跨裝置佇列（`savePlayQueue`）、離線下載整張專輯 / 播放清單、邊下載邊播、迷你播放器 / 選單列控制。
 
+Phase 3 進度（2026-11-19）：
+- 同步歌詞（songLyrics，退回 getLyrics）、scrobble（now playing＋聽滿一半／4 分鐘才計入，拖動不算）。
+- 跨裝置播放佇列：登入時還原（不自動播放）、變動後 3 秒存回；伺服器支援 formPost 時改用 POST。
+- 播放清單（新增／加入／移除／改名／刪除）、星號與評分、「喜愛」頁。
+- 離線下載專輯／播放清單：Application Support，共用檔案、只刪無人引用的檔案、封面一起下載；播放時優先使用。
+- **邊下載邊播**：`ProgressiveSource` 經 `AudioFileOpenWithCallbacks` 交給 AudioToolbox，解碼結果與完整檔案相同。總長度必須在開檔前已知（Content-Length 或伺服器 size），否則退回完整下載。seek 打斷讀取後會重新開檔，避免 AudioToolbox 記住失敗狀態。BlackHole 測試：慢速下載、seek 到未下載處（5/5）、MP3、ALAC 皆差值 0；下載卡住時換曲 < 0.5 秒。
+- 選單列迷你播放器（可在設定關閉）。
+- 測試 host 不建立 AppModel（避免讀取 Keychain 時跳授權視窗而卡住測試）。
+- 測試：AudioCore 20 個、APP 35 個（含 4 個整合測試）全部通過。
+
 **Phase 4（選配）**
 參數 EQ（Float64，訊號路徑標 Enhanced）、高品質重新取樣（給不支援某些速率的 DAC 用）、AirPlay。DSD（DoP）目前沒有 DSD 檔案，**暫不排程**。
 

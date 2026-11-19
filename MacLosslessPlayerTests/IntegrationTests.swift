@@ -115,3 +115,52 @@ final class DownloadIntegrationTests: XCTestCase {
         }
     }
 }
+
+final class StreamingIntegrationTests: XCTestCase {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["LP_INTEGRATION"] == "1", "設定 LP_INTEGRATION=1 才執行")
+    }
+
+    /// demo 伺服器 → StreamingDownload（邊下載邊播）→ 引擎輸出到 BlackHole；下載完成後存進快取。
+    func testStreamWhileDownloading() async throws {
+        let client = SubsonicClient(
+            credentials: SubsonicCredentials(
+                baseURL: URL(string: "https://demo.navidrome.org")!, username: "demo", password: "demo"))
+        let albums = try await client.albumList(.newest, size: 1)
+        let songs = try await client.album(id: try XCTUnwrap(albums.first).id).song ?? []
+        let song = try XCTUnwrap(songs.first)
+
+        let root = FileManager.default.temporaryDirectory.appending(path: "lp-stream-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cache = AudioCache(root: root)
+        let server = UUID()
+        let download = StreamingDownload(
+            url: client.streamURL(songID: song.id), partURL: cache.partialURL(for: song, serverID: server),
+            fallbackLength: song.size, onProgress: { _ in })
+        let source = try await download.start()
+        XCTAssertEqual(source.totalBytes, song.size, "Content-Length 應等於伺服器記錄的 size（format=raw 未轉碼）")
+
+        let device = try XCTUnwrap(try AudioDevice.findOutput("BlackHole"))
+        let engine = PlaybackEngine(device: device, hogMode: true)
+        defer { engine.shutdown() }
+        let started = Date()
+        let track = try engine.load(progressive: source, typeHint: ProgressiveSource.typeHint(forSuffix: song.suffix))
+        try engine.play()
+        let startupDelay = Date().timeIntervalSince(started)
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertGreaterThan(engine.currentFrame, Int(track.sampleRate))
+        XCTAssertLessThan(startupDelay, 10)
+
+        let size = try await download.completion()
+        XCTAssertEqual(size, song.size)
+        let entry = await cache.commitPartial(song, serverID: server, size: size)
+        XCTAssertNotNil(entry)
+        XCTAssertFalse(entry?.sizeMismatch ?? true)
+        // 改名之後引擎仍在播（讀取端的檔案描述子不受影響）
+        let before = engine.currentFrame
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertGreaterThan(engine.currentFrame, before)
+        let cached = await cache.cached(song, serverID: server)
+        XCTAssertNotNil(cached)
+    }
+}

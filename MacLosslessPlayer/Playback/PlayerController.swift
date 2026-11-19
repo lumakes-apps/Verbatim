@@ -43,6 +43,8 @@ final class PlayerController {
     private(set) var track: TrackFormat?
     private(set) var deviceName: String = ""
     private(set) var underruns = 0
+    /// 邊下載邊播時的下載進度；nil = 檔案已完整在本機。
+    private(set) var streamProgress: Double?
     /// 訊號路徑（全部是讀回值），約每秒與裝置事件時更新。
     private(set) var signalPath: [SignalPathNode] = []
     var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
@@ -71,6 +73,9 @@ final class PlayerController {
     @ObservationIgnored private var currentEntry: (entry: AudioCache.Entry, fromCache: Bool)?
     @ObservationIgnored private var preloaded: (index: Int, songID: String, entry: AudioCache.Entry, fromCache: Bool)?
     @ObservationIgnored private var currentGain: GainDecision = .unity
+    @ObservationIgnored private var streaming: StreamingDownload?
+    /// 串流還沒下載完：傳輸是否被轉碼還無法判斷。
+    @ObservationIgnored private var transportPending = false
     @ObservationIgnored private var scrobble: ScrobbleTracker?
     /// (歌曲, submission)：false = 正在播放，true = 已聽完一首（計入播放次數）。
     @ObservationIgnored var onScrobble: ((Song, Bool) -> Void)?
@@ -226,6 +231,10 @@ final class PlayerController {
         pollTask?.cancel()
         preloaded = nil
         currentEntry = nil
+        streaming?.cancel()
+        streaming = nil
+        streamProgress = nil
+        transportPending = false
         status = .loading(progress: nil)
         position = startAt
         duration = TimeInterval(song.duration ?? 0)
@@ -238,7 +247,13 @@ final class PlayerController {
         let local = localLookup?(song, source.serverID)
         loadTask = Task { [weak self, cache] in
             do {
-                let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache, local: local) { p in
+                // 本機沒有、而且知道檔案大小 → 邊下載邊播
+                let cachedEntry: AudioCache.Entry? = if let local { local } else { await cache.cached(song, serverID: source.serverID) }
+                if cachedEntry == nil, let size = song.size, size > 0 {
+                    try await self?.stream(song, source: source, autoplay: autoplay, startAt: startAt, gain: gain, gen: gen)
+                    return
+                }
+                let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache, local: cachedEntry) { p in
                     Task { @MainActor in
                         if let self, self.generation == gen { self.status = .loading(progress: p) }
                     }
@@ -267,6 +282,65 @@ final class PlayerController {
             } catch {
                 guard let self, self.generation == gen else { return }
                 self.status = .failed(error.localizedDescription)
+                self.onTrackChange?()
+            }
+        }
+    }
+
+    /// 邊下載邊播：等回應標頭 → 開檔（只需檔頭）→ 開始播放；下載完成後改存成快取並預載下一首。
+    private func stream(
+        _ song: Song, source: (client: SubsonicClient, serverID: UUID), autoplay: Bool, startAt: TimeInterval,
+        gain: GainDecision, gen: Int
+    ) async throws {
+        let download = StreamingDownload(
+            url: source.client.streamURL(songID: song.id), partURL: cache.partialURL(for: song, serverID: source.serverID),
+            fallbackLength: song.size
+        ) { p in
+            Task { @MainActor [weak self] in
+                if let self, self.generation == gen { self.streamProgress = p }
+            }
+        }
+        streaming = download
+        let progressive = try await download.start()
+        guard generation == gen else { return download.cancel() }
+        let engine = engine
+        let hint = ProgressiveSource.typeHint(forSuffix: song.suffix)
+        let track = try await onEngine { () throws -> TrackFormat in
+            let track = try engine.load(progressive: progressive, typeHint: hint)
+            engine.setGain(gain.linear)
+            if startAt > 0 { try engine.seek(toFrame: Int(startAt * track.sampleRate)) }
+            if autoplay { try engine.play() }
+            return track
+        }
+        guard generation == gen else { return }
+        self.track = track
+        duration = track.duration
+        currentEntry = (AudioCache.Entry(url: download.partURL, sizeMismatch: false), false)
+        transportPending = true
+        streamProgress = streamProgress ?? 0
+        currentGain = gain
+        status = autoplay ? .playing : .paused
+        startScrobble(song, at: startAt)
+        onTrackChange?()
+        refreshSignalPath()
+        startPolling(gen)
+
+        // 下載完成：存進快取、確認大小，再開始準備下一首（避免兩個下載搶頻寬）
+        Task { [weak self, cache] in
+            do {
+                let size = try await download.completion()
+                let entry = await cache.commitPartial(song, serverID: source.serverID, size: size)
+                guard let self, self.generation == gen else { return }
+                self.streamProgress = nil
+                self.transportPending = false
+                if let entry { self.currentEntry = (entry, false) }
+                self.refreshSignalPath()
+                self.prefetchNext()
+            } catch {
+                guard let self, self.generation == gen else { return }
+                self.streamProgress = nil
+                self.withEngine { $0.stop() }
+                self.status = .failed("下載中斷：\(error.localizedDescription)")
                 self.onTrackChange?()
             }
         }
@@ -375,9 +449,11 @@ final class PlayerController {
             signalPath = []
             return
         }
+        let pending = transportPending
         let transport = currentEntry.map {
             SignalPathInput.Transport(
-                rawRequested: true, sizeMatches: song.size == nil ? nil : !$0.entry.sizeMismatch, fromCache: $0.fromCache)
+                rawRequested: true, sizeMatches: song.size == nil || pending ? nil : !$0.entry.sizeMismatch,
+                fromCache: $0.fromCache)
         }
         let gains = currentGain.steps
         let title = [song.title, song.artist].compactMap { $0 }.joined(separator: " — ")

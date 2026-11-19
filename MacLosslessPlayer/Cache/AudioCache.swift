@@ -25,6 +25,21 @@ actor AudioCache {
         return root.appending(path: serverID.uuidString).appending(path: "\(Self.safeName(song.id)).\(ext)")
     }
 
+    /// 邊下載邊播的暫存檔；下載完成後由 `commitPartial` 改名成正式快取檔。
+    nonisolated func partialURL(for song: Song, serverID: UUID) -> URL {
+        fileURL(for: song, serverID: serverID).appendingPathExtension("part")
+    }
+
+    /// 串流下載完成：`.part` 改名為快取檔（讀取端開著的檔案描述子不受影響）。
+    func commitPartial(_ song: Song, serverID: UUID, size: Int64) -> Entry? {
+        let part = partialURL(for: song, serverID: serverID)
+        let destination = fileURL(for: song, serverID: serverID)
+        try? FileManager.default.removeItem(at: destination)
+        guard (try? FileManager.default.moveItem(at: part, to: destination)) != nil else { return nil }
+        evictIfNeeded(keeping: [destination])
+        return Entry(url: destination, sizeMismatch: Self.isSizeMismatch(fileSize: size, expected: song.size))
+    }
+
     /// 已快取而且大小正確的檔案；順便更新存取時間（給 LRU 用）。
     func cached(_ song: Song, serverID: UUID) -> Entry? {
         let url = fileURL(for: song, serverID: serverID)

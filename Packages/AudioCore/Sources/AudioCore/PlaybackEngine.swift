@@ -94,14 +94,14 @@ private func engineRenderCallback(
 /// 解碼執行緒：從 ExtAudioFile 讀 interleaved Float32，填進 ring buffer；
 /// 讀到檔尾時若已預載下一首，就直接接著解碼（gapless）。
 final class DecodeWorker: @unchecked Sendable {
-    private var current: ExtAudioFileRef
-    private var next: ExtAudioFileRef?
+    private var current: OpenedTrack
+    private var next: OpenedTrack?
     private let nextLock = NSLock()
     private let state: EngineRenderState
     private let cancelled = AtomicInt()
     private let finished = DispatchSemaphore(value: 0)
 
-    init(file: ExtAudioFileRef, next: ExtAudioFileRef?, state: EngineRenderState) {
+    init(file: OpenedTrack, next: OpenedTrack?, state: EngineRenderState) {
         current = file
         self.next = next
         self.state = state
@@ -114,15 +114,19 @@ final class DecodeWorker: @unchecked Sendable {
         thread.start()
     }
 
-    func setNext(_ file: ExtAudioFileRef?) {
+    func setNext(_ file: OpenedTrack?) {
         nextLock.withLock { next = file }
     }
 
     /// 要求停止並等它真的停下來。
     func cancelAndWait() {
-        cancelled.value = 1
-        finished.wait()
+        requestCancel()
+        waitUntilFinished()
     }
+
+    /// 先設好取消旗標，再打斷讀取：執行緒看到讀取失敗時才知道是被取消，不會誤判成檔尾。
+    func requestCancel() { cancelled.value = 1 }
+    func waitUntilFinished() { finished.wait() }
 
     private func run() {
         defer { finished.signal() }
@@ -141,14 +145,16 @@ final class DecodeWorker: @unchecked Sendable {
             }
             list.mBuffers.mDataByteSize = UInt32(chunkFrames * channels * 4)
             var frames = UInt32(chunkFrames)
-            let status = ExtAudioFileRead(current, &frames, &list)
+            let status = ExtAudioFileRead(current.ext, &frames, &list)
+            // 讀取被打斷（引擎要停下這條執行緒）：直接結束，不當成檔尾
+            if cancelled.value != 0 { return }
             if status == noErr, frames > 0 {
                 state.ring.write(buffer, count: Int(frames) * channels)
                 framesWritten += Int(frames)
                 continue
             }
             // 檔尾（或讀取錯誤）：有下一首就接上，否則結束
-            let upcoming = nextLock.withLock { () -> ExtAudioFileRef? in
+            let upcoming = nextLock.withLock { () -> OpenedTrack? in
                 defer { next = nil }
                 return next
             }
@@ -176,8 +182,8 @@ public final class PlaybackEngine: @unchecked Sendable {
     public private(set) var isRunning = false
 
     private var unit: AudioUnit?
-    private var file: ExtAudioFileRef?
-    private var nextFile: ExtAudioFileRef?
+    private var file: OpenedTrack?
+    private var nextFile: OpenedTrack?
     private var nextFormat: TrackFormat?
     private var state: EngineRenderState?
     private var worker: DecodeWorker?
@@ -205,11 +211,22 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func load(url: URL) throws -> TrackFormat {
         stop()
         closeFiles()
+        return try start(try OpenedTrack.open(url: url))
+    }
 
-        let (ref, track, client) = try Self.open(url)
-        file = ref
+    /// 邊下載邊播：開啟時會等到檔頭下載好；之後解碼讀到還沒下載的部分會等待（播放端可能 underrun）。
+    @discardableResult
+    public func load(progressive source: ProgressiveSource, typeHint: AudioFileTypeID = 0) throws -> TrackFormat {
+        stop()
+        closeFiles()
+        return try start(try OpenedTrack.open(progressive: source, typeHint: typeHint))
+    }
+
+    private func start(_ opened: OpenedTrack) throws -> TrackFormat {
+        let track = opened.format
+        file = opened
         format = track
-        clientFormat = client
+        clientFormat = opened.client
 
         if snapshot == nil { snapshot = DeviceSnapshot(device) }
         output =
@@ -221,7 +238,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let newState = EngineRenderState(ring: ring, channels: track.channelCount)
         newState.gain = gain
         state = newState
-        try configureUnit(client: client, state: newState)
+        try configureUnit(client: opened.client, state: newState)
         startFrame = 0
         trackOrigin = 0
         startWorker()
@@ -233,17 +250,14 @@ public final class PlaybackEngine: @unchecked Sendable {
     @discardableResult
     public func preloadNext(url: URL, gain nextGain: Float = 1) throws -> Bool {
         guard let format, let state, state.boundary.value < 0 else { return false }
-        let (ref, track, _) = try Self.open(url)
-        guard format.canChainGaplessly(to: track) else {
-            ExtAudioFileDispose(ref)
-            return false
-        }
+        let opened = try OpenedTrack.open(url: url)
+        guard format.canChainGaplessly(to: opened.format) else { return false }
         clearNext()
-        nextFile = ref
-        nextFormat = track
+        nextFile = opened
+        nextFormat = opened.format
         state.nextGain = nextGain
         pendingNextGain = nextGain
-        worker?.setNext(ref)
+        worker?.setNext(opened)
         return true
     }
 
@@ -251,7 +265,6 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func clearNext() {
         guard let state, state.boundary.value < 0 else { return }
         worker?.setNext(nil)
-        if let nextFile { ExtAudioFileDispose(nextFile) }
         nextFile = nil
         nextFormat = nil
     }
@@ -261,7 +274,6 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard let state, case let b = state.boundary.value, b >= 0, state.framesPlayed.value >= b,
             let nextFile, let nextFormat
         else { return false }
-        if let file { ExtAudioFileDispose(file) }
         file = nextFile
         format = nextFormat
         self.nextFile = nil
@@ -293,8 +305,22 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private func startUnit() throws {
         guard let unit, !isRunning else { return }
+        waitForBufferIfStreaming()
         try check(AudioOutputUnitStart(unit), "開始播放")
         isRunning = true
+    }
+
+    /// 邊下載邊播時，先等緩衝區有 0.5 秒（或已讀到檔尾）再開始輸出，避免一開始就斷音。最多等 10 秒。
+    private func waitForBufferIfStreaming() {
+        guard let progressive = file?.progressive, progressive.status == .downloading, let state, let format else {
+            return
+        }
+        let target = Int(format.sampleRate * 0.5) * format.channelCount
+        let deadline = Date().addingTimeInterval(10)
+        while state.ring.availableToRead < target, state.decoderFinished.value == 0, Date() < deadline {
+            if case .failed = progressive.status { return }
+            usleep(10_000)
+        }
     }
 
     private func stopUnit() {
@@ -304,17 +330,21 @@ public final class PlaybackEngine: @unchecked Sendable {
     }
 
     public func seek(toFrame frame: Int) throws {
-        guard let file, let state else { return }
+        guard var file, let state else { return }
         let wasRunning = isRunning
         stopUnit()  // 不釋放獨占
         stopWorker()
+        if file.progressive != nil {
+            file = try file.reopened()
+            self.file = file
+        }
         // 解碼執行緒可能已經接上下一首但還沒播到：把下一首倒回開頭，重新當作「預載」
         if state.boundary.value >= 0, let nextFile {
-            ExtAudioFileSeek(nextFile, 0)
+            ExtAudioFileSeek(nextFile.ext, 0)
             state.boundary.value = -1
         }
         state.gain = gain
-        try check(ExtAudioFileSeek(file, Int64(max(0, frame))), "跳轉")
+        try check(ExtAudioFileSeek(file.ext, Int64(max(0, frame))), "跳轉")
         state.ring.reset()
         state.framesPlayed.value = 0
         state.decoderFinished.value = 0
@@ -397,38 +427,6 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     // MARK: 內部
 
-    private static func open(_ url: URL) throws -> (ExtAudioFileRef, TrackFormat, AudioStreamBasicDescription) {
-        var ref: ExtAudioFileRef?
-        try check(ExtAudioFileOpenURL(url as CFURL, &ref), "開啟 \(url.lastPathComponent)")
-        guard let ref else { throw CoreAudioError(status: -1, what: "開啟 \(url.lastPathComponent)") }
-        do {
-            var fileFormat = AudioStreamBasicDescription()
-            var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
-            try check(
-                ExtAudioFileGetProperty(ref, kExtAudioFileProperty_FileDataFormat, &size, &fileFormat), "讀取檔案格式")
-            var frames: Int64 = 0
-            size = UInt32(MemoryLayout<Int64>.size)
-            try check(ExtAudioFileGetProperty(ref, kExtAudioFileProperty_FileLengthFrames, &size, &frames), "讀取長度")
-
-            let channels = Int(fileFormat.mChannelsPerFrame)
-            var client = interleavedFloat(sampleRate: fileFormat.mSampleRate, channels: channels)
-            try check(
-                ExtAudioFileSetProperty(
-                    ref, kExtAudioFileProperty_ClientDataFormat,
-                    UInt32(MemoryLayout<AudioStreamBasicDescription>.size), &client),
-                "設定解碼輸出格式")
-            let track = TrackFormat(
-                sampleRate: fileFormat.mSampleRate, channelCount: channels, frameCount: Int(frames),
-                sourceBitDepth: DecodedAudio.sourceBitDepth(file: ref, format: fileFormat),
-                codecName: DecodedAudio.codecName(fileFormat.mFormatID),
-                isLossy: DecodedAudio.isLossy(fileFormat.mFormatID))
-            return (ref, track, client)
-        } catch {
-            ExtAudioFileDispose(ref)
-            throw error
-        }
-    }
-
     private func configureUnit(client: AudioStreamBasicDescription, state: EngineRenderState) throws {
         let unit: AudioUnit
         if let existing = self.unit {
@@ -453,14 +451,18 @@ public final class PlaybackEngine: @unchecked Sendable {
         w.start()
     }
 
+    /// 停下解碼執行緒。它可能正卡在等串流資料，所以先打斷等待中的讀取，停好再恢復。
     private func stopWorker() {
-        worker?.cancelAndWait()
-        worker = nil
+        guard let worker else { return }
+        let sources = [file?.progressive, nextFile?.progressive].compactMap { $0 }
+        worker.requestCancel()
+        sources.forEach { $0.interrupt() }
+        worker.waitUntilFinished()
+        sources.forEach { $0.resume() }
+        self.worker = nil
     }
 
     private func closeFiles() {
-        if let file { ExtAudioFileDispose(file) }
-        if let nextFile { ExtAudioFileDispose(nextFile) }
         file = nil
         nextFile = nil
         nextFormat = nil

@@ -2,21 +2,40 @@ import SwiftUI
 
 @main
 struct MacLosslessPlayerApp: App {
-    @State private var model = AppModel()
+    /// 單元測試會以這個 APP 當 host 啟動：這時不建立 AppModel，避免讀取真正的 Keychain、設定與音訊裝置
+    /// （重新建置後 Keychain 會跳出授權視窗，測試就卡住了）。
+    static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    @State private var model: AppModel? = isRunningTests ? nil : AppModel()
+    @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = !isRunningTests
 
     var body: some Scene {
         WindowGroup {
-            MainView()
-                .environment(model)
-                .frame(minWidth: 980, minHeight: 600)
+            if let model {
+                MainView()
+                    .environment(model)
+                    .frame(minWidth: 980, minHeight: 600)
+            } else {
+                Text("測試中").frame(width: 200, height: 100)
+            }
         }
         .windowToolbarStyle(.unified)
-        .commands { PlaybackCommands(player: model.player) }
+        .commands {
+            if let model { PlaybackCommands(player: model.player) }
+        }
 
         Settings {
-            SettingsView()
-                .environment(model)
+            if let model {
+                SettingsView()
+                    .environment(model)
+            }
         }
+
+        MenuBarExtra(isInserted: $showsMenuBarPlayer) {
+            if let model { MiniPlayerView().environment(model) }
+        } label: {
+            Image(systemName: model?.player.isPlaying == true ? "music.note" : "music.note.list")
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 
