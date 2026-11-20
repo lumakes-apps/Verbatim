@@ -5,6 +5,8 @@ struct SmartPlaylistEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var name: String
     @State var criteria: SmartCriteria
+    /// 新增時按鈕叫「建立」。
+    var isNew = false
     /// 回傳錯誤訊息；nil 代表成功。
     let save: (String, SmartCriteria) async -> String?
     @State private var saving = false
@@ -14,7 +16,8 @@ struct SmartPlaylistEditor: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    TextField("名稱", text: $name).textFieldStyle(.roundedBorder).font(.title3)
+                    Text(isNew ? "新增智慧播放清單" : "編輯智慧播放清單").font(.headline)
+                    TextField("名稱", text: $name, prompt: Text("播放清單名稱")).textFieldStyle(.roundedBorder).font(.title3)
                     SmartGroupEditor(group: $criteria.root, depth: 0, onDelete: nil)
                     Divider()
                     sortSection
@@ -26,7 +29,7 @@ struct SmartPlaylistEditor: View {
                 if let error { Text(error).foregroundStyle(.red).font(.callout).lineLimit(2) }
                 Spacer()
                 Button("取消", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(saving ? "儲存中…" : "儲存") {
+                Button(saving ? (isNew ? "建立中…" : "儲存中…") : (isNew ? "建立" : "儲存")) {
                     saving = true
                     error = nil
                     Task {
@@ -74,16 +77,17 @@ struct SmartPlaylistEditor: View {
         let keys = SmartFields.sortKeys.contains(field.key.lowercased()) ? SmartFields.sortKeys : SmartFields.sortKeys + [field.key.lowercased()]
         return HStack(spacing: 8) {
             Text(i == 0 ? "依" : "再依").frame(width: 32, alignment: .leading)
-            Picker("", selection: Binding(
-                get: { field.key.lowercased() },
-                set: { key in if criteria.sortFields.indices.contains(i) { criteria.sortFields[i].key = key } })
-            ) {
-                ForEach(keys, id: \.self) { Text(SmartPlaylistLabels.field($0)).tag($0) }
-            }
-            .labelsHidden().frame(width: 150)
+            MenuPicker(
+                selection: Binding(
+                    get: { criteria.sortFields.indices.contains(i) ? criteria.sortFields[i].key.lowercased() : field.key.lowercased() },
+                    set: { key in if criteria.sortFields.indices.contains(i) { criteria.sortFields[i].key = key } }),
+                sections: [(nil, keys.map { ($0, SmartPlaylistLabels.field($0)) })],
+                currentTitle: SmartPlaylistLabels.field(field.key)
+            )
+            .frame(width: 150)
             if field.key != "random" {
                 Picker("", selection: Binding(
-                    get: { field.descending },
+                    get: { criteria.sortFields.indices.contains(i) ? criteria.sortFields[i].descending : field.descending },
                     set: { d in if criteria.sortFields.indices.contains(i) { criteria.sortFields[i].descending = d } })
                 ) {
                     Text("遞增").tag(false)
@@ -155,11 +159,23 @@ private struct SmartGroupEditor: View {
         switch group.rules[index] {
         case .condition(let c):
             SmartConditionRow(
-                condition: Binding(get: { c }, set: { if group.rules.indices.contains(index) { group.rules[index] = .condition($0) } }),
+                // get 一定要讀「現在」的值，不能用畫面產生時抓到的 c：
+                // 否則同一次操作裡連續改兩個欄位（例如換欄位時一併換比較方式），後一次會用舊值把前一次蓋掉
+                condition: Binding(
+                    get: {
+                        if group.rules.indices.contains(index), case .condition(let live) = group.rules[index] { return live }
+                        return c
+                    },
+                    set: { if group.rules.indices.contains(index) { group.rules[index] = .condition($0) } }),
                 onDelete: remove)
         case .group(let g):
             SmartGroupEditor(
-                group: Binding(get: { g }, set: { if group.rules.indices.contains(index) { group.rules[index] = .group($0) } }),
+                group: Binding(
+                    get: {
+                        if group.rules.indices.contains(index), case .group(let live) = group.rules[index] { return live }
+                        return g
+                    },
+                    set: { if group.rules.indices.contains(index) { group.rules[index] = .group($0) } }),
                 depth: depth + 1, onDelete: remove)
         }
     }
@@ -174,23 +190,21 @@ private struct SmartConditionRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Picker("", selection: fieldBinding) {
-                ForEach(SmartFields.groups, id: \.title) { group in
-                    Section(group.title) {
-                        ForEach(group.fields, id: \.key) { Text(SmartPlaylistLabels.field($0.key)).tag($0.key) }
-                    }
-                }
-                // 不在目錄裡的欄位（Feishin 可能用到）也要能顯示
-                if SmartFields.groups.allSatisfy({ !$0.fields.contains { $0.key == condition.field.lowercased() } }) {
-                    Text(SmartPlaylistLabels.field(condition.field)).tag(condition.field.lowercased())
-                }
-            }
-            .labelsHidden().frame(width: 150)
+            MenuPicker(
+                selection: fieldBinding,
+                sections: SmartFields.groups.map { group in
+                    (group.title, group.fields.map { ($0.key, SmartPlaylistLabels.field($0.key)) })
+                },
+                currentTitle: SmartPlaylistLabels.field(condition.field)
+            )
+            .frame(width: 150)
 
-            Picker("", selection: opBinding) {
-                ForEach(operators, id: \.self) { Text(opTitle($0)).tag($0) }
-            }
-            .labelsHidden().frame(width: 130)
+            MenuPicker(
+                selection: opBinding,
+                sections: [(nil, operators.map { ($0, opTitle($0)) })],
+                currentTitle: opTitle(condition.op)
+            )
+            .frame(width: 130)
 
             valueEditor.frame(maxWidth: .infinity, alignment: .leading)
 
@@ -217,14 +231,17 @@ private struct SmartConditionRow: View {
         Binding(
             get: { condition.field.lowercased() },
             set: { key in
-                let oldType = type
-                condition.field = key
+                // 先在副本上改完再一次寫回
+                var next = condition
+                let oldType = SmartFields.type(of: next.field)
+                next.field = key
                 let newType = SmartFields.type(of: key)
                 if newType != oldType {
-                    let op = newType.operators.contains(condition.op) ? condition.op : newType.operators[0]
-                    condition.op = op
-                    condition.value = SmartFields.defaultValue(type: newType, op: op)
+                    let op = newType.operators.contains(next.op) ? next.op : newType.operators[0]
+                    next.op = op
+                    next.value = SmartFields.defaultValue(type: newType, op: op)
                 }
+                condition = next
             })
     }
 
@@ -234,8 +251,10 @@ private struct SmartConditionRow: View {
             set: { op in
                 let wasSpecial = ["inTheRange", "inTheLast", "notInTheLast"].contains(condition.op)
                 let isSpecial = ["inTheRange", "inTheLast", "notInTheLast"].contains(op)
-                condition.op = op
-                if wasSpecial || isSpecial { condition.value = SmartFields.defaultValue(type: type, op: op) }
+                var next = condition
+                next.op = op
+                if wasSpecial || isSpecial { next.value = SmartFields.defaultValue(type: type, op: op) }
+                condition = next
             })
     }
 
@@ -303,6 +322,41 @@ private struct SmartConditionRow: View {
         case .number(let n): n
         case .string(let s): Double(s) ?? 0
         default: 0
+        }
+    }
+}
+
+/// 下拉選單：只在使用者點了某一項時才改值。
+/// 不用 `Picker`：macOS 的彈出式選單在列表重畫（例如新增一列條件）時，
+/// 可能把選取重設成第一項並寫回 binding，條件就會莫名變成「標題」。
+private struct MenuPicker: View {
+    @Binding var selection: String
+    let sections: [(title: String?, items: [(key: String, title: String)])]
+    let currentTitle: String
+
+    var body: some View {
+        Menu {
+            ForEach(sections.indices, id: \.self) { i in
+                let section = sections[i]
+                if let title = section.title {
+                    Section(title) { items(section.items) }
+                } else {
+                    items(section.items)
+                }
+            }
+        } label: {
+            Text(currentTitle).lineLimit(1)
+        }
+        .menuStyle(.button)
+    }
+
+    @ViewBuilder private func items(_ items: [(key: String, title: String)]) -> some View {
+        ForEach(items, id: \.key) { item in
+            Button {
+                if item.key != selection { selection = item.key }
+            } label: {
+                if item.key == selection { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
+            }
         }
     }
 }

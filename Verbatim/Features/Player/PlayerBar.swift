@@ -149,8 +149,16 @@ struct SongActionsMenu<Label: View>: View {
                 if let id = song.albumId, let name = song.album {
                     Button("前往專輯") { ui.go(to: .album(id: id, name: name)) }
                 }
-                if let id = song.artistId, let name = song.artist {
-                    Button("前往藝人") { ui.go(to: .artist(id: id, name: name)) }
+                // 多位歌手（例如 feat.）時展開成子選單，讓人選要去哪一位
+                let artists = song.artistLinks
+                if artists.count > 1 {
+                    Menu("前往藝人") {
+                        ForEach(artists, id: \.id) { artist in
+                            Button(artist.name) { ui.go(to: .artist(id: artist.id, name: artist.name)) }
+                        }
+                    }
+                } else if let artist = artists.first {
+                    Button("前往藝人") { ui.go(to: .artist(id: artist.id, name: artist.name)) }
                 }
             }
         } label: {

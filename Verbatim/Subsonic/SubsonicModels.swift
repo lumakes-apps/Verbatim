@@ -2,6 +2,12 @@ import Foundation
 
 // Subsonic / OpenSubsonic 回應模型。只宣告用得到的欄位；Navidrome 回傳的其他欄位會被忽略。
 
+/// OpenSubsonic 的藝人參照（`artists` 陣列裡的一項）。
+struct ArtistRef: Codable, Hashable, Sendable {
+    let id: String
+    let name: String
+}
+
 struct Song: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let title: String
@@ -31,6 +37,15 @@ struct Song: Codable, Identifiable, Hashable, Sendable {
     var created: String? = nil
     /// OpenSubsonic：排序用標題（來自 TITLESORT 標籤，沒有時是小寫標題）。
     var sortName: String? = nil
+    /// OpenSubsonic：所有參與的藝人（多歌手時有好幾位）。`artistId` 只是第一位。
+    var artists: [ArtistRef]? = nil
+
+    /// 可以跳轉的藝人：有 `artists` 用它，否則退回 `artistId`＋`artist`。
+    var artistLinks: [ArtistRef] {
+        if let artists, !artists.isEmpty { return artists }
+        if let artistId, let artist { return [ArtistRef(id: artistId, name: artist)] }
+        return []
+    }
 
     /// 例：`FLAC 24/96`、`MP3 320k`。
     var formatLabel: String {

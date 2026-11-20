@@ -166,6 +166,7 @@ struct StarredView: View {
 /// 所有播放清單，以卡片格狀排列（跟專輯牆一樣）。
 struct PlaylistGridView: View {
     @Environment(AppModel.self) private var model
+    @Environment(UIState.self) private var ui
     @State private var creating = false
     @State private var newName = ""
 
@@ -179,6 +180,7 @@ struct PlaylistGridView: View {
                     Text("在歌曲上按右鍵 › 加入播放清單，或從這裡新增")
                 } actions: {
                     Button("新增播放清單…") { creating = true }
+                    Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                 }
             } else {
                 ScrollView {
@@ -204,12 +206,16 @@ struct PlaylistGridView: View {
         .navigationTitle("播放清單")
         .toolbar {
             ToolbarItem {
-                Button {
-                    newName = ""
-                    creating = true
+                Menu {
+                    Button("新增播放清單…") {
+                        newName = ""
+                        creating = true
+                    }
+                    Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                 } label: {
                     Label("新增播放清單", systemImage: "plus")
                 }
+                .menuIndicator(.hidden)
             }
         }
         .alert("新增播放清單", isPresented: $creating) {

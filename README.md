@@ -126,7 +126,7 @@ swift run --package-path Packages/AudioCore bitprobe nulltest a.flac b.flac --ga
 - 參數 EQ、高品質重新取樣（給不支援某些取樣率的 DAC 用）、AirPlay
 - 本機音樂資料夾：傾向在 APP 內嵌一個只開給本機連線的 Navidrome，詳見 [`docs/LOCAL-LIBRARY.md`](docs/LOCAL-LIBRARY.md)
 
-完整的規劃與實測紀錄見 [`docs/PLAN.md`](docs/PLAN.md)。
+完整的規劃與實測紀錄見 [`docs/PLAN.md`](docs/PLAN.md)，已知限制（例如藝人頁怎麼找參與的歌、智慧播放清單依賴 Navidrome 原生 API）整理在其中的「十二、已知限制」。
 
 ## 致謝
 

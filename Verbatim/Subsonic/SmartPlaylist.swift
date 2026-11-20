@@ -83,6 +83,13 @@ struct SmartCriteria: Codable, Hashable, Sendable {
         }
     }
 
+    /// 新增智慧播放清單時的起點：最近 30 天加入的歌，新的在前。
+    static var starter: SmartCriteria {
+        SmartCriteria(
+            root: .init(match: .all, rules: [.condition(.init(op: "inTheLast", field: "dateadded", value: .number(30)))]),
+            sort: "-dateadded")
+    }
+
     init(root: SmartRule.Group, sort: String? = nil, order: String? = nil, limit: Int? = nil) {
         self.root = root
         self.sort = sort

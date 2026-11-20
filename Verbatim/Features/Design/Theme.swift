@@ -144,6 +144,8 @@ final class UIState {
     }
 
     var showsNowPlaying = false
+    /// 開啟「新增智慧播放清單」編輯器（側欄與播放清單頁的 ＋ 都會用到，由主視窗統一顯示）。
+    var creatingSmartPlaylist = false
     /// 正在播放右側顯示什麼；nil = 都關（封面置中）。
     var nowPlayingTab: NowPlayingTab? = .lyrics
 

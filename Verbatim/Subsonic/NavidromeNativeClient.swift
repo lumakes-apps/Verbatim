@@ -37,6 +37,19 @@ actor NavidromeNativeClient {
         return try JSONDecoder().decode(PlaylistInfo.self, from: data)
     }
 
+    /// 新增智慧播放清單，回傳新清單的 ID。
+    func createSmartPlaylist(name: String, rules: SmartCriteria) async throws -> String {
+        let body: [String: JSONValue] = [
+            "name": .string(name),
+            "rules": try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(rules)),
+        ]
+        let data = try await request("api/playlist", method: "POST", body: JSONEncoder().encode(body))
+        guard case .object(let object) = try JSONDecoder().decode(JSONValue.self, from: data),
+            case .string(let id) = object["id"]
+        else { throw NativeError(message: "Navidrome 沒有回傳新清單的 ID") }
+        return id
+    }
+
     /// 改名稱與規則。原生 API 的 PUT 會用整個物件覆蓋（缺的欄位會被清空），
     /// 所以先拿完整的原始 JSON，只換掉 name 和 rules，其他欄位原樣送回。
     func updateSmartPlaylist(id: String, name: String, rules: SmartCriteria) async throws {

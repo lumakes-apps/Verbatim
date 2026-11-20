@@ -120,6 +120,7 @@ struct SongTable: View {
 /// 列以索引識別，所以同一首歌重複出現（播放清單）也沒問題。
 struct TrackList: View {
     @Environment(AppModel.self) private var model
+    @Environment(UIState.self) private var ui
     let songs: [Song]
     var showsAlbum = true
     var showsTrackNumber = false
@@ -293,6 +294,23 @@ struct TrackList: View {
                 Button("從播放清單移除") {
                     model.removeFromPlaylist(playlistID, indexes: indexes.sorted())
                     selection.removeAll()
+                }
+            }
+            // 只選一首時才能「前往」；專輯頁（不顯示專輯名稱）不需要前往專輯
+            if picked.count == 1, let song = picked.first {
+                Divider()
+                if showsAlbum, let id = song.albumId, let name = song.album {
+                    Button("前往專輯") { ui.go(to: .album(id: id, name: name)) }
+                }
+                let artists = song.artistLinks
+                if artists.count > 1 {
+                    Menu("前往藝人") {
+                        ForEach(artists, id: \.id) { artist in
+                            Button(artist.name) { ui.go(to: .artist(id: artist.id, name: artist.name)) }
+                        }
+                    }
+                } else if let artist = artists.first {
+                    Button("前往藝人") { ui.go(to: .artist(id: artist.id, name: artist.name)) }
                 }
             }
             Divider()

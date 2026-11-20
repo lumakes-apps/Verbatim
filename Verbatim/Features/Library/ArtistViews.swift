@@ -102,6 +102,8 @@ struct ArtistDetailView: View {
     @State private var detail: Artist?
     @State private var error: String?
     @State private var isPreparing = false
+    /// 這位藝人參與、但不在他自己專輯裡的歌（客串、合輯、feat.）。
+    @State private var appearances: [Song] = []
 
     private var albums: [Album] { detail?.album ?? [] }
 
@@ -110,15 +112,27 @@ struct ArtistDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     hero
-                    Text("專輯").font(.system(size: 22, weight: .bold))
-                        .padding(.horizontal, 56).padding(.top, 8).padding(.bottom, 16)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
-                        ForEach(albums) { album in
-                            NavigationLink(value: album) { AlbumCard(album: album) }.buttonStyle(.plain)
+                    if !albums.isEmpty {
+                        sectionTitle("專輯")
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
+                            ForEach(albums) { album in
+                                NavigationLink(value: album) { AlbumCard(album: album) }.buttonStyle(.plain)
+                            }
                         }
+                        .padding(.horizontal, 48)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.horizontal, 48)
-                    .padding(.bottom, 24)
+                    // 同 Apple Music 的「出現於」：沒有自己專輯的創作人（例如只在別人的歌裡 feat.）也看得到作品
+                    if !appearances.isEmpty {
+                        sectionTitle(albums.isEmpty ? "歌曲" : "參與的歌曲")
+                        TrackList(songs: appearances, showsAlbum: true, showsCover: true)
+                            .padding(.horizontal, 44)
+                            .padding(.bottom, 24)
+                    }
+                    if albums.isEmpty, appearances.isEmpty, detail != nil {
+                        Text("媒體庫裡沒有這位藝人的專輯或歌曲").foregroundStyle(.secondary)
+                            .padding(.horizontal, 56).padding(.vertical, 24)
+                    }
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -184,7 +198,7 @@ struct ArtistDetailView: View {
                     .buttonStyle(.plain)
                     if isPreparing { ProgressView().controlSize(.small) }
                 }
-                .disabled(albums.isEmpty || isPreparing)
+                .disabled((albums.isEmpty && appearances.isEmpty) || isPreparing)
                 .padding(.top, 8)
             }
             .frame(maxWidth: 520, alignment: .leading)
@@ -194,14 +208,23 @@ struct ArtistDetailView: View {
         .frame(height: 400)
     }
 
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title).font(.system(size: 22, weight: .bold))
+            .padding(.horizontal, 56).padding(.top, 8).padding(.bottom, 16)
+    }
+
     private var summary: String {
         let songs = albums.reduce(0) { $0 + ($1.songCount ?? 0) }
-        return ["\(albums.count) 張專輯", songs > 0 ? "\(songs) 首歌" : nil].compactMap { $0 }.joined(separator: " · ")
+        return [
+            albums.isEmpty ? nil : "\(albums.count) 張專輯",
+            songs > 0 ? "\(songs) 首歌" : nil,
+            appearances.isEmpty ? nil : "參與 \(appearances.count) 首",
+        ].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// 播放這位藝人的全部歌曲：平行取各專輯曲目，依專輯順序排好（或全部打亂）。
     private func playAll(shuffled: Bool) async {
-        guard let client = model.client, !albums.isEmpty else { return }
+        guard let client = model.client, !(albums.isEmpty && appearances.isEmpty) else { return }
         isPreparing = true
         defer { isPreparing = false }
         let ordered = albums
@@ -213,18 +236,46 @@ struct ArtistDetailView: View {
             for try await item in group { result.append(item) }
             return result.sorted { $0.0 < $1.0 }.flatMap { $0.1 }
         }) ?? []
-        guard !songs.isEmpty else { return }
-        model.player.play(shuffled ? songs.shuffled() : songs)
+        let all = songs + appearances  // 先播自己的專輯，再播參與的歌
+        guard !all.isEmpty else { return }
+        model.player.play(shuffled ? all.shuffled() : all)
     }
 
     private func load() async {
         guard let client = model.client else { return }
         error = nil
         do {
-            detail = try await client.artist(id: artist.id)
+            let loaded = try await client.artist(id: artist.id)
+            detail = loaded
+            appearances = await client.appearances(
+                ofArtist: artist.id, name: loaded.name, excluding: Set((loaded.album ?? []).map(\.id)))
         } catch is CancellationError {
         } catch {
             self.error = error.localizedDescription
         }
     }
+}
+
+extension SubsonicClient {
+    /// 找出這位藝人參與的歌：Subsonic 沒有「依藝人列出歌曲」，所以用名字搜尋，
+    /// 再只留下 `artists` 裡真的有這個藝人 ID 的歌（名字相近的其他人不會混進來），並排除他自己專輯裡的歌。
+    func appearances(ofArtist id: String, name: String, excluding albumIDs: Set<String>) async -> [Song] {
+        var matched: [Song] = []
+        var offset = 0
+        // 最多看 2000 首搜尋結果，避免很常見的名字一直翻頁
+        while offset < 2000 {
+            guard
+                let page = try? await search(
+                    name, artistCount: 0, albumCount: 0, songCount: 500, songOffset: offset
+                ).song
+            else { break }
+            matched += page.filter { song in
+                song.artistLinks.contains { $0.id == id } && !albumIDs.contains(song.albumId ?? "")
+            }
+            if page.count < 500 { break }
+            offset += 500
+        }
+        return matched
+    }
+
 }

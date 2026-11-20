@@ -64,8 +64,26 @@ struct MainView: View {
             }
             ui.pendingDestination = nil
         }
+        .sheet(isPresented: $ui.creatingSmartPlaylist) {
+            SmartPlaylistEditor(name: "", criteria: .starter, isNew: true) { name, criteria in
+                await createSmartPlaylist(name: name, criteria: criteria)
+            }
+        }
         .sheet(isPresented: $model.showsLogin) {
             LoginView(canCancel: model.servers.current != nil)
+        }
+    }
+
+    /// 建立後切到新清單。
+    private func createSmartPlaylist(name: String, criteria: SmartCriteria) async -> String? {
+        guard let native = model.native else { return "尚未連線" }
+        do {
+            let id = try await native.createSmartPlaylist(name: name, rules: criteria)
+            await model.refreshPlaylists()
+            selection = .playlist(id)
+            return nil
+        } catch {
+            return "建立失敗：\(error.localizedDescription)"
         }
     }
 
@@ -96,6 +114,7 @@ enum SidebarSelection: Hashable {
 
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
+    @Environment(UIState.self) private var ui
     @Binding var selection: SidebarSelection?
     @State private var creatingPlaylist = false
     /// 播放清單很多時可以把側欄這區收起來（記住狀態）。
@@ -122,16 +141,22 @@ struct Sidebar: View {
                 HStack {
                     Text("播放清單")
                     Spacer()
-                    Button {
-                        newName = ""
-                        creatingPlaylist = true
+                    Menu {
+                        Button("新增播放清單…") {
+                            newName = ""
+                            creatingPlaylist = true
+                        }
+                        Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 11, weight: .semibold))
                             .frame(width: 20, height: 20)
                             .contentShape(Rectangle())
                     }
+                    .menuStyle(.button)
+                    .menuIndicator(.hidden)
                     .buttonStyle(.borderless)
+                    .fixedSize()
                     // 跟下方列表的右緣對齊，並讓出滑鼠移上去時才出現的收合箭頭位置
                     .padding(.trailing, 18)
                     .help("新增播放清單")
