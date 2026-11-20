@@ -189,6 +189,9 @@ enum SmartPlaylistLabels {
         "albumtype": "專輯類型", "catalognumber": "目錄編號", "discsubtitle": "碟片副標題",
         "sorttitle": "標題（排序）", "sortalbum": "專輯（排序）", "sortartist": "藝人（排序）",
         "sortalbumartist": "專輯藝人（排序）", "random": "隨機", "library_id": "媒體庫",
+        // Navidrome 也接受 <欄位>sort 的寫法（Feishin 用這種）
+        "titlesort": "標題（排序）", "albumsort": "專輯（排序）", "artistsort": "藝人（排序）",
+        "albumartistsort": "專輯藝人（排序）",
     ]
 
     static func field(_ key: String) -> String {

@@ -7,6 +7,14 @@
 
 > 個人專案，以 Developer ID 自行散布，不上架 Mac App Store。
 
+![專輯牆](docs/images/albums.jpg)
+
+| 正在播放・同步歌詞 | 正在播放・佇列 |
+|---|---|
+| ![正在播放與同步歌詞](docs/images/now-playing-lyrics.jpg) | ![正在播放與佇列](docs/images/now-playing-queue.jpg) |
+| **訊號路徑** | **播放清單** |
+| ![訊號路徑面板](docs/images/signal-path.jpg) | ![播放清單](docs/images/playlists.jpg) |
+
 ## 為什麼要做這個
 
 Feishin 這類 Electron 播放器透過瀏覽器的 Web Audio 或 mpv 輸出：
