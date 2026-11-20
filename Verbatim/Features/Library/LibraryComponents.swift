@@ -2,24 +2,58 @@ import SwiftUI
 
 /// 封面：圓角、沒有圖時顯示音符。
 struct CoverArtView: View {
-    @Environment(AppModel.self) private var model
     let coverID: String?
     var size: CGFloat
     var cornerRadius: CGFloat = 6
+    /// 要的像素；預設是顯示大小的兩倍（Retina）。
+    var pixels: Int? = nil
 
     var body: some View {
-        AsyncImage(url: coverID.flatMap { model.coverURL(id: $0, size: Int(size * 2)) }) { phase in
-            if let image = phase.image {
-                image.resizable().aspectRatio(contentMode: .fill)
-            } else {
-                ZStack {
-                    Rectangle().fill(.quaternary)
-                    Image(systemName: "music.note").font(.system(size: size * 0.3)).foregroundStyle(.secondary)
-                }
+        CachedImage(coverID: coverID, pixels: pixels ?? Int(size * 2)) { image in
+            image.resizable().aspectRatio(contentMode: .fill)
+        } placeholder: {
+            ZStack {
+                Rectangle().fill(.quaternary)
+                Image(systemName: "music.note").font(.system(size: size * 0.3)).foregroundStyle(.secondary)
             }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+/// 取代 AsyncImage：記憶體裡有圖就在第一個畫面直接畫出來（不會先閃空白），
+/// 只有較小的尺寸時先拿來頂著，清楚的版本到了再換上。
+struct CachedImage<Content: View, Placeholder: View>: View {
+    @Environment(AppModel.self) private var model
+    let coverID: String?
+    let pixels: Int
+    @ViewBuilder var content: (Image) -> Content
+    @ViewBuilder var placeholder: () -> Placeholder
+    @State private var loaded: (key: String, image: NSImage)?
+
+    private var key: String { "\(coverID ?? "")@\(ImageCache.bucket(for: pixels))" }
+
+    var body: some View {
+        let shown: NSImage? =
+            if let loaded, loaded.key == key { loaded.image } else {
+                coverID.flatMap { model.cachedImage($0, pixels: pixels)?.image }
+            }
+        Group {
+            if let shown {
+                content(Image(nsImage: shown))
+            } else {
+                placeholder()
+            }
+        }
+        .task(id: "\(model.servers.currentID?.uuidString ?? "")/\(key)") {
+            guard let coverID else { return }
+            if let hit = model.cachedImage(coverID, pixels: pixels), hit.exact {
+                loaded = (key, hit.image)
+                return
+            }
+            if let image = await model.loadImage(coverID, pixels: pixels) { loaded = (key, image) }
+        }
     }
 }
 
@@ -66,11 +100,15 @@ struct SongTable: View {
     let songs: [Song]
     var showsAlbum = true
     var showsTrackNumber = false
+    /// 喜愛、搜尋的歌來自不同專輯，用封面比流水號好認。
+    var showsCover = true
     var playlistID: String?
 
     var body: some View {
         ScrollView {
-            TrackList(songs: songs, showsAlbum: showsAlbum, showsTrackNumber: showsTrackNumber, playlistID: playlistID)
+            TrackList(
+                songs: songs, showsAlbum: showsAlbum, showsTrackNumber: showsTrackNumber, showsCover: showsCover,
+                playlistID: playlistID)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
@@ -85,6 +123,8 @@ struct TrackList: View {
     let songs: [Song]
     var showsAlbum = true
     var showsTrackNumber = false
+    /// 最前面放小封面取代序號（歌曲頁已經用 A–Z 分段，流水號沒有意義）。
+    var showsCover = false
     /// 專輯頁：和專輯藝人相同的就不重複顯示藝人。
     var albumArtist: String?
     /// 設定時右鍵選單多一個「從播放清單移除」。
@@ -123,18 +163,32 @@ struct TrackList: View {
         let playing = model.player.current?.id == song.id
         let starred = model.isStarred(song)
         return HStack(spacing: 12) {
-            Group {
-                if playing {
-                    Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
-                        .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
-                        .foregroundStyle(Sakura.accent)
-                } else {
-                    Text(showsTrackNumber ? (song.track.map(String.init) ?? "") : "\(index + 1)")
-                        .foregroundStyle(.secondary).monospacedDigit()
+            if showsCover {
+                CoverArtView(coverID: song.coverArt, size: 36, cornerRadius: 5)
+                    .overlay {
+                        // 正在播放：封面蓋一層暗色＋波形，跟序號模式的指示一致
+                        if playing {
+                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(.black.opacity(0.45))
+                            Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
+                                .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.white)
+                        }
+                    }
+            } else {
+                Group {
+                    if playing {
+                        Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
+                            .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
+                            .foregroundStyle(Sakura.accent)
+                    } else {
+                        Text(showsTrackNumber ? (song.track.map(String.init) ?? "") : "\(index + 1)")
+                            .foregroundStyle(.secondary).monospacedDigit()
+                    }
                 }
+                .font(.system(size: 13))
+                .frame(width: 28, alignment: .leading)
             }
-            .font(.system(size: 13))
-            .frame(width: 28, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(song.title)
@@ -154,7 +208,7 @@ struct TrackList: View {
                     .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.tertiary))
                     .opacity(starred || hovered == index ? 1 : 0)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(IconButtonStyle(minSize: 24))
             .frame(width: 24)
             .help(starred ? "移除星號" : "加星號")
 

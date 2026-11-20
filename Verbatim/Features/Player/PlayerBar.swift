@@ -74,19 +74,18 @@ struct FloatingPlayerBar: View {
                 Button {
                     ui.showsSignalPath.toggle()
                 } label: {
-                    HStack(spacing: 5) {
-                        QualityDot(quality: player.quality, size: 7)
-                        Text(FormatBadge(track: track, quality: nil).label)
-                        if let p = player.streamProgress { Text("\(Int(p * 100))%").foregroundStyle(.tertiary) }
-                    }
-                    .font(.system(size: 10, weight: .semibold).monospaced())
-                    .foregroundStyle(.secondary)
+                    // 播放列只放燈號：格式字串在窄視窗會折行，完整資訊在滑鼠提示、訊號路徑和正在播放頁
+                    QualityDot(quality: player.quality, size: 9)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .popover(isPresented: $ui.showsSignalPath, arrowEdge: .top) {
                     SignalPathPanel().frame(width: 400)
                 }
-                .help("訊號路徑：\(player.quality?.title ?? "檢查中")")
+                .help(
+                    "\(player.quality?.title ?? "檢查中") · \(FormatBadge(track: track, quality: nil).label)"
+                        + (player.streamProgress.map { " · 緩衝 \(Int($0 * 100))%" } ?? "") + "\n點一下查看訊號路徑")
             }
             moreMenu
             Button { ui.openNowPlaying(.lyrics) } label: { Image(systemName: "quote.bubble") }
@@ -95,15 +94,58 @@ struct FloatingPlayerBar: View {
                 .help("佇列")
             VolumeControl()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(IconButtonStyle())
         .font(.system(size: 16))
     }
 
     private var moreMenu: some View {
+        SongActionsMenu(song: player.current, includesStar: true) {
+            Image(systemName: "ellipsis")
+        }
+        .fixedSize()
+    }
+}
+
+/// 目前這首歌的「更多」選單（播放列與正在播放共用）：加入播放清單、評分、星號、前往專輯／藝人。
+struct SongActionsMenu<Label: View>: View {
+    @Environment(AppModel.self) private var model
+    @Environment(UIState.self) private var ui
+    let song: Song?
+    /// 正在播放畫面旁邊已經有愛心，就不重複放星號。
+    var includesStar = false
+    @ViewBuilder let label: () -> Label
+    @State private var creating = false
+    @State private var newName = ""
+
+    var body: some View {
         Menu {
-            if let song = player.current {
-                let starred = model.isStarred(song)
-                Button(starred ? "移除星號" : "加星號") { model.setStarred(!starred, songs: [song]) }
+            if let song {
+                Menu("加入播放清單") {
+                    Button("新增播放清單…") {
+                        newName = ""
+                        creating = true
+                    }
+                    let lists = model.playlists.filter { $0.readonly != true }
+                    if !lists.isEmpty { Divider() }
+                    ForEach(lists) { list in
+                        Button(list.name) { model.addToPlaylist(list.id, songs: [song]) }
+                    }
+                }
+                Button("加到佇列") { model.player.enqueue([song]) }
+                Divider()
+                if includesStar {
+                    let starred = model.isStarred(song)
+                    Button(starred ? "移除星號" : "加星號") { model.setStarred(!starred, songs: [song]) }
+                }
+                let rating = model.rating(song)
+                Menu("評分") {
+                    ForEach((0...5).reversed(), id: \.self) { stars in
+                        Toggle(
+                            stars == 0 ? "清除評分" : String(repeating: "★", count: stars),
+                            isOn: Binding(get: { rating == stars }, set: { _ in model.setRating(stars, songs: [song]) }))
+                    }
+                }
+                Divider()
                 if let id = song.albumId, let name = song.album {
                     Button("前往專輯") { ui.go(to: .album(id: id, name: name)) }
                 }
@@ -112,13 +154,17 @@ struct FloatingPlayerBar: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
+            label()
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)
-        .fixedSize()
-        .disabled(player.current == nil)
+        .disabled(song == nil)
         .help("更多")
+        .alert("新增播放清單", isPresented: $creating) {
+            TextField("名稱", text: $newName)
+            Button("建立") { if let song, !newName.isEmpty { model.createPlaylist(name: newName, songs: [song]) } }
+            Button("取消", role: .cancel) {}
+        }
     }
 }
 
@@ -136,7 +182,7 @@ struct TransportControls: View {
 
     /// 播放列用：一排單純的圖示（隨機、上一首、播放、下一首、重複）。
     private var bar: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 4) {  // 每個按鈕本身至少 32pt 寬，間距改小，視覺上和原本差不多
             Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
                 .font(.system(size: 13)).foregroundStyle(.secondary)
                 .help("隨機排序接下來的歌")
@@ -157,12 +203,12 @@ struct TransportControls: View {
             .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
             .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(IconButtonStyle())
         .disabled(player.current == nil)
     }
 
     private var full: some View {
-        HStack(spacing: size == .compact ? 18 : 40) {
+        HStack(spacing: size == .compact ? 6 : 24) {  // 按鈕可點範圍變大了，間距跟著縮，視覺間距不變
             if size == .regular {
                 Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
                     .font(.system(size: 18)).foregroundStyle(.secondary)
@@ -188,7 +234,7 @@ struct TransportControls: View {
                 .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(IconButtonStyle(minSize: size == .compact ? 28 : 44))
         .disabled(player.current == nil)
     }
 }

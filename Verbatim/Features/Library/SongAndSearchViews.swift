@@ -24,7 +24,7 @@ struct SongListView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             SectionLetter(section.letter).padding(.leading, 12)
                             TrackList(
-                                songs: section.items, showsAlbum: true, queue: ordered,
+                                songs: section.items, showsAlbum: true, showsCover: true, queue: ordered,
                                 queueOffset: sections[..<i].reduce(0) { $0 + $1.items.count })
                         }
                         .id(section.letter)
@@ -171,7 +171,7 @@ struct RecentSongsView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text("最近加入").font(.system(size: 34, weight: .bold))
                         .padding(.horizontal, 44).padding(.top, 24).padding(.bottom, 12)
-                    TrackList(songs: songs, showsAlbum: true)
+                    TrackList(songs: songs, showsAlbum: true, showsCover: true)
                         .padding(.horizontal, 32)
                     if hasMore {
                         ProgressView().controlSize(.small)

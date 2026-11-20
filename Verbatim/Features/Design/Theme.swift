@@ -81,24 +81,40 @@ extension View {
 }
 
 /// 放大、模糊的封面，當背景用（頁首或正在播放）。
+/// 圖示按鈕：圖示本身很小，但可點範圍至少 32×32（整塊都算，不只圖示的線條），按下時變淡。
+/// 用來取代 `.plain`：`.plain` 只有實際畫出來的像素能點。
+struct IconButtonStyle: ButtonStyle {
+    var minSize: CGFloat = 32
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minWidth: minSize, minHeight: minSize)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.55 : 1)
+    }
+}
+
+/// 「正在播放」用的圖片尺寸；換歌時 AppModel 會先用同樣的尺寸抓好。
+enum NowPlayingArtwork {
+    static let coverPixels = 1200
+    static let backgroundPixels = 400
+}
+
 struct BlurredArtwork: View {
-    @Environment(AppModel.self) private var model
     let coverID: String?
     var blur: CGFloat = 90
     var opacity: Double = 0.6
 
     var body: some View {
         GeometryReader { geo in
-            AsyncImage(url: coverID.flatMap { model.coverURL(id: $0, size: 300) }) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .blur(radius: blur)
-                        .saturation(1.4)
-                        .opacity(opacity)
-                } else {
-                    Color.clear
-                }
+            CachedImage(coverID: coverID, pixels: NowPlayingArtwork.backgroundPixels) { image in
+                image.resizable().scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .blur(radius: blur)
+                    .saturation(1.4)
+                    .opacity(opacity)
+            } placeholder: {
+                Color.clear
             }
         }
         .clipped()

@@ -79,7 +79,10 @@ final class AppModel {
     let player: PlayerController
     let downloads = DownloadStore()
     let libraryCache = LibraryCache()
+    let images = ImageCache()
     private(set) var client: SubsonicClient?
+    /// Navidrome 原生 API（智慧播放清單規則用），跟 `client` 同一組帳密。
+    @ObservationIgnored private(set) var native: NavidromeNativeClient?
     private(set) var connection: ConnectionState = .noServer
     var showsLogin = false
 
@@ -87,10 +90,9 @@ final class AppModel {
     @ObservationIgnored private var connectTask: Task<Void, Never>?
 
     init(servers: ServerStore = ServerStore(), output: OutputSettings = OutputSettings()) {
-        // 封面快取：存在硬碟、上限 500 MB（Navidrome 的封面回應可快取一年）。要在第一次網路請求前設定
-        URLCache.shared = URLCache(
-            memoryCapacity: 64 * 1024 * 1024, diskCapacity: 500 * 1024 * 1024,
-            directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        // 圖片改由 ImageCache 自己存；舊版放在 URLCache 的封面（covers 資料夾）用不到了
+        try? FileManager.default.removeItem(
+            at: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
                 .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "covers"))
         self.servers = servers
         self.output = output
@@ -99,6 +101,7 @@ final class AppModel {
         nowPlaying = NowPlayingBridge(player: player)
         player.onTrackChange = { [weak self] in
             self?.updateNowPlaying()
+            self?.prefetchNowPlayingArtwork()
             self?.scheduleQueueSave()
         }
         player.gainFor = { [output] song in output.gain(for: song) }
@@ -130,12 +133,14 @@ final class AppModel {
         connectTask?.cancel()
         guard let profile = servers.current else {
             client = nil
+            native = nil
             connection = .noServer
             showsLogin = true
             return
         }
         guard let credentials = servers.credentials(for: profile) else {
             client = nil
+            native = nil
             connection = .failed("Keychain 裡找不到密碼，請重新登入")
             showsLogin = true
             return
@@ -143,6 +148,7 @@ final class AppModel {
         // 每台伺服器固定一個 salt：token 不變，封面網址才會一樣、才能被快取重複使用
         let client = SubsonicClient(credentials: credentials, salt: Self.stableSalt(for: profile.id))
         self.client = client
+        native = NavidromeNativeClient(credentials: credentials)
         player.source = (client, profile.id)
         connection = .connecting
         connectTask = Task {
@@ -261,12 +267,70 @@ final class AppModel {
         downloads.download(songs, as: collection, coverArt: coverArt, client: client, serverID: serverID)
     }
 
-    /// 封面：已下載就用本機檔案（離線也看得到），否則向伺服器要。
-    func coverURL(id: String, size: Int) -> URL? {
-        if let serverID = servers.currentID, let local = downloads.localCover(id: id, serverID: serverID) {
-            return local
+    // MARK: 圖片
+
+    /// 記憶體裡現成的圖（同步，給畫面第一次繪製用）。
+    func cachedImage(_ coverID: String, pixels: Int) -> (image: NSImage, exact: Bool)? {
+        guard let serverID = servers.currentID else { return nil }
+        return images.immediate(serverID: serverID, coverID: coverID, pixels: pixels)
+    }
+
+    /// 封面：已下載就用本機檔案（離線也看得到），再來是硬碟快取，最後才向伺服器要。
+    func loadImage(_ coverID: String, pixels: Int) async -> NSImage? {
+        guard let serverID = servers.currentID else { return nil }
+        return await images.image(
+            serverID: serverID, coverID: coverID, pixels: pixels,
+            local: downloads.localCover(id: coverID, serverID: serverID),
+            remote: client?.coverArtURL(id: coverID, size: ImageCache.bucket(for: pixels)))
+    }
+
+    /// 換歌時先把「正在播放」要用的大圖和背景圖抓好（下一首也一起），打開時封面就跟著畫面一起出現。
+    private func prefetchNowPlayingArtwork() {
+        let covers = [player.current?.coverArt, player.upcoming.first?.coverArt].compactMap { $0 }
+        Task {
+            for cover in covers {
+                _ = await loadImage(cover, pixels: NowPlayingArtwork.coverPixels)
+                _ = await loadImage(cover, pixels: NowPlayingArtwork.backgroundPixels)
+            }
         }
-        return client?.coverArtURL(id: id, size: size)
+    }
+
+    // MARK: 清除快取
+
+    enum CacheItem: Hashable {
+        case images(ImageKind)
+        case allImages
+        case library
+        case streamedAudio
+    }
+
+    /// 各項快取佔用的空間；伺服器選單打開前（滑鼠移上去時）更新。
+    private(set) var cacheUsage: [CacheItem: Int64] = [:]
+
+    func refreshCacheUsage() {
+        Task {
+            let imageUsage = await images.usage()
+            var usage: [CacheItem: Int64] = [:]
+            for (kind, bytes) in imageUsage { usage[.images(kind)] = bytes }
+            usage[.allImages] = imageUsage.values.reduce(0, +)
+            usage[.library] = ImageCache.directorySize(libraryCache.root)
+            usage[.streamedAudio] = await player.cache.totalSize()
+            cacheUsage = usage
+        }
+    }
+
+    func clearCache(_ item: CacheItem) {
+        Task {
+            switch item {
+            case .images(let kind): images.clear([kind])
+            case .allImages: images.clear(Set(ImageKind.allCases))
+            case .library:
+                await libraryCache.clear()
+                syncNow()
+            case .streamedAudio: await player.cache.clear()
+            }
+            refreshCacheUsage()
+        }
     }
 
     // MARK: 播放清單、星號、評分

@@ -48,14 +48,19 @@ struct MainView: View {
         .onChange(of: ui.pendingDestination) { _, destination in
             guard let destination else { return }
             searchText = ""
-            switch destination {
-            case .album(let id, let name):
-                path.append(
-                    Album(
-                        id: id, name: name, artist: nil, artistId: nil, coverArt: nil, songCount: nil, duration: nil,
-                        year: nil, genre: nil, starred: nil, song: nil))
-            case .artist(let id, let name):
-                path.append(Artist(id: id, name: name, albumCount: nil, coverArt: nil, album: nil))
+            // 不要讓推入頁面跟著「收起正在播放」的動畫一起跑：兩段轉場疊在一起時，上一頁可能留在畫面上
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                switch destination {
+                case .album(let id, let name):
+                    path.append(
+                        Album(
+                            id: id, name: name, artist: nil, artistId: nil, coverArt: nil, songCount: nil,
+                            duration: nil, year: nil, genre: nil, starred: nil, song: nil))
+                case .artist(let id, let name):
+                    path.append(Artist(id: id, name: name, albumCount: nil, coverArt: nil, album: nil))
+                }
             }
             ui.pendingDestination = nil
         }
@@ -106,7 +111,12 @@ struct Sidebar: View {
             }
             Section(isExpanded: $playlistsExpanded) {
                 ForEach(model.playlists) { list in
-                    Label(list.name, systemImage: "music.note.list").tag(SidebarSelection.playlist(list.id))
+                    Label {
+                        Text(list.name)
+                    } icon: {
+                        PlaylistThumbnail(coverID: list.coverArt)
+                    }
+                    .tag(SidebarSelection.playlist(list.id))
                 }
             } header: {
                 HStack {
@@ -139,6 +149,22 @@ struct Sidebar: View {
     }
 }
 
+/// 側欄播放清單的小封面（同 Apple Music）：每個清單一眼就分得出來；沒有封面時才用預設圖示。
+struct PlaylistThumbnail: View {
+    let coverID: String?
+
+    var body: some View {
+        CachedImage(coverID: coverID, pixels: 120) { image in
+            image.resizable().aspectRatio(contentMode: .fill)
+                .frame(width: 22, height: 22)
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(.primary.opacity(0.08)))
+        } placeholder: {
+            Image(systemName: "music.note.list")
+        }
+    }
+}
+
 /// 側欄底部：目前伺服器、連線狀態、切換／新增伺服器。
 struct ServerMenu: View {
     @Environment(AppModel.self) private var model
@@ -159,6 +185,7 @@ struct ServerMenu: View {
             Divider()
             Button("立即同步") { model.syncNow() }
                 .disabled(model.client == nil || model.isSyncing)
+            clearCacheMenu
             Divider()
             Button("新增伺服器…") { model.showsLogin = true }
             if let current = model.servers.current {
@@ -189,6 +216,36 @@ struct ServerMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .help("切換或新增伺服器")
+        // 選單打開前（滑鼠移上卡片時）先算好各項快取大小
+        .onHover { if $0 { model.refreshCacheUsage() } }
+    }
+
+    /// 清除快取：圖片可分類清；媒體庫資料清掉後會立刻重新同步。已下載的歌曲不在這裡（到「已下載」頁管理）。
+    private var clearCacheMenu: some View {
+        Menu("清除快取") {
+            ForEach([ImageKind.artist, .album, .song, .playlist], id: \.self) { kind in
+                cacheButton(kind.title, .images(kind))
+            }
+            Divider()
+            cacheButton("所有圖片", .allImages)
+            Divider()
+            cacheButton("媒體庫資料（並重新同步）", .library)
+            cacheButton("串流暫存音檔", .streamedAudio)
+        }
+    }
+
+    private func cacheButton(_ title: String, _ item: AppModel.CacheItem) -> some View {
+        let bytes = model.cacheUsage[item]
+        return Button {
+            model.clearCache(item)
+        } label: {
+            if let bytes {
+                Text("\(title)　\(bytes.formatted(.byteCount(style: .file)))")
+            } else {
+                Text(title)
+            }
+        }
+        .disabled(bytes == 0)
     }
 
     private var statusColor: Color {
@@ -243,9 +300,11 @@ enum SidebarItem: String, Identifiable, Hashable {
 
 extension View {
     /// 頁面底部的浮動播放列：內容可以捲到它後面，捲到底時最後一列會停在播放列上方。
+    /// 每一頁都自帶不透明底色：推入的頁面若是透明，底下的上一頁會透出來（從正在播放跳到專輯／藝人時特別明顯）。
     func withPlayerBar() -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             FloatingPlayerBar().padding(.top, 10).padding(.bottom, 14)
         }
+        .background(Sakura.background.ignoresSafeArea())
     }
 }

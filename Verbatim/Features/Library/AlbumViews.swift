@@ -114,6 +114,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                         Label("隨機", systemImage: "shuffle").font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 18).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
+                            .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
                     }
                     .buttonStyle(.plain)
                     .disabled(songs.isEmpty)

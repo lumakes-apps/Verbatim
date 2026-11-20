@@ -43,6 +43,9 @@ targets:
         PRODUCT_NAME: Verbatim
         # Icon Composer 做的 Liquid Glass 圖示（Verbatim/App.icon）
         ASSETCATALOG_COMPILER_APPICON_NAME: App
+        # 系統強調色設為「多彩」時，側欄圖示、選取列、核取方塊等原生控制項改用櫻粉（使用者自選強調色時仍尊重系統設定）
+        # 深色用較深的櫻粉（#C2476A）：選取列是粉底白字，淺粉 #F5BDCB 對白字對比不夠
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_VERSION: "6.0"
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic

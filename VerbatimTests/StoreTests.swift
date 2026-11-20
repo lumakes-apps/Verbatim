@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 @testable import Verbatim
@@ -98,5 +99,102 @@ final class LibraryCacheTests: XCTestCase {
         let a = UUID(), b = UUID()
         XCTAssertEqual(AppModel.stableSalt(for: a, defaults: defaults), AppModel.stableSalt(for: a, defaults: defaults))
         XCTAssertNotEqual(AppModel.stableSalt(for: a, defaults: defaults), AppModel.stableSalt(for: b, defaults: defaults))
+    }
+}
+
+final class ImageCacheTests: XCTestCase {
+    func testKindFromNavidromeCoverID() {
+        XCTAssertEqual(ImageKind(coverID: "ar-33X3V2Xn7Cip7WqqfXNkL8_ff4f9b91900cbc98"), .artist)
+        XCTAssertEqual(ImageKind(coverID: "al-6dGMsiesuYw9lti9yGIGWY_ebbb154f246c04a5"), .album)
+        XCTAssertEqual(ImageKind(coverID: "mf-51nktFX0kHSJ43J2HySGSS_6ee0ddf46e2cdf61"), .song)
+        XCTAssertEqual(ImageKind(coverID: "pl-0mFHbRtotw2agHTrMHKdQw_d51c3cbed5899c76"), .playlist)
+        XCTAssertEqual(ImageKind(coverID: "12345"), .other, "其他伺服器沒有前綴")
+    }
+
+    func testBucketsRoundUpAndCap() {
+        XCTAssertEqual(ImageCache.bucket(for: 80), 120)
+        XCTAssertEqual(ImageCache.bucket(for: 340), 400)
+        XCTAssertEqual(ImageCache.bucket(for: 1040), 1200)
+        XCTAssertEqual(ImageCache.bucket(for: 4000), 1200, "超過最大尺寸就用最大的")
+    }
+
+    @MainActor
+    func testLocalFileIsLoadedAndServedFromMemoryAfterwards() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "lp-images-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let png = dir.appending(path: "cover.png")
+        let image = NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+            NSColor.systemPink.setFill(); rect.fill(); return true
+        }
+        let rep = try XCTUnwrap(image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
+        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: png)
+
+        let cache = ImageCache(root: dir.appending(path: "cache"))
+        let server = UUID()
+        XCTAssertNil(cache.immediate(serverID: server, coverID: "al-x", pixels: 80))
+        let loaded = await cache.image(serverID: server, coverID: "al-x", pixels: 80, local: png, remote: nil)
+        XCTAssertNotNil(loaded)
+        XCTAssertEqual(cache.immediate(serverID: server, coverID: "al-x", pixels: 80)?.exact, true)
+        // 要更大的尺寸：先拿小圖頂著（exact = false）
+        XCTAssertEqual(cache.immediate(serverID: server, coverID: "al-x", pixels: 1000)?.exact, false)
+        cache.clear([.album])
+        XCTAssertNil(cache.immediate(serverID: server, coverID: "al-x", pixels: 80))
+    }
+}
+
+final class SmartPlaylistTests: XCTestCase {
+    /// Feishin／Navidrome 存的規則格式。
+    let sample = """
+        {"all":[{"is":{"loved":true}},{"inTheRange":{"year":[1990,1999]}},
+        {"any":[{"contains":{"genre":"Rock"}},{"contains":{"genre":"Pop"}}]},{"inTheLast":{"lastPlayed":30}}],
+        "sort":"playCount","order":"desc","limit":100,"limitPercent":0}
+        """
+
+    func testDecodeNestedRules() throws {
+        let c = try JSONDecoder().decode(SmartCriteria.self, from: Data(sample.utf8))
+        XCTAssertEqual(c.root.match, .all)
+        XCTAssertEqual(c.root.rules.count, 4)
+        XCTAssertEqual(c.root.rules[0], .condition(.init(op: "is", field: "loved", value: .bool(true))))
+        guard case .group(let any) = c.root.rules[2] else { return XCTFail("應該是群組") }
+        XCTAssertEqual(any.match, .any)
+        XCTAssertEqual(any.rules.count, 2)
+        XCTAssertEqual(c.sort, "playCount")
+        XCTAssertEqual(c.limit, 100)
+        XCTAssertEqual(c.extra["limitPercent"], .number(0))
+    }
+
+    func testRoundTripKeepsEverything() throws {
+        let c = try JSONDecoder().decode(SmartCriteria.self, from: Data(sample.utf8))
+        let again = try JSONDecoder().decode(SmartCriteria.self, from: JSONEncoder().encode(c))
+        XCTAssertEqual(c, again)
+        let raw = try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(c))
+        let original = try JSONDecoder().decode(JSONValue.self, from: Data(sample.utf8))
+        XCTAssertEqual(raw, original)
+    }
+
+    func testLabels() throws {
+        let c = try JSONDecoder().decode(SmartCriteria.self, from: Data(sample.utf8))
+        guard case .condition(let range) = c.root.rules[1], case .condition(let last) = c.root.rules[3] else {
+            return XCTFail()
+        }
+        XCTAssertEqual(SmartPlaylistLabels.describe(range), "年份 介於 1990 – 1999")
+        XCTAssertEqual(SmartPlaylistLabels.describe(last), "最後播放 在最近 30 天內")
+        XCTAssertEqual(SmartPlaylistLabels.summary(c), "依 播放次數 遞減 · 最多 100 首")
+    }
+
+    func testSortFieldsWithDashPrefix() throws {
+        var c = try JSONDecoder().decode(
+            SmartCriteria.self, from: Data(#"{"all":[{"is":{"library_id":1}}],"sort":"-dateAdded","order":"asc"}"#.utf8))
+        XCTAssertEqual(c.sortFields, [.init(key: "dateAdded", descending: true)])
+        XCTAssertEqual(SmartPlaylistLabels.summary(c), "依 加入日期 遞減")
+        // order=desc 會把每個欄位再反過來
+        c.sort = "-year,title"
+        c.order = "desc"
+        XCTAssertEqual(c.sortFields, [.init(key: "year", descending: false), .init(key: "title", descending: true)])
+        // 寫回：一律用 - 前綴、拿掉 order
+        c.sortFields = [.init(key: "dateadded", descending: true), .init(key: "title", descending: false)]
+        XCTAssertEqual(c.sort, "-dateadded,title")
+        XCTAssertNil(c.order)
     }
 }

@@ -8,6 +8,9 @@ struct PlaylistDetailView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirmingDelete = false
+    /// 智慧播放清單的規則（Navidrome 原生 API）；一般清單或讀不到時是 nil。
+    @State private var smart: NavidromeNativeClient.PlaylistInfo?
+    @State private var editingRules = false
 
     var body: some View {
         LoadingContainer(isLoading: playlist == nil, error: error, retry: { Task { await load() } }) {
@@ -24,6 +27,11 @@ struct PlaylistDetailView: View {
                             EmptyView()
                         } actions: {
                             DownloadButton(songs: songs, collection: .playlist(id: playlist.id, name: playlist.name), coverArt: playlist.coverArt)
+                            if let smart, smart.rules != nil, canEdit(smart) {
+                                Button { editingRules = true } label: { Image(systemName: "pencil") }
+                                    .buttonStyle(CircleIconButtonStyle())
+                                    .help("編輯智慧播放清單")
+                            }
                             if playlist.readonly != true {
                                 Menu {
                                     Button("重新命名…") {
@@ -40,7 +48,9 @@ struct PlaylistDetailView: View {
                                 .fixedSize()
                             }
                         }
-                        TrackList(songs: songs, showsAlbum: true, playlistID: playlist.readonly == true ? nil : playlist.id)
+                        TrackList(
+                            songs: songs, showsAlbum: true, showsCover: true,
+                            playlistID: playlist.readonly == true ? nil : playlist.id)
                             .padding(.horizontal, 32)
                             .padding(.bottom, 24)
                     }
@@ -55,6 +65,13 @@ struct PlaylistDetailView: View {
             Button("儲存") { if !newName.isEmpty { model.renamePlaylist(playlistID, to: newName) } }
             Button("取消", role: .cancel) {}
         }
+        .sheet(isPresented: $editingRules) {
+            if let smart, let rules = smart.rules {
+                SmartPlaylistEditor(name: smart.name, criteria: rules) { name, criteria in
+                    await saveRules(name: name, criteria: criteria)
+                }
+            }
+        }
         .confirmationDialog("刪除「\(playlist?.name ?? "")」？", isPresented: $confirmingDelete) {
             Button("刪除播放清單", role: .destructive) { model.deletePlaylist(playlistID) }
         } message: {
@@ -62,11 +79,35 @@ struct PlaylistDetailView: View {
         }
     }
 
+    /// 只有自己的清單、而且不是由資料夾裡 .nsp 檔管理的才能改（改了會在下次掃描被檔案蓋回去）。
+    private func canEdit(_ info: NavidromeNativeClient.PlaylistInfo) -> Bool {
+        !info.isFileManaged && (info.ownerName == nil || info.ownerName == model.native?.credentials.username)
+    }
+
+    private func saveRules(name: String, criteria: SmartCriteria) async -> String? {
+        guard let native = model.native else { return "尚未連線" }
+        do {
+            try await native.updateSmartPlaylist(id: playlistID, name: name, rules: criteria)
+        } catch {
+            return "儲存失敗：\(error.localizedDescription)"
+        }
+        // Navidrome 會依新規則重新計算歌曲；重新載入這一頁和側欄（名稱可能改了）
+        await load()
+        await model.refreshPlaylists()
+        return nil
+    }
+
     private func load() async {
         guard let client = model.client else { return }
         error = nil
         do {
             playlist = try await client.playlist(id: playlistID)
+            // 唯讀的清單多半是智慧播放清單：另外向原生 API 拿規則；拿不到（非 Navidrome、API 變了）就只顯示歌曲
+            if playlist?.readonly == true, let native = model.native {
+                smart = try? await native.playlist(id: playlistID)
+            } else {
+                smart = nil
+            }
         } catch is CancellationError {
         } catch SubsonicError.api(let e) where e.code == 70 {
             playlist = nil

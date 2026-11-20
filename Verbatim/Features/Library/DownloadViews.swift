@@ -83,7 +83,7 @@ struct DownloadsView: View {
                             }
                             if expanded.contains(info.id) {
                                 // 縮排到與標題文字對齊：箭頭 20 ＋ 間距 14 ＋ 封面 48 ＋ 間距 14
-                                TrackList(songs: store.songs(in: info), showsAlbum: info.isPlaylist)
+                                TrackList(songs: store.songs(in: info), showsAlbum: info.isPlaylist, showsCover: true)
                                     .padding(.leading, 96)
                                     .padding(.bottom, 12)
                             }

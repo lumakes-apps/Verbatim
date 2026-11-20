@@ -49,6 +49,7 @@ struct NowPlayingView: View {
                     } label: {
                         Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
                             .frame(width: 36, height: 36)  // 與右邊分頁同高
+                            .contentShape(Circle())  // .plain 按鈕預設只有箭頭本身可點；整個圓都要能點
                     }
                     .buttonStyle(.plain)
                     .sakuraGlass(in: .circle)
@@ -85,7 +86,9 @@ struct NowPlayingView: View {
 
     private func left(cover: CGFloat) -> some View {
         VStack(spacing: 20) {
-            CoverArtView(coverID: player.current?.coverArt, size: cover, cornerRadius: 14)
+            CoverArtView(
+                coverID: player.current?.coverArt, size: cover, cornerRadius: 14,
+                pixels: NowPlayingArtwork.coverPixels)
                 .shadow(color: .black.opacity(0.35), radius: 40, y: 24)
             // 置中：跟封面、動作列、播放鍵共用同一條中軸。歌名最多兩行，歌手 — 專輯維持一行
             VStack(alignment: .center, spacing: 4) {
@@ -133,6 +136,15 @@ struct NowPlayingView: View {
                     .buttonStyle(.plain)
                     .help(starred ? "移除星號" : "加星號")
                 }
+                SongActionsMenu(song: player.current) {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 34, height: 34)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
             }
             ScrubBar(compact: false)
             TransportControls(size: .regular).padding(.top, 4)
