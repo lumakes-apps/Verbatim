@@ -176,11 +176,14 @@ struct SongActionsMenu<Label: View>: View {
     }
 }
 
-/// 上一首／播放暫停／下一首。`regular` 用在正在播放畫面（含隨機與重複）。
+/// 上一首／播放暫停／下一首。`regular` 用在正在播放畫面（兩側可放額外按鈕）。
 struct TransportControls: View {
     @Environment(AppModel.self) private var model
     enum Size { case compact, bar, regular }
     let size: Size
+    /// `regular` 兩側的按鈕（正在播放：品質燈、更多）。
+    var leading: AnyView? = nil
+    var trailing: AnyView? = nil
 
     private var player: PlayerController { model.player }
 
@@ -217,11 +220,7 @@ struct TransportControls: View {
 
     private var full: some View {
         HStack(spacing: size == .compact ? 6 : 24) {  // 按鈕可點範圍變大了，間距跟著縮，視覺間距不變
-            if size == .regular {
-                Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
-                    .font(.system(size: 18)).foregroundStyle(.secondary)
-                    .help("隨機排序接下來的歌")
-            }
+            if size == .regular, let leading { leading.frame(width: 44, height: 44) }
             Button(action: player.previous) { Image(systemName: "backward.end.fill") }
                 .font(.system(size: size == .compact ? 16 : 26))
             Button(action: player.togglePlayPause) {
@@ -233,14 +232,7 @@ struct TransportControls: View {
             }
             Button(action: player.next) { Image(systemName: "forward.end.fill") }
                 .font(.system(size: size == .compact ? 16 : 26))
-            if size == .regular {
-                Button { player.cycleRepeat() } label: {
-                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
-                }
-                .font(.system(size: 18))
-                .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
-                .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
-            }
+            if size == .regular, let trailing { trailing.frame(width: 44, height: 44) }
         }
         .buttonStyle(IconButtonStyle(minSize: size == .compact ? 28 : 44))
         .disabled(player.current == nil)

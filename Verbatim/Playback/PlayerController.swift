@@ -200,6 +200,13 @@ final class PlayerController {
         case .all: .one
         case .one: .off
         }
+        // 單曲重複時不能讓引擎無縫接到下一首（否則播完會直接進下一首，重複等於沒作用）
+        if repeatMode == .one, preloaded != nil {
+            preloaded = nil
+            withEngine { $0.clearNext() }
+        } else if repeatMode == .off, preloaded == nil, track != nil {
+            prefetchNext()
+        }
     }
 
     /// 接下來那首換了：取消引擎的無縫預載，重新準備。
@@ -446,6 +453,8 @@ final class PlayerController {
             guard let self, let entry, self.generation == gen, !Task.isCancelled,
                 self.currentIndex == i, self.queue.indices.contains(nextIndex), self.queue[nextIndex].id == next.id
             else { return }
+            // 單曲重複：檔案先下載好，但不交給引擎無縫接續
+            guard self.repeatMode != .one else { return }
             let engine = self.engine
             let gain = self.gainFor(next).linear
             let chained = (try? await self.onEngine { try engine.preloadNext(url: entry.url, gain: gain) }) ?? false

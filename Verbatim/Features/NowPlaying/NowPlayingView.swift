@@ -84,70 +84,57 @@ struct NowPlayingView: View {
         .ignoresSafeArea()
     }
 
+    private var qualityButton: some View {
+        Button {
+            showsSignalPath.toggle()
+        } label: {
+            QualityDot(quality: player.quality, size: 12)
+        }
+        .disabled(player.track == nil)
+        .popover(isPresented: $showsSignalPath, arrowEdge: .top) {
+            SignalPathPanel().frame(width: 400)
+        }
+        .help("\(player.quality?.title ?? "檢查中")\(player.track.map { " · " + FormatBadge(track: $0, quality: nil).label } ?? "")\n點一下查看訊號路徑")
+    }
+
+    private var moreButton: some View {
+        SongActionsMenu(song: player.current) {
+            Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold))
+        }
+        .fixedSize()
+    }
+
     private func left(cover: CGFloat) -> some View {
         VStack(spacing: 20) {
             CoverArtView(
                 coverID: player.current?.coverArt, size: cover, cornerRadius: 14,
                 pixels: NowPlayingArtwork.coverPixels)
                 .shadow(color: .black.opacity(0.35), radius: 40, y: 24)
-            // 置中：跟封面、動作列、播放鍵共用同一條中軸。歌名最多兩行，歌手 — 專輯維持一行
-            VStack(alignment: .center, spacing: 4) {
-                Text(player.current?.title ?? "").font(.system(size: 28, weight: .bold)).lineLimit(2)
-                    .multilineTextAlignment(.center)
-                Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
-                    .font(.title3).foregroundStyle(.secondary).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-            // 動作列：品質標籤（點開訊號路徑）＋星號。屬於內容，用平面樣式（玻璃只給浮動的操作層）
-            HStack(spacing: 10) {
-                if let track = player.track {
-                    Button {
-                        showsSignalPath.toggle()
-                    } label: {
-                        HStack(spacing: 10) {
-                            QualityDot(quality: player.quality, size: 9)
-                            Text(player.quality?.title ?? "檢查中").font(.system(size: 13, weight: .semibold))
-                            Text(FormatBadge(track: track, quality: nil).label)
-                                .font(.system(size: 12).monospaced()).foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                        .padding(.horizontal, 16)
-                        .frame(height: 34)
-                        .background(Capsule().fill(Sakura.field))
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .help("輸出到 \(player.deviceName)，點開查看訊號路徑")
-                    .popover(isPresented: $showsSignalPath, arrowEdge: .bottom) {
-                        SignalPathPanel().frame(width: 400)
-                    }
+            // 標題靠左、愛心在右（同 Apple Music）；歌名最多兩行，歌手 — 專輯一行
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(player.current?.title ?? "").font(.system(size: 28, weight: .bold)).lineLimit(2)
+                    Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
+                        .font(.title3).foregroundStyle(.secondary).lineLimit(1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let song = player.current {
                     let starred = model.isStarred(song)
                     Button {
                         model.setStarred(!starred, songs: [song])
                     } label: {
                         Image(systemName: starred ? "heart.fill" : "heart")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
-                            .frame(width: 34, height: 34)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(IconButtonStyle(minSize: 36))
                     .help(starred ? "移除星號" : "加星號")
                 }
-                SongActionsMenu(song: player.current) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 34, height: 34)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .fixedSize()
             }
             ScrubBar(compact: false)
-            TransportControls(size: .regular).padding(.top, 4)
+            // 兩側：左邊品質燈（點開看訊號路徑與格式），右邊「更多」。隨機與重複移到佇列面板（屬於佇列管理）
+            TransportControls(size: .regular, leading: AnyView(qualityButton), trailing: AnyView(moreButton))
+                .padding(.top, 4)
         }
     }
 
@@ -191,10 +178,21 @@ struct QueuePanel: View {
                 Text("接下來 · \(upcoming.count) 首 · \(total / 60) 分鐘")
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Button("隨機排序") { player.shuffleUpcoming() }.disabled(upcoming.count < 2)
-                Button("清除") { player.clearUpcoming() }.disabled(upcoming.isEmpty)
+                Button { player.cycleRepeat() } label: {
+                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+                        .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
+                }
+                .help(player.repeatMode == .off ? "重複：關閉（點一下改為重複全部）"
+                      : player.repeatMode == .all ? "重複：全部（點一下改為單曲）" : "重複：單曲（點一下關閉）")
+                Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
+                    .disabled(upcoming.count < 2)
+                    .help("隨機排序接下來的歌")
+                Button { player.clearUpcoming() } label: { Image(systemName: "trash") }
+                    .disabled(upcoming.isEmpty)
+                    .help("清除接下來的歌")
             }
-            .buttonStyle(.plain)
+            // 三個都用圖示（同播放列），文字放在滑鼠提示
+            .buttonStyle(IconButtonStyle(minSize: 28))
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.secondary)
 
