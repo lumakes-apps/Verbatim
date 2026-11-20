@@ -17,21 +17,37 @@ struct LyricsView: View {
                 } else if let timeline, !timeline.groups.isEmpty {
                     lyrics(timeline, current: timeline.index(at: player.position))
                 } else {
-                    ContentUnavailableView("沒有歌詞", systemImage: "quote.bubble", description: Text(song.title))
+                    ContentUnavailableView {
+                        Label("沒有歌詞", systemImage: "quote.bubble")
+                    } description: {
+                        Text(song.title)
+                    } actions: {
+                        Button("重新載入") { Task { await load(song, refresh: true) } }
+                    }
                 }
             } else {
                 ContentUnavailableView("歌詞", systemImage: "quote.bubble", description: Text("開始播放後顯示歌詞"))
             }
         }
+        .contextMenu {
+            if let song = player.current {
+                Button("重新載入歌詞") { Task { await load(song, refresh: true) } }
+            }
+        }
         .task(id: player.current?.id) {
             guard let song = player.current else { return }
-            isLoading = true
-            let result = await model.lyrics(for: song)
-            guard player.current?.id == song.id else { return }
-            timeline = result
-            loadedSongID = song.id
-            isLoading = false
+            await load(song)
         }
+    }
+
+    private func load(_ song: Song, refresh: Bool = false) async {
+        isLoading = true
+        loadedSongID = nil
+        let result = await model.lyrics(for: song, refresh: refresh)
+        guard model.player.current?.id == song.id else { return }
+        timeline = result
+        loadedSongID = song.id
+        isLoading = false
     }
 
     private func lyrics(_ timeline: LyricsTimeline, current: Int?) -> some View {

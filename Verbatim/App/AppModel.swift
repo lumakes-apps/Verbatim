@@ -212,6 +212,7 @@ final class AppModel {
         guard client != nil, !isSyncing else { return }
         forcedSyncAt = Date()
         isSyncing = true
+        lyricsCache.removeAll()  // 歌詞也重抓（例如伺服器重新掃描後補了 .lrc）
         Task {
             await refreshPlaylists()
             connectCurrentKeepingQueue()
@@ -453,9 +454,10 @@ final class AppModel {
 
     @ObservationIgnored private var lyricsCache: [String: LyricsTimeline?] = [:]
 
-    /// 取得歌詞（同一首只向伺服器要一次）；沒有歌詞回傳 nil。
-    func lyrics(for song: Song) async -> LyricsTimeline? {
-        if let cached = lyricsCache[song.id] { return cached }
+    /// 取得歌詞（同一首只向伺服器要一次，只存在記憶體，重開 APP 或「立即同步」就會重抓）；沒有歌詞回傳 nil。
+    /// `refresh` 為 true 時略過快取。
+    func lyrics(for song: Song, refresh: Bool = false) async -> LyricsTimeline? {
+        if !refresh, let cached = lyricsCache[song.id] { return cached }
         guard let client else { return nil }
         do {
             let timeline = try await client.lyrics(for: song).map(LyricsTimeline.init)

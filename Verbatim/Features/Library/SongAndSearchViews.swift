@@ -133,15 +133,14 @@ struct SearchResultsView: View {
                             }
                         }
                     }
+                    // 藝人、專輯、歌曲放在同一個捲動區：以前上半部是固定高度的另一個捲動區，專輯卡片會被切掉
                     if let songs = r.song, !songs.isEmpty {
-                        Text("歌曲").font(.title3.weight(.semibold))
+                        Text("歌曲").font(.title3.weight(.semibold)).padding(.top, 4)
+                        TrackList(songs: songs, showsAlbum: true, showsCover: true)
                     }
                 }
-                .padding(20)
-            }
-            .frame(maxHeight: (r.song ?? []).isEmpty ? .infinity : 420)
-            if let songs = r.song, !songs.isEmpty {
-                SongTable(songs: songs)
+                .padding(.horizontal, 32)
+                .padding(.vertical, 20)
             }
         }
     }
