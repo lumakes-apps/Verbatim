@@ -430,7 +430,9 @@
     if (currentTab() !== "now" || Date.now() < userScrollUntil) return;
     const cur = $("lyrics").children[Math.max(0, idx)];
     if (!cur) return;
-    const top = cur.offsetTop - pane.clientHeight * 0.3;
+    // 以歌詞區本身為基準計算（offsetTop 是相對整個頁面，會多捲掉上方標題列的高度，目前這行就被推到最上緣）
+    const offset = cur.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+    const top = offset - pane.clientHeight * 0.32;
     pane.scrollTo({ top: Math.max(0, top), behavior: jump ? "auto" : "smooth" });
   }
 

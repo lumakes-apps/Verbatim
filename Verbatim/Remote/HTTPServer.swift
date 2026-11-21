@@ -228,6 +228,13 @@ final class HTTPServer: @unchecked Sendable {
     static let publicAssets: [String: (name: String, ext: String, type: String)] = [
         "/remote.css": ("remote", "css", "text/css; charset=utf-8"),
         "/remote.js": ("remote", "js", "text/javascript; charset=utf-8"),
+        // 圖示與主畫面設定：沒有任何資料，瀏覽器抓圖示時不會帶配對碼
+        "/remote-icon.svg": ("remote-icon", "svg", "image/svg+xml"),
+        "/remote-icon-180.png": ("remote-icon-180", "png", "image/png"),
+        "/remote-icon-192.png": ("remote-icon-192", "png", "image/png"),
+        "/remote-icon-512.png": ("remote-icon-512", "png", "image/png"),
+        "/favicon.ico": ("remote-icon-192", "png", "image/png"),
+        "/remote.webmanifest": ("remote", "webmanifest", "application/manifest+json"),
     ]
 
     private func handle(_ request: HTTPRequest, on connection: NWConnection) {
