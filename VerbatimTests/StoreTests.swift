@@ -306,3 +306,70 @@ final class RemoteServerTests: XCTestCase {
         XCTAssertTrue(buffer.contains("Content-Type: text/event-stream"))
     }
 }
+
+final class PairingTests: XCTestCase {
+    func testCodeIsSixDigits() {
+        for _ in 0..<50 {
+            let code = PairingSession.makeCode()
+            XCTAssertEqual(code.count, 6)
+            XCTAssertTrue(code.allSatisfy(\.isNumber))
+        }
+    }
+
+    func testSuccessIsSingleUse() {
+        let now = Date()
+        var s = PairingSession(now: now, code: "123456")
+        XCTAssertEqual(s.verify("123 456", at: now), .success)  // 中間的空白會被忽略
+        XCTAssertEqual(s.verify("123456", at: now), .inactive)
+    }
+
+    func testWrongAttemptsThenLocked() {
+        let now = Date()
+        var s = PairingSession(now: now, code: "111111")
+        for left in (1..<PairingSession.maxAttempts).reversed() {
+            XCTAssertEqual(s.verify("000000", at: now), .wrong(attemptsLeft: left))
+        }
+        XCTAssertEqual(s.verify("000000", at: now), .inactive)  // 第 5 次錯：作廢
+        XCTAssertEqual(s.verify("111111", at: now), .inactive)  // 作廢後就算對也不行
+    }
+
+    func testExpires() {
+        let now = Date()
+        var s = PairingSession(now: now, code: "222222")
+        XCTAssertEqual(s.verify("222222", at: now.addingTimeInterval(PairingSession.lifetime + 1)), .inactive)
+    }
+
+    func testDeviceNames() {
+        let iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1"
+        XCTAssertEqual(PairedDevice.name(fromUserAgent: iphone, standalone: false), "iPhone · Safari")
+        XCTAssertEqual(PairedDevice.name(fromUserAgent: iphone, standalone: true), "iPhone · 主畫面 App")
+        let android = "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36"
+        XCTAssertEqual(PairedDevice.name(fromUserAgent: android, standalone: false), "Android · Chrome")
+    }
+}
+
+final class RemoteTokenSetTests: XCTestCase {
+    /// 多組配對碼都能用；從清單移除後，那組的請求立刻變 401。
+    func testMultipleTokensAndRevoke() async throws {
+        let server = HTTPServer(tokens: ["qr-token", "device-a"]) { _ in .json(["ok": "1"]) }
+        let ready = expectation(description: "ready")
+        nonisolated(unsafe) var port: UInt16 = 0
+        server.onStateChange = { if case .ready(let p) = $0 { port = p; ready.fulfill() } }
+        server.start(port: 0, loopbackOnly: true)
+        await fulfillment(of: [ready], timeout: 5)
+        defer { server.stop() }
+        func status(_ token: String, path: String = "/api/state") async throws -> Int {
+            let (_, r) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(port)\(path)?t=\(token)")!)
+            return (r as? HTTPURLResponse)?.statusCode ?? 0
+        }
+        let a = try await status("qr-token"), b = try await status("device-a"), c = try await status("nope")
+        XCTAssertEqual([a, b, c], [200, 200, 401])
+        // 配對與首頁不需要配對碼
+        let pairStatus = try await status("", path: "/api/pair")
+        XCTAssertEqual(pairStatus, 200)
+        server.setTokens(["qr-token"])
+        try await Task.sleep(for: .milliseconds(100))
+        let revoked = try await status("device-a")
+        XCTAssertEqual(revoked, 401)
+    }
+}

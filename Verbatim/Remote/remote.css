@@ -313,18 +313,19 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
 @media (min-width: 768px) {
   .tab { max-width: 1100px; padding-left: 32px; padding-right: 32px; }
 
-  /* 正在播放：左欄封面＋控制（固定不動），右欄歌詞或佇列（自己捲動） */
-  /* 左欄寬度＝封面大小（依視窗高度縮放），封面、歌名、控制區共用同一個寬度，同 Mac 版 */
-  #now { --colw: min(400px, max(260px, calc(100dvh - 400px))); }
-  #player:not(.hidden) { display: grid; grid-template-columns: var(--colw) minmax(0, 1fr); column-gap: 48px;
-    grid-template-areas: "cover right" "controls right"; grid-template-rows: auto 1fr; align-items: start; }
+  /* 正在播放固定一屏（頁面不捲動）：左欄封面＋控制在剩下的高度裡垂直置中（同 Mac 版），右欄歌詞或佇列自己捲動 */
+  /* 左欄寬度＝封面大小（依視窗高度縮放），封面、歌名、控制區共用同一個寬度 */
+  #now { --colw: min(400px, max(240px, calc(100dvh - var(--tabbar-h) - 420px)));
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    padding-bottom: calc(var(--tabbar-h) + 16px); }
+  #player:not(.hidden) { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--colw) minmax(0, 1fr);
+    column-gap: 48px; grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". right" "cover right" "controls right" ". right"; }
   .np-body { display: contents; }
   .np-cover-view { grid-area: cover; }
   .cover, .meta { width: 100%; }
   .np-controls { grid-area: controls; }
-  .np-pane { grid-area: right; position: sticky; top: calc(14px + env(safe-area-inset-top));
-    max-height: calc(100dvh - var(--tabbar-h) - 40px - env(safe-area-inset-top)); overflow-y: auto;
-    overscroll-behavior: contain; scrollbar-width: none; }
+  .np-pane { grid-area: right; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   /* 平板：同 Mac 版，右上角兩顆切換；點開著的那個會關掉，兩個都關 = 封面置中 */
   #now { position: relative; }
   .np-toggles { display: flex; gap: 8px; position: absolute; z-index: 3; right: 32px; top: calc(10px + env(safe-area-inset-top)); }
@@ -337,7 +338,7 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
   .np-pane { margin-top: 44px; }
   #now[data-mode="queue"] #queuePane, #now[data-mode="lyrics"] #lyricsPane { display: block; }
   #now[data-mode="cover"] #player:not(.hidden) { grid-template-columns: var(--colw); justify-content: center;
-    grid-template-areas: "cover" "controls"; }
+    grid-template-areas: "." "cover" "controls" "."; }
   #now[data-mode="lyrics"] #lyricsPane { -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 85%, transparent);
     mask-image: linear-gradient(transparent, #000 8%, #000 85%, transparent); }
   .lyrics { padding: 24vh 0 50vh; }
@@ -390,8 +391,22 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
   .mini { left: calc(var(--sidebar-w) + 20px); right: 20px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 720px; }
   .index { right: 6px; }
   .tab { padding-bottom: 110px; }
-  #now { --colw: min(440px, max(260px, calc(100dvh - 380px))); }
+  #now { --colw: min(440px, max(240px, calc(100dvh - 400px))); }
   #player:not(.hidden) { column-gap: 64px; }
-  .np-pane { max-height: calc(100dvh - 40px - env(safe-area-inset-top)); }
   .toast { bottom: 96px; left: calc(50% + var(--sidebar-w) / 2); }
 }
+
+/* ---------- 數字配對 ---------- */
+.pair { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: var(--bg); }
+.pair-card { width: min(360px, 100%); text-align: center; }
+.pair-logo { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.pair h1 { font-size: 24px; margin: 18px 0 8px; }
+.pair p { font-size: 15px; color: var(--muted); line-height: 1.5; margin: 0 0 22px; }
+.pair-input { width: 100%; height: 64px; border: 0; border-radius: 14px; background: var(--field); color: var(--fg);
+  text-align: center; font-size: 32px; font-weight: 700; letter-spacing: 6px; font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; outline: none; }
+.pair-input:focus { box-shadow: 0 0 0 2px var(--accent); }
+.pair-error { min-height: 22px; margin-top: 10px; font-size: 14px; color: #e5484d; }
+.pair-btn { width: 100%; height: 48px; margin-top: 6px; border-radius: 24px; background: var(--btn); color: var(--btn-fg);
+  font-size: 17px; font-weight: 700; text-align: center; }

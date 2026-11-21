@@ -3,6 +3,8 @@ import AudioCore
 import Foundation
 import Observation
 import os
+import SystemConfiguration
+@preconcurrency import UserNotifications
 
 /// 推給手機的播放狀態。
 struct RemoteState: Codable, Equatable, Sendable {
@@ -74,6 +76,10 @@ final class RemoteControl {
     /// 目前開著遙控頁面的手機數（事件串流的連線數）。
     private(set) var connectedClients = 0
     private(set) var token: String
+    /// 用六位數字配對過的裝置（每台各自一組配對碼，可單獨移除）。
+    private(set) var devices: [PairedDevice] = []
+    /// 目前開放中的配對（Mac 上按了「配對新裝置」之後的 2 分鐘）。
+    private(set) var pairing: PairingSession?
     var isEnabled: Bool {
         didSet {
             guard isEnabled != oldValue else { return }
@@ -97,7 +103,98 @@ final class RemoteControl {
         token = defaults.string(forKey: "remote.token") ?? Self.makeToken()
         isEnabled = defaults.bool(forKey: "remote.enabled")
         defaults.set(token, forKey: "remote.token")
+        if let data = defaults.data(forKey: "remote.devices"),
+            let saved = try? JSONDecoder().decode([PairedDevice].self, from: data)
+        {
+            devices = saved
+        }
         if isEnabled { start() }
+    }
+
+    /// 所有有效的配對碼：QR code 那組＋每台配對裝置各自一組。
+    private var allTokens: Set<String> { Set(devices.map(\.token)).union([token]) }
+
+    private func saveDevices() {
+        defaults.set(try? JSONEncoder().encode(devices), forKey: "remote.devices")
+        server?.setTokens(allTokens)
+    }
+
+    // MARK: 數字配對
+
+    /// 開始一次配對：產生六位數字，2 分鐘內有效。再按一次會換一組新的。
+    func startPairing() {
+        pairing = PairingSession()
+        Self.log.notice("pairing started")
+        // 時間到自動收起（讓設定頁的數字消失）
+        let session = pairing
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(PairingSession.lifetime + 0.5))
+            guard let self, self.pairing == session else { return }
+            self.pairing = nil
+        }
+    }
+
+    func cancelPairing() { pairing = nil }
+
+    func removeDevice(_ id: PairedDevice.ID) {
+        devices.removeAll { $0.id == id }
+        saveDevices()
+    }
+
+    /// 手機送來六位數字：對了就發一組這台裝置專屬的配對碼。
+    private func pair(_ request: HTTPRequest) -> HTTPResponse {
+        struct Body: Decodable { var code: String; var standalone: Bool? }
+        guard let body = try? JSONDecoder().decode(Body.self, from: request.body) else {
+            return .text(400, "格式不正確")
+        }
+        guard var session = pairing else {
+            return .text(403, "請先在 Mac 的 Verbatim「設定 › 遙控」按「配對新裝置」，再輸入畫面上的六位數字")
+        }
+        let result = session.verify(body.code)
+        pairing = session.isActive() ? session : nil
+        switch result {
+        case .success:
+            let name = PairedDevice.name(
+                fromUserAgent: request.headers["user-agent"] ?? "", standalone: body.standalone ?? false)
+            let device = PairedDevice(name: name, token: Self.makeToken(), lastUsed: Date())
+            devices.append(device)
+            saveDevices()
+            pairing = nil
+            Self.log.notice("paired \(name, privacy: .public)")
+            notifyPaired(name)
+            return .json(["token": device.token, "name": name])
+        case .wrong(let left):
+            Self.log.notice("pairing wrong code, \(left) attempts left")
+            return .text(403, "數字不對，還可以再試 \(left) 次")
+        case .inactive:
+            return .text(403, "這組數字已失效（過期或錯太多次），請在 Mac 上重新按「配對新裝置」")
+        }
+    }
+
+    /// 配對成功時在 Mac 上通知：不是自己配的可以馬上到設定移除。
+    private func notifyPaired(_ name: String) {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert]) { granted, _ in
+            guard granted else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "已配對「\(name)」"
+            content.body = "這台裝置現在可以遙控 Verbatim。不是你配對的話，請到「設定 › 遙控」移除。"
+            center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        }
+    }
+
+    /// 記錄裝置最後使用時間（每分鐘最多寫一次）。
+    private func touch(token: String) {
+        guard let i = devices.firstIndex(where: { $0.token == token }) else { return }
+        if let last = devices[i].lastUsed, Date().timeIntervalSince(last) < 60 { return }
+        devices[i].lastUsed = Date()
+        defaults.set(try? JSONEncoder().encode(devices), forKey: "remote.devices")
+    }
+
+    /// 這台 Mac 的區網名稱（例如 `Meows-MacBook-Pro.local`）：IP 變了也連得到，iPhone 與 Mac 都支援。
+    nonisolated static func localHostName() -> String? {
+        guard let name = SCDynamicStoreCopyLocalHostName(nil) as String?, !name.isEmpty else { return nil }
+        return name + ".local"
     }
 
     /// 24 個英數字的隨機配對碼（約 143 bits）。
@@ -107,14 +204,18 @@ final class RemoteControl {
         return String((0..<24).map { _ in chars[Int.random(in: 0..<chars.count, using: &rng)] })
     }
 
-    /// 換一組配對碼：已經開著遙控頁的手機會失效，要重新掃描。
+    /// 換一組 QR code 的配對碼：用 QR code 開的手機會失效，要重新掃描；用數字配對的裝置不受影響。
     func regenerateToken() {
         token = Self.makeToken()
         defaults.set(token, forKey: "remote.token")
-        if isEnabled {
-            stop()
-            start()
-        }
+        server?.setTokens(allTokens)
+    }
+
+    /// 給人輸入的短網址（不含配對碼）：區網名稱優先，其次是 IP。
+    var shortURLs: [String] {
+        guard case .running(let port) = status else { return [] }
+        let hosts = [Self.localHostName()].compactMap { $0 } + Self.localIPv4Addresses()
+        return hosts.map { "http://\($0):\(port)" }
     }
 
     /// 手機要開的網址（每個區網位址一個；第一個是 Wi-Fi／乙太網路的主要位址）。
@@ -128,7 +229,7 @@ final class RemoteControl {
     func start(port: UInt16 = RemoteControl.defaultPort, loopbackOnly: Bool = false) {
         stop()
         status = .starting
-        let server = HTTPServer(token: token) { [weak self] request in
+        let server = HTTPServer(tokens: allTokens) { [weak self] request in
             await self?.handle(request) ?? .text(503, "Verbatim 已關閉")
         }
         server.onStateChange = { [weak self] state in
@@ -244,6 +345,8 @@ final class RemoteControl {
     }
 
     private func route(_ request: HTTPRequest) async -> HTTPResponse {
+        if request.method == "POST", request.path == "/api/pair" { return pair(request) }
+        touch(token: HTTPServer.token(of: request))
         switch (request.method, request.path) {
         case ("GET", "/"), ("GET", "/index.html"):
             return HTTPResponse(status: 200, contentType: "text/html; charset=utf-8", body: Self.asset("remote", "html"))

@@ -86,6 +86,7 @@
     const key = path + "?" + qs;
     if (!fresh && cache.has(key)) return cache.get(key);
     const res = await fetchWithTimeout(key, {}, 20000);  // 大型清單、藝人頁可能要幾秒
+    if (res.status === 401) { needPairing(); throw new Error("需要配對"); }
     if (!res.ok) throw new Error((await res.text()) || `錯誤 ${res.status}`);
     const data = await res.json();
     cache.set(key, data);
@@ -99,6 +100,7 @@
         body: JSON.stringify({ action, ...extra }),
       }, 15000);
       if (res.ok) renderState(await res.json());
+      else if (res.status === 401) needPairing();
       else toast((await res.text()) || "指令失敗");
     } catch (e) { toast(e.message); }
   }
@@ -790,8 +792,18 @@
   }
 
   // ---------- 即時狀態 ----------
-  function connect() {
+  let events = null;
+  async function connect() {
+    if (!token) { needPairing(); return; }
+    // 先確認配對碼還有效（被移除、過期就回到配對畫面），再開即時連線
+    try {
+      const res = await fetchWithTimeout(`/api/state?t=${encodeURIComponent(token)}`);
+      if (res.status === 401) { needPairing(); return; }
+      if (res.ok) renderState(await res.json());
+    } catch (e) {}
+    if (events) events.close();
     const es = new EventSource(`/api/events?t=${encodeURIComponent(token)}`);
+    events = es;
     es.onopen = () => {
       $("topbar").classList.remove("offline");
       fetch(`/api/state?t=${encodeURIComponent(token)}`).then((r) => r.json()).then(renderState).catch(() => {});
@@ -801,6 +813,77 @@
       $("topbar").classList.add("offline");
       $("device").textContent = "連線中斷，重新連線中…";
     };
+  }
+
+  // ---------- 數字配對 ----------
+  // 加到 iPhone 主畫面的網頁 App 和 Safari 是分開存資料的，網址後面的配對碼也會不見：
+  // 所以沒有（或失效的）配對碼時，顯示六位數字配對畫面，配對成功後把這台裝置專屬的配對碼存起來。
+  let pairingShown = false;
+  function needPairing() {
+    if (events) { events.close(); events = null; }
+    token = "";
+    try { localStorage.removeItem("verbatim.token"); } catch (e) {}
+    if (pairingShown) return;
+    pairingShown = true;
+    const input = h("input", { class: "pair-input", type: "text", inputmode: "numeric", autocomplete: "one-time-code",
+      maxlength: "7", placeholder: "000 000", "aria-label": "六位數字" });
+    const error = h("div", { class: "pair-error" });
+    const button = h("button", { class: "pair-btn", text: "配對", disabled: true });
+    const standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    input.addEventListener("input", () => {
+      const digits = input.value.replace(/\D/g, "").slice(0, 6);
+      input.value = digits.length > 3 ? digits.slice(0, 3) + " " + digits.slice(3) : digits;
+      button.disabled = digits.length !== 6;
+      error.textContent = "";
+      if (digits.length === 6) submit();
+    });
+    let busy = false;
+    async function submit() {
+      const code = input.value.replace(/\D/g, "");
+      if (busy || code.length !== 6) return;
+      busy = true;
+      button.disabled = true;
+      button.textContent = "配對中…";
+      try {
+        const res = await fetchWithTimeout("/api/pair", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, standalone }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          token = data.token;
+          try { localStorage.setItem("verbatim.token", token); } catch (e) {}
+          // 網址上的舊配對碼（如果有）拿掉，之後加到主畫面也不會帶著它
+          history.replaceState(null, "", location.pathname + location.hash);
+          overlay.remove();
+          pairingShown = false;
+          cache.clear();
+          connect();
+          route();
+          toast(`已配對：${data.name}`);
+          return;
+        }
+        error.textContent = (await res.text()) || "配對失敗";
+        input.value = "";
+        input.focus();
+      } catch (e) {
+        error.textContent = e.message;
+      } finally {
+        busy = false;
+        button.textContent = "配對";
+        button.disabled = input.value.replace(/\D/g, "").length !== 6;
+      }
+    }
+    button.addEventListener("click", submit);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+    const overlay = h("div", { class: "pair" },
+      h("div", { class: "pair-card" },
+        h("img", { src: "/remote-icon-180.png", alt: "", class: "pair-logo" }),
+        h("h1", { text: "與 Verbatim 配對" }),
+        h("p", { text: "在 Mac 的 Verbatim 打開「設定 › 遙控」，按「配對新裝置」，再輸入畫面上的六位數字。" }),
+        input, error, button));
+    document.body.append(overlay);
+    setTimeout(() => input.focus(), 50);
   }
 
   setMode(mode);

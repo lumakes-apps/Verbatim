@@ -90,19 +90,42 @@ final class HTTPServer: @unchecked Sendable {
 
     typealias Handler = @Sendable (HTTPRequest) async -> HTTPResponse
 
-    let token: String
     private let handler: Handler
     private let queue = DispatchQueue(label: "com.lumakes.verbatim.remote")
     private var listener: NWListener?
-    private var streams: [ObjectIdentifier: NWConnection] = [:]
+    /// 有效的配對碼（QR code 用的那組＋每台配對裝置各自一組）；只在 `queue` 上存取。
+    private var tokens: Set<String>
+    /// 開著的事件串流，記下是用哪組配對碼連的：移除裝置時要把它的串流一起關掉。
+    private var streams: [ObjectIdentifier: (connection: NWConnection, token: String)] = [:]
     private var keepAlive: DispatchSourceTimer?
     /// 事件串流的連線數改變時呼叫（在背景 queue 上）。
     var onStreamCountChange: (@Sendable (Int) -> Void)?
     var onStateChange: (@Sendable (State) -> Void)?
 
-    init(token: String, handler: @escaping Handler) {
-        self.token = token
+    init(tokens: Set<String>, handler: @escaping Handler) {
+        self.tokens = tokens
         self.handler = handler
+    }
+
+    convenience init(token: String, handler: @escaping Handler) {
+        self.init(tokens: [token], handler: handler)
+    }
+
+    /// 更新有效的配對碼；已經失效的配對碼，開著的事件串流會立刻斷線。
+    func setTokens(_ newTokens: Set<String>) {
+        queue.async {
+            self.tokens = newTokens
+            for (key, stream) in self.streams where !newTokens.contains(stream.token) {
+                stream.connection.cancel()
+                self.streams[key] = nil
+            }
+            self.onStreamCountChange?(self.streams.count)
+        }
+    }
+
+    /// 請求帶的配對碼（網址的 `t` 或標頭）。
+    static func token(of request: HTTPRequest) -> String {
+        request.query["t"] ?? request.headers["x-verbatim-token"] ?? ""
     }
 
     /// 從 `port` 開始找可用的埠（最多試 10 個）。`loopbackOnly` 給測試用：只綁 127.0.0.1，不會觸發防火牆詢問。
@@ -114,7 +137,7 @@ final class HTTPServer: @unchecked Sendable {
         queue.async {
             self.listener?.cancel()
             self.listener = nil
-            for c in self.streams.values { c.cancel() }
+            for s in self.streams.values { s.connection.cancel() }
             self.streams.removeAll()
             self.keepAlive?.cancel()
             self.keepAlive = nil
@@ -127,7 +150,7 @@ final class HTTPServer: @unchecked Sendable {
         payload.append(json)
         payload.append(Data("\n\n".utf8))
         queue.async {
-            for c in self.streams.values { c.send(content: payload, completion: .contentProcessed { _ in }) }
+            for s in self.streams.values { s.connection.send(content: payload, completion: .contentProcessed { _ in }) }
         }
     }
 
@@ -183,7 +206,7 @@ final class HTTPServer: @unchecked Sendable {
         timer.schedule(deadline: .now() + 15, repeating: 15)
         timer.setEventHandler { [weak self] in
             guard let self else { return }
-            for c in self.streams.values { c.send(content: Data(": ping\n\n".utf8), completion: .contentProcessed { _ in }) }
+            for s in self.streams.values { s.connection.send(content: Data(": ping\n\n".utf8), completion: .contentProcessed { _ in }) }
         }
         timer.resume()
         keepAlive = timer
@@ -245,21 +268,15 @@ final class HTTPServer: @unchecked Sendable {
                     headers: ["Cache-Control": "no-cache"]), on: connection)
             return
         }
-        let authorized = Self.constantTimeEqual(
-            request.query["t"] ?? request.headers["x-verbatim-token"] ?? "", token)
-        guard authorized else {
-            // 沒帶配對碼的首頁：給一段說明，其他一律 401
-            let response: HTTPResponse =
-                request.path == "/"
-                ? HTTPResponse(
-                    status: 401, contentType: "text/html; charset=utf-8",
-                    body: Data(Self.unpairedPage.utf8))
-                : .text(401, "需要配對碼")
-            send(response, on: connection)
+        let token = Self.token(of: request)
+        let authorized = tokens.contains { Self.constantTimeEqual(token, $0) }
+        // 首頁本身不含任何資料、配對要在拿到配對碼之前進行：這兩個不需要配對碼，交給 handler
+        guard authorized || Self.publicPaths.contains(request.path) else {
+            send(.text(401, "需要配對"), on: connection)
             return
         }
         if request.path == "/api/events" {
-            openStream(connection)
+            openStream(connection, token: token)
             return
         }
         let handler = handler
@@ -273,12 +290,15 @@ final class HTTPServer: @unchecked Sendable {
         connection.send(content: response.serialized(), completion: .contentProcessed { _ in connection.cancel() })
     }
 
-    private func openStream(_ connection: NWConnection) {
+    /// 不需要配對碼的路徑（頁面本身與配對）。
+    static let publicPaths: Set<String> = ["/", "/index.html", "/api/pair"]
+
+    private func openStream(_ connection: NWConnection, token: String) {
         let head =
             "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n"
             + "Connection: keep-alive\r\nX-Accel-Buffering: no\r\n\r\n"
         connection.send(content: Data(head.utf8), completion: .contentProcessed { _ in })
-        streams[ObjectIdentifier(connection)] = connection
+        streams[ObjectIdentifier(connection)] = (connection, token)
         onStreamCountChange?(streams.count)
     }
 
@@ -325,14 +345,5 @@ final class HTTPServer: @unchecked Sendable {
         return diff == 0
     }
 
-    static let unpairedPage = """
-        <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Verbatim 遙控</title>
-        <style>body{font-family:-apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;
-        margin:0;padding:24px;text-align:center;color:#3a1424;background:#fff8f9}
-        @media(prefers-color-scheme:dark){body{color:#f5e9ee;background:#110e11}}</style></head>
-        <body><div><h2>需要配對</h2><p>請在 Mac 上打開 Verbatim 的「設定 › 手機遙控」，<br>用手機掃描 QR code 開啟這個頁面。</p></div></body></html>
-        """
 }
 
