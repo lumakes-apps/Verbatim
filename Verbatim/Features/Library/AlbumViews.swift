@@ -76,12 +76,15 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
     let meta: String
     var formats: [String] = []
     let songs: [Song]
+    /// 可以換封面時傳入（播放清單）：滑鼠移到封面上顯示「更換封面」，也可以把圖片拖進來。
+    var coverEditing: CoverEditing? = nil
     @ViewBuilder let subtitle: () -> Subtitle
     @ViewBuilder let actions: () -> Actions
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 36) {
             CoverArtView(coverID: coverID, size: 248, cornerRadius: 10)
+                .overlay { if let coverEditing { CoverEditOverlay(editing: coverEditing, cornerRadius: 10) } }
                 .shadow(color: .black.opacity(0.3), radius: 30, y: 18)
             VStack(alignment: .leading, spacing: 10) {
                 Text(kind).font(.system(size: 12, weight: .semibold)).kerning(1).foregroundStyle(.secondary)

@@ -76,6 +76,8 @@ final class OutputSettings {
 final class AppModel {
     let servers: ServerStore
     let output: OutputSettings
+    /// 手機遙控（區網網頁）。需要 self，所以在 init 最後才建立。
+    @ObservationIgnored private(set) var remote: RemoteControl!
     let player: PlayerController
     let downloads = DownloadStore()
     let libraryCache = LibraryCache()
@@ -119,6 +121,7 @@ final class AppModel {
             }
         }
         connectCurrent()
+        remote = RemoteControl(model: self)
 
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -271,6 +274,31 @@ final class AppModel {
     // MARK: 圖片
 
     /// 記憶體裡現成的圖（同步，給畫面第一次繪製用）。
+    /// 套用播放清單封面的改動（上傳或移除），完成後清掉這個清單的快取圖片。需要 Navidrome 原生 API。
+    func applyPlaylistCover(_ change: CoverChange, playlistID: String) async throws {
+        guard let native else { throw NavidromeNativeClient.NativeError(message: "尚未連線") }
+        switch change {
+        case .upload(let url):
+            let prepared = try CoverUpload.prepare(url)
+            try await native.uploadPlaylistImage(
+                id: playlistID, data: prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
+        case .remove:
+            try await native.removePlaylistImage(id: playlistID)
+        }
+        // 伺服器的封面 ID 不一定會變，主動清掉舊圖
+        invalidateImages(coverIDPrefix: "pl-\(playlistID)")
+    }
+
+    /// 伺服器上的圖換了（例如上傳播放清單封面）就 +1，畫面上的圖會重新載入。
+    private(set) var imageRevision = 0
+
+    /// 清掉某個 ID 開頭的快取圖片並讓畫面重新載入。
+    func invalidateImages(coverIDPrefix prefix: String) {
+        guard let serverID = servers.currentID else { return }
+        images.evict(serverID: serverID, coverIDPrefix: prefix)
+        imageRevision += 1
+    }
+
     func cachedImage(_ coverID: String, pixels: Int) -> (image: NSImage, exact: Bool)? {
         guard let serverID = servers.currentID else { return nil }
         return images.immediate(serverID: serverID, coverID: coverID, pixels: pixels)
@@ -359,24 +387,32 @@ final class AppModel {
     func isStarred(_ song: Song) -> Bool { starOverrides[song.id] ?? (song.starred != nil) }
     func rating(_ song: Song) -> Int { ratingOverrides[song.id] ?? (song.userRating ?? 0) }
 
+    // 星號、評分：畫面靠 overrides 立刻更新，不重新載入任何頁面（重新載入會讓列表跳回最上面）。
+    // 成功後順便改本機快取，重開 APP 時「歌曲」頁不會顯示舊的星號／評分。
     func setStarred(_ starred: Bool, songs: [Song]) {
         for song in songs { starOverrides[song.id] = starred }
-        perform { client in
+        let ids = Set(songs.map(\.id))
+        perform(refresh: .none) { client in
             for song in songs { try await client.setStarred(starred, .song(song.id)) }
+        } onSuccess: {
+            await self.patchCachedSongs(ids) { $0.starred = starred ? ($0.starred ?? Date().ISO8601Format()) : nil }
         }
     }
 
     func setStarred(_ starred: Bool, album: Album) {
         starOverrides["album:" + album.id] = starred
-        perform { try await $0.setStarred(starred, .album(album.id)) }
+        perform(refresh: .none) { try await $0.setStarred(starred, .album(album.id)) }
     }
 
     func isStarred(album: Album, serverValue: Bool) -> Bool { starOverrides["album:" + album.id] ?? serverValue }
 
     func setRating(_ rating: Int, songs: [Song]) {
         for song in songs { ratingOverrides[song.id] = rating }
-        perform { client in
+        let ids = Set(songs.map(\.id))
+        perform(refresh: .none) { client in
             for song in songs { try await client.setRating(songID: song.id, rating: rating) }
+        } onSuccess: {
+            await self.patchCachedSongs(ids) { $0.userRating = rating }
         }
     }
 
@@ -400,20 +436,47 @@ final class AppModel {
         perform { try await $0.deletePlaylist(id: playlistID) }
     }
 
-    /// 執行寫入伺服器的操作；完成後重新載入播放清單並通知畫面更新，失敗時保留錯誤訊息。
-    private func perform(_ action: @escaping @Sendable (SubsonicClient) async throws -> Void) {
+    /// 寫入操作完成後要刷新什麼。
+    enum Refresh {
+        /// 不刷新：畫面已經用 overrides 先更新了（星號、評分）。
+        case none
+        /// 播放清單列表與播放清單頁（新增、加入、移除、改名、刪除）。
+        case playlists
+    }
+
+    /// 播放清單內容變了就 +1：只有播放清單頁會重新載入，其他頁面（最近加入、歌曲…）不受影響。
+    private(set) var playlistRevision = 0
+
+    /// 執行寫入伺服器的操作，依 `refresh` 只刷新受影響的部分；失敗時保留錯誤訊息並撤回 overrides。
+    /// 不再碰 `libraryRevision`：那會讓所有頁面重新載入、捲動位置歸零，只留給「立即同步」與換伺服器。
+    private func perform(
+        refresh: Refresh = .playlists,
+        _ action: @escaping @Sendable (SubsonicClient) async throws -> Void,
+        onSuccess: (@MainActor () async -> Void)? = nil
+    ) {
         guard let client else { return }
         Task {
             do {
                 try await action(client)
                 lastActionError = nil
+                await onSuccess?()
             } catch {
                 lastActionError = error.localizedDescription
                 starOverrides.removeAll()
                 ratingOverrides.removeAll()
             }
-            await refreshPlaylists()
-            libraryRevision += 1
+            if refresh == .playlists {
+                await refreshPlaylists()
+                playlistRevision += 1
+            }
+        }
+    }
+
+    /// 修改本機快取的「歌曲」清單裡指定的歌。
+    private func patchCachedSongs(_ ids: Set<String>, _ change: @escaping @Sendable (inout Song) -> Void) async {
+        guard let serverID = servers.currentID else { return }
+        await libraryCache.modify("songs", serverID: serverID, as: [Song].self) { songs in
+            for i in songs.indices where ids.contains(songs[i].id) { change(&songs[i]) }
         }
     }
 

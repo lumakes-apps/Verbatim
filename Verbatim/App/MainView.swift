@@ -45,6 +45,15 @@ struct MainView: View {
         .onChange(of: selection) { path = NavigationPath() }
         .onChange(of: searchText) { path = NavigationPath() }
         .onChange(of: model.player.current == nil) { _, isEmpty in if isEmpty { ui.closeNowPlaying() } }
+        .onChange(of: ui.deletedPlaylistID) { _, id in
+            guard let id else { return }
+            if selection == .playlist(id) {
+                selection = .library(.playlists)
+            } else if !path.isEmpty {
+                path.removeLast()
+            }
+            ui.deletedPlaylistID = nil
+        }
         .onChange(of: ui.pendingDestination) { _, destination in
             guard let destination else { return }
             searchText = ""
@@ -65,8 +74,8 @@ struct MainView: View {
             ui.pendingDestination = nil
         }
         .sheet(isPresented: $ui.creatingSmartPlaylist) {
-            SmartPlaylistEditor(name: "", criteria: .starter, isNew: true) { name, criteria in
-                await createSmartPlaylist(name: name, criteria: criteria)
+            SmartPlaylistEditor(name: "", criteria: .starter, isNew: true, cover: (nil, false)) { name, criteria, cover in
+                await createSmartPlaylist(name: name, criteria: criteria, cover: cover)
             }
         }
         .sheet(isPresented: $model.showsLogin) {
@@ -75,10 +84,12 @@ struct MainView: View {
     }
 
     /// 建立後切到新清單。
-    private func createSmartPlaylist(name: String, criteria: SmartCriteria) async -> String? {
+    private func createSmartPlaylist(name: String, criteria: SmartCriteria, cover: CoverChange?) async -> String? {
         guard let native = model.native else { return "尚未連線" }
         do {
             let id = try await native.createSmartPlaylist(name: name, rules: criteria)
+            // 清單已建立；封面失敗不算建立失敗，只是沒有封面
+            if let cover { try? await model.applyPlaylistCover(cover, playlistID: id) }
             await model.refreshPlaylists()
             selection = .playlist(id)
             return nil

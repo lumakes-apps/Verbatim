@@ -46,7 +46,7 @@ struct CachedImage<Content: View, Placeholder: View>: View {
                 placeholder()
             }
         }
-        .task(id: "\(model.servers.currentID?.uuidString ?? "")/\(key)") {
+        .task(id: "\(model.servers.currentID?.uuidString ?? "")/\(key)/\(model.imageRevision)") {
             guard let coverID else { return }
             if let hit = model.cachedImage(coverID, pixels: pixels), hit.exact {
                 loaded = (key, hit.image)

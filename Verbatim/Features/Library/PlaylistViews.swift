@@ -2,15 +2,16 @@ import SwiftUI
 
 struct PlaylistDetailView: View {
     @Environment(AppModel.self) private var model
+    @Environment(UIState.self) private var ui
     let playlistID: String
     @State private var playlist: Playlist?
     @State private var error: String?
-    @State private var renaming = false
-    @State private var newName = ""
-    @State private var confirmingDelete = false
+    @State private var editingPlaylist = false
     /// 智慧播放清單的規則（Navidrome 原生 API）；一般清單或讀不到時是 nil。
     @State private var smart: NavidromeNativeClient.PlaylistInfo?
     @State private var editingRules = false
+    @State private var uploadingCover = false
+    @State private var coverError: String?
 
     var body: some View {
         LoadingContainer(isLoading: playlist == nil, error: error, retry: { Task { await load() } }) {
@@ -22,30 +23,21 @@ struct PlaylistDetailView: View {
                             coverID: playlist.coverArt, kind: "播放清單", title: playlist.name,
                             meta: ["\(playlist.songCount ?? 0) 首", playlist.duration.map { "\($0 / 60) 分鐘" }, playlist.owner.map { "由 \($0) 建立" }]
                                 .compactMap { $0 }.joined(separator: " · "),
-                            songs: songs
+                            songs: songs,
+                            coverEditing: coverEditing(playlist)
                         ) {
                             EmptyView()
                         } actions: {
                             DownloadButton(songs: songs, collection: .playlist(id: playlist.id, name: playlist.name), coverArt: playlist.coverArt)
+                            // 編輯：智慧清單開規則編輯器（含名稱、封面），一般清單開名稱＋封面
                             if let smart, smart.rules != nil, canEdit(smart) {
                                 Button { editingRules = true } label: { Image(systemName: "pencil") }
                                     .buttonStyle(CircleIconButtonStyle())
-                                    .help("編輯智慧播放清單")
-                            }
-                            if playlist.readonly != true {
-                                Menu {
-                                    Button("重新命名…") {
-                                        newName = playlist.name
-                                        renaming = true
-                                    }
-                                    Button("刪除播放清單…", role: .destructive) { confirmingDelete = true }
-                                } label: {
-                                    Image(systemName: "ellipsis")
-                                }
-                                .menuStyle(.button)
-                                .buttonStyle(CircleIconButtonStyle())
-                                .menuIndicator(.hidden)
-                                .fixedSize()
+                                    .help("編輯智慧播放清單（規則、名稱、封面）")
+                            } else if playlist.readonly != true {
+                                Button { editingPlaylist = true } label: { Image(systemName: "pencil") }
+                                    .buttonStyle(CircleIconButtonStyle())
+                                    .help("編輯播放清單（名稱、封面）")
                             }
                         }
                         TrackList(
@@ -59,23 +51,54 @@ struct PlaylistDetailView: View {
             }
         }
         .navigationTitle(playlist?.name ?? "播放清單")
-        .task(id: "\(playlistID)-\(model.libraryRevision)") { await load() }
-        .alert("重新命名", isPresented: $renaming) {
-            TextField("名稱", text: $newName)
-            Button("儲存") { if !newName.isEmpty { model.renamePlaylist(playlistID, to: newName) } }
-            Button("取消", role: .cancel) {}
+        // 播放清單內容改了（加入、移除、改名）只重新載入這一頁；load 不會清空畫面，捲動位置保留
+        .task(id: "\(playlistID)-\(model.libraryRevision)-\(model.playlistRevision)") { await load() }
+        .sheet(isPresented: $editingPlaylist) {
+            if let playlist {
+                PlaylistEditor(
+                    name: playlist.name, cover: coverInfo(playlist),
+                    save: { name, cover in await saveRegular(name: name, oldName: playlist.name, cover: cover) },
+                    delete: { await deletePlaylist() })
+            }
+        }
+        .alert("無法更換封面", isPresented: Binding(get: { coverError != nil }, set: { if !$0 { coverError = nil } })) {
+            Button("好") { coverError = nil }
+        } message: {
+            Text(coverError ?? "")
         }
         .sheet(isPresented: $editingRules) {
             if let smart, let rules = smart.rules {
-                SmartPlaylistEditor(name: smart.name, criteria: rules) { name, criteria in
-                    await saveRules(name: name, criteria: criteria)
-                }
+                SmartPlaylistEditor(
+                    name: smart.name, criteria: rules, cover: playlist.flatMap(coverInfo),
+                    save: { name, criteria, cover in await saveRules(name: name, criteria: criteria, cover: cover) },
+                    delete: { await deletePlaylist() })
             }
         }
-        .confirmationDialog("刪除「\(playlist?.name ?? "")」？", isPresented: $confirmingDelete) {
-            Button("刪除播放清單", role: .destructive) { model.deletePlaylist(playlistID) }
-        } message: {
-            Text("伺服器上的播放清單會被刪除，歌曲本身不受影響。")
+    }
+
+    /// 能換封面：自己的清單（一般清單看 Subsonic 的 readonly；智慧清單看原生 API 的擁有者），而且是 Navidrome。
+    private func coverEditing(_ playlist: Playlist) -> CoverEditing? {
+        guard let info = smart else { return nil }
+        let writable = playlist.readonly != true || (info.rules != nil && canEdit(info))
+        guard writable else { return nil }
+        return CoverEditing(
+            isBusy: uploadingCover, canRemove: info.hasUploadedImage,
+            pick: { url in Task { await uploadCover(url) } },
+            remove: { Task { await removeCover() } })
+    }
+
+    private func uploadCover(_ url: URL) async { await changeCover(.upload(url)) }
+    private func removeCover() async { await changeCover(.remove) }
+
+    private func changeCover(_ change: CoverChange) async {
+        uploadingCover = true
+        defer { uploadingCover = false }
+        do {
+            try await model.applyPlaylistCover(change, playlistID: playlistID)
+            await load()
+            await model.refreshPlaylists()
+        } catch {
+            coverError = CoverUpload.message(for: error)
         }
     }
 
@@ -84,12 +107,52 @@ struct PlaylistDetailView: View {
         !info.isFileManaged && (info.ownerName == nil || info.ownerName == model.native?.credentials.username)
     }
 
-    private func saveRules(name: String, criteria: SmartCriteria) async -> String? {
+    private func deletePlaylist() async -> String? {
+        guard let client = model.client else { return "尚未連線" }
+        do { try await client.deletePlaylist(id: playlistID) } catch {
+            return "刪除失敗：\(error.localizedDescription)"
+        }
+        await model.refreshPlaylists()
+        ui.deletedPlaylistID = playlistID  // 主視窗離開這一頁
+        return nil
+    }
+
+    /// 編輯視窗的封面欄：只有 Navidrome（拿得到原生 API 資料）才顯示。
+    private func coverInfo(_ playlist: Playlist) -> (id: String?, hasUploaded: Bool)? {
+        guard let smart else { return nil }
+        return (playlist.coverArt, smart.hasUploadedImage)
+    }
+
+    private func saveRegular(name: String, oldName: String, cover: CoverChange?) async -> String? {
+        if name != oldName {
+            guard let client = model.client else { return "尚未連線" }
+            do { try await client.updatePlaylist(id: playlistID, name: name) } catch {
+                return "改名失敗：\(error.localizedDescription)"
+            }
+        }
+        if let cover {
+            do { try await model.applyPlaylistCover(cover, playlistID: playlistID) } catch {
+                return CoverUpload.message(for: error)
+            }
+        }
+        await load()
+        await model.refreshPlaylists()
+        return nil
+    }
+
+    private func saveRules(name: String, criteria: SmartCriteria, cover: CoverChange?) async -> String? {
         guard let native = model.native else { return "尚未連線" }
         do {
             try await native.updateSmartPlaylist(id: playlistID, name: name, rules: criteria)
         } catch {
             return "儲存失敗：\(error.localizedDescription)"
+        }
+        if let cover {
+            do { try await model.applyPlaylistCover(cover, playlistID: playlistID) } catch {
+                // 規則已經存好了，只有封面失敗
+                await load()
+                return "規則已儲存，但封面沒有更新：\(CoverUpload.message(for: error))"
+            }
         }
         // Navidrome 會依新規則重新計算歌曲；重新載入這一頁和側欄（名稱可能改了）
         await load()
@@ -102,8 +165,8 @@ struct PlaylistDetailView: View {
         error = nil
         do {
             playlist = try await client.playlist(id: playlistID)
-            // 唯讀的清單多半是智慧播放清單：另外向原生 API 拿規則；拿不到（非 Navidrome、API 變了）就只顯示歌曲
-            if playlist?.readonly == true, let native = model.native {
+            // 原生 API 的資料：智慧播放清單的規則、是否有自訂封面。拿不到（非 Navidrome、API 變了）就只顯示歌曲
+            if let native = model.native {
                 smart = try? await native.playlist(id: playlistID)
             } else {
                 smart = nil

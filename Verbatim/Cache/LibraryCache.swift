@@ -33,6 +33,17 @@ actor LibraryCache {
         }
     }
 
+    /// 原地修改快取內容（例如加星號、評分後同步到快取），保留原本的 lastScan 與 savedAt，
+    /// 不影響「要不要向伺服器重抓」的判斷。沒有快取就不做事。
+    func modify<T: Codable & Sendable>(_ key: String, serverID: UUID, as: T.Type, _ change: @Sendable (inout T) -> Void) {
+        guard let entry = load(key, serverID: serverID, as: T.self) else { return }
+        var items = entry.items
+        change(&items)
+        if let data = try? JSONEncoder().encode(Entry(items: items, lastScan: entry.lastScan, savedAt: entry.savedAt)) {
+            try? data.write(to: url(key, serverID), options: .atomic)
+        }
+    }
+
     /// 需要重新抓：沒有快取、伺服器 lastScan 不同，或拿不到 lastScan 而快取超過一小時。
     nonisolated static func isStale(cachedScan: String?, savedAt: Date, serverScan: String?, now: Date = Date()) -> Bool {
         guard let serverScan else { return now.timeIntervalSince(savedAt) > 3600 }

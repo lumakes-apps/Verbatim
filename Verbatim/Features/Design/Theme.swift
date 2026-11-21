@@ -163,6 +163,8 @@ final class UIState {
     }
     /// 播放列等地方要求內容區前往某頁；MainView 處理後清掉。
     var pendingDestination: Destination?
+    /// 剛刪除的播放清單：主視窗離開它的頁面（側欄選取或推入的頁面）。
+    var deletedPlaylistID: String?
 
     func go(to destination: Destination) {
         pendingDestination = destination

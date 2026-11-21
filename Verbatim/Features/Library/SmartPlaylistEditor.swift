@@ -7,8 +7,13 @@ struct SmartPlaylistEditor: View {
     @State var criteria: SmartCriteria
     /// 新增時按鈕叫「建立」。
     var isNew = false
+    /// 可以設定封面時傳入（Navidrome）：目前的封面 ID、是否為上傳的封面。nil = 不顯示封面欄。
+    var cover: (id: String?, hasUploaded: Bool)? = nil
     /// 回傳錯誤訊息；nil 代表成功。
-    let save: (String, SmartCriteria) async -> String?
+    let save: (String, SmartCriteria, CoverChange?) async -> String?
+    /// 有傳入時左下角顯示「刪除播放清單…」。
+    var delete: (() async -> String?)? = nil
+    @State private var coverChange: CoverChange?
     @State private var saving = false
     @State private var error: String?
 
@@ -18,6 +23,10 @@ struct SmartPlaylistEditor: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(isNew ? "新增智慧播放清單" : "編輯智慧播放清單").font(.headline)
                     TextField("名稱", text: $name, prompt: Text("播放清單名稱")).textFieldStyle(.roundedBorder).font(.title3)
+                    if let cover {
+                        CoverField(coverID: cover.id, hasUploaded: cover.hasUploaded, change: $coverChange)
+                        Divider()
+                    }
                     SmartGroupEditor(group: $criteria.root, depth: 0, onDelete: nil)
                     Divider()
                     sortSection
@@ -26,6 +35,9 @@ struct SmartPlaylistEditor: View {
             }
             Divider()
             HStack {
+                if let delete {
+                    DeletePlaylistButton(name: name, delete: delete, error: $error, disabled: saving)
+                }
                 if let error { Text(error).foregroundStyle(.red).font(.callout).lineLimit(2) }
                 Spacer()
                 Button("取消", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
@@ -33,7 +45,7 @@ struct SmartPlaylistEditor: View {
                     saving = true
                     error = nil
                     Task {
-                        error = await save(name.trimmingCharacters(in: .whitespaces), criteria)
+                        error = await save(name.trimmingCharacters(in: .whitespaces), criteria, coverChange)
                         saving = false
                         if error == nil { dismiss() }
                     }

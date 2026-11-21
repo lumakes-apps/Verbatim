@@ -88,8 +88,13 @@ struct NowPlayingView: View {
         Button {
             showsSignalPath.toggle()
         } label: {
+            // 燈的光暈（shadow radius = 9.6pt）讓視覺邊緣比圓點本身大一圈：圓點半徑 6 + 光暈約 7 ≈ 13pt。
+            // 圓心放在距封面左緣 13pt，光暈的視覺外緣剛好貼齊封面左緣，不會凸出去
             QualityDot(quality: player.quality, size: 12)
+                .frame(width: 26, height: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .disabled(player.track == nil)
         .popover(isPresented: $showsSignalPath, arrowEdge: .top) {
             SignalPathPanel().frame(width: 400)
@@ -99,8 +104,12 @@ struct NowPlayingView: View {
 
     private var moreButton: some View {
         SongActionsMenu(song: player.current) {
+            // 「⋯」的右緣貼齊封面右緣，和左邊的燈對稱
             Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold))
+                .frame(width: 32, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .fixedSize()
     }
 

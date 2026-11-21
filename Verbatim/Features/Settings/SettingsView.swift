@@ -41,6 +41,7 @@ struct SettingsView: View {
             Section("一般") {
                 Toggle("在選單列顯示迷你播放器", isOn: $showsMenuBarPlayer)
             }
+            RemoteSettingsSection(remote: model.remote)
             Section("快取") {
                 LabeledContent("目前大小", value: cacheSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "計算中…")
                 Button("清除快取") {

@@ -219,20 +219,34 @@ struct TransportControls: View {
     }
 
     private var full: some View {
-        HStack(spacing: size == .compact ? 6 : 24) {  // 按鈕可點範圍變大了，間距跟著縮，視覺間距不變
-            if size == .regular, let leading { leading.frame(width: 44, height: 44) }
+        // regular：整排剛好等於封面寬，兩側按鈕貼齊封面左右緣，中間三顆用 Spacer 平均分配
+        //（以前是固定間距，整排比封面寬約 30pt，兩側各凸出 15pt）
+        HStack(spacing: size == .compact ? 6 : 0) {
+            if size == .regular, let leading {
+                leading.frame(width: 44, height: 44, alignment: .leading)
+                Spacer(minLength: 8)
+            }
             Button(action: player.previous) { Image(systemName: "backward.end.fill") }
                 .font(.system(size: size == .compact ? 16 : 26))
+            if size == .regular { Spacer(minLength: 8) }
             Button(action: player.togglePlayPause) {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: size == .compact ? 13 : 24, weight: .bold))
                     .frame(width: size == .compact ? 34 : 68, height: size == .compact ? 34 : 68)
-                    .background(Circle().fill(Sakura.primaryFill))
-                    .foregroundStyle(Sakura.onPrimary)
+                    // 正在播放的背景是封面顏色、每首都不同：用中性色（淺色模式深底白字、深色模式白底深字）才不會跟封面打架。
+                    // 選單列迷你播放器的背景固定，維持櫻粉
+                    // 注意：用 Color.primary（固定的顏色），不能用 .primary 樣式——
+                    // 後面的 foregroundStyle 會把 .primary 換成圖示顏色，整顆變成同色的一團
+                    .background(Circle().fill(size == .regular ? Color.primary : Sakura.primaryFill))
+                    .foregroundStyle(size == .regular ? Sakura.background : Sakura.onPrimary)
             }
+            if size == .regular { Spacer(minLength: 8) }
             Button(action: player.next) { Image(systemName: "forward.end.fill") }
                 .font(.system(size: size == .compact ? 16 : 26))
-            if size == .regular, let trailing { trailing.frame(width: 44, height: 44) }
+            if size == .regular, let trailing {
+                Spacer(minLength: 8)
+                trailing.frame(width: 44, height: 44, alignment: .trailing)
+            }
         }
         .buttonStyle(IconButtonStyle(minSize: size == .compact ? 28 : 44))
         .disabled(player.current == nil)
@@ -476,23 +490,51 @@ struct OutputQuickControls: View {
         @Bindable var output = model.output
         // 右欄的控制項推滿寬度；每列以垂直置中對齊（開關沒有文字基線，用基線對齊會上下偏移）
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+            // 原生的彈出選單與分段控制不會隨欄寬伸展，所以自己畫：兩者都撐滿右欄、左緣對齊
             GridRow(alignment: .center) {
                 Text("輸出").foregroundStyle(.secondary)
-                Picker("輸出裝置", selection: $output.deviceUID) {
-                    Text("系統預設").tag("")
-                    ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
+                Menu {
+                    deviceItem(uid: "", name: "系統預設", selected: output.deviceUID)
+                    Divider()
+                    ForEach(devices, id: \.uid) { deviceItem(uid: $0.uid, name: $0.name, selected: output.deviceUID) }
+                } label: {
+                    HStack {
+                        Text(deviceName(output.deviceUID)).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: 28)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.primary.opacity(0.08)))
+                    .contentShape(RoundedRectangle(cornerRadius: 7))
                 }
-                .labelsHidden()
-                .frame(maxWidth: .infinity)
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .help("輸出裝置")
             }
             GridRow(alignment: .center) {
                 Text("模式").foregroundStyle(.secondary)
-                Picker("播放模式", selection: $output.mode) {
-                    ForEach(OutputMode.allCases) { Text($0.title).tag($0) }
+                HStack(spacing: 2) {
+                    ForEach(OutputMode.allCases) { mode in
+                        let on = output.mode == mode
+                        Button {
+                            output.mode = mode
+                        } label: {
+                            Text(mode.title)
+                                .foregroundStyle(on ? AnyShapeStyle(Sakura.onPrimary) : AnyShapeStyle(.primary))
+                                .frame(maxWidth: .infinity, minHeight: 24)
+                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(on ? AnyShapeStyle(Sakura.primaryFill) : AnyShapeStyle(.clear)))
+                                .contentShape(RoundedRectangle(cornerRadius: 6))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                .padding(2)
                 .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.08)))
             }
             GridRow(alignment: .center) {
                 Text("獨占").foregroundStyle(.secondary)
@@ -500,12 +542,24 @@ struct OutputQuickControls: View {
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .labelsHidden()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .help("播放時獨占輸出裝置，避免其他 APP 與系統提示音混入；暫停時會自動釋放")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .font(.callout)
         .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
+    }
+
+    private func deviceName(_ uid: String) -> String {
+        uid.isEmpty ? "系統預設" : devices.first { $0.uid == uid }?.name ?? "（裝置未連接）"
+    }
+
+    private func deviceItem(uid: String, name: String, selected: String) -> some View {
+        Button {
+            model.output.deviceUID = uid
+        } label: {
+            if uid == selected { Label(name, systemImage: "checkmark") } else { Text(name) }
+        }
     }
 }

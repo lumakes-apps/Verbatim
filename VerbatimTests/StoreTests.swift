@@ -198,3 +198,111 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertNil(c.order)
     }
 }
+
+final class LibraryCacheModifyTests: XCTestCase {
+    /// 加星號／評分後改快取：內容要變，但 lastScan 與 savedAt 不能變（否則會影響要不要向伺服器重抓）。
+    func testModifyKeepsScanAndSavedAt() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "lc-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cache = LibraryCache(root: root)
+        let server = UUID()
+        await cache.save([1, 2, 3], key: "nums", serverID: server, lastScan: "scan-1")
+        let loadedBefore = await cache.load("nums", serverID: server, as: [Int].self)
+        let before = try XCTUnwrap(loadedBefore)
+        await cache.modify("nums", serverID: server, as: [Int].self) { $0[1] = 20 }
+        let loadedAfter = await cache.load("nums", serverID: server, as: [Int].self)
+        let after = try XCTUnwrap(loadedAfter)
+        XCTAssertEqual(after.items, [1, 20, 3])
+        XCTAssertEqual(after.lastScan, "scan-1")
+        XCTAssertEqual(after.savedAt, before.savedAt)
+        // 沒有快取時不會憑空建立
+        await cache.modify("missing", serverID: server, as: [Int].self) { $0.append(1) }
+        let missing = await cache.load("missing", serverID: server, as: [Int].self)
+        XCTAssertNil(missing)
+    }
+}
+
+import Network
+
+final class RemoteServerTests: XCTestCase {
+    func testParseRequest() throws {
+        let raw = "POST /api/command?t=abc HTTP/1.1\r\nHost: x\r\nContent-Length: 17\r\n\r\n{\"action\":\"next\"}"
+        let req = try XCTUnwrap(HTTPRequest.parse(Data(raw.utf8)))
+        XCTAssertEqual(req.method, "POST")
+        XCTAssertEqual(req.path, "/api/command")
+        XCTAssertEqual(req.query["t"], "abc")
+        XCTAssertEqual(String(data: req.body, encoding: .utf8), "{\"action\":\"next\"}")
+        // body 還沒收完
+        XCTAssertNil(HTTPRequest.parse(Data(raw.dropLast(3).utf8)))
+        // 標頭還沒收完
+        XCTAssertNil(HTTPRequest.parse(Data("GET / HTTP/1.1\r\nHost: x\r\n".utf8)))
+    }
+
+    func testOnlyLocalNetworkAllowed() {
+        func ep(_ s: String) -> NWEndpoint { .hostPort(host: NWEndpoint.Host(s), port: 80) }
+        for ok in ["192.168.1.20", "10.0.0.5", "172.16.3.4", "172.31.255.1", "127.0.0.1", "169.254.10.1", "::1", "fe80::1", "fd12::3", "::ffff:192.168.0.2"] {
+            XCTAssertTrue(HTTPServer.isLocalNetwork(ep(ok)), ok)
+        }
+        for bad in ["8.8.8.8", "172.32.0.1", "100.64.0.1", "2001:4860::8888", "::ffff:8.8.8.8"] {
+            XCTAssertFalse(HTTPServer.isLocalNetwork(ep(bad)), bad)
+        }
+    }
+
+    func testTokenCompare() {
+        XCTAssertTrue(HTTPServer.constantTimeEqual("abc", "abc"))
+        XCTAssertFalse(HTTPServer.constantTimeEqual("abd", "abc"))
+        XCTAssertFalse(HTTPServer.constantTimeEqual("ab", "abc"))
+        XCTAssertEqual(RemoteControl.makeToken().count, 24)
+    }
+
+    /// 實際在 127.0.0.1 開伺服器：沒配對碼 401、有配對碼交給 handler、事件串流收得到推送。
+    func testLoopbackRoundTrip() async throws {
+        let server = HTTPServer(token: "secret") { req in
+            .json(["path": req.path, "action": String(data: req.body, encoding: .utf8) ?? ""])
+        }
+        let ready = expectation(description: "ready")
+        nonisolated(unsafe) var port: UInt16 = 0
+        server.onStateChange = { state in
+            if case .ready(let p) = state { port = p; ready.fulfill() }
+        }
+        server.start(port: 0, loopbackOnly: true)
+        await fulfillment(of: [ready], timeout: 5)
+        defer { server.stop() }
+        let base = "http://127.0.0.1:\(port)"
+
+        let (_, r1) = try await URLSession.shared.data(from: URL(string: "\(base)/api/state")!)
+        XCTAssertEqual((r1 as? HTTPURLResponse)?.statusCode, 401)
+
+        var req = URLRequest(url: URL(string: "\(base)/api/command?t=secret")!)
+        req.httpMethod = "POST"
+        req.httpBody = Data("{\"action\":\"toggle\"}".utf8)
+        let (data, r2) = try await URLSession.shared.data(for: req)
+        XCTAssertEqual((r2 as? HTTPURLResponse)?.statusCode, 200)
+        let json = try JSONDecoder().decode([String: String].self, from: data)
+        XCTAssertEqual(json["path"], "/api/command")
+        XCTAssertEqual(json["action"], "{\"action\":\"toggle\"}")
+
+        // 事件串流：用原始 TCP 讀（URLSession 會把小量的串流資料先緩衝起來，測不出即時性）
+        let streamOpen = expectation(description: "stream")
+        server.onStreamCountChange = { count in if count == 1 { streamOpen.fulfill() } }
+        let conn = NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
+        conn.start(queue: .global())
+        defer { conn.cancel() }
+        conn.send(content: Data("GET /api/events?t=secret HTTP/1.1\r\nHost: x\r\n\r\n".utf8), completion: .idempotent)
+        await fulfillment(of: [streamOpen], timeout: 5)
+        let sentAt = Date()
+        server.broadcast(Data("{\"hello\":1}".utf8))
+        let gotData = expectation(description: "data")
+        nonisolated(unsafe) var buffer = ""
+        @Sendable func read() {
+            conn.receive(minimumIncompleteLength: 1, maximumLength: 4096) { data, _, _, error in
+                if let data { buffer += String(decoding: data, as: UTF8.self) }
+                if buffer.contains("data: {\"hello\":1}\n\n") { gotData.fulfill() } else if error == nil { read() }
+            }
+        }
+        read()
+        await fulfillment(of: [gotData], timeout: 3)
+        XCTAssertLessThan(Date().timeIntervalSince(sentAt), 1, "推送要立刻送到，不能等到 keep-alive")
+        XCTAssertTrue(buffer.contains("Content-Type: text/event-stream"))
+    }
+}

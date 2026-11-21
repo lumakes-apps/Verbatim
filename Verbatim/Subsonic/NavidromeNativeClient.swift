@@ -16,6 +16,7 @@ actor NavidromeNativeClient {
 
     struct NativeError: LocalizedError {
         let message: String
+        var status: Int? = nil
         var errorDescription: String? { message }
     }
 
@@ -28,6 +29,10 @@ actor NavidromeNativeClient {
         let sync: Bool?
         let path: String?
         let rules: SmartCriteria?
+        /// 使用者上傳的封面檔名；空字串或 nil = 沒有自訂封面（用歌曲封面拼貼）。
+        let uploadedImage: String?
+
+        var hasUploadedImage: Bool { !(uploadedImage ?? "").isEmpty }
 
         var isFileManaged: Bool { sync == true && !(path ?? "").isEmpty }
     }
@@ -48,6 +53,26 @@ actor NavidromeNativeClient {
             case .string(let id) = object["id"]
         else { throw NativeError(message: "Navidrome 沒有回傳新清單的 ID") }
         return id
+    }
+
+    /// 上傳播放清單封面（Navidrome 0.61 起；multipart 欄位名 `image`，伺服器預設上限 10 MB）。
+    /// 伺服器關閉 EnableArtworkUpload 而且使用者不是管理員時回 403。
+    func uploadPlaylistImage(id: String, data: Data, filename: String, mimeType: String) async throws {
+        let boundary = "Verbatim-\(UUID().uuidString)"
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"image\"; filename=\"\(filename)\"\r\n".utf8))
+        body.append(Data("Content-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        _ = try await request(
+            "api/playlist/\(id)/image", method: "POST", body: body,
+            contentType: "multipart/form-data; boundary=\(boundary)")
+    }
+
+    /// 移除自訂封面，恢復成歌曲封面拼貼。
+    func removePlaylistImage(id: String) async throws {
+        _ = try await request("api/playlist/\(id)/image", method: "DELETE")
     }
 
     /// 改名稱與規則。原生 API 的 PUT 會用整個物件覆蓋（缺的欄位會被清空），
@@ -75,7 +100,9 @@ actor NavidromeNativeClient {
     }
 
     /// token 過期（401）時重新登入一次再試。
-    private func request(_ path: String, method: String = "GET", body: Data? = nil) async throws -> Data {
+    private func request(
+        _ path: String, method: String = "GET", body: Data? = nil, contentType: String = "application/json"
+    ) async throws -> Data {
         for attempt in 0..<2 {
             let token: String
             if attempt == 0, let cached = self.token { token = cached } else { token = try await login() }
@@ -84,12 +111,15 @@ actor NavidromeNativeClient {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "x-nd-authorization")
             if let body {
                 req.httpBody = body
-                req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                req.setValue(contentType, forHTTPHeaderField: "Content-Type")
             }
             let (data, response) = try await session.data(for: req)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             if status == 401 { self.token = nil; continue }
-            guard (200..<300).contains(status) else { throw NativeError(message: "Navidrome 回應 \(status)") }
+            guard (200..<300).contains(status) else {
+                let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                throw NativeError(message: "Navidrome 回應 \(status)\(text.isEmpty ? "" : "：\(text)")", status: status)
+            }
             // 伺服器會在回應標頭換發新 token
             if let fresh = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "x-nd-authorization"),
                 fresh.hasPrefix("Bearer ")

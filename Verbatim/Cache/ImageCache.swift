@@ -143,6 +143,22 @@ final class ImageCache {
         }
     }
 
+    /// 清掉某個 ID 開頭的所有圖（例如換了播放清單封面：`pl-<id>`），記憶體與硬碟都清。
+    /// 伺服器的封面 ID 不一定會因為換圖而改變，所以上傳後要主動清掉舊的。
+    func evict(serverID: UUID, coverIDPrefix prefix: String) {
+        let base = "\(serverID.uuidString)/"
+        for (key, sizes) in sizesInMemory where key.hasPrefix(base + prefix) {
+            for size in sizes { memory.removeObject(forKey: "\(key)@\(size)" as NSString) }
+            sizesInMemory[key] = nil
+        }
+        let dir = root.appending(path: ImageKind(coverID: prefix).rawValue).appending(path: serverID.uuidString)
+        let safe = AudioCache.safeName(prefix)
+        for file in (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        where file.lastPathComponent.hasPrefix(safe) {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     nonisolated static func directorySize(_ url: URL) -> Int64 {
         let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .isRegularFileKey]
         guard let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys) else { return 0 }
