@@ -1,11 +1,28 @@
 import AudioCore
 import SwiftUI
 
+/// 設定視窗：macOS 標準的分頁式設定（上方一排圖示）。
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+
+    var body: some View {
+        TabView {
+            Tab("播放", systemImage: "hifispeaker") { PlaybackSettings() }
+            Tab("一般", systemImage: "gearshape") { GeneralSettings() }
+            Tab("遙控", systemImage: "iphone.radiowaves.left.and.right") {
+                Form { RemoteSettingsSection(remote: model.remote) }.formStyle(.grouped)
+            }
+            Tab("快取", systemImage: "internaldrive") { CacheSettings() }
+        }
+        .frame(width: 500)
+        .frame(minHeight: 360)
+    }
+}
+
+/// 輸出裝置、獨占、播放模式與增益。
+private struct PlaybackSettings: View {
+    @Environment(AppModel.self) private var model
     @State private var devices: [AudioDevice] = []
-    @State private var cacheSize: Int64?
-    @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = true
 
     var body: some View {
         @Bindable var output = model.output
@@ -38,25 +55,79 @@ struct SettingsView: View {
                 Toggle("避免削波", isOn: $output.preventClipping)
                     .disabled(output.mode == .bitPerfect || output.replayGain == .off)
             }
-            Section("一般") {
+        }
+        .formStyle(.grouped)
+        .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
+    }
+}
+
+private struct GeneralSettings: View {
+    @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = true
+
+    var body: some View {
+        Form {
+            Section {
                 Toggle("在選單列顯示迷你播放器", isOn: $showsMenuBarPlayer)
-            }
-            RemoteSettingsSection(remote: model.remote)
-            Section("快取") {
-                LabeledContent("目前大小", value: cacheSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "計算中…")
-                Button("清除快取") {
-                    Task {
-                        await model.player.cache.clear()
-                        cacheSize = await model.player.cache.totalSize()
-                    }
-                }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460)
-        .task {
-            devices = (try? AudioDevice.outputDevices()) ?? []
-            cacheSize = await model.player.cache.totalSize()
+    }
+}
+
+/// 各類快取的大小與清除（與側欄伺服器選單的「清除快取」同一套）。
+private struct CacheSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirmingLibrary = false
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach([ImageKind.artist, .album, .song, .playlist], id: \.self) { kind in
+                    row(kind.title, .images(kind))
+                }
+                row("所有圖片", .allImages)
+            } header: {
+                Text("圖片")
+            } footer: {
+                Text("封面與藝人照片，清除後會在需要時重新下載。").font(.caption).foregroundStyle(.secondary)
+            }
+            Section {
+                row("串流暫存音檔", .streamedAudio)
+                HStack {
+                    Text("媒體庫資料")
+                    Spacer()
+                    size(.library)
+                    Button("清除並重新同步…") { confirmingLibrary = true }
+                        .disabled((model.cacheUsage[.library] ?? 0) == 0)
+                }
+            } header: {
+                Text("音樂與媒體庫")
+            } footer: {
+                Text("串流暫存音檔是聽過的歌，再聽時不必重新下載；「已下載」的歌不在這裡，請到「已下載」頁管理。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
+        .formStyle(.grouped)
+        .onAppear { model.refreshCacheUsage() }
+        .confirmationDialog("清除媒體庫資料？", isPresented: $confirmingLibrary) {
+            Button("清除並重新同步") { model.clearCache(.library) }
+        } message: {
+            Text("專輯、藝人、歌曲列表會從伺服器重新抓取，大型媒體庫可能需要一點時間。")
+        }
+    }
+
+    private func row(_ title: String, _ item: AppModel.CacheItem) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            size(item)
+            Button("清除") { model.clearCache(item) }
+                .disabled((model.cacheUsage[item] ?? 0) == 0)
+        }
+    }
+
+    private func size(_ item: AppModel.CacheItem) -> some View {
+        Text(model.cacheUsage[item].map { $0.formatted(.byteCount(style: .file)) } ?? "計算中…")
+            .foregroundStyle(.secondary).monospacedDigit()
     }
 }

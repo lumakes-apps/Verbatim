@@ -37,7 +37,7 @@ struct ArtistListView: View {
         do {
             try await model.cachedLibrary("artists") {
                 guard let client = model.client else { throw SubsonicError.invalidResponse("尚未連線") }
-                return try await client.artistIndex().flatMap { $0.artist ?? [] }
+                return try await client.allArtists()
             } update: { (all: [Artist]) in
                 sections = ArtistIndexing.sections(all)
                 isLoading = false

@@ -43,16 +43,7 @@ struct SongListView: View {
         do {
             try await model.cachedLibrary("songs") {
                 guard let client = model.client else { throw SubsonicError.invalidResponse("尚未連線") }
-                var all: [Song] = []
-                while true {
-                    let page =
-                        try await client.search("", artistCount: 0, albumCount: 0, songCount: 500, songOffset: all.count)
-                        .song ?? []
-                    all += page
-                    loaded = all.count
-                    if page.count < 500 { break }
-                }
-                return all
+                return try await client.allSongs { count in await MainActor.run { loaded = count } }
             } update: { (all: [Song]) in
                 let groups = ArtistIndexing.grouped(all, name: \.title, sortName: \.sortName)
                 sections = groups

@@ -271,6 +271,8 @@ Phase 3 進度（2026-11-19）：
 **Phase 4（選配）**
 參數 EQ（Float64，訊號路徑標 Enhanced）、高品質重新取樣（給不支援某些速率的 DAC 用）、AirPlay。DSD（DoP）目前沒有 DSD 檔案，**暫不排程**。
 
+**音源擴充的順序（2026-11-21）**：① 本機音樂資料夾 → ② Apple Music（路線 B）。
+
 **本機音樂資料夾（評估完成，未排程）**
 傾向內嵌 Navidrome：APP 管理一個只聽 127.0.0.1 的 Navidrome 程序，介面照常用 Subsonic 連線。評估、三個方案比較與概念驗證步驟見 [`LOCAL-LIBRARY.md`](LOCAL-LIBRARY.md)。
 
@@ -325,6 +327,8 @@ Phase 3 進度（2026-11-19）：
 | 最低版本（改版後） | **macOS 26**（使用 Liquid Glass API）；外觀跟隨系統深淺色 |
 | 名稱 | **Verbatim**（繁體中文系統顯示「原音」）；Bundle ID `com.lumakes.verbatim` |
 | 本機音樂資料夾 | 傾向**內嵌 Navidrome**（第一次使用時下載），尚未排程，見 `LOCAL-LIBRARY.md` |
+| Apple Music（2026-11-21） | 採**路線 B**：控制「音樂」APP＋DAC 自動跟隨取樣率；不用 MusicKit（Mac 上第三方很可能只有 AAC），見 `APPLE-MUSIC.md` |
+| 下一步優先順序（2026-11-21） | **先做本機音樂資料夾**（內嵌 Navidrome），再做 Apple Music 路線 B |
 
 ---
 

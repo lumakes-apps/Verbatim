@@ -182,6 +182,17 @@ final class PlayerController {
         queueEdited()
     }
 
+    /// 插在目前這首之後（「下一首播放」）；佇列是空的就直接開始播。
+    func insertNext(_ songs: [Song]) {
+        guard !songs.isEmpty else { return }
+        guard let i = currentIndex else {
+            play(songs)
+            return
+        }
+        queue.insert(contentsOf: songs, at: i + 1)
+        queueEdited()
+    }
+
     func clearUpcoming() {
         guard let i = currentIndex else { return }
         queue = Array(queue[...i])

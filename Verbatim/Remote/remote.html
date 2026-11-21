@@ -8,333 +8,109 @@
 <meta name="apple-mobile-web-app-title" content="Verbatim">
 <meta name="theme-color" content="#110e11">
 <title>Verbatim 遙控</title>
-<style>
-  :root {
-    --bg: #fff8f9; --fg: #2a1520; --muted: rgba(42,21,32,.58); --line: rgba(42,21,32,.12);
-    --field: rgba(42,21,32,.06); --accent: #a8405f; --btn: #2a1520; --btn-fg: #fff8f9;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #110e11; --fg: #f5e9ee; --muted: rgba(245,233,238,.6); --line: rgba(245,233,238,.14);
-      --field: rgba(245,233,238,.08); --accent: #f5bdcb; --btn: #f5e9ee; --btn-fg: #110e11;
-    }
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
-  body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
-  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  button:disabled { opacity: .35; cursor: default; }
-  svg { display: block; }
-
-  /* 背景：目前封面放大模糊（同 Mac 的正在播放） */
-  #backdrop { position: fixed; inset: -20%; z-index: -2; background-size: cover; background-position: center;
-    filter: blur(60px) saturate(1.2); opacity: .55; transform: scale(1.1); transition: background-image .4s; }
-  #veil { position: fixed; inset: 0; z-index: -1; background: var(--bg); opacity: .55; }
-
-  main { max-width: 460px; margin: 0 auto;
-    padding: calc(16px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom)); }
-
-  .topbar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-height: 22px; }
-  .topbar .live { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex: none; }
-  .topbar.offline .live { background: #f87171; }
-  .topbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  .cover { margin: 18px auto 0; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
-    background: var(--field); box-shadow: 0 18px 40px rgba(0,0,0,.28); }
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .meta { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
-  .meta .text { flex: 1; min-width: 0; }
-  .title { font-size: 24px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical; overflow: hidden; }
-  .sub { margin-top: 4px; font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .heart { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); flex: none; }
-  .heart.on { color: var(--accent); }
-
-  .stars { display: flex; gap: 6px; margin-top: 10px; }
-  .stars button { font-size: 20px; line-height: 1; color: var(--line); padding: 4px 2px; }
-  .stars button.on { color: var(--accent); }
-
-  .progress { margin-top: 18px; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; }
-  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
-    background: linear-gradient(var(--fg), var(--fg)) 0/var(--pct, 0%) 100% no-repeat, var(--line); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
-    background: var(--fg); margin-top: -5px; }
-  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
-  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--fg); }
-  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--fg); }
-  .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
-    font-variant-numeric: tabular-nums; margin-top: 2px; }
-
-  .transport { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
-  .transport .side { width: 44px; height: 44px; display: grid; place-items: center; }
-  .transport .side.left { justify-items: start; padding-left: 7px; }
-  .transport .side.right { justify-items: end; }
-  .transport .skip { width: 56px; height: 56px; display: grid; place-items: center; }
-  .play { width: 72px; height: 72px; border-radius: 50%; background: var(--btn); color: var(--btn-fg);
-    display: grid; place-items: center; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: #888; box-shadow: 0 0 10px currentColor; }
-  .repeat { color: var(--muted); }
-  .repeat.on { color: var(--accent); }
-
-  .quality { margin-top: 12px; text-align: center; font-size: 13px; color: var(--muted); }
-
-  .volume { display: flex; align-items: center; gap: 12px; margin-top: 22px; color: var(--muted); }
-  .volume input { flex: 1; }
-  .locked { margin-top: 22px; font-size: 13px; color: var(--muted); text-align: center; }
-
-  section.queue { margin-top: 30px; }
-  .queue-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .queue-head .grow { flex: 1; }
-  .queue-head button { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
-  ul { list-style: none; margin: 8px 0 0; padding: 0; }
-  li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 4px; text-align: left; border-radius: 10px; }
-  li button:active { background: var(--field); }
-  li img, li .ph { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--field); flex: none; }
-  li .t { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  li .a { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  li .col { min-width: 0; flex: 1; }
-  .more { font-size: 13px; color: var(--muted); text-align: center; padding: 10px; }
-
-  .empty { text-align: center; color: var(--muted); padding: 80px 0; }
-  .hidden { display: none !important; }
-</style>
+<link rel="stylesheet" href="/remote.css">
 </head>
 <body>
 <div id="backdrop"></div><div id="veil"></div>
-<main>
+
+<!-- 正在播放：一直留在頁面上，切分頁時只是隱藏（保留狀態） -->
+<section id="now" class="tab">
   <div class="topbar offline" id="topbar"><span class="live"></span><span class="name" id="device">連線中…</span></div>
-
-  <div id="empty" class="empty hidden">Mac 上目前沒有播放中的歌</div>
-
+  <div id="empty" class="empty hidden">Mac 上目前沒有播放中的歌<br><a href="#/library">到媒體庫挑一張專輯</a></div>
   <div id="player">
+   <div class="np-left">
     <div class="cover"><img id="cover" alt=""></div>
-
     <div class="meta">
       <div class="text">
         <div class="title" id="title"></div>
-        <div class="sub" id="sub"></div>
+        <button class="sub" id="sub"></button>
       </div>
-      <button class="heart" id="heart" aria-label="喜愛">
-        <svg width="24" height="24" viewBox="0 0 24 24"><path id="heartPath" d="M12 20.5s-7.5-4.6-9.6-9.2C.9 8 2.9 4 6.6 4c2.2 0 3.7 1.2 5.4 3.1C13.7 5.2 15.2 4 17.4 4c3.7 0 5.7 4 4.2 7.3-2.1 4.6-9.6 9.2-9.6 9.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-      </button>
+      <button class="heart" id="heart" aria-label="喜愛"></button>
     </div>
     <div class="stars" id="stars"></div>
-
     <div class="progress">
       <input type="range" id="seek" min="0" max="1" step="0.5" value="0" aria-label="播放進度">
       <div class="times"><span id="pos">0:00</span><span id="rem">-0:00</span></div>
     </div>
-
     <div class="transport">
-      <span class="side left" title="訊號品質"><span class="dot" id="dot"></span></span>
-      <button class="skip" id="prev" aria-label="上一首">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5.5v13a.8.8 0 0 1-1.2.7L9.5 12.7a.8.8 0 0 1 0-1.4l9.3-6.5a.8.8 0 0 1 1.2.7z"/></svg>
-      </button>
-      <button class="play" id="toggle" aria-label="播放或暫停">
-        <svg id="playIcon" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2a.9.9 0 0 0 1.4.8l10.2-6.6a.9.9 0 0 0 0-1.6L9.4 4.6A.9.9 0 0 0 8 5.4z"/></svg>
-        <svg id="pauseIcon" class="hidden" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>
-      </button>
-      <button class="skip" id="next" aria-label="下一首">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5.5v13a.8.8 0 0 0 1.2.7l9.3-6.5a.8.8 0 0 0 0-1.4L5.2 4.8A.8.8 0 0 0 4 5.5z"/></svg>
-      </button>
-      <button class="side right repeat" id="repeat" aria-label="重複">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><text id="repeatOne" x="12" y="15" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" class="hidden">1</text></svg>
-      </button>
+      <button class="side left" id="qualityBtn" aria-label="訊號路徑與輸出"><span class="dot" id="dot"></span></button>
+      <button class="skip" id="prev" aria-label="上一首"></button>
+      <button class="play" id="toggle" aria-label="播放或暫停"></button>
+      <button class="skip" id="next" aria-label="下一首"></button>
+      <button class="side right repeat" id="repeat" aria-label="重複"></button>
     </div>
-    <div class="quality" id="quality"></div>
-
+    <button class="quality" id="quality"></button>
+    <div class="status hidden" id="status"></div>
     <div class="volume" id="volumeRow">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/></svg>
+      <span class="vol-icon" id="volLow"></span>
       <input type="range" id="volume" min="0" max="1" step="0.01" aria-label="音量">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="vol-icon" id="volHigh"></span>
     </div>
     <div class="locked hidden" id="locked">Bit-perfect 模式：音量請用 DAC 調整</div>
+   </div>
+   <div class="np-right">
 
-    <section class="queue">
+    <div class="segmented" id="nowTabs">
+      <button data-tab="queue" class="on">接下來</button>
+      <button data-tab="lyrics">歌詞</button>
+    </div>
+    <div id="queuePane">
       <div class="queue-head">
         <span class="grow" id="queueTitle">接下來</span>
-        <button id="shuffle" aria-label="隨機排序接下來的歌">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-        </button>
+        <button id="shuffle" class="icon-btn" aria-label="隨機排序接下來的歌"></button>
+        <button id="clear" class="icon-btn" aria-label="清除接下來的歌"></button>
       </div>
-      <ul id="queue"></ul>
+      <ul class="list" id="queue"></ul>
       <div class="more hidden" id="more"></div>
-    </section>
+    </div>
+    <div id="lyricsPane" class="hidden"><div id="lyrics" class="lyrics"></div></div>
+   </div>
   </div>
-</main>
+</section>
 
-<script>
-(() => {
-  // 配對碼：第一次從網址拿，之後存在手機上（加入主畫面後網址可能不帶參數）
-  const params = new URLSearchParams(location.search);
-  let token = params.get("t") || "";
-  try {
-    if (token) localStorage.setItem("verbatim.token", token);
-    else token = localStorage.getItem("verbatim.token") || "";
-  } catch (e) {}
+<!-- 媒體庫與搜尋：依網址（#/…）切換內容 -->
+<section id="browse" class="tab hidden">
+  <header class="nav" id="nav">
+    <button class="back hidden" id="back" aria-label="返回"></button>
+    <h1 id="navTitle"></h1>
+  </header>
+  <div id="searchBar" class="search hidden">
+    <input id="searchInput" type="search" placeholder="搜尋藝人、專輯、歌曲" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div id="view"></div>
+  <nav class="index hidden" id="index"></nav>
+</section>
 
-  const $ = (id) => document.getElementById(id);
-  let state = null;
-  let seeking = false;
-  let lastCover = null;
-  let tick = null;
+<!-- 迷你播放列（不在正在播放分頁時） -->
+<div id="mini" class="mini hidden">
+  <button class="mini-main" id="miniOpen"><img id="miniCover" alt=""><span class="col"><span class="t" id="miniTitle"></span><span class="a" id="miniArtist"></span></span></button>
+  <button class="icon-btn" id="miniToggle" aria-label="播放或暫停"></button>
+  <button class="icon-btn" id="miniNext" aria-label="下一首"></button>
+</div>
 
-  const fmt = (s) => {
-    s = Math.max(0, Math.floor(s || 0));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, "0");
-    return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
-  };
-  const coverURL = (id, size) => id ? `/api/cover?id=${encodeURIComponent(id)}&size=${size}&t=${encodeURIComponent(token)}` : "";
+<!-- 平板橫向：側欄取代底部分頁 -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">Verbatim</div>
+  <button data-href="#/now"><span class="ti" data-icon="now"></span>正在播放</button>
+  <button data-href="#/search"><span class="ti" data-icon="search"></span>搜尋</button>
+  <div class="sb-head">媒體庫</div>
+  <button data-href="#/library/recent"><span class="ti" data-icon="recent"></span>最近加入</button>
+  <button data-href="#/library/playlists"><span class="ti" data-icon="playlist"></span>播放清單</button>
+  <button data-href="#/library/starred"><span class="ti" data-icon="starred"></span>喜愛</button>
+  <button data-href="#/library/albums"><span class="ti" data-icon="album"></span>專輯</button>
+  <button data-href="#/library/artists"><span class="ti" data-icon="artist"></span>藝人</button>
+  <button data-href="#/library/songs"><span class="ti" data-icon="song"></span>歌曲</button>
+</aside>
 
-  async function send(action, extra = {}) {
-    try {
-      const res = await fetch(`/api/command?t=${encodeURIComponent(token)}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...extra }),
-      });
-      if (res.ok) render(await res.json());
-    } catch (e) {}
-  }
+<nav class="tabbar">
+  <button data-tab="now" id="tabNow"><span class="ti" data-icon="now"></span>正在播放</button>
+  <button data-tab="library" id="tabLibrary"><span class="ti" data-icon="library"></span>媒體庫</button>
+  <button data-tab="search" id="tabSearch"><span class="ti" data-icon="search"></span>搜尋</button>
+</nav>
 
-  function setRange(el, value, max) {
-    el.max = max || 1;
-    el.value = value;
-    el.style.setProperty("--pct", `${(max ? value / max : 0) * 100}%`);
-  }
+<div id="sheet" class="sheet hidden"><div class="sheet-backdrop" id="sheetBackdrop"></div><div class="sheet-body" id="sheetBody"></div></div>
+<div id="toast" class="toast hidden"></div>
 
-  function render(s) {
-    state = s;
-    $("device").textContent = s.device ? `Mac · ${s.device}` : "Mac";
-    $("empty").classList.toggle("hidden", s.hasSong);
-    $("player").classList.toggle("hidden", !s.hasSong);
-    if (!s.hasSong) return;
-
-    if (s.coverID !== lastCover) {
-      lastCover = s.coverID;
-      $("cover").src = coverURL(s.coverID, 1200);
-      $("backdrop").style.backgroundImage = s.coverID ? `url("${coverURL(s.coverID, 400)}")` : "none";
-    }
-    $("title").textContent = s.title || "";
-    $("sub").textContent = [s.artist, s.album].filter(Boolean).join(" — ");
-    $("heart").classList.toggle("on", s.starred);
-    $("heartPath").setAttribute("fill", s.starred ? "currentColor" : "none");
-    [...$("stars").children].forEach((b, i) => b.classList.toggle("on", i < s.rating));
-
-    if (!seeking) {
-      setRange($("seek"), s.position, s.duration);
-      $("pos").textContent = fmt(s.position);
-      $("rem").textContent = "-" + fmt(s.duration - s.position);
-    }
-    $("playIcon").classList.toggle("hidden", s.isPlaying);
-    $("pauseIcon").classList.toggle("hidden", !s.isPlaying);
-
-    const dot = $("dot");
-    dot.style.background = s.qualityColor || "#888";
-    dot.style.color = s.qualityColor || "transparent";
-    $("quality").textContent = [s.quality, s.format].filter(Boolean).join(" · ");
-
-    $("repeat").classList.toggle("on", s.repeatMode !== "off");
-    $("repeatOne").classList.toggle("hidden", s.repeatMode !== "one");
-
-    const hasVolume = s.volume !== null && s.volume !== undefined;
-    $("volumeRow").classList.toggle("hidden", !hasVolume);
-    $("locked").classList.toggle("hidden", hasVolume);
-    if (hasVolume && document.activeElement !== $("volume")) setRange($("volume"), s.volume, 1);
-
-    renderQueue(s);
-    restartTick();
-  }
-
-  let queueKey = "";
-  function renderQueue(s) {
-    const key = s.currentIndex + ":" + s.upcoming.map((i) => i.index + i.title).join("|");
-    $("queueTitle").textContent = `接下來 · ${s.upcomingCount} 首`;
-    $("shuffle").disabled = s.upcomingCount < 2;
-    const more = s.upcomingCount - s.upcoming.length;
-    $("more").classList.toggle("hidden", more <= 0);
-    $("more").textContent = more > 0 ? `還有 ${more} 首` : "";
-    if (key === queueKey) return;
-    queueKey = key;
-    const ul = $("queue");
-    ul.replaceChildren(...s.upcoming.map((item) => {
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      const img = document.createElement(item.coverID ? "img" : "div");
-      if (item.coverID) { img.src = coverURL(item.coverID, 120); img.loading = "lazy"; img.alt = ""; } else img.className = "ph";
-      const col = document.createElement("div"); col.className = "col";
-      const t = document.createElement("div"); t.className = "t"; t.textContent = item.title;
-      const a = document.createElement("div"); a.className = "a"; a.textContent = item.artist || "";
-      col.append(t, a); b.append(img, col);
-      b.addEventListener("click", () => send("jump", { index: item.index }));
-      li.append(b);
-      return li;
-    }));
-  }
-
-  // 兩次推送之間在手機上自己推進進度條，看起來比較順
-  function restartTick() {
-    clearInterval(tick);
-    if (!state || !state.isPlaying) return;
-    const started = Date.now(), base = state.position;
-    tick = setInterval(() => {
-      if (seeking || !state || !state.isPlaying) return;
-      const p = Math.min(state.duration, base + (Date.now() - started) / 1000);
-      setRange($("seek"), p, state.duration);
-      $("pos").textContent = fmt(p);
-      $("rem").textContent = "-" + fmt(state.duration - p);
-    }, 250);
-  }
-
-  // 星等
-  for (let i = 1; i <= 5; i++) {
-    const b = document.createElement("button");
-    b.textContent = "★";
-    b.setAttribute("aria-label", `${i} 顆星`);
-    b.addEventListener("click", () => send("rate", { value: state && state.rating === i ? 0 : i }));
-    $("stars").append(b);
-  }
-
-  $("toggle").addEventListener("click", () => send("toggle"));
-  $("prev").addEventListener("click", () => send("previous"));
-  $("next").addEventListener("click", () => send("next"));
-  $("heart").addEventListener("click", () => send("star"));
-  $("repeat").addEventListener("click", () => send("repeat"));
-  $("shuffle").addEventListener("click", () => send("shuffle"));
-
-  const seek = $("seek");
-  seek.addEventListener("input", () => {
-    seeking = true;
-    seek.style.setProperty("--pct", `${(seek.value / seek.max) * 100}%`);
-    $("pos").textContent = fmt(seek.value);
-    $("rem").textContent = "-" + fmt(seek.max - seek.value);
-  });
-  seek.addEventListener("change", () => { seeking = false; send("seek", { value: Number(seek.value) }); });
-
-  let volTimer = null;
-  $("volume").addEventListener("input", (e) => {
-    e.target.style.setProperty("--pct", `${e.target.value * 100}%`);
-    clearTimeout(volTimer);
-    volTimer = setTimeout(() => send("volume", { value: Number(e.target.value) }), 80);
-  });
-
-  // 即時狀態：Server-Sent Events，斷線時瀏覽器會自動重連
-  function connect() {
-    const es = new EventSource(`/api/events?t=${encodeURIComponent(token)}`);
-    es.onopen = () => {
-      $("topbar").classList.remove("offline");
-      fetch(`/api/state?t=${encodeURIComponent(token)}`).then((r) => r.json()).then(render).catch(() => {});
-    };
-    es.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (err) {} };
-    es.onerror = () => {
-      $("topbar").classList.add("offline");
-      $("device").textContent = "連線中斷，重新連線中…";
-    };
-  }
-  connect();
-})();
-</script>
+<script src="/remote.js"></script>
 </body>
 </html>

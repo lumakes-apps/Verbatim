@@ -2,6 +2,7 @@ import AppKit
 import AudioCore
 import Foundation
 import Observation
+import os
 
 /// 推給手機的播放狀態。
 struct RemoteState: Codable, Equatable, Sendable {
@@ -14,11 +15,16 @@ struct RemoteState: Codable, Equatable, Sendable {
 
     var device: String
     var hasSong: Bool
+    var songID: String?
+    var albumID: String?
+    var artists: [RemoteDTO.ArtistRef]
     var title: String?
     var artist: String?
     var album: String?
     var coverID: String?
     var isPlaying: Bool
+    /// 播放器狀態的說明（載入中、錯誤）；正常播放或暫停時是 nil。
+    var statusText: String?
     /// 秒；取到 0.5 秒，避免每次輪詢都因為小數變動而推送。
     var position: Double
     var duration: Double
@@ -41,6 +47,12 @@ struct RemoteCommand: Codable, Sendable {
     var action: String
     var value: Double?
     var index: Int?
+    var id: String?
+    var ids: [String]?
+    var flag: Bool?
+    /// 這些歌從哪裡來（album:ID、playlist:ID、artist:ID、starred、songs:字母、search:關鍵字）。
+    /// Mac 重開過、記憶體裡沒有這些歌時，用它向 Navidrome 重新載入。
+    var context: String?
 }
 
 /// 手機遙控：在 Mac 上開一個只給區網用的小型網站，手機用瀏覽器開啟就能控制 Verbatim。
@@ -55,6 +67,8 @@ final class RemoteControl {
     }
 
     static let defaultPort: UInt16 = 47812
+    /// 遙控的紀錄：`log show --predicate 'subsystem == "com.lumakes.verbatim" AND category == "remote"' --last 10m`
+    nonisolated static let log = Logger(subsystem: "com.lumakes.verbatim", category: "remote")
 
     private(set) var status: Status = .off
     /// 目前開著遙控頁面的手機數（事件串流的連線數）。
@@ -69,7 +83,10 @@ final class RemoteControl {
     }
 
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private unowned let model: AppModel
+    @ObservationIgnored unowned let model: AppModel
+    /// 回給手機過的歌：手機之後用 ID 下「播放／下一首播放／加到佇列」時從這裡找回完整資料。
+    @ObservationIgnored var songCache: [String: Song] = [:]
+    @ObservationIgnored var songSectionsCache: (key: String, sections: [(letter: String, items: [Song])])?
     @ObservationIgnored private var server: HTTPServer?
     @ObservationIgnored private var pushTask: Task<Void, Never>?
     @ObservationIgnored private var lastPushed: RemoteState?
@@ -170,8 +187,11 @@ final class RemoteControl {
         return RemoteState(
             device: player.deviceName,
             hasSong: song != nil,
+            songID: song?.id, albumID: song?.albumId,
+            artists: (song?.artistLinks ?? []).map { RemoteDTO.ArtistRef(id: $0.id, name: $0.name) },
             title: song?.title, artist: song?.artist, album: song?.album, coverID: song?.coverArt,
             isPlaying: player.isPlaying,
+            statusText: Self.statusText(player.status),
             position: (player.position * 2).rounded() / 2,
             duration: player.duration,
             quality: player.quality?.title,
@@ -188,6 +208,16 @@ final class RemoteControl {
             upcomingCount: player.upcoming.count)
     }
 
+    static func statusText(_ status: PlaybackStatus) -> String? {
+        switch status {
+        case .loading(let p):
+            // 進度取到 5%，避免每次輪詢都推送
+            return p.map { "Mac 正在下載這首歌… \(Int(($0 * 20).rounded(.down)) * 5)%" } ?? "Mac 正在載入這首歌…"
+        case .failed(let message), .deviceLost(let message): return message
+        default: return nil
+        }
+    }
+
     static func hex(_ quality: SignalQuality) -> String {
         switch quality {
         case .bitPerfect: "#A78BFA"
@@ -201,21 +231,46 @@ final class RemoteControl {
     // MARK: 請求
 
     private func handle(_ request: HTTPRequest) async -> HTTPResponse {
+        let started = Date()
+        let response = await route(request)
+        let ms = Int(Date().timeIntervalSince(started) * 1000)
+        // 不記錄配對碼與查詢參數（搜尋字詞等）
+        if response.status >= 400 {
+            Self.log.error("\(request.method, privacy: .public) \(request.path, privacy: .public) → \(response.status) (\(ms) ms) \(String(decoding: response.body.prefix(200), as: UTF8.self), privacy: .public)")
+        } else if request.path != "/api/cover" {
+            Self.log.info("\(request.method, privacy: .public) \(request.path, privacy: .public) → \(response.status) (\(ms) ms)")
+        }
+        return response
+    }
+
+    private func route(_ request: HTTPRequest) async -> HTTPResponse {
         switch (request.method, request.path) {
         case ("GET", "/"), ("GET", "/index.html"):
-            return HTTPResponse(status: 200, contentType: "text/html; charset=utf-8", body: Self.page)
+            return HTTPResponse(status: 200, contentType: "text/html; charset=utf-8", body: Self.asset("remote", "html"))
         case ("GET", "/api/state"):
             return .json(snapshot())
         case ("POST", "/api/command"):
             guard let command = try? JSONDecoder().decode(RemoteCommand.self, from: request.body) else {
                 return .text(400, "指令格式不正確")
             }
+            if let ids = command.ids, !ids.isEmpty {
+                // 以歌曲 ID 下的指令：先確認 Mac 這邊找得到這些歌
+                let missingBefore = ids.filter { songCache[$0] == nil }.count
+                if missingBefore > 0, let context = command.context { await loadContext(context) }
+                let found = ids.filter { songCache[$0] != nil }.count
+                Self.log.notice("command \(command.action, privacy: .public): \(ids.count) ids, \(missingBefore) missing before, \(found) found, context=\(command.context ?? "-", privacy: .public)")
+                if found == 0 {
+                    return .text(409, "Mac 上找不到這些歌（Verbatim 可能重開過），請重新整理頁面再試一次")
+                }
+            } else {
+                Self.log.notice("command \(command.action, privacy: .public)")
+            }
             perform(command)
             return .json(snapshot())
         case ("GET", "/api/cover"):
             return await cover(id: request.query["id"], pixels: Int(request.query["size"] ?? "") ?? 600)
         default:
-            return .text(404, "找不到")
+            return await libraryRoute(request) ?? .text(404, "找不到")
         }
     }
 
@@ -233,6 +288,35 @@ final class RemoteControl {
             if let song = player.current, let v = command.value { model.setRating(max(0, min(5, Int(v))), songs: [song]) }
         case "repeat": player.cycleRepeat()
         case "shuffle": player.shuffleUpcoming()
+        // 以歌曲 ID 指定的播放（ID 來自手機剛拿到的列表）
+        case "play":
+            let list = songs(for: command.ids)
+            guard !list.isEmpty else { break }
+            if command.flag == true {
+                player.play(list.shuffled())
+            } else {
+                player.play(list, startAt: min(max(0, command.index ?? 0), list.count - 1))
+            }
+        case "playNext": player.insertNext(songs(for: command.ids))
+        case "enqueue": player.enqueue(songs(for: command.ids))
+        case "starSong":
+            if let id = command.id, let song = songCache[id] ?? (player.current?.id == id ? player.current : nil) {
+                model.setStarred(command.flag ?? !model.isStarred(song), songs: [song])
+            }
+        // 佇列（index 是整個佇列裡的位置）
+        case "remove":
+            if let i = command.index, let current = player.currentIndex, i > current {
+                player.removeUpcoming(at: IndexSet(integer: i - current - 1))
+            }
+        case "moveNext":
+            if let i = command.index, let current = player.currentIndex, i > current + 1 {
+                player.moveUpcoming(from: IndexSet(integer: i - current - 1), to: 0)
+            }
+        case "clear": player.clearUpcoming()
+        // 輸出
+        case "mode": if let id = command.id, let mode = OutputMode(rawValue: id) { model.output.mode = mode }
+        case "device": if let id = command.id { model.output.deviceUID = id }
+        case "hog": if let on = command.flag { model.output.hogMode = on }
         case "volume":
             // Bit-perfect 模式不調音量（APP 不碰樣本值）
             if model.output.mode != .bitPerfect, let v = command.value { model.output.volume = max(0, min(1, v)) }
@@ -253,12 +337,12 @@ final class RemoteControl {
 
     // MARK: 網頁與位址
 
-    static let page: Data = {
-        guard let url = Bundle.main.url(forResource: "remote", withExtension: "html"),
-            let data = try? Data(contentsOf: url)
-        else { return Data("<h1>找不到遙控頁面</h1>".utf8) }
+    /// 網頁檔放在 APP 的 Resources（remote.html／.css／.js）。
+    nonisolated static func asset(_ name: String, _ ext: String) -> Data {
+        guard let url = Bundle.main.url(forResource: name, withExtension: ext), let data = try? Data(contentsOf: url)
+        else { return Data("找不到遙控頁面檔案 \(name).\(ext)".utf8) }
         return data
-    }()
+    }
 
     /// 這台 Mac 的區網 IPv4 位址（en0 優先）。
     static func localIPv4Addresses() -> [String] {

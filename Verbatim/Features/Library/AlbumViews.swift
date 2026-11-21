@@ -197,14 +197,7 @@ struct AlphabeticalAlbumsView: View {
         do {
             try await model.cachedLibrary("albums") {
                 guard let client = model.client else { throw SubsonicError.invalidResponse("尚未連線") }
-                var all: [Album] = []
-                while true {
-                    let page = try await client.albumList(.alphabeticalByName, size: 500, offset: all.count)
-                    all += page
-                    loaded = all.count
-                    if page.count < 500 { break }
-                }
-                return all
+                return try await client.allAlbums { count in await MainActor.run { loaded = count } }
             } update: { (all: [Album]) in
                 sections = ArtistIndexing.grouped(all, name: \.name, sortName: \.sortName)
                 isLoading = false

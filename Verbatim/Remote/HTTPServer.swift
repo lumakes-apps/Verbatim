@@ -107,7 +107,7 @@ final class HTTPServer: @unchecked Sendable {
 
     /// 從 `port` 開始找可用的埠（最多試 10 個）。`loopbackOnly` 給測試用：只綁 127.0.0.1，不會觸發防火牆詢問。
     func start(port: UInt16, loopbackOnly: Bool = false) {
-        queue.async { self.listen(port: port, attemptsLeft: 10, loopbackOnly: loopbackOnly) }
+        queue.async { self.listen(port: port, attemptsLeft: 10, sameportRetries: 12, loopbackOnly: loopbackOnly) }
     }
 
     func stop() {
@@ -133,7 +133,9 @@ final class HTTPServer: @unchecked Sendable {
 
     // MARK: 監聽
 
-    private func listen(port: UInt16, attemptsLeft: Int, loopbackOnly: Bool) {
+    /// 埠被佔用時先在同一個埠重試（每 0.5 秒、最多約 6 秒）：APP 剛重開時舊程序可能還沒放掉埠。
+    /// 換埠會讓手機上存的網址失效，所以真的等不到才往下一個埠試。
+    private func listen(port: UInt16, attemptsLeft: Int, sameportRetries: Int, loopbackOnly: Bool) {
         let params = NWParameters.tcp
         params.allowLocalEndpointReuse = true
         if loopbackOnly {
@@ -155,8 +157,14 @@ final class HTTPServer: @unchecked Sendable {
                 self.startKeepAlive()
             case .failed(let error):
                 listener?.cancel()
-                if attemptsLeft > 1, case .posix(.EADDRINUSE) = error {
-                    self.listen(port: port + 1, attemptsLeft: attemptsLeft - 1, loopbackOnly: loopbackOnly)
+                if case .posix(.EADDRINUSE) = error, sameportRetries > 0 {
+                    self.queue.asyncAfter(deadline: .now() + 0.5) {
+                        self.listen(
+                            port: port, attemptsLeft: attemptsLeft, sameportRetries: sameportRetries - 1,
+                            loopbackOnly: loopbackOnly)
+                    }
+                } else if attemptsLeft > 1, case .posix(.EADDRINUSE) = error {
+                    self.listen(port: port + 1, attemptsLeft: attemptsLeft - 1, sameportRetries: 0, loopbackOnly: loopbackOnly)
                 } else {
                     self.onStateChange?(.failed(error.localizedDescription))
                 }
@@ -216,7 +224,20 @@ final class HTTPServer: @unchecked Sendable {
         }
     }
 
+    /// 不含任何資料的靜態檔（樣式、程式），不需要配對碼；頁面本身和所有 API 都要。
+    static let publicAssets: [String: (name: String, ext: String, type: String)] = [
+        "/remote.css": ("remote", "css", "text/css; charset=utf-8"),
+        "/remote.js": ("remote", "js", "text/javascript; charset=utf-8"),
+    ]
+
     private func handle(_ request: HTTPRequest, on connection: NWConnection) {
+        if request.method == "GET", let asset = Self.publicAssets[request.path] {
+            send(
+                HTTPResponse(
+                    status: 200, contentType: asset.type, body: RemoteControl.asset(asset.name, asset.ext),
+                    headers: ["Cache-Control": "no-cache"]), on: connection)
+            return
+        }
         let authorized = Self.constantTimeEqual(
             request.query["t"] ?? request.headers["x-verbatim-token"] ?? "", token)
         guard authorized else {
@@ -307,3 +328,4 @@ final class HTTPServer: @unchecked Sendable {
         <body><div><h2>需要配對</h2><p>請在 Mac 上打開 Verbatim 的「設定 › 手機遙控」，<br>用手機掃描 QR code 開啟這個頁面。</p></div></body></html>
         """
 }
+
