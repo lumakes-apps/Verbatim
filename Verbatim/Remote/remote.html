@@ -14,57 +14,76 @@
 <div id="backdrop"></div><div id="veil"></div>
 
 <!-- 正在播放：一直留在頁面上，切分頁時只是隱藏（保留狀態） -->
-<section id="now" class="tab">
+<section id="now" class="tab" data-mode="cover">
   <div class="topbar offline" id="topbar"><span class="live"></span><span class="name" id="device">連線中…</span></div>
   <div id="empty" class="empty hidden">Mac 上目前沒有播放中的歌<br><a href="#/library">到媒體庫挑一張專輯</a></div>
+  <!-- 平板：右上角的歌詞／佇列切換（同 Mac 版） -->
+  <div class="np-toggles">
+    <button class="toggle" id="tLyrics" aria-label="歌詞"></button>
+    <button class="toggle" id="tQueue" aria-label="接下來"></button>
+  </div>
   <div id="player">
-   <div class="np-left">
-    <div class="cover"><img id="cover" alt=""></div>
-    <div class="meta">
-      <div class="text">
-        <div class="title" id="title"></div>
-        <button class="sub" id="sub"></button>
-      </div>
-      <button class="heart" id="heart" aria-label="喜愛"></button>
+    <!-- 歌詞／佇列畫面的精簡標題列（手機） -->
+    <div class="np-compact">
+      <img id="compactCover" alt="">
+      <button class="col" id="compactInfo"><span class="t" id="compactTitle"></span><span class="a" id="compactArtist"></span></button>
+      <button class="heart" id="heart2" aria-label="喜愛"></button>
     </div>
-    <div class="stars" id="stars"></div>
-    <div class="progress">
-      <input type="range" id="seek" min="0" max="1" step="0.5" value="0" aria-label="播放進度">
-      <div class="times"><span id="pos">0:00</span><span id="rem">-0:00</span></div>
-    </div>
-    <div class="transport">
-      <button class="side left" id="qualityBtn" aria-label="訊號路徑與輸出"><span class="dot" id="dot"></span></button>
-      <button class="skip" id="prev" aria-label="上一首"></button>
-      <button class="play" id="toggle" aria-label="播放或暫停"></button>
-      <button class="skip" id="next" aria-label="下一首"></button>
-      <button class="side right repeat" id="repeat" aria-label="重複"></button>
-    </div>
-    <button class="quality" id="quality"></button>
-    <div class="status hidden" id="status"></div>
-    <div class="volume" id="volumeRow">
-      <span class="vol-icon" id="volLow"></span>
-      <input type="range" id="volume" min="0" max="1" step="0.01" aria-label="音量">
-      <span class="vol-icon" id="volHigh"></span>
-    </div>
-    <div class="locked hidden" id="locked">Bit-perfect 模式：音量請用 DAC 調整</div>
-   </div>
-   <div class="np-right">
 
-    <div class="segmented" id="nowTabs">
-      <button data-tab="queue" class="on">接下來</button>
-      <button data-tab="lyrics">歌詞</button>
-    </div>
-    <div id="queuePane">
-      <div class="queue-head">
-        <span class="grow" id="queueTitle">接下來</span>
-        <button id="shuffle" class="icon-btn" aria-label="隨機排序接下來的歌"></button>
-        <button id="clear" class="icon-btn" aria-label="清除接下來的歌"></button>
+    <!-- 中間：封面畫面／歌詞／佇列，只有這區會捲動 -->
+    <div class="np-body">
+      <div class="np-cover-view">
+        <div class="cover"><img id="cover" alt=""></div>
+        <div class="meta">
+          <div class="text">
+            <div class="title" id="title"></div>
+            <button class="sub" id="sub"></button>
+          </div>
+          <button class="heart" id="heart" aria-label="喜愛"></button>
+          <button class="heart" id="moreBtn" aria-label="更多"></button>
+        </div>
       </div>
-      <ul class="list" id="queue"></ul>
-      <div class="more hidden" id="more"></div>
+
+      <div id="lyricsPane" class="np-pane"><div id="lyrics" class="lyrics"></div></div>
+
+      <div id="queuePane" class="np-pane">
+        <div class="queue-head">
+          <span class="grow" id="queueTitle">接下來</span>
+          <button id="repeat" class="icon-btn repeat" aria-label="重複"></button>
+          <button id="shuffle" class="icon-btn" aria-label="隨機排序接下來的歌"></button>
+          <button id="clear" class="icon-btn" aria-label="清除接下來的歌"></button>
+        </div>
+        <ul class="list" id="queue"></ul>
+        <div class="more hidden" id="more"></div>
+      </div>
     </div>
-    <div id="lyricsPane" class="hidden"><div id="lyrics" class="lyrics"></div></div>
-   </div>
+
+    <!-- 底部控制：三個畫面都固定在這裡 -->
+    <div class="np-controls">
+      <div class="status hidden" id="status"></div>
+      <div class="progress">
+        <input type="range" id="seek" min="0" max="1" step="0.5" value="0" aria-label="播放進度">
+        <div class="times"><span id="pos">0:00</span><span id="rem">-0:00</span></div>
+      </div>
+      <div class="transport">
+        <button class="skip" id="prev" aria-label="上一首"></button>
+        <button class="play" id="toggle" aria-label="播放或暫停"></button>
+        <button class="skip" id="next" aria-label="下一首"></button>
+      </div>
+      <!-- 音量（一般模式）；Bit-perfect 時換成鎖定說明 -->
+      <div class="volrow" id="volRow">
+        <span id="volLow"></span>
+        <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="音量">
+        <span id="volHigh"></span>
+      </div>
+      <button class="vol-locked hidden" id="volLocked"></button>
+      <!-- 手機：歌詞｜輸出｜佇列（同 Apple Music 的歌詞｜AirPlay｜佇列）；平板只留中間的輸出 -->
+      <div class="modebar">
+        <button class="icon-btn" id="modeLyrics" aria-label="歌詞"></button>
+        <button class="outbtn" id="outputBtn" aria-label="輸出與訊號路徑"><span class="dot" id="dot"></span><span id="outName"></span></button>
+        <button class="icon-btn" id="modeQueue" aria-label="接下來"></button>
+      </div>
+    </div>
   </div>
 </section>
 

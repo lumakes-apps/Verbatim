@@ -45,6 +45,8 @@
     volLow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/></svg>',
     volHigh: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     now: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.2v12.5a3 3 0 1 1-2-2.83V7.4L9 8.8z"/></svg>',
+    lyrics: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h.01M8.5 12h2.5M13 9.5h3M13 12h3" stroke-linecap="round"/></svg>',
+    queue: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
     library: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M6 4h12"/></svg>',
     search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     recent: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -154,7 +156,10 @@
 
   setIcon($("prev"), "prev"); setIcon($("next"), "next"); setIcon($("toggle"), "play");
   setIcon($("repeat"), "repeat"); setIcon($("shuffle"), "shuffle"); setIcon($("clear"), "trash");
-  setIcon($("volLow"), "volLow"); setIcon($("volHigh"), "volHigh"); setIcon($("heart"), "heart");
+  setIcon($("heart"), "heart"); setIcon($("moreBtn"), "more");
+  setIcon($("volLow"), "volLow"); setIcon($("volHigh"), "volHigh");
+  setIcon($("modeLyrics"), "lyrics"); setIcon($("modeQueue"), "queue"); setIcon($("heart2"), "heart");
+  setIcon($("tLyrics"), "lyrics"); setIcon($("tQueue"), "queue");
   setIcon($("miniToggle"), "play"); setIcon($("miniNext"), "next"); setIcon($("back"), "back");
   document.querySelectorAll(".tabbar .ti, .sidebar .ti").forEach((el) => setIcon(el, el.dataset.icon));
   $("miniToggle").querySelector("svg").setAttribute("width", "24"); $("miniNext").querySelector("svg").setAttribute("width", "24");
@@ -177,13 +182,17 @@
     if (s.coverID !== lastCover) {
       lastCover = s.coverID;
       $("cover").src = coverURL(s.coverID, 1200);
+      $("compactCover").src = coverURL(s.coverID, 120);
       $("backdrop").style.backgroundImage = s.coverID ? `url("${coverURL(s.coverID, 400)}")` : "none";
     }
     $("title").textContent = s.title || "";
     $("sub").textContent = [s.artist, s.album].filter(Boolean).join(" — ");
-    $("heart").classList.toggle("on", s.starred);
-    setIcon($("heart"), s.starred ? "heartFill" : "heart");
-    [...$("stars").children].forEach((b, i) => b.classList.toggle("on", i < s.rating));
+    for (const id of ["heart", "heart2"]) {
+      $(id).classList.toggle("on", s.starred);
+      setIcon($(id), s.starred ? "heartFill" : "heart");
+    }
+    $("compactTitle").textContent = s.title || "";
+    $("compactArtist").textContent = s.artist || "";
 
     livePosition = s.position;
     if (!seeking) showPosition(s.position);
@@ -192,17 +201,20 @@
     const dot = $("dot");
     dot.style.background = s.qualityColor || "#888";
     dot.style.color = s.qualityColor || "transparent";
-    $("quality").textContent = [s.quality, s.format].filter(Boolean).join(" · ");
+    $("outputBtn").title = [s.quality, s.format].filter(Boolean).join(" · ");
+    $("outName").textContent = s.device || "輸出";
+    // 音量：一般模式顯示滑桿；Bit-perfect 模式顯示鎖定說明
+    const hasVolume = s.volume !== null && s.volume !== undefined;
+    $("volRow").classList.toggle("hidden", !hasVolume);
+    $("volLocked").classList.toggle("hidden", hasVolume);
+    $("volLocked").textContent = "🔒 Bit-perfect · 音量請用 DAC 調整";
+    if (hasVolume && document.activeElement !== $("vol")) setRange($("vol"), s.volume, 1);
     $("status").textContent = s.statusText || "";
     $("status").classList.toggle("hidden", !s.statusText);
 
     $("repeat").classList.toggle("on", s.repeatMode !== "off");
     setIcon($("repeat"), s.repeatMode === "one" ? "repeatOne" : "repeat");
 
-    const hasVolume = s.volume !== null && s.volume !== undefined;
-    $("volumeRow").classList.toggle("hidden", !hasVolume);
-    $("locked").classList.toggle("hidden", hasVolume);
-    if (hasVolume && document.activeElement !== $("volume")) setRange($("volume"), s.volume, 1);
 
     renderQueue(s);
     if (songChanged) loadLyrics();
@@ -260,16 +272,72 @@
     }, 250);
   }
 
-  // 星等
-  for (let i = 1; i <= 5; i++) {
-    $("stars").append(h("button", { text: "★", "aria-label": `${i} 顆星`,
-      onclick: () => send("rate", { value: state && state.rating === i ? 0 : i }) }));
+  // 「⋯」：評分、前往專輯／藝人（同 Mac 版的更多選單）
+  function openMore() {
+    if (!state || !state.hasSong) return;
+    openSheet((close) => {
+      const stars = h("div", { class: "rate-row" }, ...[1, 2, 3, 4, 5].map((i) => h("button", {
+        class: i <= state.rating ? "on" : "", text: "★", "aria-label": `${i} 顆星`,
+        onclick: () => { send("rate", { value: state.rating === i ? 0 : i }); close(); },
+      })));
+      const go2 = (hash) => () => { close(); go(hash); };
+      return [
+        h("div", { class: "sh", text: state.title }),
+        stars,
+        state.albumID ? h("button", { class: "opt", text: "前往專輯", onclick: go2(`#/album/${state.albumID}`) }) : null,
+        ...(state.artists || []).map((a) => h("button", { class: "opt",
+          text: state.artists.length > 1 ? `前往「${a.name}」` : "前往藝人", onclick: go2(`#/artist/${a.id}`) })),
+        h("button", { class: "opt", text: "輸出與訊號路徑…", onclick: () => { close(); openOutput(); } }),
+        h("button", { class: "opt cancel", text: "取消", onclick: close }),
+      ];
+    });
   }
+  $("moreBtn").addEventListener("click", openMore);
+
+  // 音訊控制：一般模式拉音量；Bit-perfect 模式說明為什麼鎖住
+  function openAudio() {
+    if (!state) return;
+    openSheet((close) => {
+      if (state.volume === null || state.volume === undefined) {
+        return [
+          h("div", { class: "out-title" }, "音量已鎖定"),
+          h("div", { class: "out-explain", text: "Bit-perfect 模式下 Mac 不調整音量，資料原樣送到 DAC。請用 DAC 本機的旋鈕調整音量。" }),
+          h("button", { class: "opt", text: "切換到一般模式", onclick: async () => { await send("mode", { id: "normal" }); close(); openAudio(); } }),
+          h("button", { class: "opt", text: "輸出與訊號路徑…", onclick: () => { close(); openOutput(); } }),
+          h("button", { class: "opt cancel", text: "完成", onclick: close }),
+        ];
+      }
+      const slider = h("input", { type: "range", min: "0", max: "1", step: "0.01", "aria-label": "音量" });
+      setRange(slider, state.volume, 1);
+      let timer = null;
+      slider.addEventListener("input", () => {
+        slider.style.setProperty("--pct", `${slider.value * 100}%`);
+        clearTimeout(timer);
+        timer = setTimeout(() => send("volume", { value: Number(slider.value) }), 80);
+      });
+      return [
+        h("div", { class: "out-title" }, "音量"),
+        h("div", { class: "vol-sheet" }, icon("volLow"), slider, icon("volHigh")),
+        h("div", { class: "out-explain", text: "一般模式：軟體音量會改變樣本值（訊號路徑顯示 Enhanced）。" }),
+        h("button", { class: "opt", text: "輸出與訊號路徑…", onclick: () => { close(); openOutput(); } }),
+        h("button", { class: "opt cancel", text: "完成", onclick: close }),
+      ];
+    });
+  }
+  $("volLocked").addEventListener("click", openAudio);
+  $("outputBtn").addEventListener("click", openOutput);
+  let volTimer = null;
+  $("vol").addEventListener("input", (e) => {
+    e.target.style.setProperty("--pct", `${e.target.value * 100}%`);
+    clearTimeout(volTimer);
+    volTimer = setTimeout(() => send("volume", { value: Number(e.target.value) }), 80);
+  });
 
   $("toggle").addEventListener("click", () => send("toggle"));
   $("prev").addEventListener("click", () => send("previous"));
   $("next").addEventListener("click", () => send("next"));
   $("heart").addEventListener("click", () => send("star"));
+  $("heart2").addEventListener("click", () => send("star"));
   $("repeat").addEventListener("click", () => send("repeat"));
   $("shuffle").addEventListener("click", () => send("shuffle"));
   $("clear").addEventListener("click", () => optionsSheet("清除接下來的歌？", [["清除", () => send("clear"), { danger: true }]]));
@@ -293,28 +361,39 @@
   });
   seek.addEventListener("change", () => { seeking = false; send("seek", { value: Number(seek.value) }); });
 
-  let volTimer = null;
-  $("volume").addEventListener("input", (e) => {
-    e.target.style.setProperty("--pct", `${e.target.value * 100}%`);
-    clearTimeout(volTimer);
-    volTimer = setTimeout(() => send("volume", { value: Number(e.target.value) }), 80);
-  });
 
-  // 接下來／歌詞
-  let nowPane = "queue";
-  $("nowTabs").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    nowPane = b.dataset.tab;
-    [...$("nowTabs").children].forEach((x) => x.classList.toggle("on", x === b));
-    $("queuePane").classList.toggle("hidden", nowPane !== "queue");
-    $("lyricsPane").classList.toggle("hidden", nowPane !== "lyrics");
-    if (nowPane === "lyrics") { lastLyric = -2; highlightLyrics(livePosition); }
-  });
+  // ---------- 正在播放的三種畫面：封面／歌詞／佇列 ----------
+  // 手機：底部兩顆按鈕切換，再按一次回到封面。平板：左欄固定是封面，右欄顯示歌詞或佇列。
+  let mode = "cover";
+  try { mode = sessionStorage.getItem("verbatim.nowMode") || "cover"; } catch (e) {}
+  if (["cover", "lyrics", "queue"].includes(params.get("mode"))) mode = params.get("mode");  // 例如 ?mode=lyrics
+  function setMode(next) {
+    mode = next;
+    try { sessionStorage.setItem("verbatim.nowMode", mode); } catch (e) {}
+    $("now").dataset.mode = mode;
+    document.body.classList.toggle("mode-lyrics", mode === "lyrics");
+    $("modeLyrics").classList.toggle("on", mode === "lyrics");
+    $("modeQueue").classList.toggle("on", mode === "queue");
+    $("tLyrics").classList.toggle("on", mode === "lyrics");
+    $("tQueue").classList.toggle("on", mode === "queue");
+    if (mode === "lyrics") { lastLyric = -2; userScrollUntil = 0; highlightLyrics(livePosition, true); }
+  }
+  $("modeLyrics").addEventListener("click", () => setMode(mode === "lyrics" ? "cover" : "lyrics"));
+  $("modeQueue").addEventListener("click", () => setMode(mode === "queue" ? "cover" : "queue"));
+  $("compactInfo").addEventListener("click", () => setMode("cover"));
+  $("tLyrics").addEventListener("click", () => setMode(mode === "lyrics" ? "cover" : "lyrics"));
+  $("tQueue").addEventListener("click", () => setMode(mode === "queue" ? "cover" : "queue"));
 
   // ---------- 歌詞 ----------
   let lyrics = null;
   let lastLyric = -2;
+  // 使用者自己捲歌詞時，暫停自動跟隨 4 秒（方便往回看或往後看）
+  let userScrollUntil = 0;
+  const pane = $("lyricsPane");
+  for (const ev of ["touchstart", "touchmove", "wheel", "pointerdown"]) {
+    pane.addEventListener(ev, () => { userScrollUntil = Date.now() + 4000; }, { passive: true });
+  }
+
   async function loadLyrics() {
     lyrics = null;
     lastLyric = -2;
@@ -328,25 +407,31 @@
       if (!data.groups.length) { box.replaceChildren(h("div", { class: "none", text: "沒有歌詞" })); return; }
       box.replaceChildren(...data.groups.map((g) => h("button", {
         class: "group",
-        onclick: () => { if (data.synced && g.time !== null) send("seek", { value: g.time }); },
-      }, ...g.lines.map((l, i) => i ? [h("br"), l] : l))));
-      highlightLyrics(livePosition);
+        onclick: () => { if (data.synced && g.time !== null) { userScrollUntil = 0; send("seek", { value: g.time }); } },
+      }, g.lines[0] || "", ...g.lines.slice(1).map((l) => h("span", { class: "tr", text: l })))));
+      pane.scrollTop = 0;
+      highlightLyrics(livePosition, true);
     } catch (e) {
       $("lyrics").replaceChildren(h("div", { class: "none", text: "無法載入歌詞" }));
     }
   }
-  function highlightLyrics(p) {
-    if (!lyrics || !lyrics.synced || nowPane !== "lyrics") return;
+
+  /** 目前這行亮起，並捲到歌詞區上方約三分之一的位置（使用者正在捲動時不搶）。 */
+  function highlightLyrics(p, jump = false) {
+    if (!lyrics || !lyrics.synced || mode !== "lyrics") return;
     let idx = -1;
     lyrics.groups.forEach((g, i) => { if (g.time !== null && g.time <= p + 0.15) idx = i; });
-    if (idx === lastLyric) return;
+    if (idx === lastLyric && !jump) return;
     lastLyric = idx;
     [...$("lyrics").children].forEach((el, i) => {
       el.classList.toggle("on", i === idx);
       el.classList.toggle("past", i < idx);
     });
-    const cur = $("lyrics").children[idx];
-    if (cur && currentTab() === "now") cur.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (currentTab() !== "now" || Date.now() < userScrollUntil) return;
+    const cur = $("lyrics").children[Math.max(0, idx)];
+    if (!cur) return;
+    const top = cur.offsetTop - pane.clientHeight * 0.3;
+    pane.scrollTo({ top: Math.max(0, top), behavior: jump ? "auto" : "smooth" });
   }
 
   // ---------- 輸出與訊號路徑 ----------
@@ -382,8 +467,6 @@
       ];
     });
   }
-  $("qualityBtn").addEventListener("click", openOutput);
-  $("quality").addEventListener("click", openOutput);
 
   // ---------- 瀏覽：路由 ----------
   const tabHash = { library: "#/library", search: "#/search" };
@@ -718,6 +801,7 @@
     };
   }
 
+  setMode(mode);
   connect();
   route();
 })();
