@@ -194,11 +194,12 @@ enum SmartPlaylistLabels {
         "samplerate": "取樣率", "channels": "聲道數", "size": "檔案大小", "bpm": "BPM",
         "compilation": "合輯", "hascoverart": "有封面", "comment": "註解", "lyrics": "歌詞",
         "albumtype": "專輯類型", "catalognumber": "目錄編號", "discsubtitle": "碟片副標題",
-        "sorttitle": "標題（排序）", "sortalbum": "專輯（排序）", "sortartist": "藝人（排序）",
-        "sortalbumartist": "專輯藝人（排序）", "random": "隨機", "library_id": "媒體庫",
+        // 排序用的名稱（SORTTITLE 等標籤，常見做法是存拼音或姓氏優先）；名稱沿用 Jellyfin 繁中的「排序標題」
+        "sorttitle": "排序標題", "sortalbum": "排序專輯", "sortartist": "排序藝人",
+        "sortalbumartist": "排序專輯藝人", "random": "隨機", "library_id": "媒體庫",
         // Navidrome 也接受 <欄位>sort 的寫法（Feishin 用這種）
-        "titlesort": "標題（排序）", "albumsort": "專輯（排序）", "artistsort": "藝人（排序）",
-        "albumartistsort": "專輯藝人（排序）",
+        "titlesort": "排序標題", "albumsort": "排序專輯", "artistsort": "排序藝人",
+        "albumartistsort": "排序專輯藝人",
     ]
 
     static func field(_ key: String) -> String {
@@ -269,6 +270,8 @@ enum SmartFields {
     static let sortKeys = [
         "dateadded", "datemodified", "lastplayed", "dateloved", "playcount", "rating",
         "title", "artist", "album", "albumartist", "genre", "year", "originalyear", "releaseyear",
+        // 依排序名稱排（Navidrome 0.61.2 已支援，對應 media_file.sort_*）：中文標題用 title 會照編碼排，要照拼音得用這些
+        "sorttitle", "sortartist", "sortalbum", "sortalbumartist",
         "tracknumber", "discnumber", "duration", "bitrate", "bitdepth", "filetype", "random",
     ]
 

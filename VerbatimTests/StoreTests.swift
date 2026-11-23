@@ -197,6 +197,19 @@ final class SmartPlaylistTests: XCTestCase {
         XCTAssertEqual(c.sort, "-dateadded,title")
         XCTAssertNil(c.order)
     }
+
+    /// 排序名稱欄位：編輯器選得到，寫回的是 Navidrome 原生欄位名；Feishin 的 titlesort 寫法也顯示成同一個名稱。
+    func testSortNameFields() throws {
+        for key in ["sorttitle", "sortartist", "sortalbum", "sortalbumartist"] {
+            XCTAssertTrue(SmartFields.sortKeys.contains(key), key)
+        }
+        var c = try JSONDecoder().decode(
+            SmartCriteria.self, from: Data(#"{"all":[{"is":{"library_id":1}}],"sort":"titlesort"}"#.utf8))
+        XCTAssertEqual(SmartPlaylistLabels.summary(c), "依 排序標題 遞增")
+        c.sortFields = [.init(key: "sortartist", descending: false), .init(key: "sorttitle", descending: false)]
+        XCTAssertEqual(c.sort, "sortartist,sorttitle")
+        XCTAssertEqual(SmartPlaylistLabels.summary(c), "依 排序藝人 遞增、排序標題 遞增")
+    }
 }
 
 final class LibraryCacheModifyTests: XCTestCase {
