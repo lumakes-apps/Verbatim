@@ -42,6 +42,19 @@ final class SignalPathTests: XCTestCase {
         XCTAssertTrue(nodes.allSatisfy { $0.notes.isEmpty })
     }
 
+    /// 使用者為裝置設定固定輸出取樣率：解碼節點標示重新取樣、整體 High quality；
+    /// 裝置跑在固定的取樣率是預期中的，CoreAudio 節點不能再報「系統重新取樣」。
+    func testFixedOutputRateIsReportedOnDecoder() {
+        var i = input(output: output(rate: 48000))
+        i.resampledTo = 48000
+        let nodes = SignalPath.build(i)
+        XCTAssertEqual(SignalPath.overall(nodes), .highQuality)
+        let decoder = nodes.first { $0.stage == .decoder }!
+        XCTAssertEqual(decoder.quality, .highQuality)
+        XCTAssertTrue(decoder.lines.contains { $0.contains("重新取樣 96 kHz → 48 kHz") })
+        XCTAssertTrue(nodes.first { $0.stage == .coreAudio }!.notes.allSatisfy { !$0.contains("重新取樣") })
+    }
+
     func testResamplingIsHighQuality() {
         let nodes = SignalPath.build(input(output: output(rate: 48000)))
         XCTAssertEqual(SignalPath.overall(nodes), .highQuality)

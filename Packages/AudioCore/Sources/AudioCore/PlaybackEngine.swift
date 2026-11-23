@@ -173,6 +173,9 @@ final class DecodeWorker: @unchecked Sendable {
 public final class PlaybackEngine: @unchecked Sendable {
     public private(set) var device: AudioDevice
     public var hogMode: Bool
+    /// 固定的輸出取樣率（nil = 每首歌把裝置切到檔案的取樣率，bit-perfect）。
+    /// 給處理某些取樣率有問題的裝置用：設定後解碼時以最高品質重新取樣到這個取樣率。下一次載入時生效。
+    public var fixedOutputRate: Double?
     /// false = 不動裝置格式（只給反向對照測試用）。
     public var configuresDevice = true
 
@@ -191,6 +194,10 @@ public final class PlaybackEngine: @unchecked Sendable {
     private var startFrame = 0
     /// 目前曲目在 framesPlayed 座標的起點（gapless 換曲後不為 0）。
     private var trackOrigin = 0
+    /// 實際送給裝置的取樣率（重新取樣時與檔案不同）。時間、緩衝、裝置設定都以它為準。
+    public private(set) var playbackRate: Double = 0
+    /// 目前曲目是否有重新取樣。
+    public var isResampling: Bool { file?.isResampling ?? false }
     private var gain: Float = 1
     private var pendingNextGain: Float = 1
     private var snapshot: DeviceSnapshot?
@@ -211,7 +218,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func load(url: URL) throws -> TrackFormat {
         stop()
         closeFiles()
-        return try start(try OpenedTrack.open(url: url))
+        return try start(try OpenedTrack.open(url: url, outputRate: fixedOutputRate))
     }
 
     /// 邊下載邊播：開啟時會等到檔頭下載好；之後解碼讀到還沒下載的部分會等待（播放端可能 underrun）。
@@ -219,7 +226,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func load(progressive source: ProgressiveSource, typeHint: AudioFileTypeID = 0) throws -> TrackFormat {
         stop()
         closeFiles()
-        return try start(try OpenedTrack.open(progressive: source, typeHint: typeHint))
+        return try start(try OpenedTrack.open(progressive: source, typeHint: typeHint, outputRate: fixedOutputRate))
     }
 
     private func start(_ opened: OpenedTrack) throws -> TrackFormat {
@@ -227,14 +234,15 @@ public final class PlaybackEngine: @unchecked Sendable {
         file = opened
         format = track
         clientFormat = opened.client
+        playbackRate = opened.playbackRate
 
         if snapshot == nil { snapshot = DeviceSnapshot(device) }
         output =
             configuresDevice
-            ? OutputConfigurator.configure(device: device, sampleRate: track.sampleRate, hog: hogMode)
-            : OutputConfigurator.readCurrent(device: device, sampleRate: track.sampleRate, hog: hogMode)
+            ? OutputConfigurator.configure(device: device, sampleRate: playbackRate, hog: hogMode)
+            : OutputConfigurator.readCurrent(device: device, sampleRate: playbackRate, hog: hogMode)
 
-        let ring = FloatRingBuffer(capacity: Int(track.sampleRate * bufferSeconds) * track.channelCount)
+        let ring = FloatRingBuffer(capacity: Int(playbackRate * bufferSeconds) * track.channelCount)
         let newState = EngineRenderState(ring: ring, channels: track.channelCount)
         newState.gain = gain
         state = newState
@@ -250,8 +258,9 @@ public final class PlaybackEngine: @unchecked Sendable {
     @discardableResult
     public func preloadNext(url: URL, gain nextGain: Float = 1) throws -> Bool {
         guard let format, let state, state.boundary.value < 0 else { return false }
-        let opened = try OpenedTrack.open(url: url)
-        guard format.canChainGaplessly(to: opened.format) else { return false }
+        let opened = try OpenedTrack.open(url: url, outputRate: fixedOutputRate)
+        // 以「實際送出的取樣率」判斷：都重新取樣到同一個固定取樣率時，不同取樣率的歌也能無縫接續
+        guard opened.playbackRate == playbackRate, opened.format.channelCount == format.channelCount else { return false }
         clearNext()
         nextFile = opened
         nextFormat = opened.format
@@ -289,7 +298,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func play() throws {
         guard unit != nil, !isRunning, let format else { return }
         if configuresDevice {
-            output = OutputConfigurator.configure(device: device, sampleRate: format.sampleRate, hog: hogMode)
+            output = OutputConfigurator.configure(device: device, sampleRate: playbackRate, hog: hogMode)
         }
         try startUnit()
     }
@@ -315,7 +324,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard let progressive = file?.progressive, progressive.status == .downloading, let state, let format else {
             return
         }
-        let target = Int(format.sampleRate * 0.5) * format.channelCount
+        let target = Int(playbackRate * 0.5) * format.channelCount
         let deadline = Date().addingTimeInterval(10)
         while state.ring.availableToRead < target, state.decoderFinished.value == 0, Date() < deadline {
             if case .failed = progressive.status { return }
@@ -329,6 +338,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         isRunning = false
     }
 
+    /// 跳到檔案的第 `frame` 個 frame（以檔案的取樣率計）。
     public func seek(toFrame frame: Int) throws {
         guard var file, let state else { return }
         let wasRunning = isRunning
@@ -348,7 +358,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         state.ring.reset()
         state.framesPlayed.value = 0
         state.decoderFinished.value = 0
-        startFrame = max(0, frame)
+        // `frame` 是檔案的 frame（ExtAudioFileSeek 也以檔案格式計）；播放位置則以送出的取樣率計，重新取樣時要換算
+        let ratio = format.map { $0.sampleRate > 0 ? playbackRate / $0.sampleRate : 1 } ?? 1
+        startFrame = Int((Double(max(0, frame)) * ratio).rounded())
         trackOrigin = 0
         startWorker()
         if wasRunning { try startUnit() }
@@ -400,7 +412,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// 重新讀回裝置狀態（裝置屬性變更通知後呼叫），不做任何設定。
     public func refreshOutput() {
         guard let format, var current = output else { return }
-        let fresh = OutputConfigurator.readCurrent(device: device, sampleRate: format.sampleRate, hog: false)
+        let fresh = OutputConfigurator.readCurrent(device: device, sampleRate: playbackRate, hog: false)
         current.nominalSampleRate = fresh.nominalSampleRate
         current.physicalFormat = fresh.physicalFormat
         current.hogOwner = fresh.hogOwner
@@ -409,8 +421,9 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     // MARK: 狀態
 
+    /// 目前播放位置（以送出的取樣率計的 frame；沒有重新取樣時就是檔案的 frame）。
     public var currentFrame: Int { startFrame + (state?.framesPlayed.value ?? 0) - trackOrigin }
-    public var currentTime: TimeInterval { format.map { Double(currentFrame) / $0.sampleRate } ?? 0 }
+    public var currentTime: TimeInterval { playbackRate > 0 ? Double(currentFrame) / playbackRate : 0 }
     /// 解碼已到最後一首的檔尾、而且 buffer 也播完了。
     public var hasFinished: Bool {
         guard let state else { return false }

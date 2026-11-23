@@ -515,6 +515,10 @@ struct OutputQuickControls: View {
                 .help("輸出裝置")
             }
             GridRow(alignment: .center) {
+                Text("取樣率").foregroundStyle(.secondary)
+                OutputRatePicker(compact: true).labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
+            }
+            GridRow(alignment: .center) {
                 Text("模式").foregroundStyle(.secondary)
                 HStack(spacing: 2) {
                     ForEach(OutputMode.allCases) { mode in

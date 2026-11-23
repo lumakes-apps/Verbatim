@@ -14,7 +14,7 @@ enum ConnectionState: Equatable {
 @MainActor @Observable
 final class OutputSettings {
     /// 空字串 = 跟隨系統預設輸出裝置。
-    enum Change { case device, hogMode, gain }
+    enum Change { case device, hogMode, gain, outputRate }
 
     var deviceUID: String {
         didSet { if deviceUID != oldValue { defaults.set(deviceUID, forKey: "output.deviceUID"); onChange?(.device) } }
@@ -38,6 +38,20 @@ final class OutputSettings {
             }
         }
     }
+    /// 依裝置（UID）記住的固定輸出取樣率；沒有記錄 = 跟隨歌曲（bit-perfect）。
+    /// 給處理某些取樣率有問題的裝置用，例如某些 USB 喇叭播 44.1 kHz 會規律地斷音。
+    private(set) var fixedOutputRates: [String: Double] {
+        didSet { defaults.set(fixedOutputRates, forKey: "output.fixedRates") }
+    }
+
+    func fixedOutputRate(for uid: String) -> Double? { fixedOutputRates[uid] }
+
+    func setFixedOutputRate(_ rate: Double?, for uid: String) {
+        guard fixedOutputRates[uid] != rate else { return }
+        fixedOutputRates[uid] = rate
+        onChange?(.outputRate)
+    }
+
     /// 一般模式的軟體音量（0…1）；Bit-perfect 模式不使用。
     var volume: Double {
         didSet { if volume != oldValue { defaults.set(volume, forKey: "output.volume"); onChange?(.gain) } }
@@ -56,6 +70,7 @@ final class OutputSettings {
         replayGain = defaults.string(forKey: "output.replayGain").flatMap(ReplayGainMode.init(rawValue:)) ?? .album
         preventClipping = defaults.object(forKey: "output.preventClipping") as? Bool ?? true
         volume = defaults.object(forKey: "output.volume") as? Double ?? 1
+        fixedOutputRates = defaults.dictionary(forKey: "output.fixedRates") as? [String: Double] ?? [:]
     }
 
     func gain(for song: Song) -> GainDecision {
@@ -100,6 +115,7 @@ final class AppModel {
         self.output = output
         guard let device = output.resolveDevice() else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }
         player = PlayerController(device: device, hogMode: output.hogMode)
+        player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: false)
         nowPlaying = NowPlayingBridge(player: player)
         player.onTrackChange = { [weak self] in
             self?.updateNowPlaying()
@@ -118,6 +134,7 @@ final class AppModel {
             case .device: self?.applyOutputDevice()
             case .hogMode: self?.applyHogMode()
             case .gain: self?.applyGainSettings()
+            case .outputRate: self?.applyOutputRate()
             }
         }
         connectCurrent()
@@ -535,7 +552,15 @@ final class AppModel {
 
     func applyOutputDevice() {
         guard let device = output.resolveDevice() else { return }
+        // 換裝置時一併換成那台裝置的取樣率設定（setDevice 會重新載入目前的歌）
+        player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: false)
         player.setDevice(device)
+    }
+
+    /// 目前輸出裝置的「輸出取樣率」設定改了：重新載入目前的歌，從原位置接著播。
+    func applyOutputRate() {
+        guard let device = output.resolveDevice() else { return }
+        player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: true)
     }
 
     func applyHogMode() {

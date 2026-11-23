@@ -139,7 +139,7 @@ final class OpenedTrack: @unchecked Sendable {
 
     init(
         ext: ExtAudioFileRef, format: TrackFormat, client: AudioStreamBasicDescription, audioFile: AudioFileID?,
-        progressive: ProgressiveSource?, typeHint: AudioFileTypeID = 0
+        progressive: ProgressiveSource?, typeHint: AudioFileTypeID = 0, outputRate: Double? = nil
     ) {
         self.ext = ext
         self.format = format
@@ -147,12 +147,19 @@ final class OpenedTrack: @unchecked Sendable {
         self.audioFile = audioFile
         self.progressive = progressive
         self.typeHint = typeHint
+        self.outputRate = outputRate
     }
+
+    /// 要求的固定輸出取樣率（nil = 跟隨檔案）。
+    let outputRate: Double?
+    /// 解碼後實際送出的取樣率：沒有固定輸出取樣率時等於檔案的取樣率。
+    var playbackRate: Double { client.mSampleRate }
+    var isResampling: Bool { client.mSampleRate != format.sampleRate }
 
     /// 串流讀取被打斷過之後，AudioToolbox 內部可能記住了那次失敗；重新開啟同一個來源以取得乾淨的狀態。
     func reopened() throws -> OpenedTrack {
         guard let progressive else { return self }
-        return try OpenedTrack.open(progressive: progressive, typeHint: typeHint)
+        return try OpenedTrack.open(progressive: progressive, typeHint: typeHint, outputRate: outputRate)
     }
 
     deinit {
@@ -160,13 +167,14 @@ final class OpenedTrack: @unchecked Sendable {
         if let audioFile { AudioFileClose(audioFile) }
     }
 
-    static func open(url: URL) throws -> OpenedTrack {
+    static func open(url: URL, outputRate: Double? = nil) throws -> OpenedTrack {
         var ref: ExtAudioFileRef?
         try check(ExtAudioFileOpenURL(url as CFURL, &ref), "開啟 \(url.lastPathComponent)")
         guard let ref else { throw CoreAudioError(status: -1, what: "開啟 \(url.lastPathComponent)") }
         do {
-            let (format, client) = try configure(ref)
-            return OpenedTrack(ext: ref, format: format, client: client, audioFile: nil, progressive: nil)
+            let (format, client) = try configure(ref, outputRate: outputRate)
+            return OpenedTrack(
+                ext: ref, format: format, client: client, audioFile: nil, progressive: nil, outputRate: outputRate)
         } catch {
             ExtAudioFileDispose(ref)
             throw error
@@ -174,7 +182,9 @@ final class OpenedTrack: @unchecked Sendable {
     }
 
     /// 開啟邊下載邊播的來源。會等到檔頭下載好（在呼叫端的執行緒上阻塞）。
-    static func open(progressive source: ProgressiveSource, typeHint: AudioFileTypeID) throws -> OpenedTrack {
+    static func open(progressive source: ProgressiveSource, typeHint: AudioFileTypeID, outputRate: Double? = nil) throws
+        -> OpenedTrack
+    {
         var fileID: AudioFileID?
         try check(
             AudioFileOpenWithCallbacks(
@@ -187,9 +197,10 @@ final class OpenedTrack: @unchecked Sendable {
             try check(ExtAudioFileWrapAudioFileID(fileID, false, &ref), "包裝串流")
             guard let ref else { throw CoreAudioError(status: -1, what: "包裝串流") }
             do {
-                let (format, client) = try configure(ref)
+                let (format, client) = try configure(ref, outputRate: outputRate)
                 return OpenedTrack(
-                    ext: ref, format: format, client: client, audioFile: fileID, progressive: source, typeHint: typeHint)
+                    ext: ref, format: format, client: client, audioFile: fileID, progressive: source, typeHint: typeHint,
+                    outputRate: outputRate)
             } catch {
                 ExtAudioFileDispose(ref)
                 throw error
@@ -200,8 +211,12 @@ final class OpenedTrack: @unchecked Sendable {
         }
     }
 
-    /// 讀檔案格式、設定 client format（原生取樣率的 interleaved Float32）。
-    private static func configure(_ ref: ExtAudioFileRef) throws -> (TrackFormat, AudioStreamBasicDescription) {
+    /// 讀檔案格式、設定 client format（interleaved Float32）。
+    /// 平常用檔案原生的取樣率（不做任何轉換）；指定 `outputRate` 且與檔案不同時，
+    /// 由 ExtAudioFile 內建的轉換器以最高品質（Mastering 複雜度、Max 品質）重新取樣。
+    private static func configure(_ ref: ExtAudioFileRef, outputRate: Double?) throws
+        -> (TrackFormat, AudioStreamBasicDescription)
+    {
         var fileFormat = AudioStreamBasicDescription()
         var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
         try check(ExtAudioFileGetProperty(ref, kExtAudioFileProperty_FileDataFormat, &size, &fileFormat), "讀取檔案格式")
@@ -209,16 +224,37 @@ final class OpenedTrack: @unchecked Sendable {
         size = UInt32(MemoryLayout<Int64>.size)
         try check(ExtAudioFileGetProperty(ref, kExtAudioFileProperty_FileLengthFrames, &size, &frames), "讀取長度")
         let channels = Int(fileFormat.mChannelsPerFrame)
-        var client = PlaybackEngine.interleavedFloat(sampleRate: fileFormat.mSampleRate, channels: channels)
+        let rate = outputRate ?? fileFormat.mSampleRate
+        var client = PlaybackEngine.interleavedFloat(sampleRate: rate, channels: channels)
         try check(
             ExtAudioFileSetProperty(
                 ref, kExtAudioFileProperty_ClientDataFormat, UInt32(MemoryLayout<AudioStreamBasicDescription>.size),
                 &client),
             "設定解碼輸出格式")
+        if rate != fileFormat.mSampleRate { setHighestResamplingQuality(ref) }
         let format = TrackFormat(
             sampleRate: fileFormat.mSampleRate, channelCount: channels, frameCount: Int(frames),
             sourceBitDepth: DecodedAudio.sourceBitDepth(file: ref, format: fileFormat),
             codecName: DecodedAudio.codecName(fileFormat.mFormatID), isLossy: DecodedAudio.isLossy(fileFormat.mFormatID))
         return (format, client)
+    }
+
+    /// 把 ExtAudioFile 內部轉換器的重新取樣調到最高品質，並讓設定生效。
+    private static func setHighestResamplingQuality(_ ref: ExtAudioFileRef) {
+        var converter: AudioConverterRef?
+        var size = UInt32(MemoryLayout<AudioConverterRef?>.size)
+        guard ExtAudioFileGetProperty(ref, kExtAudioFileProperty_AudioConverter, &size, &converter) == noErr,
+            let converter
+        else { return }
+        var complexity = kAudioConverterSampleRateConverterComplexity_Mastering
+        AudioConverterSetProperty(
+            converter, kAudioConverterSampleRateConverterComplexity, UInt32(MemoryLayout<UInt32>.size), &complexity)
+        var quality = kAudioConverterQuality_Max
+        AudioConverterSetProperty(
+            converter, kAudioConverterSampleRateConverterQuality, UInt32(MemoryLayout<UInt32>.size), &quality)
+        // 改了轉換器屬性之後要設一次 ConverterConfig（nil），ExtAudioFile 才會套用
+        var config: CFPropertyList? = nil
+        ExtAudioFileSetProperty(
+            ref, kExtAudioFileProperty_ConverterConfig, UInt32(MemoryLayout<CFPropertyList?>.size), &config)
     }
 }

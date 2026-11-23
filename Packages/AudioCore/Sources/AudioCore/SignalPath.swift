@@ -99,11 +99,15 @@ public struct SignalPathInput: Sendable {
     /// 目前同時對這個裝置輸出的其他程式。
     public var otherProcesses: [String]
     public var device: Device
+    /// 使用者設定這台裝置固定輸出取樣率時，解碼後重新取樣到的取樣率；nil = 沒有重新取樣。
+    public var resampledTo: Double?
 
     public init(
         source: Source, transport: Transport?, gains: [Gain], output: OutputConfiguration?,
-        deviceSideFormat: AudioStreamBasicDescription?, otherProcesses: [String], device: Device
+        deviceSideFormat: AudioStreamBasicDescription?, otherProcesses: [String], device: Device,
+        resampledTo: Double? = nil
     ) {
+        self.resampledTo = resampledTo
         self.source = source
         self.transport = transport
         self.gains = gains
@@ -166,10 +170,17 @@ public enum SignalPath {
             decoderQuality = .highQuality
             decoderNotes.append("Float\(-bits) 轉成 Float32 會損失精度")
         }
+        var decoderLines = ["AudioToolbox \(track.codecName) → Float32 \(formatRate(track.sampleRate))"]
+        let resampled = input.resampledTo.flatMap { $0 != track.sampleRate ? $0 : nil }
+        if let resampled {
+            // 使用者為這台裝置設定了固定輸出取樣率：重新取樣是刻意的，照實標示
+            decoderLines.append("重新取樣 \(formatRate(track.sampleRate)) → \(formatRate(resampled))（Mastering 品質）")
+            decoderQuality = max(decoderQuality, .highQuality)
+            decoderNotes.append("這台裝置設定為固定 \(formatRate(resampled)) 輸出，樣本值會改變（不是 bit-perfect）")
+        }
         nodes.append(
             SignalPathNode(
-                stage: .decoder, title: "解碼",
-                lines: ["AudioToolbox \(track.codecName) → Float32 \(formatRate(track.sampleRate))"],
+                stage: .decoder, title: "解碼", lines: decoderLines,
                 quality: decoderQuality, notes: decoderNotes, verified: true))
 
         // ④ DSP（增益）
@@ -194,9 +205,11 @@ public enum SignalPath {
         if let o = input.output {
             let rate = o.nominalSampleRate
             lines.append("裝置取樣率 \(rate.map(formatRate) ?? "?")（讀回）")
-            if rate != track.sampleRate {
+            // 裝置應該跑在「送出的取樣率」：有固定輸出取樣率時是它，否則是檔案的取樣率
+            let expected = resampled ?? track.sampleRate
+            if rate != expected {
                 quality = max(quality, .highQuality)
-                notes.append("重新取樣：\(formatRate(track.sampleRate)) → \(rate.map(formatRate) ?? "?")")
+                notes.append("系統重新取樣：\(formatRate(expected)) → \(rate.map(formatRate) ?? "?")")
             }
             if let pf = o.physicalFormat {
                 lines.append("實體格式 \(describe(pf))（讀回）")

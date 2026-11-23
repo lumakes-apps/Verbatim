@@ -278,6 +278,16 @@ final class PlayerController {
         }
     }
 
+    /// 固定輸出取樣率（nil = 跟隨歌曲）。`reload` 時重新載入目前的歌、從原位置接著播。
+    func setFixedOutputRate(_ rate: Double?, reload: Bool) {
+        withEngine { $0.fixedOutputRate = rate }
+        guard reload, currentIndex != nil, track != nil else { return }
+        // 已預載的下一首是用舊的取樣率開的：取消重來
+        preloaded = nil
+        withEngine { $0.clearNext() }
+        loadCurrent(autoplay: isPlaying, startAt: position)
+    }
+
     func setHogMode(_ on: Bool) {
         withEngine { $0.setHogMode(on) }
         refreshSignalPath()
@@ -565,13 +575,15 @@ final class PlayerController {
                     engine.refreshOutput()
                     guard let track = engine.format else { return nil }
                     let device = engine.device
+                    let resampledTo = engine.isResampling ? engine.playbackRate : nil
                     return SignalPathInput(
                         source: .init(title: title, track: track), transport: transport, gains: gains,
                         output: engine.output, deviceSideFormat: engine.deviceSideFormat,
                         otherProcesses: AudioProcesses.othersRunningOutput(on: device.id).map(\.bundleID),
                         device: .init(
                             name: device.name, transportType: device.transportType,
-                            volumes: device.outputVolumes().map(\.scalar)))
+                            volumes: device.outputVolumes().map(\.scalar)),
+                        resampledTo: resampledTo)
                 })
             else { return }
             self.signalPath = SignalPath.build(input)

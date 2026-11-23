@@ -34,6 +34,7 @@ private struct PlaybackSettings: View {
                         Text("\(device.name)（\(device.transportName)）").tag(device.uid)
                     }
                 }
+                OutputRatePicker()
                 Toggle(isOn: $output.hogMode) {
                     Text("獨占模式")
                     Text("播放時獨占輸出裝置，避免其他 APP 和系統提示音混入。開啟時其他 APP 會沒有聲音。")
