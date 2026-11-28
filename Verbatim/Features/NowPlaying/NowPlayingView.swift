@@ -12,20 +12,24 @@ struct NowPlayingView: View {
     var body: some View {
         @Bindable var ui = ui
         GeometryReader { geo in
+            // 有右欄時畫面左右各半：左欄在左半邊置中，歌詞／佇列佔右半邊。右欄都關時左欄在整個畫面置中。
             // 左欄其他元素（品質標籤、標題、進度、控制鍵與間距）約 300pt，上下各留 72pt；剩下的給封面。
-            // 右側都關時封面置中，可以再大一點
+            // 左欄寬度不跟著封面縮：至少 340pt，控制列才不會被擠出去；視窗矮時只縮封面，封面在欄內置中
             let showsSide = ui.nowPlayingTab != nil
+            let half = geo.size.width / 2
             let cover = max(
-                140, min(showsSide ? 420 : 520, geo.size.height - 144 - 300, geo.size.width * (showsSide ? 0.32 : 0.5)))
+                140, min(showsSide ? min(420, half - 64) : min(520, half), geo.size.height - 144 - 300))
+            let column = max(340, cover)
             ZStack {
                 Sakura.background
                 BlurredArtwork(coverID: player.current?.coverArt, blur: 120, opacity: 0.95).scaleEffect(1.3)
                 Rectangle().fill(Sakura.background.opacity(0.55))
 
-                HStack(alignment: .center, spacing: geo.size.width * 0.06) {
+                HStack(spacing: 0) {
                     left(cover: cover)
-                        .frame(width: cover)
+                        .frame(width: column)
                         .padding(.vertical, 72)
+                        .frame(width: showsSide ? half : geo.size.width)
                     if let tab = ui.nowPlayingTab {
                         Group {
                             switch tab {
@@ -35,13 +39,14 @@ struct NowPlayingView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .padding(.vertical, 96)
+                        .padding(.leading, 24)
+                        .padding(.trailing, geo.size.width * 0.09)
+                        .frame(width: half)
                         .transition(.opacity.combined(with: .move(edge: .trailing)))
                     }
                 }
-                .frame(maxWidth: .infinity)  // 右側都關時左欄自然置中
-                .padding(.horizontal, geo.size.width * 0.09)
             }
-            // 頂端列：左邊收合鍵對齊封面左緣，右邊分頁對齊歌詞欄右緣，兩者同高、同一條水平線
+            // 頂端列：位置固定（不隨左欄移動），左右對稱；右邊分頁對齊歌詞欄右緣，兩者同高、同一條水平線
             .overlay(alignment: .top) {
                 HStack {
                     Button {
