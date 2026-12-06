@@ -6,6 +6,7 @@ import SwiftUI
 struct FloatingPlayerBar: View {
     @Environment(AppModel.self) private var model
     @Environment(UIState.self) private var ui
+    @Environment(\.openWindow) private var openWindow
 
     private var player: PlayerController { model.player }
 
@@ -92,6 +93,8 @@ struct FloatingPlayerBar: View {
                 .help("歌詞")
             Button { ui.openNowPlaying(.queue) } label: { Image(systemName: "list.bullet") }
                 .help("佇列")
+            Button { openWindow(id: FloatingMiniPlayer.windowID) } label: { Image(systemName: "pip.enter") }
+                .help("迷你播放器（⇧⌘M）")
             VolumeControl()
         }
         .buttonStyle(IconButtonStyle())
@@ -539,6 +542,21 @@ struct OutputQuickControls: View {
                 .padding(2)
                 .frame(maxWidth: .infinity)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.08)))
+            }
+            GridRow(alignment: .center) {
+                Text("音量").foregroundStyle(.secondary)
+                if output.mode == .bitPerfect {
+                    Label("Bit-perfect 下鎖定，請用 DAC 調整", systemImage: "lock.fill")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack {
+                        Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                        Slider(value: $output.volume, in: 0...1)
+                        Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                    }
+                    .help("軟體音量（會改變樣本值）")
+                }
             }
             GridRow(alignment: .center) {
                 Text("獨占").foregroundStyle(.secondary)

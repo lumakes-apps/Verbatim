@@ -40,8 +40,11 @@ struct GainDecision: Sendable, Equatable {
 final class PlayerController {
     private(set) var queue: [Song] = []
     private(set) var currentIndex: Int?
-    private(set) var status: PlaybackStatus = .idle
-    private(set) var position: TimeInterval = 0
+    private(set) var status: PlaybackStatus = .idle { didSet { positionStamp = .now } }
+    /// 每 0.25 秒從引擎讀回一次；需要更細的時間（例如歌詞換句）用 `livePosition(at:)`。
+    private(set) var position: TimeInterval = 0 { didSet { positionStamp = .now } }
+    /// `position`（或播放狀態）最後一次更新的時間，給 `livePosition(at:)` 推算用。
+    @ObservationIgnored private var positionStamp = Date.now
     private(set) var duration: TimeInterval = 0
     /// 目前曲目的解碼格式（讀回值）。
     private(set) var track: TrackFormat?
@@ -61,6 +64,14 @@ final class PlayerController {
         return queue[(i + 1)...]
     }
     var isPlaying: Bool { status == .playing }
+
+    /// 用「上次讀到的位置＋經過的時間」推算現在的位置，不必等下一次輪詢。
+    /// 推算最多 0.5 秒（輪詢間隔的兩倍），避免緩衝卡住時歌詞自己往前跑。
+    func livePosition(at date: Date) -> TimeInterval {
+        guard isPlaying else { return position }
+        let elapsed = min(max(date.timeIntervalSince(positionStamp), 0), 0.5)
+        return duration > 0 ? min(position + elapsed, duration) : position + elapsed
+    }
 
     /// 由 AppModel 在登入／切換伺服器時設定。
     @ObservationIgnored var source: (client: SubsonicClient, serverID: UUID)?

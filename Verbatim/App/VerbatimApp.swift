@@ -6,10 +6,11 @@ struct VerbatimApp: App {
     /// （重新建置後 Keychain 會跳出授權視窗，測試就卡住了）。
     static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     @State private var model: AppModel? = isRunningTests ? nil : AppModel()
+    static let mainWindowID = "main"
     @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = !isRunningTests
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: Self.mainWindowID) {
             if let model {
                 MainView()
                     .environment(model)
@@ -30,6 +31,19 @@ struct VerbatimApp: App {
             }
         }
 
+        Window("迷你播放器", id: FloatingMiniPlayer.windowID) {
+            if let model { FloatingMiniPlayer().environment(model) }
+        }
+        .windowStyle(.plain)
+        .windowLevel(.floating)
+        .windowResizability(.contentSize)
+        .defaultWindowPlacement { _, context in
+            // 第一次開在螢幕右上角；之後系統會記住拖過去的位置
+            let screen = context.defaultDisplay.visibleRect
+            let size = FloatingMiniPlayer.size
+            return WindowPlacement(CGPoint(x: screen.maxX - size.width - 20, y: screen.minY + 20))
+        }
+
         MenuBarExtra(isInserted: $showsMenuBarPlayer) {
             if let model { MiniPlayerView().environment(model) }
         } label: {
@@ -42,6 +56,7 @@ struct VerbatimApp: App {
 /// 選單列「控制」：⌘← / ⌘→ 上下首。播放／暫停不綁無修飾鍵的空白鍵（會吃掉文字欄位的空白），用鍵盤媒體鍵。
 struct PlaybackCommands: Commands {
     let player: PlayerController
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandMenu("控制") {
@@ -50,6 +65,9 @@ struct PlaybackCommands: Commands {
                 .keyboardShortcut(.rightArrow, modifiers: .command)
             Button("上一首") { player.previous() }
                 .keyboardShortcut(.leftArrow, modifiers: .command)
+            Divider()
+            Button("迷你播放器") { openWindow(id: FloatingMiniPlayer.windowID) }
+                .keyboardShortcut("m", modifiers: [.command, .shift])
         }
     }
 }

@@ -15,7 +15,10 @@ struct LyricsView: View {
                 if isLoading, loadedSongID != song.id {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let timeline, !timeline.groups.isEmpty {
-                    lyrics(timeline, current: timeline.index(at: player.position))
+                    // 位置每 0.25 秒才更新一次；換句時間改用推算的即時位置，播放中約每 50ms 重算
+                    TimelineView(.animation(minimumInterval: 0.05, paused: !player.isPlaying)) { context in
+                        lyrics(timeline, current: timeline.index(at: player.livePosition(at: context.date)))
+                    }
                 } else {
                     ContentUnavailableView {
                         Label("沒有歌詞", systemImage: "quote.bubble")
@@ -69,7 +72,7 @@ struct LyricsView: View {
                         .foregroundStyle(style(index: index, current: current, synced: timeline.synced))
                         .contentShape(Rectangle())
                         .onTapGesture { if let t = group.time { model.player.seek(to: t) } }
-                        .animation(.spring(duration: 0.35, bounce: 0.1), value: current)
+                        .animation(.spring(duration: 0.25, bounce: 0.1), value: current)
                         .id(index)
                     }
                 }
@@ -86,7 +89,7 @@ struct LyricsView: View {
             )
             .onChange(of: current) { _, new in
                 guard let new else { return }
-                withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo(new, anchor: UnitPoint(x: 0, y: 0.35)) }
+                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(new, anchor: UnitPoint(x: 0, y: 0.35)) }
             }
             .onAppear { if let current { proxy.scrollTo(current, anchor: UnitPoint(x: 0, y: 0.35)) } }
         }
