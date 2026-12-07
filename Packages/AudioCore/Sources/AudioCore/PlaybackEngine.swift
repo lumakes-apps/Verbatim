@@ -26,6 +26,8 @@ final class EngineRenderState: @unchecked Sendable {
     let ring: FloatRingBuffer
     let channels: Int
     let framesPlayed = AtomicInt()
+    /// 裝置累計要求了多少 frame（不論 buffer 裡有沒有資料）：反映裝置實際的時脈，給 `OutputRateProbe` 測速。
+    let framesPulled = AtomicInt()
     let underruns = AtomicInt()
     /// 1 = 解碼執行緒已讀到最後一首的檔尾（或出錯）。
     let decoderFinished = AtomicInt()
@@ -88,6 +90,7 @@ private func engineRenderCallback(
         if state.decoderFinished.value == 0 { state.underruns.add(1) }
     }
     state.framesPlayed.add(count / state.channels)
+    state.framesPulled.add(Int(frames))
     return noErr
 }
 
@@ -430,6 +433,10 @@ public final class PlaybackEngine: @unchecked Sendable {
         return state.decoderFinished.value == 1 && state.ring.availableToRead == 0 && state.boundary.value < 0
     }
     public var underrunCount: Int { state?.underruns.value ?? 0 }
+    /// 裝置累計要求的 frame 數（目前這個 render state 開始後）。換曲重建 state 時歸零。
+    public var framesPulled: Int { state?.framesPulled.value ?? 0 }
+    /// 輸出是否正在跑（render callback 會被呼叫）。
+    public var isOutputRunning: Bool { isRunning }
     public var currentGain: Float { gain }
     public var hasPreloadedNext: Bool { nextFile != nil }
 

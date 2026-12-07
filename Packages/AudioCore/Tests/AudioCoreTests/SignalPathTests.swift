@@ -114,3 +114,63 @@ final class SignalPathTests: XCTestCase {
         XCTAssertEqual(SignalPath.build(input(track: t)).first { $0.stage == .decoder }?.quality, .highQuality)
     }
 }
+
+final class OutputRateProbeTests: XCTestCase {
+    /// 以固定速率模擬每 0.25 秒一次的輪詢；開頭多一批「填 buffer」的 frame。
+    private func feed(_ probe: inout OutputRateProbe, rate: Double, seconds: Double, burst: Int = 4096, from t0: Double = 100) {
+        var t = 0.0
+        while t <= seconds {
+            probe.add(time: t0 + t, frames: burst + Int(rate * t))
+            t += 0.25
+        }
+    }
+
+    func testNoResultUntilEnoughTime() {
+        var probe = OutputRateProbe()
+        feed(&probe, rate: 48000, seconds: 5)  // 丟掉前 1 秒，只累積 4 秒
+        XCTAssertNil(probe.measuredRate)
+    }
+
+    func testMeasuresRateIgnoringStartupBurst() throws {
+        var probe = OutputRateProbe()
+        feed(&probe, rate: 44100, seconds: 8, burst: 8192)
+        let measured = try XCTUnwrap(probe.measuredRate)
+        XCTAssertEqual(measured, 44100, accuracy: 44100 * 0.001)
+    }
+
+    func testCounterResetStartsOver() throws {
+        var probe = OutputRateProbe()
+        feed(&probe, rate: 48000, seconds: 8)
+        XCTAssertNotNil(probe.measuredRate)
+        probe.add(time: 200, frames: 10)  // 新的 render state：計數器變小
+        XCTAssertNil(probe.measuredRate)
+    }
+
+    func testMismatchDetection() {
+        XCTAssertNil(SignalPath.rateMismatch(measured: nil, expected: 48000))
+        XCTAssertNil(SignalPath.rateMismatch(measured: 48200, expected: 48000))  // 0.4%：量測誤差範圍內
+        let fast = SignalPath.rateMismatch(measured: 48000, expected: 44100)
+        XCTAssertNotNil(fast)
+        XCTAssertTrue(fast?.contains("偏快") == true)
+    }
+
+    func testMismatchMarksCoreAudioLowQuality() throws {
+        let track = TrackFormat(
+            sampleRate: 44100, channelCount: 2, frameCount: 44100 * 200, sourceBitDepth: 16, codecName: "FLAC",
+            isLossy: false)
+        func path(measured: Double) -> [SignalPathNode] {
+            SignalPath.build(
+                SignalPathInput(
+                    source: .init(title: "x", track: track), transport: nil, gains: [],
+                    output: OutputConfiguration(
+                        requestedSampleRate: 44100, nominalSampleRate: 44100, requestedPhysicalFormat: nil,
+                        physicalFormat: nil, hogOwner: getpid()),
+                    deviceSideFormat: nil, otherProcesses: [],
+                    device: .init(name: "DAC", transportType: kAudioDeviceTransportTypeUSB, volumes: []),
+                    measuredOutputRate: measured))
+        }
+        XCTAssertEqual(SignalPath.overall(path(measured: 44130)), .bitPerfect)
+        let bad = try XCTUnwrap(path(measured: 48000).first { $0.stage == .coreAudio })
+        XCTAssertEqual(bad.quality, .lowQuality)
+    }
+}

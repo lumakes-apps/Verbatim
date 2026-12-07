@@ -40,7 +40,13 @@ struct GainDecision: Sendable, Equatable {
 final class PlayerController {
     private(set) var queue: [Song] = []
     private(set) var currentIndex: Int?
-    private(set) var status: PlaybackStatus = .idle { didSet { positionStamp = .now } }
+    private(set) var status: PlaybackStatus = .idle {
+        didSet {
+            positionStamp = .now
+            // 暫停、換曲、載入中都會中斷輸出：實際輸出速率重新量
+            if status != oldValue { rateProbe = OutputRateProbe() }
+        }
+    }
     /// 每 0.25 秒從引擎讀回一次；需要更細的時間（例如歌詞換句）用 `livePosition(at:)`。
     private(set) var position: TimeInterval = 0 { didSet { positionStamp = .now } }
     /// `position`（或播放狀態）最後一次更新的時間，給 `livePosition(at:)` 推算用。
@@ -53,7 +59,10 @@ final class PlayerController {
     /// 邊下載邊播時的下載進度；nil = 檔案已完整在本機。
     private(set) var streamProgress: Double?
     /// 訊號路徑（全部是讀回值），約每秒與裝置事件時更新。
-    private(set) var signalPath: [SignalPathNode] = []
+    private(set) var signalPath: [SignalPathNode] = [] { didSet { if signalPath.isEmpty { outputRateWarning = nil } } }
+    /// 實測輸出速率與送出的取樣率不符時的說明（播放速度／音高錯誤）；正常時為 nil。
+    private(set) var outputRateWarning: String?
+    @ObservationIgnored private var rateProbe = OutputRateProbe()
     var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
@@ -273,6 +282,7 @@ final class PlayerController {
         let frame = Int(max(0, min(seconds, track.duration)) * track.sampleRate)
         position = Double(frame) / track.sampleRate
         scrobble?.resetPosition(position)
+        rateProbe = OutputRateProbe()  // 跳轉時輸出會停一下，重新量
         withEngine { try? $0.seek(toFrame: frame) }
         onTrackChange?()
     }
@@ -507,10 +517,20 @@ final class PlayerController {
                 guard
                     let snapshot = try? await self.onEngine({
                         let transitioned = engine.pollTransition()
-                        return (transitioned, engine.currentTime, engine.hasFinished, engine.underrunCount, engine.format)
+                        // 計數與時間在同一個執行緒上一起讀，避免切回主執行緒的延遲混進測速
+                        let pulled = (engine.isOutputRunning, engine.framesPulled, ProcessInfo.processInfo.systemUptime)
+                        return (
+                            transitioned, engine.currentTime, engine.hasFinished, engine.underrunCount, engine.format,
+                            pulled
+                        )
                     }), self.generation == gen
                 else { return }
-                let (transitioned, time, finished, underruns, format) = snapshot
+                let (transitioned, time, finished, underruns, format, pulled) = snapshot
+                if self.status == .playing, pulled.0 {
+                    self.rateProbe.add(time: pulled.2, frames: pulled.1)
+                } else {
+                    self.rateProbe = OutputRateProbe()
+                }
                 if transitioned { self.didChainToNext(format: format) }
                 if self.status == .playing { self.position = time }
                 self.underruns = underruns
@@ -579,25 +599,28 @@ final class PlayerController {
         }
         let gains = currentGain.steps
         let title = [song.title, song.artist].compactMap { $0 }.joined(separator: " — ")
+        let measuredRate = rateProbe.measuredRate
         let engine = engine
         Task {
             guard
-                let input = try? await onEngine({ () -> SignalPathInput? in
+                let (input, playbackRate) = try? await onEngine({ () -> (SignalPathInput, Double)? in
                     engine.refreshOutput()
                     guard let track = engine.format else { return nil }
                     let device = engine.device
                     let resampledTo = engine.isResampling ? engine.playbackRate : nil
-                    return SignalPathInput(
+                    let input = SignalPathInput(
                         source: .init(title: title, track: track), transport: transport, gains: gains,
                         output: engine.output, deviceSideFormat: engine.deviceSideFormat,
                         otherProcesses: AudioProcesses.othersRunningOutput(on: device.id).map(\.bundleID),
                         device: .init(
                             name: device.name, transportType: device.transportType,
                             volumes: device.outputVolumes().map(\.scalar)),
-                        resampledTo: resampledTo)
+                        resampledTo: resampledTo, measuredOutputRate: measuredRate)
+                    return (input, engine.playbackRate)
                 })
             else { return }
             self.signalPath = SignalPath.build(input)
+            self.outputRateWarning = SignalPath.rateMismatch(measured: measuredRate, expected: playbackRate)
         }
     }
 

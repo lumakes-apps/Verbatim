@@ -101,13 +101,16 @@ public struct SignalPathInput: Sendable {
     public var device: Device
     /// 使用者設定這台裝置固定輸出取樣率時，解碼後重新取樣到的取樣率；nil = 沒有重新取樣。
     public var resampledTo: Double?
+    /// 實測裝置每秒取用的 frame 數（`OutputRateProbe`）；還沒量到時為 nil。
+    public var measuredOutputRate: Double?
 
     public init(
         source: Source, transport: Transport?, gains: [Gain], output: OutputConfiguration?,
         deviceSideFormat: AudioStreamBasicDescription?, otherProcesses: [String], device: Device,
-        resampledTo: Double? = nil
+        resampledTo: Double? = nil, measuredOutputRate: Double? = nil
     ) {
         self.resampledTo = resampledTo
+        self.measuredOutputRate = measuredOutputRate
         self.source = source
         self.transport = transport
         self.gains = gains
@@ -122,6 +125,20 @@ public enum SignalPath {
     public static func overall(_ nodes: [SignalPathNode]) -> SignalQuality {
         nodes.map(\.quality).max() ?? .bitPerfect
     }
+
+    /// 實測速率與送出的取樣率相差超過這個比例，就視為播放速度錯誤（44.1k／48k 搞錯是 8.8%）。
+    public static let rateTolerance = 0.01
+
+    /// 實測速率與預期不符時的說明；相符或還沒量到時為 nil。
+    public static func rateMismatch(measured: Double?, expected: Double) -> String? {
+        guard let measured, expected > 0, abs(measured / expected - 1) > rateTolerance else { return nil }
+        let percent = (measured / expected - 1) * 100
+        return "裝置實際以每秒 \(formatFrames(measured)) 取用資料，送出的是 \(formatRate(expected))（\(String(format: "%+.1f%%", percent))）："
+            + "播放速度與音高會跟著偏\(percent > 0 ? "快、偏高" : "慢、偏低")。可能是裝置時脈沒有跟著切換取樣率，"
+            + "試試暫停後重新播放，或為這台裝置固定輸出取樣率。"
+    }
+
+    static func formatFrames(_ rate: Double) -> String { String(format: "%.2fk frames", rate / 1000) }
 
     public static func build(_ input: SignalPathInput) -> [SignalPathNode] {
         var nodes: [SignalPathNode] = []
@@ -235,6 +252,14 @@ public enum SignalPath {
             }
         } else {
             lines.append("無法讀取輸出設定")
+        }
+        if let measured = input.measuredOutputRate {
+            let expected = resampled ?? track.sampleRate
+            lines.append("實際輸出速率 每秒 \(formatFrames(measured))（實測）")
+            if let mismatch = rateMismatch(measured: measured, expected: expected) {
+                quality = .lowQuality
+                notes.append(mismatch)
+            }
         }
         if let ds = input.deviceSideFormat, Int(ds.mChannelsPerFrame) < track.channelCount {
             quality = max(quality, .highQuality)

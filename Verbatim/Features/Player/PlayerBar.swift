@@ -422,8 +422,11 @@ struct SignalPathPanel: View {
                 HStack(alignment: .top, spacing: 12) {
                     QualityDot(quality: quality, size: 14).padding(.top, 5)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(quality.title).font(.system(size: 20, weight: .bold))
-                        Text(quality.explanation).font(.callout).foregroundStyle(.secondary)
+                        // 實測輸出速率不符是「播放錯誤」而不是音質等級，標題與說明改成直接講問題
+                        Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
+                            .font(.system(size: 20, weight: .bold))
+                        Text(player.outputRateWarning ?? quality.explanation).font(.callout)
+                            .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
