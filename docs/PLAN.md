@@ -276,6 +276,9 @@ Phase 3 進度（2026-11-19）：
 **本機音樂資料夾（評估完成，未排程）**
 傾向內嵌 Navidrome：APP 管理一個只聽 127.0.0.1 的 Navidrome 程序，介面照常用 Subsonic 連線。評估、三個方案比較與概念驗證步驟見 [`LOCAL-LIBRARY.md`](LOCAL-LIBRARY.md)。
 
+**遙控與 Server Core（構想，未排程）**
+曲庫繼續用 Navidrome；Navidrome 外掛與 Jukebox 都無法遙控客戶端，所以由 Verbatim 自帶遙控 API，之後再拆成獨立 Hub，與 Navidrome 包成自家伺服器。見 [`SERVER-CORE.md`](SERVER-CORE.md)。
+
 ### Phase 0 實測紀錄（2026-11-19，macOS 27.2.1，Apple Silicon）
 程式：`Packages/AudioCore`（`swift run bitprobe devices | play | nulltest`；測試檔由 `Packages/AudioCore/scripts/make-test-files.sh` 產生）。
 
