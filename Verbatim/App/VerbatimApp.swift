@@ -57,6 +57,7 @@ struct VerbatimApp: App {
 struct PlaybackCommands: Commands {
     let player: PlayerController
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some Commands {
         CommandMenu("控制") {
@@ -66,7 +67,7 @@ struct PlaybackCommands: Commands {
             Button("上一首") { player.previous() }
                 .keyboardShortcut(.leftArrow, modifiers: .command)
             Divider()
-            Button("迷你播放器") { openWindow(id: FloatingMiniPlayer.windowID) }
+            Button("開啟／關閉迷你播放器") { FloatingMiniPlayer.toggle(open: openWindow, dismiss: dismissWindow) }
                 .keyboardShortcut("m", modifiers: [.command, .shift])
         }
     }

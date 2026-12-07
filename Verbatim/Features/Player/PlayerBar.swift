@@ -7,6 +7,7 @@ struct FloatingPlayerBar: View {
     @Environment(AppModel.self) private var model
     @Environment(UIState.self) private var ui
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     private var player: PlayerController { model.player }
 
@@ -93,8 +94,10 @@ struct FloatingPlayerBar: View {
                 .help("歌詞")
             Button { ui.openNowPlaying(.queue) } label: { Image(systemName: "list.bullet") }
                 .help("佇列")
-            Button { openWindow(id: FloatingMiniPlayer.windowID) } label: { Image(systemName: "pip.enter") }
-                .help("迷你播放器（⇧⌘M）")
+            Button { FloatingMiniPlayer.toggle(open: openWindow, dismiss: dismissWindow) } label: {
+                Image(systemName: "pip.enter")
+            }
+            .help("開啟／關閉迷你播放器（⇧⌘M）")
             VolumeControl()
         }
         .buttonStyle(IconButtonStyle())

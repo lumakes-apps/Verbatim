@@ -51,6 +51,17 @@ struct FloatingMiniPlayer: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
+        // 跟系統子母畫面一樣：Hover 時左上角關閉、右上角回到主視窗
+        .overlay(alignment: .topLeading) {
+            if expanded {
+                cornerButton("xmark", help: "關閉迷你播放器（⇧⌘M）") { dismissWindow(id: Self.windowID) }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if expanded {
+                cornerButton("arrow.up.left.and.arrow.down.right", help: "回到主視窗（或雙擊）", action: showMainWindow)
+            }
+        }
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .animation(.easeInOut(duration: 0.18), value: expanded)
         .onHover { isHovering = $0 }
@@ -88,6 +99,23 @@ struct FloatingMiniPlayer: View {
                     .transition(.opacity)
                 }
             }
+    }
+
+    /// Hover 時浮在視窗角落的小圓鈕。
+    private func cornerButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.primary)
+                .frame(width: 16, height: 16)
+                .background(.regularMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.primary.opacity(0.15)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .padding(4)
+        .help(help)
+        .transition(.opacity)
     }
 
     /// 只放一顆燈號；點開是訊號路徑面板（輸出、取樣率、模式、音量都在裡面）。
@@ -136,6 +164,16 @@ struct FloatingMiniPlayer: View {
             .animation(.spring(duration: 0.2, bounce: 0.1), value: lyricText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipped()
+    }
+
+    /// 迷你播放器是否開著（⇧⌘M 與播放列按鈕用來切換開／關）。
+    static var isOpen: Bool {
+        NSApp.windows.contains { $0.identifier?.rawValue.hasPrefix(windowID) == true && $0.isVisible }
+    }
+
+    /// 開著就關、關著就開。
+    static func toggle(open: OpenWindowAction, dismiss: DismissWindowAction) {
+        if isOpen { dismiss(id: windowID) } else { open(id: windowID) }
     }
 
     /// 主視窗縮到 Dock 就還原，被關掉了就重新開一個。
