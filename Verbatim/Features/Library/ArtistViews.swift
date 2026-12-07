@@ -20,6 +20,13 @@ struct ArtistListView: View {
                             ForEach(section.artists) { artist in
                                 NavigationLink(value: artist) { ArtistCard(artist: artist) }
                                     .buttonStyle(.plain)
+                                    .contextMenu {
+                                        if let coverID = artist.coverArt {
+                                            Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                                                model.invalidateImages(coverIDPrefix: coverID)
+                                            }
+                                        }
+                                    }
                             }
                         }
                     }
@@ -161,6 +168,13 @@ struct ArtistDetailView: View {
                 Color.clear
             }
             .frame(width: 400, height: 400)
+            .contextMenu {
+                if let coverID {
+                    Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                        model.invalidateImages(coverIDPrefix: coverID)
+                    }
+                }
+            }
             .mask(
                 LinearGradient(
                     stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)],
