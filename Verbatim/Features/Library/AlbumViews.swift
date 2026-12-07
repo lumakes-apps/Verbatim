@@ -85,6 +85,14 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
         HStack(alignment: .bottom, spacing: 36) {
             CoverArtView(coverID: coverID, size: 248, cornerRadius: 10)
                 .overlay { if let coverEditing { CoverEditOverlay(editing: coverEditing, cornerRadius: 10) } }
+                // 可以換封面的（播放清單）已經有自己的右鍵選單
+                .contextMenu {
+                    if coverEditing == nil, let coverID {
+                        Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                            model.invalidateImages(coverIDPrefix: coverID)
+                        }
+                    }
+                }
                 .shadow(color: .black.opacity(0.3), radius: 30, y: 18)
             VStack(alignment: .leading, spacing: 10) {
                 Text(kind).font(.system(size: 12, weight: .semibold)).kerning(1).foregroundStyle(.secondary)

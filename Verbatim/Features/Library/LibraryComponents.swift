@@ -58,12 +58,20 @@ struct CachedImage<Content: View, Placeholder: View>: View {
 }
 
 struct AlbumCard: View {
+    @Environment(AppModel.self) private var model
     let album: Album
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             CoverArtView(coverID: album.coverArt, size: 170, cornerRadius: 8)
                 .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                .contextMenu {
+                    if let coverID = album.coverArt {
+                        Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                            model.invalidateImages(coverIDPrefix: coverID)
+                        }
+                    }
+                }
             Text(album.name).font(.callout.weight(.medium)).lineLimit(1)
             Text(album.artist ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
