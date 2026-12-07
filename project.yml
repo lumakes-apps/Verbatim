@@ -9,6 +9,10 @@ options:
 packages:
   AudioCore:
     path: Packages/AudioCore
+  # 自動更新。appcast 與簽章流程見 scripts/release.sh
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.10.0"
 
 targets:
   Verbatim:
@@ -19,12 +23,13 @@ targets:
     dependencies:
       - package: AudioCore
         product: AudioCore
+      - package: Sparkle
     info:
       path: Verbatim/Info.plist
       properties:
         CFBundleDisplayName: Verbatim
-        CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSApplicationCategoryType: public.app-category.music
         LSMinimumSystemVersion: "26.0"
         # 自架 Navidrome 常在區網：需要「區域網路」權限，沒有這段說明系統不會詢問，連線會直接卡住
@@ -32,15 +37,28 @@ targets:
         NSAppTransportSecurity:
           # 允許區網位址（IP、.local）用 http；網際網路上的伺服器仍需 https
           NSAllowsLocalNetworking: true
+        # 自動更新（Sparkle）：appcast 由 scripts/release.sh 產生，公鑰對應的私鑰存在發布者的鑰匙圈
+        # （帳號 verbatim，和 Tote 的金鑰分開）。網址用自己的網域：lumakes.com 再轉到 repo 裡的 appcast.xml
+        # （個人網站的 functions/apps/verbatim/appcast.xml.js），appcast 以後搬家只要改轉址
+        SUFeedURL: https://lumakes.com/apps/verbatim/appcast.xml
+        SUPublicEDKey: S1MmUTR12XBEQkfxtR0iz5mh5KydKEAk1g9V3cWbUNk=
+        # 預設就每天檢查，不另外跳出「要不要自動檢查」的詢問（設定的「一般」頁可以關掉）
+        SUEnableAutomaticChecks: true
     entitlements:
       path: Verbatim/Verbatim.entitlements
       properties:
-        # 自用、Developer ID 發佈，不開沙盒（避免限制 CoreAudio 裝置控制與自架伺服器連線）
+        # 不開沙盒（避免限制 CoreAudio 裝置控制與自架伺服器連線）
         com.apple.security.app-sandbox: false
+        # 目前是 ad-hoc 簽章（沒有 Team ID），開了 Hardened Runtime 的 App 會拒絕載入內嵌的 Sparkle.framework。
+        # 有 Developer ID 之後 App 和框架用同一個 Team ID 簽，就可以拿掉這行
+        com.apple.security.cs.disable-library-validation: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.verbatim
         PRODUCT_NAME: Verbatim
+        # 組建編號（CFBundleVersion）：Sparkle 靠它判斷新舊，每次發布都要變大。
+        # release.sh、install.sh 會用 commit 數覆蓋；這裡只是沒指定時的預設值
+        CURRENT_PROJECT_VERSION: "1"
         # Icon Composer 做的 Liquid Glass 圖示（Verbatim/App.icon）
         ASSETCATALOG_COMPILER_APPICON_NAME: App
         # 系統強調色設為「多彩」時，側欄圖示、選取列、核取方塊等原生控制項改用櫻粉（使用者自選強調色時仍尊重系統設定）

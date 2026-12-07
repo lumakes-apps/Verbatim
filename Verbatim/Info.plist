@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.0</string>
+	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.music</string>
 	<key>LSMinimumSystemVersion</key>
@@ -31,5 +31,11 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>連線到你在區域網路上的 Navidrome 伺服器。</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://lumakes.com/apps/verbatim/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>S1MmUTR12XBEQkfxtR0iz5mh5KydKEAk1g9V3cWbUNk=</string>
 </dict>
 </plist>

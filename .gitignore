@@ -15,3 +15,7 @@ Packages/AudioCore/testdata/
 
 # macOS
 .DS_Store
+
+# 發布用的建置與 DMG（scripts/release.sh）
+build-release/
+dist/

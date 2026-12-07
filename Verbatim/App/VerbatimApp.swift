@@ -9,6 +9,11 @@ struct VerbatimApp: App {
     static let mainWindowID = "main"
     @AppStorage("showsMenuBarPlayer") private var showsMenuBarPlayer = !isRunningTests
 
+    init() {
+        // 啟動時就建立，Sparkle 才會照排程在背景檢查更新（測試時不需要）
+        if !Self.isRunningTests { _ = Updater.shared }
+    }
+
     var body: some Scene {
         WindowGroup(id: Self.mainWindowID) {
             if let model {
@@ -21,7 +26,10 @@ struct VerbatimApp: App {
         }
         .windowToolbarStyle(.unified)
         .commands {
-            if let model { PlaybackCommands(player: model.player) }
+            if let model {
+                PlaybackCommands(player: model.player)
+                UpdateCommands()
+            }
         }
 
         Settings {

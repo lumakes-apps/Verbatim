@@ -5,7 +5,7 @@
 - 原生 Swift 6 + SwiftUI，介面採 macOS 26 的 Liquid Glass，搭配櫻粉配色
 - 介面與功能參考 [Feishin](https://github.com/jeffvli/feishin)，播放引擎從零寫起：直接控制 CoreAudio HAL，不經過系統混音器
 
-> 個人專案，以 Developer ID 自行散布，不上架 Mac App Store。
+> Verbatim 是開源軟體，採用 [GPL-3.0](LICENSE) 授權，透過 [GitHub Releases](https://github.com/lumakes-apps/Verbatim/releases) 發布，不上架 Mac App Store。介面目前只有繁體中文。
 
 ![專輯牆](docs/images/albums.jpg)
 
@@ -63,6 +63,20 @@ Verbatim 改用自己寫的 AUHAL 輸出層，有三個特點：
 - 跨裝置播放佇列（`savePlayQueue`）。
 - 離線下載整張專輯或播放清單，下載的檔案是原始檔。
 
+## 安裝
+
+1. 到 [GitHub Releases](https://github.com/lumakes-apps/Verbatim/releases) 下載最新的 `Verbatim-<版本>.dmg`，打開後把 **Verbatim** 拖進「應用程式」資料夾
+2. 打開 Verbatim。目前還沒有 Apple 的簽章與公證，macOS 會說無法確認它是否含有惡意軟體，先按「完成」
+3. 到 **系統設定 → 隱私權與安全性**，往下捲到「安全性」，按 Verbatim 旁邊的 **「仍要打開」**，再輸入密碼確認
+
+熟悉終端機的話，也可以用這行取代第 2、3 步：
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Verbatim.app
+```
+
+之後 Verbatim 每天會自動檢查更新，也可以從選單「Verbatim → 檢查更新…」或設定的「一般」頁手動檢查。
+
 ## 系統需求
 
 - macOS 26 以上
@@ -72,6 +86,14 @@ Verbatim 改用自己寫的 AUHAL 輸出層，有三個特點：
 ## 建置
 
 專案用 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 產生，`.xcodeproj` 不進版控。
+
+建置 Release 版並裝到 `/Applications`（會重新啟動 Verbatim）：
+
+```sh
+./scripts/install.sh
+```
+
+開發用：
 
 ```sh
 brew install xcodegen
@@ -88,6 +110,18 @@ xcodebuild test -project Verbatim.xcodeproj -scheme Verbatim -derivedDataPath bu
 ```
 
 整合測試預設略過。要跑的話加上環境變數 `LP_INTEGRATION=1`：它會連線到 Navidrome 公開 demo（`demo.navidrome.org`），並把音訊輸出到 BlackHole 做 null test。
+
+## 發布新版本
+
+Verbatim 用 [Sparkle](https://sparkle-project.org) 自動更新：App 每天讀一次 `https://lumakes.com/apps/verbatim/appcast.xml`（轉到 repo 根目錄的 `appcast.xml`），有新版就從 GitHub Releases 下載 DMG。appcast 和 DMG 都用 EdDSA 私鑰簽章，App 只接受公鑰（`project.yml` 的 `SUPublicEDKey`）驗證得過的更新。
+
+1. 改 `project.yml` 的 `CFBundleShortVersionString`，執行 `xcodegen generate`（會同步更新 `Verbatim/Info.plist`），在 `docs/release-notes/<版本>.md` 寫更新說明，commit
+2. `./scripts/release.sh`：建置通用版、打包 `dist/Verbatim-<版本>.dmg`、產生簽好章的 `appcast.xml`
+3. `./scripts/publish.sh`：建立標籤、上傳到 GitHub Releases（預設是 Pre-release，加 `--latest` 是正式版），最後才推送 `appcast.xml`
+
+組建編號（`CFBundleVersion`）會自動用 commit 數，每次發布都會變大。
+
+> **私鑰只存在發布者的鑰匙圈裡**（Sparkle 帳號 `verbatim`，和 Tote 的金鑰分開），弄丟就沒辦法再發更新給已安裝的使用者。請用 `generate_keys --account verbatim -x 備份檔` 匯出並妥善保存；換電腦時用 `generate_keys --account verbatim -f 備份檔` 匯入。工具在 `build/SourcePackages/artifacts/sparkle/Sparkle/bin/`（建置過一次就會出現）。
 
 ## 專案結構
 
@@ -128,8 +162,11 @@ swift run --package-path Packages/AudioCore bitprobe nulltest a.flac b.flac --ga
 
 完整的規劃與實測紀錄見 [`docs/PLAN.md`](docs/PLAN.md)，已知限制（例如藝人頁怎麼找參與的歌、智慧播放清單依賴 Navidrome 原生 API）整理在其中的「十二、已知限制」。
 
-## 致謝
+## 授權與致謝
+
+Verbatim 以 [GNU General Public License v3.0](LICENSE) 授權釋出：你可以自由使用、修改和散布，但散布修改後的版本時，也必須以 GPL-3.0 公開原始碼。
 
 - [Navidrome](https://www.navidrome.org/)：伺服器與公開 demo
 - [Feishin](https://github.com/jeffvli/feishin)：介面與功能的參考
 - [BlackHole](https://github.com/ExistentialAudio/BlackHole)：null test 用的虛擬音訊裝置
+- [Sparkle](https://sparkle-project.org)：自動更新（MIT 授權）

@@ -70,6 +70,7 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("在選單列顯示迷你播放器", isOn: $showsMenuBarPlayer)
             }
+            UpdateSettingsSection()
         }
         .formStyle(.grouped)
     }
