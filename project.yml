@@ -32,6 +32,9 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSApplicationCategoryType: public.app-category.music
         LSMinimumSystemVersion: "26.0"
+        # 宣告 App 是繁體中文：系統給的字串（選單、標準按鈕、Sparkle 的更新視窗…）才會是中文
+        CFBundleDevelopmentRegion: zh-Hant
+        CFBundleLocalizations: [zh-Hant]
         # 自架 Navidrome 常在區網：需要「區域網路」權限，沒有這段說明系統不會詢問，連線會直接卡住
         NSLocalNetworkUsageDescription: 連線到你在區域網路上的 Navidrome 伺服器。
         NSAppTransportSecurity:
