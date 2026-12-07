@@ -3,26 +3,26 @@
     <channel>
         <title>Verbatim</title>
         <item>
-            <title>1.0.1</title>
-            <pubDate>Mon, 07 Dec 2026 22:41:38 +0800</pubDate>
+            <title>1.0.2</title>
+            <pubDate>Mon, 07 Dec 2026 22:51:52 +0800</pubDate>
             <link>https://github.com/lumakes-apps/Verbatim</link>
             <sparkle:fullReleaseNotesLink>https://github.com/lumakes-apps/Verbatim/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>32</sparkle:version>
-            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:version>35</sparkle:version>
+            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.0.1：小改進。
+            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.0.2：小改進。
 
-> ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了 1.0.0 的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
+> ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了舊版的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
 
 ## 這一版有什麼
 
-- **重新整理藝人照片**：在藝人牆的頭像或藝人頁的大圖上按右鍵，選「重新整理圖片」，會清掉這張圖的快取並重新向伺服器取圖（伺服器換了照片、或之前抓到的圖有問題時可以用）
+- **重新整理專輯封面**：在專輯封面（專輯牆、藝人頁、搜尋結果）或專輯頁的大封面上按右鍵，選「重新整理圖片」，會清掉這張圖的快取並重新向伺服器取圖。1.0.1 已經為藝人照片加上同樣的功能
 
 ---
 
-**English** — Verbatim 1.0.1: right-click an artist photo (in the Artists grid or on the artist page) and choose "Refresh Image" to clear its cache and fetch it again from the server.
+**English** — Verbatim 1.0.2: right-click an album cover (in album grids or on the album page) and choose "Refresh Image" to clear its cache and fetch it again from the server, just like artist photos in 1.0.1.
 ]]></description>
-            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.0.1/Verbatim-1.0.1.dmg" length="8291772" type="application/octet-stream" sparkle:edSignature="wCT7dTayEBn9G2wVyFH0a92vqMkEl3hzo8lRomWafKKzooooX1XMVluRRKMJzLMDYbeNiqcvdONHR7Eo8BAzDQ=="/>
+            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.0.2/Verbatim-1.0.2.dmg" length="8296991" type="application/octet-stream" sparkle:edSignature="1bWQCzQgGYGOpNgWLLisIr1P6vYW7P13fD4TJWsxkX2LcxJPvC/hkmSaFtv7ehAK81aZfwaJayY67q3k9T3XDg=="/>
         </item>
     </channel>
 </rss>
