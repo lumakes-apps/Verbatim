@@ -3,26 +3,26 @@
     <channel>
         <title>Verbatim</title>
         <item>
-            <title>1.0.2</title>
-            <pubDate>Mon, 07 Dec 2026 22:51:52 +0800</pubDate>
+            <title>1.0.3</title>
+            <pubDate>Wed, 09 Dec 2026 14:19:28 +0800</pubDate>
             <link>https://github.com/lumakes-apps/Verbatim</link>
             <sparkle:fullReleaseNotesLink>https://github.com/lumakes-apps/Verbatim/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>35</sparkle:version>
-            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
+            <sparkle:version>38</sparkle:version>
+            <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.0.2：小改進。
+            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.0.3：修正播放速度與音高偏差。
 
 > ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了舊版的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
 
-## 這一版有什麼
+## 修正
 
-- **重新整理專輯封面**：在專輯封面（專輯牆、藝人頁、搜尋結果）或專輯頁的大封面上按右鍵，選「重新整理圖片」，會清掉這張圖的快取並重新向伺服器取圖。1.0.1 已經為藝人照片加上同樣的功能
+- **播放速度與音高偏快／偏慢**：在不同取樣率的歌之間切換（例如 44.1 kHz 換到 48 kHz）或暫停後繼續播放時，macOS 的輸出單元有時沒有察覺裝置取樣率已經改變，仍照舊的比例轉換，造成歌曲快約 8.8%、音高偏高（訊號路徑會顯示「播放速度異常」）。現在播放前會先比對並修正；播放中測到速率不對也會自動修正一次，修不好才顯示警告
 
 ---
 
-**English** — Verbatim 1.0.2: right-click an album cover (in album grids or on the album page) and choose "Refresh Image" to clear its cache and fetch it again from the server, just like artist photos in 1.0.1.
+**English** — Verbatim 1.0.3 fixes playback running about 8.8% fast (or slow) with shifted pitch after switching between tracks of different sample rates or resuming from pause, caused by the output unit not noticing the device's sample rate change. Verbatim now checks and rebuilds the output unit before playback, and automatically repairs it once if the measured output rate is wrong.
 ]]></description>
-            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.0.2/Verbatim-1.0.2.dmg" length="8296991" type="application/octet-stream" sparkle:edSignature="1bWQCzQgGYGOpNgWLLisIr1P6vYW7P13fD4TJWsxkX2LcxJPvC/hkmSaFtv7ehAK81aZfwaJayY67q3k9T3XDg=="/>
+            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.0.3/Verbatim-1.0.3.dmg" length="8298621" type="application/octet-stream" sparkle:edSignature="vatcBOZECtimDSuNZwmoqGgbpN9hXuKeVUuOMtKPX+VIxbwYjIkyNKv1ISrWYrveHXh7bTY4xefKnTGpB0OTAw=="/>
         </item>
     </channel>
 </rss>
