@@ -63,6 +63,8 @@ final class PlayerController {
     /// 實測輸出速率與送出的取樣率不符時的說明（播放速度／音高錯誤）；正常時為 nil。
     private(set) var outputRateWarning: String?
     @ObservationIgnored private var rateProbe = OutputRateProbe()
+    /// 這首歌是否已經為了輸出速率不對重建過 AUHAL（只試一次，修不好才顯示警告）。
+    @ObservationIgnored private var rateRepairTried = false
     var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
@@ -342,6 +344,7 @@ final class PlayerController {
         guard let song = current, let source else { return }
         generation += 1
         let gen = generation
+        rateRepairTried = false
         loadTask?.cancel()
         prefetchTask?.cancel()
         pollTask?.cancel()
@@ -601,6 +604,7 @@ final class PlayerController {
         let title = [song.title, song.artist].compactMap { $0 }.joined(separator: " — ")
         let measuredRate = rateProbe.measuredRate
         let engine = engine
+        let gen = generation
         Task {
             guard
                 let (input, playbackRate) = try? await onEngine({ () -> (SignalPathInput, Double)? in
@@ -619,8 +623,16 @@ final class PlayerController {
                     return (input, engine.playbackRate)
                 })
             else { return }
+            let warning = SignalPath.rateMismatch(measured: measuredRate, expected: playbackRate)
+            // 第一次測到速率不對：多半是 AUHAL 沒察覺裝置取樣率變了，重建 AUHAL 後重新量，還是不對才警告
+            if warning != nil, !self.rateRepairTried, self.generation == gen {
+                self.rateRepairTried = true
+                self.rateProbe = OutputRateProbe()
+                self.withEngine { try? $0.rebuildOutputUnit() }
+                return
+            }
             self.signalPath = SignalPath.build(input)
-            self.outputRateWarning = SignalPath.rateMismatch(measured: measuredRate, expected: playbackRate)
+            self.outputRateWarning = warning
         }
     }
 

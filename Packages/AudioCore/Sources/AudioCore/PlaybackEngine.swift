@@ -250,6 +250,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         newState.gain = gain
         state = newState
         try configureUnit(client: opened.client, state: newState)
+        if unitRateIsStale { try rebuildOutputUnit() }
         startFrame = 0
         trackOrigin = 0
         startWorker()
@@ -303,7 +304,28 @@ public final class PlaybackEngine: @unchecked Sendable {
         if configuresDevice {
             output = OutputConfigurator.configure(device: device, sampleRate: playbackRate, hog: hogMode)
         }
+        if unitRateIsStale { try rebuildOutputUnit() }
         try startUnit()
+    }
+
+    /// AUHAL 記得的裝置取樣率跟裝置現在的不一樣：裝置取樣率在 AUHAL 沒察覺時變了（重複使用同一個 AUHAL 換曲、
+    /// 暫停時被其他 APP 改掉），AUHAL 會照舊的比例轉換，速度與音高跟著錯（例如以為還是 44.1 kHz、實際 48 kHz → 快 8.8%）。
+    var unitRateIsStale: Bool {
+        guard let ds = deviceSideFormat, let rate = try? device.nominalSampleRate() else { return false }
+        return ds.mSampleRate != rate
+    }
+
+    /// 丟掉 AUHAL 重建一個，讓它重新讀裝置格式。保留 ring buffer 與解碼執行緒，播放位置不變。
+    /// 實測輸出速率不對時也用這個修正（AUHAL 回報的格式可能正確、內部轉換卻還是舊的）。
+    public func rebuildOutputUnit() throws {
+        guard let unit, let clientFormat, let state else { return }
+        let wasRunning = isRunning
+        stopUnit()
+        AudioUnitUninitialize(unit)
+        AudioComponentInstanceDispose(unit)
+        self.unit = nil
+        try configureUnit(client: clientFormat, state: state)
+        if wasRunning { try startUnit() }
     }
 
     /// 暫停並釋放獨占，讓其他 APP 在暫停期間可以出聲。
