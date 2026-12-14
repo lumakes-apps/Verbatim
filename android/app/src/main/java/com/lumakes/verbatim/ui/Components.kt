@@ -22,23 +22,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import com.lumakes.verbatim.ui.theme.weight
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,16 +45,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.Util
 import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
-import com.lumakes.verbatim.ui.theme.Radius
 import coil3.compose.AsyncImage
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -81,13 +81,13 @@ fun Modifier.quietClickable(onClick: () -> Unit): Modifier {
 }
 
 @Composable
-fun CoverArt(url: String?, modifier: Modifier = Modifier, corner: Dp = Radius.art, elevation: Dp = 0.dp) {
+fun CoverArt(url: String?, modifier: Modifier = Modifier, corner: Dp = 12.dp, elevation: Dp = 0.dp) {
     val shape = RoundedCornerShape(corner)
     Box(
         modifier
             .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, clip = false) else Modifier)
             .clip(shape)
-            .background(VerbatimTheme.colors.surface),
+            .background(VerbatimTheme.colors.field),
     ) {
         if (url != null) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
@@ -95,84 +95,79 @@ fun CoverArt(url: String?, modifier: Modifier = Modifier, corner: Dp = Radius.ar
     }
 }
 
-@Composable
-fun FormatTag(text: String, modifier: Modifier = Modifier, color: Color = VerbatimTheme.colors.textSecondary) {
-    Text(
-        text,
-        style = VerbatimTheme.type.tag,
-        color = color,
-        modifier = modifier
-            .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(5.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
-}
 
+/**
+ * 設計稿的玻璃：glass-tint 底色＋背景模糊、glass-rim 細邊、#1F14181F 陰影。
+ * hazeState 為 null 時（沒有可模糊的背景）只畫底色。
+ */
 @Composable
-fun Modifier.glass(hazeState: HazeState, shape: Shape): Modifier {
+fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = 10.dp): Modifier {
     val c = VerbatimTheme.colors
+    val shadowColor = if (c.dark) Color(0x66000000) else Color(0x1F14181F)
     return this
-        .shadow(20.dp, shape, clip = false, ambientColor = Color(0x2A5A1A33), spotColor = Color(0x2A5A1A33))
+        .shadow(shadow, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
         .clip(shape)
-        .hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = c.bg, tints = listOf(HazeTint(c.glass)), blurRadius = 40.dp, noiseFactor = 0f))
-        .border(1.dp, if (c.dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF), shape)
+        .then(
+            if (hazeState != null) Modifier.hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = c.bg, tints = listOf(HazeTint(c.glass)), blurRadius = 30.dp, noiseFactor = 0f))
+            else Modifier.background(c.glass),
+        )
+        .border(1.dp, c.glassRim, shape)
 }
 
-/** 品質燈號：圓點＋等級名稱，可選加上格式（等寬字）。 */
+/** 品質燈號（設計稿 Quality Badge）：圓點＋等級名稱＋格式，field 底色膠囊。 */
 @Composable
-fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier) {
+fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier, background: Color = VerbatimTheme.colors.field) {
     val c = VerbatimTheme.colors
     Row(
-        modifier.clip(RoundedCornerShape(50)).background(c.surface).border(1.dp, c.separator, RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+        modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(quality.color))
-        Text(quality.title, style = VerbatimTheme.type.caption.weight(700), color = c.textPrimary)
-        format?.let { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) }
+        Text(quality.title, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary)
+        format?.let { Text(it, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary) }
     }
 }
 
+/** 迷你播放列（設計稿 Mini Player）：左右各留 16，玻璃卡片圓角 24、內距 6。 */
 @Composable
 fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, coverModifier: Modifier = Modifier, onOpen: () -> Unit) {
     val item = state.item ?: return
     val c = VerbatimTheme.colors
     val meta = item.mediaMetadata
-    val shape = RoundedCornerShape(22.dp)
     val quality = rememberQuality(state)
     Row(
         Modifier
             .fillMaxWidth()
-            .height(64.dp)
             .quietClickable(onOpen)
-            .glass(hazeState, shape)
-            .padding(start = 9.dp, end = 6.dp),
+            .glass(hazeState, RoundedCornerShape(24.dp), shadow = 12.dp)
+            .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(meta.artworkUri?.toString(), coverModifier.size(46.dp), corner = 10.dp)
+        CoverArt(meta.artworkUri?.toString(), coverModifier.size(44.dp), corner = 18.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (state.error != null) {
                 Text(state.error, style = VerbatimTheme.type.caption, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                quality?.let { Box(Modifier.size(7.dp).clip(CircleShape).background(it.color)) }
+                quality?.let { Box(Modifier.size(6.dp).clip(CircleShape).background(it.color)) }
                 Text(meta.artist?.toString().orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 meta.extras?.getString(Queue.EXTRA_FORMAT)?.let { Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1) }
             }
         }
-        IconButton(onClick = { Util.handlePlayPauseButtonAction(player) }) {
-            Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = "播放/暫停", tint = c.textPrimary, modifier = Modifier.size(30.dp))
+        Box(Modifier.size(40.dp).clip(CircleShape).clickable { Util.handlePlayPauseButtonAction(player) }, contentAlignment = Alignment.Center) {
+            Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, 24.dp, filled = true, contentDescription = "播放/暫停")
         }
-        IconButton(onClick = { player.seekToNext() }) {
-            Icon(Icons.Rounded.SkipNext, contentDescription = "下一首", tint = c.textPrimary, modifier = Modifier.size(28.dp))
+        Box(Modifier.size(40.dp, 44.dp).clip(CircleShape).clickable { player.seekToNext() }, contentAlignment = Alignment.Center) {
+            Symbol(Sym.skipNext, 22.dp, filled = true, contentDescription = "下一首")
         }
     }
 }
 
-data class TabItem(val route: String, val label: String, val icon: ImageVector)
+data class TabItem(val route: String, val label: String, val icon: String)
 
-/** iOS 風格：懸浮的玻璃膠囊分頁列，搜尋是旁邊獨立的圓鈕。 */
+/** 懸浮的玻璃膠囊分頁列（設計稿 Navigation Bar），搜尋是旁邊獨立的 62 圓鈕。 */
 @Composable
 fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSelected: Boolean, onSearch: () -> Unit, onSelect: (String) -> Unit) {
     val c = VerbatimTheme.colors
@@ -182,7 +177,8 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                 .weight(1f)
                 .height(62.dp)
                 .glass(hazeState, RoundedCornerShape(31.dp))
-                .padding(5.dp),
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             tabs.forEach { tab ->
                 val selected = tab.route == current && !searchSelected
@@ -192,91 +188,176 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                         .fillMaxHeight()
                         .quietClickable { onSelect(tab.route) }
                         .clip(RoundedCornerShape(26.dp))
-                        .background(if (selected) c.rowActive else Color.Transparent),
+                        .background(if (selected) c.rowActive else Color.Transparent)
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     val tint = if (selected) c.accent else c.textPrimary
-                    Icon(tab.icon, contentDescription = tab.label, tint = tint, modifier = Modifier.size(23.dp))
-                    Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp), color = tint)
+                    Symbol(tab.icon, 24.dp, tint = tint, weight = if (selected) 400 else 300, contentDescription = tab.label)
+                    Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
                 }
             }
         }
         Box(
-            Modifier.size(62.dp).quietClickable(onSearch).glass(hazeState, CircleShape)
-                .background(if (searchSelected) c.rowActive else Color.Transparent),
+            Modifier.size(62.dp).quietClickable(onSearch).then(
+                if (searchSelected) Modifier.shadow(10.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
+                else Modifier.glass(hazeState, CircleShape),
+            ),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.Search, "搜尋", tint = if (searchSelected) c.accent else c.textPrimary, modifier = Modifier.size(25.dp)) }
+        ) { Symbol(Sym.search, 26.dp, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
     }
 }
 
-/** 頁首右上角的玻璃圓鈕。 */
+/** 頁首的玻璃圓鈕（44，圖示 22）。 */
 @Composable
-fun GlassIconButton(icon: ImageVector, label: String, tint: Color = VerbatimTheme.colors.textPrimary, onClick: () -> Unit) {
-    val c = VerbatimTheme.colors
+fun GlassIconButton(icon: String, label: String, tint: Color = VerbatimTheme.colors.textPrimary, size: Dp = 22.dp, onClick: () -> Unit) {
     Box(
-        Modifier.size(44.dp).quietClickable(onClick)
-            .shadow(10.dp, CircleShape, clip = false, ambientColor = Color(0x1F5A1A33), spotColor = Color(0x1F5A1A33))
-            .clip(CircleShape).background(c.glass).border(1.dp, if (c.dark) Color(0x1FFFFFFF) else Color(0x99FFFFFF), CircleShape),
+        Modifier.size(44.dp).quietClickable(onClick).glass(null, CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, tint = tint, modifier = Modifier.size(21.dp)) }
+    ) { Symbol(icon, size, tint = tint, contentDescription = label) }
 }
 
-/** iOS 大標題：上面一列右側工具按鈕，下面是大標題。 */
+/** 好幾個動作併在一起的玻璃膠囊（設計稿 Detail Top Actions）。 */
+@Composable
+fun GlassActions(actions: List<Triple<String, String, () -> Unit>>, content: @Composable RowScope.() -> Unit = {}) {
+    Row(
+        Modifier.height(44.dp).glass(null, RoundedCornerShape(22.dp)).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+        actions.forEach { (icon, label, onClick) ->
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+                Symbol(icon, 22.dp, contentDescription = label)
+            }
+        }
+    }
+}
+
+/** 主分頁的頁首：上面 44 高的工具列（按鈕靠右），下面 34 / 800 的大標題，間距 4。 */
 @Composable
 fun LargeTitle(title: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
-    Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically, content = actions)
-        Text(title, style = VerbatimTheme.type.largeTitle, color = VerbatimTheme.colors.textPrimary, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().height(44.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically, content = actions)
+        Text(title, style = VerbatimTheme.type.largeTitle.copy(lineHeight = 42.sp), color = VerbatimTheme.colors.textPrimary)
     }
 }
 
-/** 子頁面的頁首：左邊返回圓鈕、中間小標題、右邊工具。 */
+/** 子頁面的工具列（52 高）：左邊返回圓鈕、右邊工具。 */
 @Composable
-fun SubpageBar(title: String = "", onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, "返回", onClick = onBack)
-        Text(title, style = VerbatimTheme.type.headline.weight(700), color = VerbatimTheme.colors.textPrimary,
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Row(Modifier.width(98.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), content = actions)
+fun SubpageBar(onBack: () -> Unit, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+    Row(modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }
 }
 
-/** 篩選膠囊（全部、最近加入…）。 */
+/** 設定類子頁的頁首：返回鈕在工具列，下面是大標題（設計稿 15b、16…）。 */
+@Composable
+fun SubpageTitle(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
+        }
+        Text(title, style = VerbatimTheme.type.largeTitle.copy(lineHeight = 42.sp), color = VerbatimTheme.colors.textPrimary)
+    }
+}
+
+/** 篩選膠囊（34 高）：選中是 primary-fill 底＋勾勾，沒選是 line 細框。 */
 @Composable
 fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Row(
-        Modifier.quietClickable(onClick).clip(RoundedCornerShape(50))
-            .background(if (selected) c.rowActive else Color.Transparent)
-            .border(1.dp, if (selected) Color.Transparent else c.separator, RoundedCornerShape(50))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+        Modifier.height(34.dp).quietClickable(onClick).clip(RoundedCornerShape(17.dp))
+            .background(if (selected) c.primaryFill else Color.Transparent)
+            .border(1.dp, if (selected) Color.Transparent else c.separator, RoundedCornerShape(17.dp))
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (selected) Icon(Icons.Rounded.Check, null, tint = c.accent, modifier = Modifier.size(15.dp))
-        Text(label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 13.sp), color = if (selected) c.accent else c.textSecondary)
+        if (selected) Symbol(Sym.check, 16.dp, tint = c.onPrimary)
+        Text(label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 13.sp), color = if (selected) c.onPrimary else c.textSecondary)
+    }
+}
+
+/** 區塊標題（20 / 800），可點時右邊接一個小箭頭，最右邊放說明。 */
+@Composable
+fun SectionHeader(title: String, modifier: Modifier = Modifier, meta: String? = null, size: Int = 20, onClick: (() -> Unit)? = null) {
+    val c = VerbatimTheme.colors
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            if (onClick != null) Modifier.quietClickable(onClick) else Modifier,
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(title, style = VerbatimTheme.type.sectionTitle.copy(fontSize = size.sp), color = c.textPrimary)
+            if (onClick != null) Symbol(Sym.chevronRight, 22.dp, tint = c.textTertiary)
+        }
+        Spacer(Modifier.weight(1f))
+        meta?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textTertiary) }
     }
 }
 
 fun formatDuration(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
+/** 播放／隨機按鈕：primary 是 primary-fill 實心，另一種是 line 細框。 */
 @Composable
-fun PlayButton(label: String, icon: ImageVector, modifier: Modifier, primary: Boolean = false, onClick: () -> Unit) {
+fun PlayButton(label: String, icon: String, modifier: Modifier, primary: Boolean = false, height: Dp = 48.dp, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
-    val fg = if (primary) c.onAccent else c.accent
+    val fg = if (primary) c.onPrimary else c.textPrimary
+    val shape = RoundedCornerShape(height / 2)
     Row(
-        modifier.height(48.dp).quietClickable(onClick).clip(RoundedCornerShape(50)).background(if (primary) c.accent else c.rowActive),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        modifier.height(height).quietClickable(onClick).clip(shape)
+            .then(if (primary) Modifier.background(c.primaryFill) else Modifier.border(1.dp, c.separator, shape)),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = VerbatimTheme.type.headline.weight(700), color = fg)
+        Symbol(icon, if (primary) 24.dp else 22.dp, tint = fg, weight = if (primary && height < 48.dp) 400 else 300)
+        Text(label, style = VerbatimTheme.type.headline.weight(if (primary) 700 else 600), color = fg)
     }
 }
 
-/** 例：4 小時 21 分、37 分 */
+/** 例：4 小時 21 分、37 分鐘 */
 fun formatLongDuration(seconds: Int): String {
     val h = seconds / 3600
     val m = (seconds % 3600) / 60
-    return if (h > 0) "$h 小時 $m 分" else "$m 分"
+    return if (h > 0) "$h 小時 $m 分" else "$m 分鐘"
+}
+
+/** 右側 A–Z 索引（9 / 700，目前字母用 accent）。手指按住滑動時跟著跳。 */
+@Composable
+fun AlphabetIndex(letters: List<String>, current: String?, modifier: Modifier = Modifier, onLetter: (String) -> Unit) {
+    val c = VerbatimTheme.colors
+    var height by remember { androidx.compose.runtime.mutableIntStateOf(1) }
+    fun pick(y: Float) {
+        val i = (y / height * letters.size).toInt().coerceIn(0, letters.lastIndex)
+        onLetter(letters[i])
+    }
+    Column(
+        modifier
+            .padding(vertical = 6.dp)
+            .onHeight { height = it }
+            .pointerInput(letters) {
+                detectVerticalDragGestures(onDragStart = { pick(it.y) }) { change, _ -> pick(change.position.y) }
+            }
+            .pointerInput(letters) { detectTapGestures { pick(it.y) } },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        letters.forEach { l ->
+            Text(l, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 9.sp, lineHeight = 11.sp),
+                color = if (l == current) c.accent else c.textTertiary, modifier = Modifier.width(16.dp), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+private fun Modifier.onHeight(onHeight: (Int) -> Unit) = onSizeChanged { onHeight(it.height.coerceAtLeast(1)) }
+
+/** 頁面最上方要讓出的狀態列高度。 */
+@Composable
+fun statusBarTop(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
+/** 列表的分隔線（line 色、1px）。 */
+@Composable
+fun Divider(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(1.dp).background(VerbatimTheme.colors.separator))
 }

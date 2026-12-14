@@ -60,6 +60,17 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import com.lumakes.verbatim.playback.QueueEdit
+import com.lumakes.verbatim.playback.Queue
+import com.lumakes.verbatim.playback.RemoteMacPlayer
+import com.lumakes.verbatim.download.DownloadStore
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.sp
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.OnArt
 import com.lumakes.verbatim.ui.theme.weight
@@ -89,7 +100,7 @@ private val RowSpacing = 2.dp
  * 拖曳過程只改畫面上的順序，放開時才一次套用到 player，避免拖到一半佇列被重排。
  */
 @Composable
-fun QueueView(player: Player, modifier: Modifier = Modifier) {
+fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifier) {
     var entries by remember(player) { mutableStateOf(upcoming(player)) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -178,15 +189,50 @@ fun QueueView(player: Player, modifier: Modifier = Modifier) {
     }
 
     val shown = dragList ?: entries
-    Box(modifier) {
-    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(RowSpacing)) {
-        if (shown.isEmpty()) {
-            item { Text("佇列是空的", style = VerbatimTheme.type.body, color = OnArt.dim) }
+    val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
+    val remote = player as? RemoteMacPlayer
+    val upcomingCount = remote?.upcomingCount?.takeIf { it > 0 } ?: (shown.size - 1).coerceAtLeast(0)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // 隨機、重複（設計稿 Mode Toggles）
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ModeToggle(Sym.shuffle, "隨機", state.shuffle, Modifier.weight(1f)) {
+            if (remote != null) player.shuffleModeEnabled = true
+            else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
+        }
+        ModeToggle(
+            if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat,
+            when (state.repeatMode) { Player.REPEAT_MODE_ONE -> "單曲重複"; Player.REPEAT_MODE_ALL -> "重複"; else -> "重複" },
+            state.repeatMode != Player.REPEAT_MODE_OFF, Modifier.weight(1f),
+        ) {
+            player.repeatMode = when (state.repeatMode) {
+                Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                else -> Player.REPEAT_MODE_OFF
+            }
+        }
+    }
+    Row(verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text("接下來播放", style = VerbatimTheme.type.sectionTitle.copy(fontSize = 18.sp), color = OnArt.primary)
+            Text("$upcomingCount 首", style = VerbatimTheme.type.caption, color = OnArt.dim)
+        }
+        if (upcomingCount > 0) Text("清除", style = VerbatimTheme.type.headline.copy(fontSize = 14.sp), color = VerbatimTheme.colors.accent,
+            modifier = Modifier.quietClickable {
+                if (remote != null) remote.clearUpcoming()
+                else {
+                    val cur = player.currentMediaItemIndex
+                    if (cur + 1 < player.mediaItemCount) player.removeMediaItems(cur + 1, player.mediaItemCount)
+                    if (cur > 0) player.removeMediaItems(0, cur)
+                }
+                entries = upcoming(player)
+            })
+    }
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+    LazyColumn(Modifier.fillMaxSize().queueFade(), state = listState, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(RowSpacing)) {
+        if (shown.size <= 1) {
+            item { Text("接下來沒有歌了", style = VerbatimTheme.type.body, color = OnArt.dim, modifier = Modifier.padding(top = 8.dp)) }
             return@LazyColumn
         }
-        item { Label("正在播放") }
-        item(key = "current:" + shown.first().key) { QueueRow(shown.first(), current = true, onClick = {}) }
-        if (shown.size > 1) item { Label("接下來播放 · ${shown.size - 1} 首", top = 16.dp) }
         items(shown.drop(1), key = { it.key }) { entry ->
             val dragging = entry.key == dragKey
             Box(
@@ -204,7 +250,7 @@ fun QueueView(player: Player, modifier: Modifier = Modifier) {
                     },
                 ) {
                     QueueRow(
-                        entry, current = false, dragging = dragging,
+                        entry, downloaded = downloads[entry.item.mediaId]?.completed == true, dragging = dragging,
                         handle = Modifier.pointerInput(entry.key) {
                             detectDragGestures(
                                 onDragStart = { startDrag(entry.key) },
@@ -219,7 +265,7 @@ fun QueueView(player: Player, modifier: Modifier = Modifier) {
         }
     }
     val removed = undo
-    AnimatedVisibility(
+    androidx.compose.animation.AnimatedVisibility(
         removed != null, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
         enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 },
     ) {
@@ -233,7 +279,28 @@ fun QueueView(player: Player, modifier: Modifier = Modifier) {
         }
     }
     }
+    }
 }
+
+@Composable
+private fun ModeToggle(icon: String, label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = VerbatimTheme.colors
+    val fg = if (active) c.onAccent else OnArt.primary
+    Row(
+        modifier.height(40.dp).quietClickable(onClick).clip(RoundedCornerShape(20.dp)).background(if (active) c.accent else c.overlay),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+    ) {
+        Symbol(icon, 18.dp, tint = fg)
+        Text(label, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = fg)
+    }
+}
+
+/** 列表上緣淡出（捲動時不會硬切在標題下方）。 */
+private fun Modifier.queueFade() = graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.04f to Color.Black, 0.9f to Color.Black, 1f to Color.Transparent), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+    }
 
 @Composable
 private fun UndoBar(title: String, onUndo: () -> Unit) {
@@ -270,7 +337,7 @@ private fun RemovableRow(enabled: Boolean, onRemove: () -> Unit, content: @Compo
                         .clip(RoundedCornerShape(8.dp)).background(Color(0xFFE5484D)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (revealed > 40.dp) Icon(Icons.Rounded.Delete, "移除", tint = Color.White, modifier = Modifier.size(22.dp))
+                    if (revealed > 40.dp) Symbol(Sym.delete, 22.dp, tint = Color.White, contentDescription = "移除")
                 }
             }
         },
@@ -278,35 +345,28 @@ private fun RemovableRow(enabled: Boolean, onRemove: () -> Unit, content: @Compo
 }
 
 @Composable
-private fun Label(text: String, top: Dp = 0.dp) {
-    Text(text, style = VerbatimTheme.type.caption.weight(600), color = OnArt.dim, modifier = Modifier.padding(top = top, bottom = 6.dp))
-}
-
-@Composable
-private fun QueueRow(entry: QueueEntry, current: Boolean, dragging: Boolean = false, handle: Modifier? = null, onClick: () -> Unit) {
+private fun QueueRow(entry: QueueEntry, downloaded: Boolean, dragging: Boolean = false, handle: Modifier? = null, onClick: () -> Unit) {
     val meta = entry.item.mediaMetadata
+    val line = VerbatimTheme.colors.overlay
     Row(
         Modifier
             .fillMaxWidth()
+            .height(52.dp)
             .quietClickable(onClick)
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (dragging) Color(0x33FFFFFF) else Color.Transparent)
-            .padding(vertical = 6.dp),
+            .background(if (dragging) VerbatimTheme.colors.overlayStrong else Color.Transparent)
+            .drawBehind { drawLine(color = line, start = androidx.compose.ui.geometry.Offset(0f, size.height), end = androidx.compose.ui.geometry.Offset(size.width, size.height), strokeWidth = 1f) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            CoverArt(meta.artworkUri?.toString(), Modifier.size(44.dp), corner = 6.dp)
-            if (current) Icon(Icons.Rounded.GraphicEq, null, tint = OnArt.primary, modifier = Modifier.size(20.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.body.weight(if (current) 600 else 400),
-                color = OnArt.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(meta.artist?.toString().orEmpty(), style = VerbatimTheme.type.caption, color = OnArt.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        CoverArt(meta.artworkUri?.toString(), Modifier.size(40.dp), corner = 6.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline, color = OnArt.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull("已下載".takeIf { downloaded }, meta.artist?.toString()).joinToString(" · "),
+                style = VerbatimTheme.type.caption, color = OnArt.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (handle != null) {
             // 把手放大觸控區，拖曳手勢在這裡吃掉，不會觸發列表捲動或關閉 Now Playing
-            Box(handle.size(44.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.DragHandle, "拖曳排序", tint = OnArt.dim, modifier = Modifier.size(22.dp))
+            Box(handle.size(44.dp), contentAlignment = Alignment.CenterEnd) {
+                Symbol(Sym.dragHandle, 22.dp, tint = OnArt.faint, contentDescription = "拖曳排序")
             }
         }
     }

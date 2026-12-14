@@ -34,10 +34,20 @@ class SubsonicUrls(private val config: ServerConfig) {
     fun stream(songId: String): String =
         build("stream", "id" to songId, "format" to "raw", "maxBitRate" to "0")
 
-    fun search3(query: String, songCount: Int = 50, musicFolderIds: List<String> = emptyList()): String =
-        build("search3", "query" to query, "songCount" to songCount.toString(), "albumCount" to "0", "artistCount" to "0", *folders(musicFolderIds))
+    fun star(id: String, on: Boolean): String = build(if (on) "star" else "unstar", "id" to id)
+
+    fun createPlaylist(name: String): String = build("createPlaylist", "name" to name)
+
+    fun search3(query: String, songCount: Int = 50, musicFolderIds: List<String> = emptyList(), albumCount: Int = 0, artistCount: Int = 0): String =
+        build("search3", "query" to query, "songCount" to songCount.toString(), "albumCount" to albumCount.toString(), "artistCount" to artistCount.toString(), *folders(musicFolderIds))
+
+    fun starred(musicFolderIds: List<String> = emptyList()): String = build("getStarred2", *folders(musicFolderIds))
+
+    fun topSongs(artistName: String, count: Int = 5): String = build("getTopSongs", "artist" to artistName, "count" to count.toString())
 
     fun ping(): String = build("ping")
+
+    fun startScan(): String = build("startScan")
 
     /** type：newest / recent / frequent / alphabeticalByName …（Subsonic getAlbumList2） */
     fun albumList(type: String, size: Int, offset: Int = 0, musicFolderIds: List<String> = emptyList()): String =
@@ -103,6 +113,7 @@ data class Song(
     val sizeBytes: Long? = null,
     /** 遙控 Mac 時由 Mac 算好的格式標籤（Mac 那邊沒有給位元深度等原始欄位）。 */
     val presetFormat: String? = null,
+    val starred: Boolean = false,
 ) {
     /** 例：FLAC 24/96、FLAC 16/44.1、MP3 320 */
     val formatLabel: String?
@@ -148,11 +159,18 @@ data class Album(
     val durationSec: Int?,
     val year: Int?,
     val genre: String?,
+    val artistId: String? = null,
+    /** 播放次數（Navidrome 有，Mac 遙控沒有） */
+    val playCount: Int? = null,
 )
 
 data class Artist(val id: String, val name: String, val coverArt: String?, val albumCount: Int?)
 
 data class ArtistDetail(val artist: Artist, val albums: List<Album>)
+
+data class SearchResults(val songs: List<Song>, val albums: List<Album>, val artists: List<Artist>) {
+    val isEmpty get() = songs.isEmpty() && albums.isEmpty() && artists.isEmpty()
+}
 
 data class AlbumDetail(val album: Album, val songs: List<Song>) {
     /** 專輯內最常見的格式，給專輯頁的格式標籤用。 */

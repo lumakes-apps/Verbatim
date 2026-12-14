@@ -11,12 +11,26 @@ class SubsonicException(message: String) : Exception(message)
 class SubsonicClient(config: ServerConfig) {
     val urls = SubsonicUrls(config)
 
-    suspend fun ping() {
-        getResponse(urls.ping())
-    }
+    /** 回傳 subsonic-response（含 version、type、serverVersion）。 */
+    suspend fun ping(): JSONObject = getResponse(urls.ping())
+
+    /** 請伺服器重新掃描媒體庫（Navidrome 需要管理員權限）。 */
+    suspend fun startScan() { getResponse(urls.startScan()) }
 
     suspend fun searchSongs(query: String, musicFolderIds: List<String> = emptyList()): List<Song> =
         SubsonicParser.searchSongs(getResponse(urls.search3(query, musicFolderIds = musicFolderIds)))
+
+    suspend fun search(query: String, musicFolderIds: List<String> = emptyList()): SearchResults =
+        SubsonicParser.search(getResponse(urls.search3(query, 30, musicFolderIds, albumCount = 12, artistCount = 8)))
+
+    suspend fun starredSongs(musicFolderIds: List<String> = emptyList()): List<Song> =
+        SubsonicParser.starredSongs(getResponse(urls.starred(musicFolderIds)))
+
+    suspend fun topSongs(artistName: String): List<Song> = SubsonicParser.topSongs(getResponse(urls.topSongs(artistName)))
+
+    suspend fun star(id: String, on: Boolean) { getResponse(urls.star(id, on)) }
+
+    suspend fun createPlaylist(name: String) { getResponse(urls.createPlaylist(name)) }
 
     suspend fun albumList(type: String, size: Int, offset: Int = 0, musicFolderIds: List<String> = emptyList()): List<Album> =
         SubsonicParser.albumList(getResponse(urls.albumList(type, size, offset, musicFolderIds)))

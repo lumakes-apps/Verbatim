@@ -33,6 +33,21 @@ object SubsonicParser {
     fun searchSongs(response: JSONObject): List<Song> =
         response.optJSONObject("searchResult3")?.optJSONArray("song").objects().map(::song)
 
+    fun search(response: JSONObject): SearchResults {
+        val r = response.optJSONObject("searchResult3")
+        return SearchResults(
+            songs = r?.optJSONArray("song").objects().map(::song),
+            albums = r?.optJSONArray("album").objects().map(::album),
+            artists = r?.optJSONArray("artist").objects().map(::artist),
+        )
+    }
+
+    fun starredSongs(response: JSONObject): List<Song> =
+        response.optJSONObject("starred2")?.optJSONArray("song").objects().map(::song)
+
+    fun topSongs(response: JSONObject): List<Song> =
+        response.optJSONObject("topSongs")?.optJSONArray("song").objects().map(::song)
+
     /** 取第一份有時間軸的歌詞，沒有就取第一份；全部是空的回傳 null。 */
     fun lyrics(response: JSONObject): Lyrics? {
         val all = response.optJSONObject("lyricsList")?.optJSONArray("structuredLyrics").objects().map { l ->
@@ -75,6 +90,8 @@ object SubsonicParser {
         durationSec = o.int("duration"),
         year = o.int("year"),
         genre = o.str("genre"),
+        artistId = o.str("artistId"),
+        playCount = o.int("playCount"),
     )
 
     fun song(o: JSONObject) = Song(
@@ -83,6 +100,7 @@ object SubsonicParser {
         artist = o.str("artist"),
         album = o.str("album"),
         albumId = o.str("albumId"),
+        starred = o.str("starred") != null,
         coverArt = o.str("coverArt"),
         track = o.int("track"),
         discNumber = o.int("discNumber"),

@@ -16,6 +16,14 @@ data class MacServer(val id: String, val name: String, val address: String, val 
 class RemoteMacException(message: String) : Exception(message)
 
 /** Mac 推給手機的播放狀態（對應 Mac 版 RemoteState）。 */
+/** 訊號路徑上的一個環節（來源、傳輸、解碼…），color 是這一段的品質燈號。 */
+data class PathNode(val title: String, val lines: List<String>, val notes: List<String>, val color: String?)
+
+data class MacOutput(
+    val quality: String?, val qualityColor: String?, val explanation: String?, val nodes: List<PathNode>,
+    val devices: List<Pair<String, String>>, val deviceUid: String?, val bitPerfect: Boolean, val hog: Boolean,
+)
+
 data class RemoteState(
     /** Mac 目前的輸出裝置（DAC）名稱，不是 Mac 的名字。 */
     val device: String,
@@ -34,6 +42,8 @@ data class RemoteState(
     val qualityColor: String?,
     val format: String?,
     val repeatMode: String,
+    val starred: Boolean = false,
+    val upcomingCount: Int = 0,
     val upcoming: List<UpcomingItem>,
 ) {
     data class UpcomingItem(val index: Int, val title: String, val artist: String?, val coverId: String?)
@@ -56,6 +66,8 @@ data class RemoteState(
             qualityColor = o.str("qualityColor"),
             format = o.str("format"),
             repeatMode = o.optString("repeatMode", "off"),
+            starred = o.optBoolean("starred"),
+            upcomingCount = o.optInt("upcomingCount"),
             upcoming = o.optJSONArray("upcoming").objects().map {
                 UpcomingItem(it.optInt("index"), it.optString("title"), it.str("artist"), it.str("coverID"))
             },
@@ -113,14 +125,35 @@ class MacClient(val server: MacServer) {
         return PlaylistDetail(playlist(o.getJSONObject("playlist")), o.optJSONArray("songs").objects().map(::song))
     }
 
-    suspend fun searchSongs(query: String) =
-        JSONObject(get("/api/search?q=${enc(query)}")).optJSONArray("songs").objects().map(::song)
+    suspend fun search(query: String): SearchResults {
+        val o = JSONObject(get("/api/search?q=${enc(query)}"))
+        return SearchResults(
+            songs = o.optJSONArray("songs").objects().map(::song),
+            albums = o.optJSONArray("albums").objects().map(::album),
+            artists = o.optJSONArray("artists").objects().map(::artist),
+        )
+    }
+
+    /** 訊號路徑與輸出設定（裝置、模式、獨占）。 */
+    suspend fun output(): MacOutput {
+        val o = JSONObject(get("/api/output"))
+        return MacOutput(
+            quality = o.str("quality"), qualityColor = o.str("qualityColor"), explanation = o.str("qualityExplanation"),
+            nodes = o.optJSONArray("nodes").objects().map { n ->
+                PathNode(n.optString("title"), n.optJSONArray("lines").strings(), n.optJSONArray("notes").strings(), n.str("color"))
+            },
+            devices = o.optJSONArray("devices").objects().map { it.optString("uid") to it.optString("name") },
+            deviceUid = o.str("deviceUID"), bitPerfect = o.optString("mode") == "bitPerfect", hog = o.optBoolean("hogMode"),
+        )
+    }
+
+    suspend fun starredSongs() = JSONObject(get("/api/starred")).optJSONArray("songs").objects().map(::song)
 
     private fun sections(body: String) = JSONArray(body).objects().flatMap { it.optJSONArray("items").objects() }
 
     private fun album(o: JSONObject) = Album(
         id = o.getString("id"), name = o.optString("name"), artist = o.str("artist"), coverArt = o.str("coverID"),
-        songCount = o.int("songCount"), durationSec = null, year = o.int("year"), genre = null,
+        songCount = o.int("songCount"), durationSec = o.int("duration"), year = o.int("year"), genre = null, artistId = o.str("artistID"),
     )
 
     private fun artist(o: JSONObject) = Artist(o.getString("id"), o.optString("name"), o.str("coverID"), o.int("albumCount"))
@@ -134,6 +167,7 @@ class MacClient(val server: MacServer) {
         id = o.getString("id"), title = o.optString("title"), artist = o.str("artist"), album = o.str("album"),
         albumId = o.str("albumID"), coverArt = o.str("coverID"), durationSec = o.int("duration"),
         suffix = null, bitRate = null, bitDepth = null, samplingRate = null, presetFormat = o.str("format"),
+        starred = o.str("starred") != null && o.optString("starred") != "false",
     )
 
     private suspend fun get(path: String) = request("GET", path, null)
@@ -215,6 +249,10 @@ class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, In
             val all = alphabetical ?: mac.allAlbums().also { alphabetical = it }
             all.drop(offset).take(size)
         }
+        AlbumSort.ARTIST -> {
+            val all = alphabetical ?: mac.allAlbums().also { alphabetical = it }
+            all.sortedBy { Indexing.sortKey(it.artist.orEmpty()) }.drop(offset).take(size)
+        }
         AlbumSort.STARRED -> if (offset == 0) mac.starredAlbums() else emptyList()
         // Mac 只提供「最近加入」，最近播放／常聽也用它
         else -> mac.recent(size.coerceAtMost(60), offset)
@@ -225,7 +263,13 @@ class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, In
     override suspend fun artist(id: String) = mac.artist(id)
     override suspend fun playlists() = mac.playlists()
     override suspend fun playlist(id: String) = mac.playlist(id)
-    override suspend fun searchSongs(query: String) = mac.searchSongs(query)
+    override suspend fun search(query: String) = mac.search(query)
+    override suspend fun starredSongs() = mac.starredSongs()
+    override suspend fun setStarred(songId: String, on: Boolean) { mac.command("starSong") { put("id", songId); put("flag", on) } }
+    override val canCreatePlaylist = false
+    override suspend fun createPlaylist(name: String) = throw UnsupportedOperationException()
+    // Mac 的遙控 API 沒有熱門歌曲
+    override suspend fun topSongs(artist: Artist) = emptyList<Song>()
     override fun coverUrl(coverId: String?, size: Int) = mac.coverUrl(coverId, size)
 
     override fun play(context: Context, songs: List<Song>, startIndex: Int, shuffle: Boolean, source: String?) =

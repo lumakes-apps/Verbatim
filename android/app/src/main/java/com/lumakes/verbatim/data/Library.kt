@@ -3,7 +3,7 @@ package com.lumakes.verbatim.data
 import android.content.Context
 import com.lumakes.verbatim.playback.Queue
 
-enum class AlbumSort { ALPHABETICAL, NEWEST, RECENT, FREQUENT, STARRED }
+enum class AlbumSort { ALPHABETICAL, ARTIST, NEWEST, RECENT, FREQUENT, STARRED }
 
 /**
  * 媒體庫的來源：Navidrome（手機自己播）或 Mac 上的 Verbatim（遙控 Mac 播）。
@@ -17,7 +17,14 @@ interface Library {
     suspend fun artist(id: String): ArtistDetail
     suspend fun playlists(): List<Playlist>
     suspend fun playlist(id: String): PlaylistDetail
-    suspend fun searchSongs(query: String): List<Song>
+    suspend fun search(query: String): SearchResults
+    suspend fun starredSongs(): List<Song>
+    suspend fun setStarred(songId: String, on: Boolean)
+    /** 新增播放清單；來源不支援時是 false。 */
+    val canCreatePlaylist: Boolean
+    suspend fun createPlaylist(name: String)
+    /** 藝人的熱門歌曲；來源沒有這個資料時回傳空清單。 */
+    suspend fun topSongs(artist: Artist): List<Song>
     fun coverUrl(coverId: String?, size: Int): String?
 
     /** [source] 是這些歌的來源（album:ID、playlist:ID…），Mac 重開過時用它重新載入。 */
@@ -31,6 +38,7 @@ class NavidromeLibrary(val client: SubsonicClient, private val folderIds: List<S
     override suspend fun albums(sort: AlbumSort, size: Int, offset: Int): List<Album> {
         val type = when (sort) {
             AlbumSort.ALPHABETICAL -> "alphabeticalByName"
+            AlbumSort.ARTIST -> "alphabeticalByArtist"
             AlbumSort.NEWEST -> "newest"
             AlbumSort.RECENT -> "recent"
             AlbumSort.FREQUENT -> "frequent"
@@ -44,7 +52,12 @@ class NavidromeLibrary(val client: SubsonicClient, private val folderIds: List<S
     override suspend fun artist(id: String) = client.artist(id)
     override suspend fun playlists() = client.playlists()
     override suspend fun playlist(id: String) = client.playlist(id)
-    override suspend fun searchSongs(query: String) = client.searchSongs(query, folderIds)
+    override suspend fun search(query: String) = client.search(query, folderIds)
+    override suspend fun starredSongs() = client.starredSongs(folderIds)
+    override suspend fun setStarred(songId: String, on: Boolean) = client.star(songId, on)
+    override val canCreatePlaylist = true
+    override suspend fun createPlaylist(name: String) = client.createPlaylist(name)
+    override suspend fun topSongs(artist: Artist) = runCatching { client.topSongs(artist.name) }.getOrDefault(emptyList())
     override fun coverUrl(coverId: String?, size: Int) = coverId?.let { Queue.artworkUrl(urls, it, size) }
 
     override fun play(context: Context, songs: List<Song>, startIndex: Int, shuffle: Boolean, source: String?) =

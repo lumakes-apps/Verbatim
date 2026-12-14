@@ -124,6 +124,7 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
             quality?.quality?.let { putString(EXTRA_QUALITY, it) }
             quality?.qualityColor?.let { putString(EXTRA_QUALITY_COLOR, it) }
             quality?.device?.takeIf { it.isNotBlank() }?.let { putString(EXTRA_DEVICE, it) }
+            quality?.let { putBoolean(Queue.EXTRA_STARRED, it.starred) }
         }
         val item = MediaItem.Builder()
             .setMediaId(mediaId)
@@ -172,6 +173,15 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
         targets.sortedDescending().forEach { index -> send("remove") { put("index", index) } }
         return Futures.immediateVoidFuture()
     }
+
+    /** 目前這首加入／移出喜愛。 */
+    fun toggleStar() { send("star") }
+
+    /** 清掉接下來要播的歌。 */
+    fun clearUpcoming() { send("clear") }
+
+    /** 佇列總共還有幾首（upcoming 只帶前 100 首）。 */
+    val upcomingCount: Int get() = remote?.upcomingCount ?: 0
 
     override fun handleRelease(): ListenableFuture<*> {
         scope.cancel()

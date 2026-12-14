@@ -40,22 +40,6 @@ fun PlaybackSettingsSection() {
     val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SettingRow("輸出模式") {
-            Segmented(listOf(OutputMode.BIT_EXACT to "Bit-exact", OutputMode.NORMAL to "一般"), outputMode) { PlaybackSettings.setOutputMode(it) }
-        }
-        SettingRow("ReplayGain", enabled = outputMode == OutputMode.NORMAL) {
-            Segmented(
-                listOf(ReplayGainMode.OFF to "關", ReplayGainMode.TRACK to "單曲", ReplayGainMode.ALBUM to "專輯"), rgMode,
-                enabled = outputMode == OutputMode.NORMAL,
-            ) { PlaybackSettings.setReplayGain(it) }
-        }
-        Text(
-            if (outputMode == OutputMode.BIT_EXACT) "Bit-exact：音量固定 1.0，不做任何處理。要用 ReplayGain 請切到「一般」。"
-            else "一般：ReplayGain 只會調小聲（播放器音量上限 1.0），並用 peak 防止破音。",
-            style = VerbatimTheme.type.caption, color = c.textSecondary,
-        )
-
-        Text("Bit-exact 檢查清單", style = VerbatimTheme.type.headline, color = c.textPrimary, modifier = Modifier.padding(top = 6.dp))
         val peq = remember { readPeqOpen(context) }
         val wired = remember { wiredOutputOnly(context) }
         CheckItem("輸出模式為 Bit-exact", outputMode == OutputMode.BIT_EXACT)

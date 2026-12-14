@@ -48,12 +48,11 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
     val active = downloads.values.filter { it.inProgress }
 
     LazyColumn(
-        Modifier.fillMaxSize().background(c.bg).statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = bottomInset + 16.dp),
+        Modifier.fillMaxSize().background(c.bg),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { SubpageBar(onBack = onBack) }
-        item { Text("已下載", style = VerbatimTheme.type.largeTitle, color = c.textPrimary) }
+        item { SubpageTitle("已下載", onBack) }
         item {
             val where = if (location == StorageLocation.SD_CARD) "SD 卡" else "內部空間"
             val space = usage?.let { (used, free) -> " · 已用 ${formatBytes(used)} · 可用 ${formatBytes(free)}" }.orEmpty()

@@ -2,6 +2,8 @@ package com.lumakes.verbatim.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,11 +41,11 @@ sealed interface LyricsState {
 }
 
 @Composable
-fun LyricsView(state: LyricsState, player: Player, modifier: Modifier = Modifier) {
+fun LyricsView(state: LyricsState, player: Player, source: String, modifier: Modifier = Modifier) {
     when (state) {
         LyricsState.Loading -> Message("載入歌詞中…", modifier)
         LyricsState.None -> Message("這首歌沒有歌詞", modifier)
-        is LyricsState.Loaded -> SyncedLyrics(state.lyrics, player, modifier)
+        is LyricsState.Loaded -> SyncedLyrics(state.lyrics, player, source, modifier)
     }
 }
 
@@ -55,7 +57,7 @@ private fun Message(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
+private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifier: Modifier) {
     // 歌詞需要比進度條更細的更新頻率，這裡自己每 100 ms 讀一次位置
     var position by remember { mutableLongStateOf(player.currentPosition) }
     LaunchedEffect(player) {
@@ -71,18 +73,18 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
         if (current >= 0 && !listState.isScrollInProgress) listState.animateScrollToItem((current - 2).coerceAtLeast(0))
     }
     // 跟 Mac 版一樣：每行都以最大字級排版，目前這行原尺寸，其他行縮小（從左邊縮，不會左右跳）
-    val lineStyle = VerbatimTheme.type.title.copy(fontSize = 30.sp, lineHeight = 37.sp)
-    LazyColumn(modifier.fadingEdges(), state = listState, contentPadding = PaddingValues(top = 24.dp, bottom = 280.dp)) {
+    // 設計稿：目前這行 32 / 800，其他行 26（= 0.8125 倍）、25% 不透明
+    val lineStyle = VerbatimTheme.type.title.copy(fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp)
+    LazyColumn(modifier.fadingEdges(), state = listState, contentPadding = PaddingValues(top = 28.dp, bottom = 240.dp)) {
         itemsIndexed(lyrics.lines) { i, line ->
             val target = when {
                 !lyrics.synced -> OnArt.primary.copy(alpha = 0.85f)
                 i == current -> OnArt.primary
-                i < current -> OnArt.faint
-                else -> OnArt.dim
+                else -> OnArt.primary.copy(alpha = 0.25f)
             }
             val color by animateColorAsState(target, label = "lyric")
             val scale by androidx.compose.animation.core.animateFloatAsState(
-                if (!lyrics.synced || i == current) 1f else 0.8f,
+                if (!lyrics.synced || i == current) 1f else 0.8125f,
                 androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 300f), label = "lyricScale",
             )
             Text(
@@ -92,7 +94,7 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer { scaleX = scale; scaleY = scale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
-                    .padding(vertical = 9.dp)
+                    .padding(vertical = 13.dp)
                     .then(
                         // 點一行就跳到那一行的時間點
                         if (lyrics.synced && line.startMs != null) Modifier.quietClickable {
@@ -100,6 +102,12 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
                         } else Modifier,
                     ),
             )
+        }
+        item {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Symbol(Sym.sync, 14.dp, tint = OnArt.faint)
+                Text((if (lyrics.synced) "同步歌詞" else "歌詞") + " · 來自 $source", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = OnArt.faint)
+            }
         }
     }
 }

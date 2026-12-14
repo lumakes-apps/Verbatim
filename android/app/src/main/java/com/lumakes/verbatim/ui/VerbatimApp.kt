@@ -18,11 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
-import androidx.compose.material.icons.outlined.Album
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -78,10 +73,10 @@ fun VerbatimApp(session: SessionStore) {
 private const val COVER_KEY = "now-playing-cover"
 
 private val TABS = listOf(
-    TabItem("home", "首頁", Icons.Outlined.Home),
-    TabItem("albums", "專輯", Icons.Outlined.Album),
-    TabItem("artists", "藝人", Icons.Outlined.Mic),
-    TabItem("playlists", "播放清單", Icons.AutoMirrored.Outlined.QueueMusic),
+    TabItem("home", "首頁", Sym.home),
+    TabItem("albums", "專輯", Sym.album),
+    TabItem("artists", "藝人", Sym.artist),
+    TabItem("playlists", "播放清單", Sym.queueMusic),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -134,7 +129,7 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
     val hazeState = remember { HazeState() }
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
     // 底部迷你播放器＋導覽列的高度，讓各頁內容捲到底時不會被蓋住
-    val bottomInset = if (playerState.item != null) 170.dp else 96.dp
+    val bottomInset = if (playerState.item != null) 160.dp else 90.dp
 
     fun go(target: String) {
         // 再點一次目前的分頁：回到這個分頁的最上層
@@ -149,24 +144,36 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
         }
     }
 
-    CompositionLocalProvider(LocalServerIndicator provides ServerIndicator(status) { nav.navigate("settings") }) {
+    val libraryNav = remember(nav, lib) {
+        LibraryNav(
+            album = { nav.navigate("album/$it") },
+            artist = { nav.navigate("artist/$it") },
+            playlist = { nav.navigate("playlist/$it") },
+            starred = { nav.navigate("starred") },
+            downloads = if (lib.isRemote) null else ({ nav.navigate("downloads") }),
+            settings = { nav.navigate("settings") },
+            albumsTab = { sort -> AlbumsRequest.sort = sort; go("albums") },
+        )
+    }
+    CompositionLocalProvider(
+        LocalServerIndicator provides ServerIndicator(status) { nav.navigate("settings/servers") },
+        LocalLibraryNav provides libraryNav,
+    ) {
     // 封面共享轉場：迷你播放器的小封面放大成 Now Playing 的大封面
     SharedTransitionLayout(Modifier.fillMaxSize()) {
     Box(Modifier.fillMaxSize().background(VerbatimTheme.colors.bg)) {
         NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
-            composable("home") { HomeScreen(lib, bottomInset, onAlbum = { nav.navigate("album/$it") }) }
-            composable("albums") {
-                AlbumsScreen(lib, bottomInset, onAlbum = { nav.navigate("album/$it") },
-                    onDownloads = if (lib.isRemote) null else ({ nav.navigate("downloads") }))
-            }
-            composable("artists") { ArtistsScreen(lib, bottomInset, onArtist = { nav.navigate("artist/$it") }) }
-            composable("playlists") { PlaylistsScreen(lib, bottomInset, onPlaylist = { nav.navigate("playlist/$it") }) }
-            composable("search") { SearchScreen(lib, bottomInset) }
+            composable("home") { HomeScreen(lib, bottomInset) }
+            composable("albums") { AlbumsScreen(lib, bottomInset) }
+            composable("artists") { ArtistsScreen(lib, bottomInset) }
+            composable("playlists") { PlaylistsScreen(lib, bottomInset) }
+            composable("search") { SearchScreen(lib, bottomInset, onCancel = { go("home") }) }
+            composable("starred") { StarredScreen(lib, playerState, bottomInset, onBack = { nav.popBackStack() }) }
             composable("album/{id}") { entry ->
                 AlbumScreen(entry.arguments?.getString("id").orEmpty(), lib, playerState, bottomInset, onBack = { nav.popBackStack() })
             }
             composable("artist/{id}") { entry ->
-                ArtistScreen(entry.arguments?.getString("id").orEmpty(), lib, bottomInset, onAlbum = { nav.navigate("album/$it") }, onBack = { nav.popBackStack() })
+                ArtistScreen(entry.arguments?.getString("id").orEmpty(), lib, playerState, bottomInset, onBack = { nav.popBackStack() })
             }
             composable("playlist/{id}") { entry ->
                 PlaylistScreen(entry.arguments?.getString("id").orEmpty(), lib, playerState, bottomInset, onBack = { nav.popBackStack() })
@@ -177,25 +184,29 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
             }
             composable("settings") {
                 SettingsScreen(
-                    session, config, mac, bottomInset,
-                    onAdd = { nav.navigate("settings/add") },
+                    session, config, mac, lib, bottomInset,
+                    onServers = { nav.navigate("settings/servers") },
                     onDownloads = { nav.navigate("downloads") },
                     onDiagnostics = { nav.navigate("diagnostics") },
                     onBack = { nav.popBackStack() },
                 )
             }
+            composable("settings/servers") {
+                ServersScreen(session, config, mac, lib, bottomInset, onAdd = { nav.navigate("settings/add") }, onBack = { nav.popBackStack() })
+            }
             composable("settings/add") { AddServerScreen(session, onDone = { nav.popBackStack() }, onCancel = { nav.popBackStack() }) }
             composable("diagnostics") { ProbeScreen(onBack = { nav.popBackStack() }) }
         }
 
-        // 底部淡出，讓懸浮的播放列和分頁列浮在內容上
+        // 底部淡出（設計稿 Navigation Bar：上方 24 漸層），讓懸浮的播放列和分頁列浮在內容上
+        val bg = VerbatimTheme.colors.bg
         Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomInset + 20.dp)
-                .background(Brush.verticalGradient(listOf(VerbatimTheme.colors.bg.copy(alpha = 0f), VerbatimTheme.colors.bg.copy(alpha = 0.85f)))),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomInset + 24.dp)
+                .background(Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.75f to bg.copy(alpha = 0.92f), 1f to bg)),
         )
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AnimatedVisibility(!nowPlayingOpen && playerState.item != null, enter = fadeIn(), exit = fadeOut()) {
                 MiniPlayer(
@@ -213,7 +224,7 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
             exit = fadeOut(tween(260)) + slideOutVertically(tween(320)) { it / 10 },
         ) {
             NowPlayingScreen(
-                playerState, player,
+                playerState, player, lib,
                 loadLyrics = { id ->
                     if (remotePlayer != null) remotePlayer.mac.lyrics().takeIf { it.first == id }?.second
                     else client?.let { LyricsRepository.load(it, id) }

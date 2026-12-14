@@ -12,32 +12,48 @@ import androidx.compose.ui.text.font.Typeface as ComposeTypeface
 import android.graphics.fonts.FontFamily as PlatformFontFamily
 
 /**
- * 字型備援鏈：Inter（拉丁字母）→ Noto Sans TC（中文）→ 系統字型（韓文、日文假名等）。
- * N7 系統只有 NotoSansCJK-Regular，沒有粗體中文，所以自己打包 Noto Sans TC 可變字型。
- * 每個字型檔只讀一次，各字重用 Font.Builder(Font)（API 31）共用同一份緩衝區。
+ * 字型（照設計稿）：內文 Noto Sans TC（含拉丁字母），數字規格用 Roboto Mono，圖示用 Material Symbols Rounded。
+ * 都是可變字型：每個字型檔只讀一次，各字重用 Font.Builder(Font) 共用同一份緩衝區。
  */
 object AppFonts {
-    private lateinit var inter: Font
     private lateinit var notoTc: Font
+    private lateinit var robotoMono: Font
+    private lateinit var symbols: Font
     private val cache = HashMap<Int, FontFamily>()
+    private val symbolCache = HashMap<Pair<Int, Boolean>, Typeface>()
+    private var monoFamily: FontFamily? = null
 
     fun init(context: Context) {
-        if (::inter.isInitialized) return
-        inter = Font.Builder(context.resources, R.font.inter).build()
+        if (::notoTc.isInitialized) return
         notoTc = Font.Builder(context.resources, R.font.noto_sans_tc).build()
+        robotoMono = Font.Builder(context.resources, R.font.roboto_mono).build()
+        symbols = Font.Builder(context.resources, R.font.material_symbols_rounded).build()
     }
 
     fun family(weight: Int): FontFamily = synchronized(cache) {
         cache.getOrPut(weight) {
-            fun variant(base: Font) = PlatformFontFamily.Builder(
-                Font.Builder(base).setWeight(weight).setFontVariationSettings("'wght' $weight").build(),
+            val variant = PlatformFontFamily.Builder(
+                Font.Builder(notoTc).setWeight(weight).setFontVariationSettings("'wght' $weight").build(),
             ).build()
-            val typeface = Typeface.CustomFallbackBuilder(variant(inter))
-                .addCustomFallback(variant(notoTc))
+            val typeface = Typeface.CustomFallbackBuilder(variant)
                 .setSystemFallback("sans-serif")
                 .setStyle(FontStyle(weight, FontStyle.FONT_SLANT_UPRIGHT))
                 .build()
             FontFamily(ComposeTypeface(typeface))
+        }
+    }
+
+    fun mono(): FontFamily = monoFamily ?: synchronized(this) {
+        val variant = PlatformFontFamily.Builder(Font.Builder(robotoMono).setWeight(400).setFontVariationSettings("'wght' 400").build()).build()
+        FontFamily(ComposeTypeface(Typeface.CustomFallbackBuilder(variant).setSystemFallback("sans-serif").build())).also { monoFamily = it }
+    }
+
+    /** 圖示字型：weight 是線條粗細（設計稿多用 300），filled 是實心版本。直接用 Canvas 畫，不走文字排版。 */
+    fun symbols(weight: Int, filled: Boolean): Typeface = synchronized(symbolCache) {
+        symbolCache.getOrPut(weight to filled) {
+            val font = Font.Builder(symbols).setWeight(weight)
+                .setFontVariationSettings("'wght' $weight, 'FILL' ${if (filled) 1 else 0}").build()
+            Typeface.CustomFallbackBuilder(PlatformFontFamily.Builder(font).build()).build()
         }
     }
 }

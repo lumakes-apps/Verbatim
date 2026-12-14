@@ -21,6 +21,8 @@ import com.lumakes.verbatim.download.DownloadStore
 
 object Queue {
     const val EXTRA_FORMAT = "format"
+    const val EXTRA_STARRED = "starred"
+    const val EXTRA_ALBUM_ID = "albumId"
 
     fun mediaItem(urls: SubsonicUrls, song: Song): MediaItem =
         MediaItem.Builder()
@@ -39,6 +41,8 @@ object Queue {
                     .setExtras(Bundle().apply {
                         song.bitDepth?.let { putInt(OutputInspector.EXTRA_BIT_DEPTH, it) }
                         song.formatLabel?.let { putString(EXTRA_FORMAT, it) }
+                        putBoolean(EXTRA_STARRED, song.starred)
+                        song.albumId?.let { putString(EXTRA_ALBUM_ID, it) }
                         song.replayGain?.let { rg ->
                             rg.trackGain?.let { putFloat(ReplayGainController.EXTRA_TRACK_GAIN, it) }
                             rg.trackPeak?.let { putFloat(ReplayGainController.EXTRA_TRACK_PEAK, it) }

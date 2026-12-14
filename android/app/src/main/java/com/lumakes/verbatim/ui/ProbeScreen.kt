@@ -57,8 +57,9 @@ fun ProbeScreen(onBack: () -> Unit) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 180.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SubpageBar(onBack = onBack) }
-        item { Text("診斷工具", style = VerbatimTheme.type.largeTitle, color = c.textPrimary) }
+        item { SubpageTitle("診斷工具", onBack) }
+        item { Text("Bit-perfect 檢查", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
+        item { PlaybackSettingsSection() }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }
         item {
