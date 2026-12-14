@@ -153,6 +153,7 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
             downloads = if (lib.isRemote) null else ({ nav.navigate("downloads") }),
             settings = { nav.navigate("settings") },
             albumsTab = { sort -> AlbumsRequest.sort = sort; go("albums") },
+            playlistsTab = { go("playlists") },
         )
     }
     CompositionLocalProvider(

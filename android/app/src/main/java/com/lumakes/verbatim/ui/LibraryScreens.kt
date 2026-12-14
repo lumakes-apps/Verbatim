@@ -100,6 +100,7 @@ class LibraryNav(
     val downloads: (() -> Unit)? = null,
     val settings: () -> Unit = {},
     val albumsTab: (AlbumSort) -> Unit = {},
+    val playlistsTab: () -> Unit = {},
 )
 
 val LocalLibraryNav = compositionLocalOf { LibraryNav() }
@@ -131,6 +132,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
         value = if (lib.isRemote) emptyList() else runCatching { lib.albums(AlbumSort.FREQUENT, 4) }.getOrDefault(emptyList())
     }
     val favorites by produceState<List<Song>?>(null, lib) { value = runCatching { lib.starredSongs() }.getOrDefault(emptyList()) }
+    val playlists by produceState<List<Playlist>?>(null, lib) { value = runCatching { lib.playlists() }.getOrDefault(emptyList()) }
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
         contentPadding = PaddingValues(top = statusBarTop(), bottom = bottomInset + 16.dp),
@@ -154,6 +156,25 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                                 Column {
                                     Text(album.name, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 14.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(album.artist.orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // 播放清單：卡片比「最近加入」小一號，兩排橫向捲動才不會長得一模一樣
+        playlists?.takeIf { it.isNotEmpty() }?.let { list ->
+            item(key = "playlists") {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionHeader("播放清單", Modifier.padding(horizontal = 20.dp), meta = "${list.size} 個", onClick = nav.playlistsTab)
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(list, key = { it.id }) { pl ->
+                            Column(Modifier.width(120.dp).quietClickable { nav.playlist(pl.id) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                CoverArt(lib.coverUrl(pl.coverArt, 300), Modifier.size(120.dp), corner = 12.dp)
+                                Column {
+                                    Text(pl.name, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 14.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    pl.songCount?.let { Text("$it 首", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                 }
                             }
                         }
