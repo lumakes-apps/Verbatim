@@ -3249,6 +3249,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -3344,8 +3345,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -3809,6 +3810,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -3904,8 +3906,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -12698,6 +12700,8 @@
                   "width": "fill_container",
                   "padding": [
                     0,
+                    40,
+                    28,
                     40
                   ],
                   "justifyContent": "space_between",
@@ -13330,6 +13334,8 @@
                   "width": "fill_container",
                   "padding": [
                     0,
+                    40,
+                    28,
                     40
                   ],
                   "justifyContent": "space_between",
@@ -17847,6 +17853,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -17942,8 +17949,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -20921,6 +20928,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -21016,8 +21024,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -21481,6 +21489,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -21576,8 +21585,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -28543,6 +28552,8 @@
                   "width": "fill_container",
                   "padding": [
                     0,
+                    40,
+                    28,
                     40
                   ],
                   "justifyContent": "space_between",
@@ -29175,6 +29186,8 @@
                   "width": "fill_container",
                   "padding": [
                     0,
+                    40,
+                    28,
                     40
                   ],
                   "justifyContent": "space_between",
@@ -33692,6 +33705,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -33787,8 +33801,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -45626,6 +45640,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -45721,8 +45736,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
@@ -47791,6 +47806,7 @@
                 36,
                 28
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -47886,8 +47902,8 @@
                   "type": "ref",
                   "ref": "jbwWD",
                   "name": "Now Playing Cover",
-                  "width": "fill_container",
-                  "height": 356,
+                  "width": 336,
+                  "height": 336,
                   "cornerRadius": 20,
                   "effect": {
                     "type": "shadow",
