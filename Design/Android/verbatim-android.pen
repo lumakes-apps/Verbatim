@@ -2576,7 +2576,7 @@
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "600",
-                          "content": "專輯 · 2024"
+                          "content": "專輯"
                         },
                         {
                           "type": "text",
@@ -20516,7 +20516,7 @@
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "600",
-                          "content": "專輯 · 2024"
+                          "content": "專輯"
                         },
                         {
                           "type": "text",
