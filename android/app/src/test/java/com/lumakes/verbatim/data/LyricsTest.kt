@@ -42,4 +42,22 @@ class LyricsTest {
 
     @Test
     fun `no lyrics returns null`() = assertNull(SubsonicParser.lyrics(response(""""lyricsList":{}""")))
+
+    @Test
+    fun `lines sharing a timestamp become one line with translations`() {
+        val l = SubsonicParser.lyrics(response(""""lyricsList":{"structuredLyrics":[{"synced":true,
+            "line":[{"start":1000,"value":"달이 익어가니"},{"start":1000,"value":"月亮漸漸成熟"},{"start":3000,"value":"next"}]}]}"""))!!
+        assertEquals(2, l.lines.size)
+        assertEquals("달이 익어가니", l.lines[0].text)
+        assertEquals(listOf("月亮漸漸成熟"), l.lines[0].translations)
+        assertEquals(1, l.indexAt(3_000))
+    }
+
+    @Test
+    fun `separate translation lyrics merge by time`() {
+        val l = SubsonicParser.lyrics(response(""""lyricsList":{"structuredLyrics":[
+            {"synced":true,"lang":"kor","line":[{"start":1000,"value":"a"},{"start":3000,"value":"b"}]},
+            {"synced":true,"lang":"zho","offset":0,"line":[{"start":1000,"value":"甲"},{"start":3000,"value":"乙"}]}]}"""))!!
+        assertEquals(listOf("a" to listOf("甲"), "b" to listOf("乙")), l.lines.map { it.text to it.translations })
+    }
 }

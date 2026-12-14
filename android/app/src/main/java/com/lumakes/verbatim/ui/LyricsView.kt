@@ -1,9 +1,17 @@
 package com.lumakes.verbatim.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,7 +66,8 @@ private fun Message(text: String, modifier: Modifier) {
 
 @Composable
 private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifier: Modifier) {
-    // 歌詞需要比進度條更細的更新頻率，這裡自己每 100 ms 讀一次位置
+    // 歌詞需要比進度條更細的更新頻率，這裡自己每 100 ms 讀一次位置。
+    // 只在「目前這行」換了的時候才重組，不讓整個歌詞每 100 ms 重排一次。
     var position by remember { mutableLongStateOf(player.currentPosition) }
     LaunchedEffect(player) {
         while (true) {
@@ -66,15 +75,27 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
             delay(100)
         }
     }
-    val current = lyrics.indexAt(position)
+    // 提早換行：動畫要跑 LYRIC_MS，提早這麼多開始，動畫「跑完」的時候剛好是這句的時間點。
+    // 另外補上每 100 ms 才讀一次位置造成的平均延遲。
+    val current by remember(lyrics) { derivedStateOf { lyrics.indexAt(position + LYRIC_LEAD_MS) } }
     val listState = rememberLazyListState()
+    val anchorPx = with(LocalDensity.current) { LYRIC_ANCHOR.roundToPx() }
     LaunchedEffect(current) {
-        // 使用者正在手動捲動時不搶；目前這行上方保留兩行，大約落在畫面上方三分之一
-        if (current >= 0 && !listState.isScrollInProgress) listState.animateScrollToItem((current - 2).coerceAtLeast(0))
+        // 使用者正在手動捲動時不搶
+        if (current < 0 || listState.isScrollInProgress) return@LaunchedEffect
+        val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == current }
+        if (target == null) {
+            // 不在畫面上（剛打開或跳很遠）：直接定位，不做長距離捲動
+            listState.scrollToItem(current, -anchorPx)
+        } else {
+            // 跟字級、顏色變化用同一條曲線、同樣長度，整體才會一起動
+            listState.animateScrollBy((target.offset - anchorPx).toFloat(), LYRIC_TWEEN)
+        }
     }
     // 跟 Mac 版一樣：每行都以最大字級排版，目前這行原尺寸，其他行縮小（從左邊縮，不會左右跳）
     // 設計稿：目前這行 32 / 800，其他行 26（= 0.8125 倍）、25% 不透明
     val lineStyle = VerbatimTheme.type.title.copy(fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp)
+    val translationStyle = VerbatimTheme.type.title.copy(fontSize = 22.sp, lineHeight = 29.sp, letterSpacing = 0.sp)
     LazyColumn(modifier.fadingEdges(), state = listState, contentPadding = PaddingValues(top = 28.dp, bottom = 240.dp)) {
         itemsIndexed(lyrics.lines) { i, line ->
             val target = when {
@@ -82,26 +103,25 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
                 i == current -> OnArt.primary
                 else -> OnArt.primary.copy(alpha = 0.25f)
             }
-            val color by animateColorAsState(target, label = "lyric")
-            val scale by androidx.compose.animation.core.animateFloatAsState(
-                if (!lyrics.synced || i == current) 1f else 0.8125f,
-                androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 300f), label = "lyricScale",
-            )
-            Text(
-                line.text.ifBlank { "♪" },
-                style = lineStyle,
-                color = color,
-                modifier = Modifier
+            val color by animateColorAsState(target, tween(LYRIC_MS, easing = FastOutSlowInEasing), label = "lyric")
+            val scale by animateFloatAsState(if (!lyrics.synced || i == current) 1f else 0.8125f, LYRIC_TWEEN, label = "lyricScale")
+            Column(
+                Modifier
                     .fillMaxWidth()
                     .graphicsLayer { scaleX = scale; scaleY = scale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
-                    .padding(vertical = 13.dp)
                     .then(
-                        // 點一行就跳到那一行的時間點
+                        // 點一句就跳到那一句的時間點
                         if (lyrics.synced && line.startMs != null) Modifier.quietClickable {
                             player.seekTo((line.startMs - lyrics.offsetMs).coerceAtLeast(0))
                         } else Modifier,
-                    ),
-            )
+                    )
+                    .padding(vertical = 13.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(line.text.ifBlank { "♪" }, style = lineStyle, color = color)
+                // 翻譯：跟原文一起亮，字小一號
+                line.translations.filter { it.isNotBlank() }.forEach { Text(it, style = translationStyle, color = color) }
+            }
         }
         item {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -111,6 +131,12 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
         }
     }
 }
+
+/** 目前這行停在列表頂端往下這個距離（約畫面上方三分之一） */
+private val LYRIC_ANCHOR = 150.dp
+private const val LYRIC_MS = 550
+private const val LYRIC_LEAD_MS = LYRIC_MS + 50L
+private val LYRIC_TWEEN = tween<Float>(LYRIC_MS, easing = FastOutSlowInEasing)
 
 /** 上下邊緣淡出，捲動中的歌詞不會硬切在標題列或控制列下方。 */
 private fun Modifier.fadingEdges(): Modifier = this

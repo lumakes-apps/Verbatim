@@ -48,16 +48,25 @@ object SubsonicParser {
     fun topSongs(response: JSONObject): List<Song> =
         response.optJSONObject("topSongs")?.optJSONArray("song").objects().map(::song)
 
-    /** 取第一份有時間軸的歌詞，沒有就取第一份；全部是空的回傳 null。 */
+    /**
+     * 有時間軸的歌詞優先。有好幾份（例如原文和翻譯分成不同語言）時依時間合併，
+     * 同一時間的行合成一組；同一份裡時間重複的行（LRC 翻譯常見寫法）也一樣。
+     */
     fun lyrics(response: JSONObject): Lyrics? {
+        data class Raw(val synced: Boolean, val offset: Long, val lines: List<LyricLine>)
         val all = response.optJSONObject("lyricsList")?.optJSONArray("structuredLyrics").objects().map { l ->
-            Lyrics(
+            Raw(
                 synced = l.optBoolean("synced", false),
-                offsetMs = l.optLong("offset", 0),
+                offset = l.optLong("offset", 0),
                 lines = l.optJSONArray("line").objects().map { LyricLine(if (it.has("start")) it.getLong("start") else null, it.optString("value")) },
             )
         }.filter { it.lines.any { line -> line.text.isNotBlank() } }
-        return all.firstOrNull { it.synced } ?: all.firstOrNull()
+        val synced = all.filter { it.synced }
+        return when {
+            synced.size > 1 -> Lyrics.grouped(true, 0, synced.flatMap { r -> r.lines.map { it.copy(startMs = it.startMs?.minus(r.offset)) } })
+            synced.size == 1 -> Lyrics.grouped(true, synced[0].offset, synced[0].lines)
+            else -> all.firstOrNull()?.let { Lyrics(false, it.offset, it.lines) }
+        }
     }
 
     fun musicFolders(response: JSONObject): List<MusicFolder> =

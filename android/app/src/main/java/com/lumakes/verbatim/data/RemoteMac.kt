@@ -94,7 +94,9 @@ class MacClient(val server: MacServer) {
         val o = JSONObject(get("/api/lyrics"))
         val lines = o.optJSONArray("groups").objects().map { g ->
             val time = if (g.has("time") && !g.isNull("time")) (g.getDouble("time") * 1000).toLong() else null
-            LyricLine(time, g.optJSONArray("lines").strings().joinToString("\n"))
+            // Mac 已經把同一時間點的行（原文＋翻譯）分好組
+            val texts = g.optJSONArray("lines").strings()
+            LyricLine(time, texts.firstOrNull().orEmpty(), texts.drop(1))
         }
         val lyrics = if (lines.isEmpty()) null else Lyrics(o.optBoolean("synced"), 0, lines)
         return o.str("songID") to lyrics
