@@ -29,6 +29,11 @@ class SubsonicClient(config: ServerConfig) {
 
     suspend fun album(id: String): AlbumDetail = SubsonicParser.albumDetail(getResponse(urls.album(id)))
 
+    suspend fun artists(musicFolderIds: List<String> = emptyList()): List<Artist> =
+        SubsonicParser.artists(getResponse(urls.artists(musicFolderIds)))
+
+    suspend fun artist(id: String): ArtistDetail = SubsonicParser.artistDetail(getResponse(urls.artist(id)))
+
     /** 回傳原始回應（下載時存檔用）與解析結果。 */
     suspend fun lyricsRaw(songId: String): JSONObject = getResponse(urls.lyrics(songId))
 

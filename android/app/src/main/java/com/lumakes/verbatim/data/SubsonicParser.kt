@@ -14,6 +14,22 @@ object SubsonicParser {
         return AlbumDetail(album(o), o.optJSONArray("song").objects().map(::song))
     }
 
+    fun artists(response: JSONObject): List<Artist> =
+        response.optJSONObject("artists")?.optJSONArray("index").objects()
+            .flatMap { it.optJSONArray("artist").objects() }.map(::artist)
+
+    fun artistDetail(response: JSONObject): ArtistDetail {
+        val o = response.getJSONObject("artist")
+        return ArtistDetail(artist(o), o.optJSONArray("album").objects().map(::album))
+    }
+
+    fun artist(o: JSONObject) = Artist(
+        id = o.getString("id"),
+        name = o.str("name") ?: "",
+        coverArt = o.str("coverArt"),
+        albumCount = o.int("albumCount"),
+    )
+
     fun searchSongs(response: JSONObject): List<Song> =
         response.optJSONObject("searchResult3")?.optJSONArray("song").objects().map(::song)
 

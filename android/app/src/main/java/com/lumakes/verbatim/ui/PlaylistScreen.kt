@@ -45,8 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumakes.verbatim.data.PlaylistDetail
-import com.lumakes.verbatim.data.SubsonicClient
-import com.lumakes.verbatim.data.SubsonicUrls
+import com.lumakes.verbatim.data.Library
+import com.lumakes.verbatim.data.NavidromeLibrary
 import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
@@ -54,31 +54,31 @@ import com.lumakes.verbatim.ui.theme.weight
 @Composable
 fun PlaylistScreen(
     playlistId: String,
-    client: SubsonicClient,
-    urls: SubsonicUrls,
+    lib: Library,
     playing: PlayerUiState,
     bottomInset: Dp,
     onBack: () -> Unit,
 ) {
     val c = VerbatimTheme.colors
     val context = LocalContext.current
+    val urls = (lib as? NavidromeLibrary)?.urls
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
     val downloadedPlaylists by DownloadStore.playlists.collectAsStateWithLifecycle()
     val storageReady by DownloadStore.available.collectAsStateWithLifecycle()
     var offline by remember { mutableStateOf(false) }
     // 連不上伺服器時改用下載紀錄（離線模式）
     val result by produceState<Result<PlaylistDetail>?>(null, playlistId) {
-        value = runCatching { client.playlist(playlistId) }.recoverCatching { e -> DownloadStore.offlinePlaylist(playlistId)?.also { offline = true } ?: throw e }
+        value = runCatching { lib.playlist(playlistId) }.recoverCatching { e -> (if (lib.isRemote) null else DownloadStore.offlinePlaylist(playlistId))?.also { offline = true } ?: throw e }
     }
     var confirmDownload by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
         val detail = result?.getOrNull()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, contentDescription = "返回", tint = c.accent) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, "返回", onClick = onBack)
             Spacer(Modifier.weight(1f))
-            if (detail != null) {
+            if (detail != null && urls != null) {
                 val pinned = playlistId in downloadedPlaylists
                 val tracks = detail.songs.mapNotNull { downloads[it.id] }
                 val done = tracks.count { it.completed }
@@ -111,7 +111,7 @@ fun PlaylistScreen(
                     )
                 },
                 confirmButton = {
-                    TextButton(enabled = enough, onClick = { DownloadStore.downloadPlaylist(context, urls, detail); confirmDownload = false }) { Text("下載") }
+                    TextButton(enabled = enough, onClick = { urls?.let { DownloadStore.downloadPlaylist(context, it, detail) }; confirmDownload = false }) { Text("下載") }
                 },
                 dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("取消") } },
             )
@@ -126,11 +126,11 @@ fun PlaylistScreen(
         when {
             result == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             detail == null -> Text("載入失敗：${result?.exceptionOrNull()?.message}", color = c.textSecondary, modifier = Modifier.padding(16.dp))
-            else -> LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomInset + 16.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = bottomInset + 16.dp)) {
                 item {
                     val p = detail.playlist
                     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        CoverArt(p.coverArt?.let { Queue.artworkUrl(urls, it, 800) }, Modifier.size(220.dp), corner = 12.dp, elevation = 18.dp)
+                        CoverArt(lib.coverUrl(p.coverArt, 800), Modifier.size(230.dp), corner = 20.dp, elevation = 22.dp)
                         Spacer(Modifier.height(18.dp))
                         Text(p.name, style = VerbatimTheme.type.title, color = c.textPrimary, textAlign = TextAlign.Center)
                         Text(
@@ -138,9 +138,9 @@ fun PlaylistScreen(
                             style = VerbatimTheme.type.caption, color = c.textSecondary, modifier = Modifier.padding(top = 4.dp),
                         )
                         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            PlayButton("播放", Icons.Rounded.PlayArrow, Modifier.weight(1f)) { Queue.play(context, urls, detail.songs, 0) }
+                            PlayButton("播放", Icons.Rounded.PlayArrow, Modifier.weight(1f), primary = true) { lib.play(context, detail.songs, 0, source = "playlist:$playlistId") }
                             PlayButton("隨機播放", Icons.Rounded.Shuffle, Modifier.weight(1f)) {
-                                if (detail.songs.isNotEmpty()) Queue.play(context, urls, detail.songs, detail.songs.indices.random(), shuffle = true)
+                                if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), shuffle = true, source = "playlist:$playlistId")
                             }
                         }
                     }
@@ -148,11 +148,11 @@ fun PlaylistScreen(
                 itemsIndexed(detail.songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
                     val isCurrent = playing.item?.mediaId == song.id
                     Row(
-                        Modifier.fillMaxWidth().quietClickable { Queue.play(context, urls, detail.songs, index) }.padding(vertical = 6.dp),
+                        Modifier.fillMaxWidth().quietClickable { lib.play(context, detail.songs, index, source = "playlist:$playlistId") }.padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            CoverArt(song.coverArt?.let { Queue.artworkUrl(urls, it, 120) } ?: DownloadStore.localAlbumCover(song.albumId)?.toURI()?.toString(), Modifier.size(44.dp), corner = 6.dp)
+                            CoverArt(lib.coverUrl(song.coverArt, 120) ?: DownloadStore.localAlbumCover(song.albumId)?.toURI()?.toString(), Modifier.size(46.dp), corner = 8.dp)
                             if (isCurrent) Icon(Icons.Rounded.GraphicEq, null, tint = c.accent, modifier = Modifier.size(20.dp))
                         }
                         Column(Modifier.weight(1f)) {

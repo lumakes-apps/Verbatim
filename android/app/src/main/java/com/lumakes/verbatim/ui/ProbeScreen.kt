@@ -42,7 +42,7 @@ import com.lumakes.verbatim.ui.theme.VerbatimTheme
 
 /** 設定與診斷：伺服器資訊、登出、輸出鏈路檢查（Phase 0 探測工具保留在這裡）。 */
 @Composable
-fun ProbeScreen(serverUrl: String, onLogout: () -> Unit) {
+fun ProbeScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val c = VerbatimTheme.colors
     val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
@@ -54,26 +54,11 @@ fun ProbeScreen(serverUrl: String, onLogout: () -> Unit) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(c.bg).statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 160.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 180.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("設定與診斷", style = VerbatimTheme.type.largeTitle, color = c.textPrimary) }
-        item {
-            Row {
-                Text("伺服器：$serverUrl", style = VerbatimTheme.type.body, color = c.textSecondary, modifier = Modifier.weight(1f))
-                TextButton(onClick = onLogout) { Text("登出") }
-            }
-        }
-        item { HorizontalDivider(color = c.separator) }
-        item { Text("媒體庫", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
-        item { LibrarySection() }
-        item { HorizontalDivider(color = c.separator) }
-        item { Text("播放", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
-        item { PlaybackSettingsSection() }
-        item { HorizontalDivider(color = c.separator) }
-        item { Text("下載", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
-        item { DownloadLocationSection() }
-        item { HorizontalDivider(color = c.separator) }
+        item { SubpageBar(onBack = onBack) }
+        item { Text("診斷工具", style = VerbatimTheme.type.largeTitle, color = c.textPrimary) }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }
         item {

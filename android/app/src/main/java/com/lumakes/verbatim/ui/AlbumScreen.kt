@@ -49,8 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumakes.verbatim.data.AlbumDetail
-import com.lumakes.verbatim.data.SubsonicClient
-import com.lumakes.verbatim.data.SubsonicUrls
+import com.lumakes.verbatim.data.Library
+import com.lumakes.verbatim.data.NavidromeLibrary
 import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
@@ -58,29 +58,30 @@ import com.lumakes.verbatim.ui.theme.weight
 @Composable
 fun AlbumScreen(
     albumId: String,
-    client: SubsonicClient,
-    urls: SubsonicUrls,
+    lib: Library,
     playing: PlayerUiState,
     bottomInset: Dp,
     onBack: () -> Unit,
 ) {
     val c = VerbatimTheme.colors
     val context = LocalContext.current
+    // 下載只有手機自己播（Navidrome）時才有
+    val urls = (lib as? NavidromeLibrary)?.urls
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
     val storageReady by DownloadStore.available.collectAsStateWithLifecycle()
     var offline by remember { mutableStateOf(false) }
     // 連不上伺服器時改用下載紀錄（離線模式）
     val result by produceState<Result<AlbumDetail>?>(null, albumId) {
-        value = runCatching { client.album(albumId) }.recoverCatching { e -> DownloadStore.offlineAlbum(albumId)?.also { offline = true } ?: throw e }
+        value = runCatching { lib.album(albumId) }.recoverCatching { e -> (if (lib.isRemote) null else DownloadStore.offlineAlbum(albumId))?.also { offline = true } ?: throw e }
     }
     var confirmRemove by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
         val detail = result?.getOrNull()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, contentDescription = "返回", tint = c.accent) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, "返回", onClick = onBack)
             Spacer(Modifier.weight(1f))
-            if (detail != null) {
+            if (detail != null && urls != null) {
                 val tracks = detail.songs.mapNotNull { downloads[it.id] }
                 val allDone = tracks.size == detail.songs.size && tracks.all { it.completed }
                 val active = tracks.filter { it.inProgress }
@@ -108,12 +109,12 @@ fun AlbumScreen(
         when {
             result == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             detail == null -> Text("載入失敗：${result?.exceptionOrNull()?.message}", color = c.textSecondary, modifier = Modifier.padding(16.dp))
-            else -> LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomInset + 16.dp)) {
-                item { AlbumHeader(detail, urls) { shuffle -> Queue.play(context, urls, detail.songs, if (shuffle) detail.songs.indices.random() else 0, shuffle) } }
+            else -> LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = bottomInset + 16.dp)) {
+                item { AlbumHeader(detail, lib) { shuffle -> lib.play(context, detail.songs, if (shuffle) detail.songs.indices.random() else 0, shuffle, "album:$albumId") } }
                 itemsIndexed(detail.songs, key = { _, s -> s.id }) { index, song ->
                     val isCurrent = playing.item?.mediaId == song.id
                     Row(
-                        Modifier.fillMaxWidth().height(46.dp).quietClickable { Queue.play(context, urls, detail.songs, index) },
+                        Modifier.fillMaxWidth().height(50.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -142,21 +143,21 @@ fun AlbumScreen(
 }
 
 @Composable
-private fun AlbumHeader(detail: AlbumDetail, urls: SubsonicUrls, onPlay: (shuffle: Boolean) -> Unit) {
+private fun AlbumHeader(detail: AlbumDetail, lib: Library, onPlay: (shuffle: Boolean) -> Unit) {
     val c = VerbatimTheme.colors
     val album = detail.album
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        CoverArt(album.coverArt?.let { Queue.artworkUrl(urls, it, 800) }, Modifier.size(236.dp), corner = 12.dp, elevation = 18.dp)
+        CoverArt(lib.coverUrl(album.coverArt, 800), Modifier.size(250.dp), corner = 20.dp, elevation = 22.dp)
         Spacer(Modifier.height(18.dp))
         Text(album.name, style = VerbatimTheme.type.title, color = c.textPrimary, textAlign = TextAlign.Center)
         Text(album.artist.orEmpty(), style = VerbatimTheme.type.body.weight(500).copy(fontSize = VerbatimTheme.type.body.fontSize * 1.13f), color = c.accent)
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val meta = listOfNotNull(album.genre, album.year?.toString()).joinToString(" · ")
             if (meta.isNotEmpty()) Text(meta, style = VerbatimTheme.type.caption, color = c.textSecondary)
-            detail.dominantFormat?.let { FormatTag(it) }
+            detail.dominantFormat?.let { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) }
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PlayButton("播放", Icons.Rounded.PlayArrow, Modifier.weight(1f)) { onPlay(false) }
+            PlayButton("播放", Icons.Rounded.PlayArrow, Modifier.weight(1f), primary = true) { onPlay(false) }
             PlayButton("隨機播放", Icons.Rounded.Shuffle, Modifier.weight(1f)) { onPlay(true) }
         }
     }

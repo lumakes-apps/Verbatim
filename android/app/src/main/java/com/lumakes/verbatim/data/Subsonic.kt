@@ -54,6 +54,10 @@ class SubsonicUrls(private val config: ServerConfig) {
 
     fun album(id: String): String = build("getAlbum", "id" to id)
 
+    fun artists(musicFolderIds: List<String> = emptyList()): String = build("getArtists", *folders(musicFolderIds))
+
+    fun artist(id: String): String = build("getArtist", "id" to id)
+
     fun coverArt(id: String, size: Int): String = build("getCoverArt", "id" to id, "size" to size.toString())
 
     /** OpenSubsonic songLyrics；enhanced=true 讓支援 v2 的伺服器回傳較完整的資料，v1 伺服器會忽略。 */
@@ -97,10 +101,13 @@ data class Song(
     val replayGain: ReplayGainInfo? = null,
     /** 原檔大小（bytes），用來估算下載容量。 */
     val sizeBytes: Long? = null,
+    /** 遙控 Mac 時由 Mac 算好的格式標籤（Mac 那邊沒有給位元深度等原始欄位）。 */
+    val presetFormat: String? = null,
 ) {
     /** 例：FLAC 24/96、FLAC 16/44.1、MP3 320 */
     val formatLabel: String?
         get() {
+            presetFormat?.let { return it }
             val codec = suffix?.uppercase() ?: return null
             if (bitDepth != null && bitDepth > 0 && samplingRate != null && samplingRate > 0) {
                 val khz = samplingRate / 1000.0
@@ -142,6 +149,10 @@ data class Album(
     val year: Int?,
     val genre: String?,
 )
+
+data class Artist(val id: String, val name: String, val coverArt: String?, val albumCount: Int?)
+
+data class ArtistDetail(val artist: Artist, val albums: List<Album>)
 
 data class AlbumDetail(val album: Album, val songs: List<Song>) {
     /** 專輯內最常見的格式，給專輯頁的格式標籤用。 */

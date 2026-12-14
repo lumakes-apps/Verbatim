@@ -32,7 +32,7 @@ import com.lumakes.verbatim.ui.theme.VerbatimTheme
 private data class DownloadedAlbum(val id: String, val name: String, val artist: String?, val cover: String?, val done: Int, val total: Int, val bytes: Long, val inProgress: Boolean)
 
 @Composable
-fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Unit, onPlaylist: (String) -> Unit) {
+fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Unit, onPlaylist: (String) -> Unit, onBack: () -> Unit) {
     val c = VerbatimTheme.colors
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
     val available by DownloadStore.available.collectAsStateWithLifecycle()
@@ -49,9 +49,10 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
 
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg).statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomInset + 16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = bottomInset + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        item { SubpageBar(onBack = onBack) }
         item { Text("已下載", style = VerbatimTheme.type.largeTitle, color = c.textPrimary) }
         item {
             val where = if (location == StorageLocation.SD_CARD) "SD 卡" else "內部空間"

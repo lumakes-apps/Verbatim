@@ -22,7 +22,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     // 字型不壓縮，讓系統可以直接 mmap，不必整份讀進記憶體
     androidResources { noCompress += "ttf" }
 }
@@ -43,6 +46,7 @@ dependencies {
     implementation(libs.palette)
     implementation(libs.compose.material.icons)
     implementation(libs.navigation.compose)
+    implementation(libs.code.scanner)
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // Android 的 org.json 在 JVM 單元測試裡是 stub
 }

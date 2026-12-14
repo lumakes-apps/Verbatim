@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 對應 docs/design.pen 的 color token（light / dark 兩套）。 */
+/** 櫻粉色票，與 Mac 版 Theme.swift（Sakura）一致；設計稿 Design/Android/verbatim-android.pen。 */
 @Immutable
 data class VerbatimColors(
     val bg: Color,
@@ -28,47 +28,81 @@ data class VerbatimColors(
     val accentSoft: Color,
     val glass: Color,
     val ok: Color,
+    /** 強調色上的字（主要按鈕）。 */
+    val onAccent: Color,
+    /** 播放中／選取的列、選取的分頁。 */
+    val rowActive: Color,
+    /** 淺色填色（輸入框、標籤、卡片）。 */
+    val field: Color,
+    /** 正在播放頁的漸層背景（上 → 下）。 */
+    val playerTop: Color,
+    val playerBottom: Color,
+    val dark: Boolean,
 )
 
 private val Light = VerbatimColors(
-    bg = Color(0xFFFFFFFF),
-    surface = Color(0xFFF3F2F0),
+    bg = Color(0xFFFFF8F9),
+    surface = Color(0xFFFFFFFF),
     surfaceRaised = Color(0xFFFFFFFF),
-    textPrimary = Color(0xFF121212),
-    textSecondary = Color(0xFF6F6E73),
-    textTertiary = Color(0xFFA9A8AD),
-    separator = Color(0xFFE7E6E3),
-    accent = Color(0xFFC8742A),
-    accentSoft = Color(0x1FC8742A),
-    glass = Color(0xC7FFFFFF),
-    ok = Color(0xFF2E9A5B),
+    textPrimary = Color(0xFF231A1F),
+    textSecondary = Color(0xFF7A6870),
+    textTertiary = Color(0xFFAE9AA3),
+    separator = Color(0x24782846),
+    accent = Color(0xFFA8405F),
+    accentSoft = Color(0x1AC95A7A),
+    glass = Color(0xE0FFF8F9),
+    ok = Color(0xFF34D399),
+    onAccent = Color(0xFFFFFFFF),
+    rowActive = Color(0x1AC95A7A),
+    field = Color(0x12C95A7A),
+    playerTop = Color(0xFFF3D9E1),
+    playerBottom = Color(0xFFFFF8F9),
+    dark = false,
 )
 
 private val Dark = VerbatimColors(
-    bg = Color(0xFF0B0B0C),
-    surface = Color(0xFF1A1A1C),
-    surfaceRaised = Color(0xFF232326),
-    textPrimary = Color(0xFFF5F5F7),
-    textSecondary = Color(0xFF9C9BA1),
-    textTertiary = Color(0xFF5F5E63),
-    separator = Color(0xFF2A2A2D),
-    accent = Color(0xFFF0A04B),
-    accentSoft = Color(0x26F0A04B),
-    glass = Color(0xC71C1C1E),
-    ok = Color(0xFF4CC27F),
+    bg = Color(0xFF110E11),
+    surface = Color(0xFF1E181C),
+    surfaceRaised = Color(0xFF2A2027),
+    textPrimary = Color(0xFFF7EEF1),
+    textSecondary = Color(0xFFB7A6AE),
+    textTertiary = Color(0xFF7D6C74),
+    separator = Color(0x29FFE6EE),
+    accent = Color(0xFFF5BDCB),
+    accentSoft = Color(0x1FF5BDCB),
+    glass = Color(0xE62A2027),
+    ok = Color(0xFF34D399),
+    onAccent = Color(0xFF3A1424),
+    rowActive = Color(0x1FF5BDCB),
+    field = Color(0x14FFD6E2),
+    playerTop = Color(0xFF3A2430),
+    playerBottom = Color(0xFF110E11),
+    dark = true,
 )
 
-/** Now Playing / 歌詞頁疊在模糊封面上的文字色，不隨主題變。 */
+/**
+ * 正在播放、歌詞、佇列上的文字色。原本疊在模糊封面上固定用白色；
+ * 改成櫻粉漸層背景後跟著主題走。
+ */
 object OnArt {
-    val primary = Color(0xFFFFFFFF)
-    val dim = Color(0x8CFFFFFF)
-    val faint = Color(0x40FFFFFF)
-    val okTint = Color(0xFF6FD69A)
+    val primary: Color @Composable get() = LocalColors.current.textPrimary
+    val dim: Color @Composable get() = LocalColors.current.textSecondary
+    val faint: Color @Composable get() = LocalColors.current.textTertiary.copy(alpha = 0.6f)
+    val okTint: Color @Composable get() = LocalColors.current.ok
+}
+
+/** 訊號路徑品質燈號（語意色，不跟品牌色混用），與 Mac 版 SignalQuality 相同。 */
+enum class SignalQuality(val title: String, val color: Color, val explanation: String) {
+    BIT_PERFECT("Bit-perfect", Color(0xFFA78BFA), "從伺服器上的檔案到輸出，資料完全沒有被改動。"),
+    LOSSLESS("無損", Color(0xFF34D399), "資料表示方式有改變，但可以完整還原。"),
+    ENHANCED("已調整", Color(0xFF60A5FA), "套用了你開啟的處理（ReplayGain、音量），樣本值會改變。"),
+    HIGH_QUALITY("高音質", Color(0xFFFBBF24), "路徑中有不可逆的處理（重新取樣、截斷或混音）。"),
+    LOW_QUALITY("有損", Color(0xFFF87171), "路徑中有有損的環節。"),
 }
 
 /** 對應 design.pen 的 TYPE token。 */
 @Immutable
-data class LosslessType(
+data class VerbatimType(
     val largeTitle: TextStyle,
     val sectionTitle: TextStyle,
     val title: TextStyle,
@@ -80,8 +114,8 @@ data class LosslessType(
 
 private val Type by lazy {
     val base = TextStyle()
-    LosslessType(
-        largeTitle = base.weight(700).copy(fontSize = 30.sp, letterSpacing = (-0.6).sp),
+    VerbatimType(
+        largeTitle = base.weight(700).copy(fontSize = 34.sp, letterSpacing = (-0.6).sp),
         sectionTitle = base.weight(650).copy(fontSize = 19.sp, letterSpacing = (-0.3).sp),
         title = base.weight(700).copy(fontSize = 21.sp, letterSpacing = (-0.4).sp),
         headline = base.weight(600).copy(fontSize = 15.sp),
@@ -109,7 +143,9 @@ private val LocalColors = staticCompositionLocalOf { Light }
 
 object VerbatimTheme {
     val colors: VerbatimColors @Composable get() = LocalColors.current
-    val type: LosslessType get() = Type
+    val type: VerbatimType get() = Type
+    /** 格式、取樣率等數字用等寬字。 */
+    val mono: TextStyle get() = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 11.sp)
 }
 
 @Composable
@@ -118,9 +154,9 @@ fun VerbatimTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
     // Material 3 元件（TextField、Slider 等）也吃同一套顏色，避免出現預設的紫色。
     val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = colors.accent,
-        onPrimary = Color.White,
+        onPrimary = colors.onAccent,
         background = colors.bg,
-        surface = colors.bg,
+        surface = colors.surface,
         surfaceVariant = colors.surface,
         onBackground = colors.textPrimary,
         onSurface = colors.textPrimary,
