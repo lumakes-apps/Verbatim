@@ -5373,7 +5373,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 14,
+              "gap": 20,
               "padding": [
                 0,
                 20
@@ -5503,7 +5503,7 @@
                   "name": "Section 最近加入",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -5725,11 +5725,249 @@
                 },
                 {
                   "type": "frame",
+                  "id": "d4P138",
+                  "name": "Section 播放清單",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aOGv4",
+                      "name": "Section Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Qmyqb",
+                          "name": "Section Title Wrap",
+                          "gap": 2,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c4tyOM",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "播放清單"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Zri1V",
+                              "name": "Section Chevron",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "chevron_right",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "H3yWy",
+                          "name": "Section Meta",
+                          "fill": "$text-3",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "29 個"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RC6EP",
+                      "name": "Playlist Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xskxI",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "Yti8o",
+                              "type": "ref",
+                              "ref": "CMW47",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "gay4z",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B01・最愛人聲"
+                            },
+                            {
+                              "type": "text",
+                              "id": "a7etNi",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "66 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sbm8C",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "IJiVS",
+                              "type": "ref",
+                              "ref": "wGQUs",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "G7oxH",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B02・最愛純音樂"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VDK6o",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "5 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iOjHX",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "Q5Zm6F",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "KWdhr",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B05・測試精選"
+                            },
+                            {
+                              "type": "text",
+                              "id": "GfgYF",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "51 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mjJzG",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "gZCYM",
+                              "type": "ref",
+                              "ref": "OGqOL",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "wEA7y",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B08・開車精選"
+                            },
+                            {
+                              "type": "text",
+                              "id": "bR95s",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "384 首"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "xWBHj",
                   "name": "Section 最常播放",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
                   "children": [
                     {
                       "type": "frame",
@@ -6023,7 +6261,13 @@
                   "name": "Section 喜愛的歌曲",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
                   "children": [
                     {
                       "type": "frame",
@@ -23052,7 +23296,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 14,
+              "gap": 20,
               "padding": [
                 0,
                 20
@@ -23182,7 +23426,7 @@
                   "name": "Section 最近加入",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
                   "children": [
                     {
                       "type": "frame",
@@ -23404,11 +23648,249 @@
                 },
                 {
                   "type": "frame",
+                  "id": "Li3Qg",
+                  "name": "Section 播放清單",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "omF0D",
+                      "name": "Section Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hfghy",
+                          "name": "Section Title Wrap",
+                          "gap": 2,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "h2j7xP",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "播放清單"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "xZj0F",
+                              "name": "Section Chevron",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "chevron_right",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "lZsUi",
+                          "name": "Section Meta",
+                          "fill": "$text-3",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "29 個"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lkQ5y",
+                      "name": "Playlist Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jBsxQ",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "h2Nye",
+                              "type": "ref",
+                              "ref": "CMW47",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "KktCi",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B01・最愛人聲"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fULFW",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "66 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "PFiKU",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "brMKN",
+                              "type": "ref",
+                              "ref": "wGQUs",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "HQIhx",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B02・最愛純音樂"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AxbsW",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "5 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HwUuB",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "y8bT5",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "h0DL2I",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B05・測試精選"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jlXGC",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "51 首"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zOnU6",
+                          "name": "Playlist Card",
+                          "width": 120,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "LSb63",
+                              "type": "ref",
+                              "ref": "OGqOL",
+                              "name": "Playlist Cover",
+                              "width": 120,
+                              "height": 120,
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "iZv3h",
+                              "name": "Playlist Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "B08・開車精選"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QY4YJ",
+                              "name": "Playlist Count",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "384 首"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "P3lbtf",
                   "name": "Section 最常播放",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
                   "children": [
                     {
                       "type": "frame",
@@ -23702,7 +24184,13 @@
                   "name": "Section 喜愛的歌曲",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 10,
+                  "gap": 12,
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
                   "children": [
                     {
                       "type": "frame",
