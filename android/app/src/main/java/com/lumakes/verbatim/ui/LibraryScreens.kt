@@ -122,6 +122,9 @@ object AlbumsRequest {
 
 // MARK: 首頁（設計稿 06）
 
+/** 首頁各區塊之間多留的空白（加上 LazyColumn 本身的 14dp，區塊間共 36dp） */
+private val SECTION_GAP = 22.dp
+
 @Composable
 fun HomeScreen(lib: Library, bottomInset: Dp) {
     val c = VerbatimTheme.colors
@@ -147,7 +150,8 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
         if (recent == null) item { Loading() }
         recent?.takeIf { it.isNotEmpty() }?.let { list ->
             item(key = "recent") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // 第一區緊接大標題，只多留一點
+                Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeader("最近加入", Modifier.padding(horizontal = 20.dp), meta = "${list.size} 張") { nav.albumsTab(AlbumSort.NEWEST) }
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(list, key = { it.id }) { album ->
@@ -166,7 +170,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
         // 播放清單：卡片比「最近加入」小一號，兩排橫向捲動才不會長得一模一樣
         playlists?.takeIf { it.isNotEmpty() }?.let { list ->
             item(key = "playlists") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeader("播放清單", Modifier.padding(horizontal = 20.dp), meta = "${list.size} 個", onClick = nav.playlistsTab)
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(list, key = { it.id }) { pl ->
@@ -184,7 +188,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
         }
         frequent?.takeIf { it.isNotEmpty() }?.let { list ->
             item(key = "frequent") {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeader("最常播放") { nav.albumsTab(AlbumSort.FREQUENT) }
                     list.chunked(2).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -208,7 +212,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
         }
         favorites?.takeIf { it.isNotEmpty() }?.let { list ->
             item(key = "favorites") {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeader("喜愛的歌曲", meta = "${list.size} 首", onClick = nav.starred)
                     Column {
                         list.take(5).forEachIndexed { i, song ->
