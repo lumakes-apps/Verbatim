@@ -170,7 +170,7 @@ fun NowPlayingScreen(
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             if (panel == NowPlayingPanel.COVER) {
-                Column(Modifier.weight(1f).padding(start = 28.dp, end = 28.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                Column(Modifier.weight(1f).padding(start = 28.dp, end = 28.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                     // 頁首：收合、來源、更多
                     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                         RoundButton(Sym.keyboardArrowDown, "收合", 26.dp, onClick = onClose)
@@ -262,7 +262,7 @@ fun NowPlayingScreen(
                     if (panel == NowPlayingPanel.LYRICS) LyricsView(lyricsState, player, if (remoteName != null) remoteName else "Navidrome", content)
                     else QueueView(player, state, content)
                 }
-                Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     ThinProgress(state)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Transport(state, player, big = false)
