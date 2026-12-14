@@ -17,6 +17,7 @@ class RemoteMacException(message: String) : Exception(message)
 
 /** Mac 推給手機的播放狀態（對應 Mac 版 RemoteState）。 */
 data class RemoteState(
+    /** Mac 目前的輸出裝置（DAC）名稱，不是 Mac 的名字。 */
     val device: String,
     val hasSong: Boolean,
     val songId: String?,
@@ -164,9 +165,17 @@ class MacClient(val server: MacServer) {
             return JSONObject(send("http://$address", "POST", "/api/pair", body, null)).getString("token")
         }
 
-        /** 取得 Mac 的名稱，順便確認配對碼有效。 */
-        suspend fun deviceName(address: String, token: String): String =
-            JSONObject(send("http://$address", "GET", "/api/state", null, token)).optString("device").ifBlank { "Mac" }
+        /**
+         * 確認配對碼有效，並替這台 Mac 取名：遙控 API 沒有提供 Mac 的名字，
+         * 用位址反查主機名稱（例如 Ian-MacBook-Pro.local → Ian-MacBook-Pro），查不到就叫「Mac」。
+         */
+        suspend fun deviceName(address: String, token: String): String {
+            send("http://$address", "GET", "/api/state", null, token)
+            val host = address.substringBeforeLast(':')
+            val resolved = withContext(Dispatchers.IO) { runCatching { java.net.InetAddress.getByName(host).canonicalHostName }.getOrNull() }
+            val name = (resolved ?: host).substringBefore('.').takeUnless { it.all { ch -> ch.isDigit() } }
+            return name?.ifBlank { null } ?: "Mac"
+        }
 
         private suspend fun send(base: String, method: String, path: String, body: String?, token: String?): String =
             withContext(Dispatchers.IO) {

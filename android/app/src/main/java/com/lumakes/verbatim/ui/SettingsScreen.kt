@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -243,9 +247,9 @@ fun AddServerScreen(session: SessionStore, onDone: () -> Unit, onCancel: (() -> 
                 Text("連線到你的 Navidrome 伺服器，或遙控 Mac 上的 Verbatim。", style = VerbatimTheme.type.body, color = c.textSecondary)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TypeCard(Icons.Outlined.Dns, Tile.PINK, "Navidrome", "自架的音樂伺服器", type == ServerType.NAVIDROME, Modifier.weight(1f)) { type = ServerType.NAVIDROME }
-            TypeCard(Icons.Outlined.SettingsRemote, Tile.LAVENDER, "Mac 上的 Verbatim", "遙控 Mac 播放", type == ServerType.MAC, Modifier.weight(1f)) { type = ServerType.MAC }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TypeCard(Icons.Outlined.Dns, Tile.PINK, "Navidrome", "自架的音樂伺服器", type == ServerType.NAVIDROME, Modifier.weight(1f).fillMaxHeight()) { type = ServerType.NAVIDROME }
+            TypeCard(Icons.Outlined.SettingsRemote, Tile.LAVENDER, "Mac 上的 Verbatim", "遙控 Mac 播放", type == ServerType.MAC, Modifier.weight(1f).fillMaxHeight()) { type = ServerType.MAC }
         }
         when (type) {
             ServerType.NAVIDROME -> NavidromeForm(onLogin = { session.login(it); onDone() })
@@ -416,7 +420,9 @@ private fun Field(
                 BasicTextField(
                     value, onChange, singleLine = true, textStyle = style, cursorBrush = SolidColor(c.accent),
                     visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-                    keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = Modifier.fillMaxWidth(),
+                    // 網址、帳號用英文鍵盤，注音輸入法會把字母吃成注音
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false, hintLocales = LocaleList(Locale("en"))),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

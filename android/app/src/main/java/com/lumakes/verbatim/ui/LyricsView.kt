@@ -70,7 +70,8 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
         // 使用者正在手動捲動時不搶；目前這行上方保留兩行，大約落在畫面上方三分之一
         if (current >= 0 && !listState.isScrollInProgress) listState.animateScrollToItem((current - 2).coerceAtLeast(0))
     }
-    val lineStyle = VerbatimTheme.type.title.copy(fontSize = 26.sp, lineHeight = 32.sp)
+    // 跟 Mac 版一樣：每行都以最大字級排版，目前這行原尺寸，其他行縮小（從左邊縮，不會左右跳）
+    val lineStyle = VerbatimTheme.type.title.copy(fontSize = 30.sp, lineHeight = 37.sp)
     LazyColumn(modifier.fadingEdges(), state = listState, contentPadding = PaddingValues(top = 24.dp, bottom = 280.dp)) {
         itemsIndexed(lyrics.lines) { i, line ->
             val target = when {
@@ -80,13 +81,18 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, modifier: Modifier) {
                 else -> OnArt.dim
             }
             val color by animateColorAsState(target, label = "lyric")
+            val scale by androidx.compose.animation.core.animateFloatAsState(
+                if (!lyrics.synced || i == current) 1f else 0.8f,
+                androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 300f), label = "lyricScale",
+            )
             Text(
                 line.text.ifBlank { "♪" },
                 style = lineStyle,
                 color = color,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 11.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
+                    .padding(vertical = 9.dp)
                     .then(
                         // 點一行就跳到那一行的時間點
                         if (lyrics.synced && line.startMs != null) Modifier.quietClickable {

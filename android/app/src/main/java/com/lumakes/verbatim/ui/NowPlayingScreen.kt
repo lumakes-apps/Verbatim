@@ -172,9 +172,10 @@ fun NowPlayingScreen(
                         Text(meta?.artist?.toString().orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                val content = Modifier.weight(1f).fillMaxWidth().then(fadeIn).fadingEdges()
+                val content = Modifier.weight(1f).fillMaxWidth().then(fadeIn)
+                // 歌詞自己有淡出邊緣
                 if (panel == NowPlayingPanel.LYRICS) LyricsView(lyricsState, player, content)
-                else QueueView(player, content)
+                else QueueView(player, content.fadingEdges())
             } else {
                 // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                 Box(Modifier.weight(1f).fillMaxWidth().padding(top = 22.dp, bottom = 26.dp), contentAlignment = Alignment.Center) {
@@ -189,7 +190,7 @@ fun NowPlayingScreen(
                     }
                     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         quality?.let { QualityBadge(it, meta?.extras?.getString(Queue.EXTRA_FORMAT), Modifier.quietClickable { showRoute = true }) }
-                        OutputChip(remoteName, snapshot)
+                        OutputChip(remoteName, meta?.extras?.getString(RemoteMacPlayer.EXTRA_DEVICE), snapshot)
                     }
                     ProgressBar(state, player)
                 }
@@ -255,10 +256,10 @@ private fun Modifier.fadingEdges() = graphicsLayer { compositingStrategy = Compo
     }
 
 @Composable
-private fun OutputChip(remoteName: String?, snapshot: OutputSnapshot) {
+private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: OutputSnapshot) {
     val c = VerbatimTheme.colors
     val label = when {
-        remoteName != null -> "Mac"
+        remoteName != null -> listOfNotNull("Mac", remoteDevice).joinToString(" · ")
         snapshot.output != null -> outputLabel(snapshot.output.encoding, snapshot.output.sampleRate)
         else -> return
     }

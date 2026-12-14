@@ -123,6 +123,7 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
             quality?.format?.let { putString(Queue.EXTRA_FORMAT, it) }
             quality?.quality?.let { putString(EXTRA_QUALITY, it) }
             quality?.qualityColor?.let { putString(EXTRA_QUALITY_COLOR, it) }
+            quality?.device?.takeIf { it.isNotBlank() }?.let { putString(EXTRA_DEVICE, it) }
         }
         val item = MediaItem.Builder()
             .setMediaId(mediaId)
@@ -180,5 +181,7 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
     companion object {
         const val EXTRA_QUALITY = "remoteQuality"
         const val EXTRA_QUALITY_COLOR = "remoteQualityColor"
+        /** Mac 目前的輸出裝置（DAC）名稱。 */
+        const val EXTRA_DEVICE = "remoteDevice"
     }
 }
