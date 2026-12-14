@@ -53415,236 +53415,63 @@
                   "type": "frame",
                   "id": "DYA98",
                   "name": "Album Pane",
-                  "width": 300,
+                  "width": 236,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 12,
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "oQgMa",
-                      "name": "Detail Top Bar",
-                      "width": "fill_container",
-                      "height": 48,
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "NsxAB",
-                          "name": "Back Button",
-                          "width": 44,
-                          "height": 44,
-                          "effect": [
-                            {
-                              "type": "shadow",
-                              "shadowType": "outer",
-                              "color": "#1F14181F",
-                              "offset": {
-                                "x": 0,
-                                "y": 2
-                              },
-                              "blur": 10
-                            },
-                            {
-                              "type": "background_blur",
-                              "radius": 30
-                            }
-                          ],
-                          "stroke": "$glass-rim",
-                          "strokeWidth": 1,
-                          "fill": "$glass-tint",
-                          "cornerRadius": 22,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "O0TrxJ",
-                              "name": "Back Chevron",
-                              "width": 20,
-                              "height": 20,
-                              "library": "Material Symbols Rounded",
-                              "icon": "arrow_back_ios_new",
-                              "weight": 300,
-                              "fill": "$text"
-                            }
-                          ]
+                      "id": "Z5yRl",
+                      "type": "ref",
+                      "ref": "jbwWD",
+                      "name": "Detail Cover",
+                      "width": 236,
+                      "height": 236,
+                      "cornerRadius": 16,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1F141833",
+                        "offset": {
+                          "x": 0,
+                          "y": 10
                         },
-                        {
-                          "type": "frame",
-                          "id": "eit0i",
-                          "name": "Detail Top Actions",
-                          "height": 44,
-                          "effect": [
-                            {
-                              "type": "shadow",
-                              "shadowType": "outer",
-                              "color": "#1F14181F",
-                              "offset": {
-                                "x": 0,
-                                "y": 2
-                              },
-                              "blur": 10
-                            },
-                            {
-                              "type": "background_blur",
-                              "radius": 30
-                            }
-                          ],
-                          "stroke": "$glass-rim",
-                          "strokeWidth": 1,
-                          "fill": "$glass-tint",
-                          "cornerRadius": 22,
-                          "padding": [
-                            0,
-                            4
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "TuLIJ",
-                              "name": "Action Slot",
-                              "width": 44,
-                              "height": 44,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "c2ouC",
-                                  "name": "Download Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "download",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "DGG2u",
-                              "name": "Action Slot",
-                              "width": 44,
-                              "height": 44,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "iDzLw",
-                                  "name": "More Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
+                        "blur": 24
+                      }
                     },
                     {
                       "type": "frame",
-                      "id": "cVpez",
-                      "name": "Album Header",
+                      "id": "vS1fq",
+                      "name": "Album Meta",
                       "width": "fill_container",
-                      "gap": 16,
-                      "alignItems": "end",
+                      "layout": "vertical",
+                      "gap": 2,
                       "children": [
                         {
-                          "id": "Z5yRl",
-                          "type": "ref",
-                          "ref": "jbwWD",
-                          "name": "Detail Cover",
-                          "width": 120,
-                          "height": 120,
-                          "cornerRadius": 14,
-                          "effect": {
-                            "type": "shadow",
-                            "shadowType": "outer",
-                            "color": "#1F141833",
-                            "offset": {
-                              "x": 0,
-                              "y": 10
-                            },
-                            "blur": 24
-                          }
+                          "type": "text",
+                          "id": "fjjFc",
+                          "name": "Info Artist",
+                          "fill": "$accent",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "夜行列車"
                         },
                         {
-                          "type": "frame",
-                          "id": "ucSG8",
-                          "name": "Album Info",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 6,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "Im4HN",
-                              "name": "Info Kind",
-                              "fill": "$text-3",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "600",
-                              "content": "專輯 · 2024"
-                            },
-                            {
-                              "type": "text",
-                              "id": "n4Yizi",
-                              "name": "Info Title",
-                              "fill": "$text",
-                              "fontFamily": "$font",
-                              "fontSize": 26,
-                              "fontWeight": "800",
-                              "letterSpacing": -0.4,
-                              "content": "Neon Rain"
-                            },
-                            {
-                              "type": "text",
-                              "id": "fjjFc",
-                              "name": "Info Artist",
-                              "fill": "$accent",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600",
-                              "content": "夜行列車"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "tv4jW",
-                              "name": "Info Stats Row",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "s2USh3",
-                                  "name": "Info Stats",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "content": "10 首 · 42 分鐘 · "
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "yH2TW",
-                                  "name": "Info Spec",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "content": "FLAC 24/96"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "text",
+                          "id": "s2USh3",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "10 首 · 42 分鐘"
                         }
                       ]
                     },
@@ -53737,14 +53564,156 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "layout": "vertical",
-                  "padding": [
-                    8,
-                    0,
-                    0,
-                    0
-                  ],
                   "clip": true,
                   "children": [
+                    {
+                      "type": "frame",
+                      "id": "oQgMa",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NsxAB",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "O0TrxJ",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n4Yizi",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "Neon Rain"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IERGS",
+                          "name": "Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eit0i",
+                          "name": "Detail Top Actions",
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TuLIJ",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "c2ouC",
+                                  "name": "Download Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DGG2u",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "iDzLw",
+                                  "name": "More Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
                     {
                       "type": "frame",
                       "id": "L8yW1",
@@ -58865,236 +58834,63 @@
                   "type": "frame",
                   "id": "RHF6w",
                   "name": "Album Pane",
-                  "width": 300,
+                  "width": 236,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 12,
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "ThwAz",
-                      "name": "Detail Top Bar",
-                      "width": "fill_container",
-                      "height": 48,
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "h63Tt",
-                          "name": "Back Button",
-                          "width": 44,
-                          "height": 44,
-                          "effect": [
-                            {
-                              "type": "shadow",
-                              "shadowType": "outer",
-                              "color": "#1F14181F",
-                              "offset": {
-                                "x": 0,
-                                "y": 2
-                              },
-                              "blur": 10
-                            },
-                            {
-                              "type": "background_blur",
-                              "radius": 30
-                            }
-                          ],
-                          "stroke": "$glass-rim",
-                          "strokeWidth": 1,
-                          "fill": "$glass-tint",
-                          "cornerRadius": 22,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "l0uytM",
-                              "name": "Back Chevron",
-                              "width": 20,
-                              "height": 20,
-                              "library": "Material Symbols Rounded",
-                              "icon": "arrow_back_ios_new",
-                              "weight": 300,
-                              "fill": "$text"
-                            }
-                          ]
+                      "id": "t1mxxa",
+                      "type": "ref",
+                      "ref": "jbwWD",
+                      "name": "Detail Cover",
+                      "width": 236,
+                      "height": 236,
+                      "cornerRadius": 16,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1F141833",
+                        "offset": {
+                          "x": 0,
+                          "y": 10
                         },
-                        {
-                          "type": "frame",
-                          "id": "NteUu",
-                          "name": "Detail Top Actions",
-                          "height": 44,
-                          "effect": [
-                            {
-                              "type": "shadow",
-                              "shadowType": "outer",
-                              "color": "#1F14181F",
-                              "offset": {
-                                "x": 0,
-                                "y": 2
-                              },
-                              "blur": 10
-                            },
-                            {
-                              "type": "background_blur",
-                              "radius": 30
-                            }
-                          ],
-                          "stroke": "$glass-rim",
-                          "strokeWidth": 1,
-                          "fill": "$glass-tint",
-                          "cornerRadius": 22,
-                          "padding": [
-                            0,
-                            4
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "R3ssKK",
-                              "name": "Action Slot",
-                              "width": 44,
-                              "height": 44,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "USZJq",
-                                  "name": "Download Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "download",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "J6n50H",
-                              "name": "Action Slot",
-                              "width": 44,
-                              "height": 44,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "ZMMAI",
-                                  "name": "More Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
+                        "blur": 24
+                      }
                     },
                     {
                       "type": "frame",
-                      "id": "Ecll7",
-                      "name": "Album Header",
+                      "id": "Yjeli",
+                      "name": "Album Meta",
                       "width": "fill_container",
-                      "gap": 16,
-                      "alignItems": "end",
+                      "layout": "vertical",
+                      "gap": 2,
                       "children": [
                         {
-                          "id": "t1mxxa",
-                          "type": "ref",
-                          "ref": "jbwWD",
-                          "name": "Detail Cover",
-                          "width": 120,
-                          "height": 120,
-                          "cornerRadius": 14,
-                          "effect": {
-                            "type": "shadow",
-                            "shadowType": "outer",
-                            "color": "#1F141833",
-                            "offset": {
-                              "x": 0,
-                              "y": 10
-                            },
-                            "blur": 24
-                          }
+                          "type": "text",
+                          "id": "mC9hO",
+                          "name": "Info Artist",
+                          "fill": "$accent",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "夜行列車"
                         },
                         {
-                          "type": "frame",
-                          "id": "FEMT9",
-                          "name": "Album Info",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 6,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "nS5Fa",
-                              "name": "Info Kind",
-                              "fill": "$text-3",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "600",
-                              "content": "專輯 · 2024"
-                            },
-                            {
-                              "type": "text",
-                              "id": "InRTx",
-                              "name": "Info Title",
-                              "fill": "$text",
-                              "fontFamily": "$font",
-                              "fontSize": 26,
-                              "fontWeight": "800",
-                              "letterSpacing": -0.4,
-                              "content": "Neon Rain"
-                            },
-                            {
-                              "type": "text",
-                              "id": "mC9hO",
-                              "name": "Info Artist",
-                              "fill": "$accent",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600",
-                              "content": "夜行列車"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "T1k0qI",
-                              "name": "Info Stats Row",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "hJKjm",
-                                  "name": "Info Stats",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "content": "10 首 · 42 分鐘 · "
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "iQFCO",
-                                  "name": "Info Spec",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "content": "FLAC 24/96"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "text",
+                          "id": "hJKjm",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "10 首 · 42 分鐘"
                         }
                       ]
                     },
@@ -59187,14 +58983,156 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "layout": "vertical",
-                  "padding": [
-                    8,
-                    0,
-                    0,
-                    0
-                  ],
                   "clip": true,
                   "children": [
+                    {
+                      "type": "frame",
+                      "id": "ThwAz",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "h63Tt",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "l0uytM",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "InRTx",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "Neon Rain"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZueC1",
+                          "name": "Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NteUu",
+                          "name": "Detail Top Actions",
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "R3ssKK",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "USZJq",
+                                  "name": "Download Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "J6n50H",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ZMMAI",
+                                  "name": "More Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
                     {
                       "type": "frame",
                       "id": "cRi0h",
