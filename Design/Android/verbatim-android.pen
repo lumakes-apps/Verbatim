@@ -2600,29 +2600,36 @@
                           "content": "夜行列車"
                         },
                         {
-                          "type": "text",
-                          "id": "jnlrp",
-                          "name": "Info Stats",
-                          "fill": "$text-2",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "10 首 · 42 分鐘"
+                          "type": "frame",
+                          "id": "iz43a",
+                          "name": "Info Stats Row",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jnlrp",
+                              "name": "Info Stats",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "10 首 · 42 分鐘 · "
+                            },
+                            {
+                              "type": "text",
+                              "id": "qz8xF",
+                              "name": "Info Spec",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/96"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
-                },
-                {
-                  "id": "ll4BH",
-                  "type": "ref",
-                  "ref": "umfn4",
-                  "name": "Album Quality",
-                  "descendants": {
-                    "kdHmZ": {
-                      "content": "FLAC 24-bit · 96 kHz"
-                    }
-                  }
                 },
                 {
                   "type": "frame",
@@ -2947,6 +2954,16 @@
                               "content": "霓虹"
                             }
                           ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ssG7t",
+                          "name": "Track Spec",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "FLAC 16/44.1"
                         },
                         {
                           "type": "text",
@@ -20523,29 +20540,36 @@
                           "content": "夜行列車"
                         },
                         {
-                          "type": "text",
-                          "id": "RcLIc",
-                          "name": "Info Stats",
-                          "fill": "$text-2",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "10 首 · 42 分鐘"
+                          "type": "frame",
+                          "id": "H1phEB",
+                          "name": "Info Stats Row",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "RcLIc",
+                              "name": "Info Stats",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "10 首 · 42 分鐘 · "
+                            },
+                            {
+                              "type": "text",
+                              "id": "gali7",
+                              "name": "Info Spec",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/96"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
-                },
-                {
-                  "id": "EUJRP",
-                  "type": "ref",
-                  "ref": "umfn4",
-                  "name": "Album Quality",
-                  "descendants": {
-                    "kdHmZ": {
-                      "content": "FLAC 24-bit · 96 kHz"
-                    }
-                  }
                 },
                 {
                   "type": "frame",
@@ -20870,6 +20894,16 @@
                               "content": "霓虹"
                             }
                           ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "PhAI5",
+                          "name": "Track Spec",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "FLAC 16/44.1"
                         },
                         {
                           "type": "text",
@@ -53583,29 +53617,36 @@
                               "content": "夜行列車"
                             },
                             {
-                              "type": "text",
-                              "id": "s2USh3",
-                              "name": "Info Stats",
-                              "fill": "$text-2",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "10 首 · 42 分鐘"
+                              "type": "frame",
+                              "id": "tv4jW",
+                              "name": "Info Stats Row",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "s2USh3",
+                                  "name": "Info Stats",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "10 首 · 42 分鐘 · "
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yH2TW",
+                                  "name": "Info Spec",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/96"
+                                }
+                              ]
                             }
                           ]
                         }
                       ]
-                    },
-                    {
-                      "id": "g6VWn",
-                      "type": "ref",
-                      "ref": "umfn4",
-                      "name": "Album Quality",
-                      "descendants": {
-                        "kdHmZ": {
-                          "content": "FLAC 24-bit · 96 kHz"
-                        }
-                      }
                     },
                     {
                       "type": "frame",
@@ -53947,6 +53988,16 @@
                                   "content": "霓虹"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "YzP8M",
+                              "name": "Track Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 16/44.1"
                             },
                             {
                               "type": "text",
@@ -59016,29 +59067,36 @@
                               "content": "夜行列車"
                             },
                             {
-                              "type": "text",
-                              "id": "hJKjm",
-                              "name": "Info Stats",
-                              "fill": "$text-2",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "10 首 · 42 分鐘"
+                              "type": "frame",
+                              "id": "T1k0qI",
+                              "name": "Info Stats Row",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "hJKjm",
+                                  "name": "Info Stats",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "10 首 · 42 分鐘 · "
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iQFCO",
+                                  "name": "Info Spec",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/96"
+                                }
+                              ]
                             }
                           ]
                         }
                       ]
-                    },
-                    {
-                      "id": "Ma3bp",
-                      "type": "ref",
-                      "ref": "umfn4",
-                      "name": "Album Quality",
-                      "descendants": {
-                        "kdHmZ": {
-                          "content": "FLAC 24-bit · 96 kHz"
-                        }
-                      }
                     },
                     {
                       "type": "frame",
@@ -59380,6 +59438,16 @@
                                   "content": "霓虹"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "G5JJcE",
+                              "name": "Track Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 16/44.1"
                             },
                             {
                               "type": "text",

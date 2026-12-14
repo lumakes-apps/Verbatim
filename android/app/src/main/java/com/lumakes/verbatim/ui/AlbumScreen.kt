@@ -42,7 +42,6 @@ import com.lumakes.verbatim.data.AlbumDetail
 import com.lumakes.verbatim.data.Library
 import com.lumakes.verbatim.data.NavidromeLibrary
 import com.lumakes.verbatim.download.DownloadStore
-import com.lumakes.verbatim.ui.theme.SignalQuality
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
 
@@ -132,16 +131,13 @@ fun AlbumScreen(
                             Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)
                             val total = album.durationSec ?: detail.songs.sumOf { it.durationSec ?: 0 }
-                            Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
-                                style = VerbatimTheme.type.caption, color = c.textSecondary)
+                            // 規格是檔案本身的事實（不是播放狀態），用等寬字接在後面
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
+                                    style = VerbatimTheme.type.caption, color = c.textSecondary)
+                                detail.dominantFormat?.let { Text(" · $it", style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, maxLines = 1) }
+                            }
                         }
-                    }
-                }
-                detail.dominantFormat?.let { format ->
-                    item {
-                        val lossy = listOf("MP3", "AAC", "M4A", "OGG", "OPUS", "WMA").any { format.startsWith(it) }
-                        val tier = if (lossy) SignalQuality.LOW_QUALITY else SignalQuality.LOSSLESS
-                        Row { QualityBadge(QualityInfo(tier.title, tier.color), format) }
                     }
                 }
                 item {
@@ -171,6 +167,10 @@ fun AlbumScreen(
                                         style = VerbatimTheme.type.body.weight(if (isCurrent) 600 else 500), color = if (isCurrent) c.accent else c.textPrimary)
                                     // 跟專輯藝人不同（合作、客串）時才多一行
                                     if (song.artist != null && song.artist != album.artist) Text(song.artist, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                // 跟專輯主要規格不同的曲目才標出來
+                                song.formatLabel?.takeIf { it != detail.dominantFormat }?.let {
+                                    Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1)
                                 }
                                 downloads[song.id]?.let { d ->
                                     when {
