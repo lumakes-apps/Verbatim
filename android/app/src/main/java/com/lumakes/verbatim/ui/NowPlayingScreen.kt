@@ -378,7 +378,10 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
     val nodes: List<PathNode> = if (remote != null) output?.nodes.orEmpty() else localNodes(meta, snapshot, quality)
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss, containerColor = c.bg, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        onDismissRequest = onDismiss,
+        // 不要停在「半開」：一滑、一按返回就直接關掉
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.bg, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { Box(Modifier.padding(top = 10.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(c.textTertiary)) },
     ) {
         LazyColumn(
