@@ -120,8 +120,6 @@ fun AlbumScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
             CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), corner = 14.dp, elevation = 12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("專輯",
-                    style = VerbatimTheme.type.caption.weight(600), color = c.textTertiary)
                 Text(album.name, style = VerbatimTheme.type.title.copy(lineHeight = 31.sp), color = c.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)

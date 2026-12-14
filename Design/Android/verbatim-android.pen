@@ -1588,16 +1588,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "夜行列車"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "G7SZtm",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/96"
                                     }
                                   ]
                                 }
@@ -1723,16 +1713,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "C2ZQw",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -2568,16 +2548,6 @@
                       "layout": "vertical",
                       "gap": 6,
                       "children": [
-                        {
-                          "type": "text",
-                          "id": "AbuSu",
-                          "name": "Info Kind",
-                          "fill": "$text-3",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "600",
-                          "content": "專輯"
-                        },
                         {
                           "type": "text",
                           "id": "vbqWY",
@@ -14799,16 +14769,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Jz1Uy",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -15824,16 +15784,6 @@
                       "layout": "vertical",
                       "gap": 6,
                       "children": [
-                        {
-                          "type": "text",
-                          "id": "aenQv",
-                          "name": "Info Kind",
-                          "fill": "$text-3",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "600",
-                          "content": "專輯 · 2024"
-                        },
                         {
                           "type": "text",
                           "id": "WqQZn",
@@ -19528,16 +19478,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "夜行列車"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "p8MUx",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/96"
                                     }
                                   ]
                                 }
@@ -19663,16 +19603,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "A7NHD",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -20508,16 +20438,6 @@
                       "layout": "vertical",
                       "gap": 6,
                       "children": [
-                        {
-                          "type": "text",
-                          "id": "y0flAy",
-                          "name": "Info Kind",
-                          "fill": "$text-3",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "600",
-                          "content": "專輯"
-                        },
                         {
                           "type": "text",
                           "id": "PLZiO",
@@ -30912,16 +30832,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "V40AfU",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -31937,16 +31847,6 @@
                       "layout": "vertical",
                       "gap": 6,
                       "children": [
-                        {
-                          "type": "text",
-                          "id": "I7dHG",
-                          "name": "Info Kind",
-                          "fill": "$text-3",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "600",
-                          "content": "專輯 · 2024"
-                        },
                         {
                           "type": "text",
                           "id": "fP4Ed",
@@ -49199,16 +49099,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "夜行列車"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "QUjfX",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/96"
                                     }
                                   ]
                                 }
@@ -49334,16 +49224,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "mzqB7",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -50354,16 +50234,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "夜行列車"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "yQHPO",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/96"
                                     }
                                   ]
                                 }
@@ -50489,16 +50359,6 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "content": "林以安"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "zlZdn",
-                                      "name": "Hi-Res Tag",
-                                      "fill": "$accent",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "24/192"
                                     }
                                   ]
                                 }
@@ -54834,16 +54694,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "夜行列車"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "ubUyK",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/96"
                                         }
                                       ]
                                     }
@@ -54960,16 +54810,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "林以安"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "tiQlA",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/192"
                                         }
                                       ]
                                     }
@@ -55327,16 +55167,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "夜行列車"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "q90qB",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/96"
                                         }
                                       ]
                                     }
@@ -60253,16 +60083,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "夜行列車"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "MxS9y",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/96"
                                         }
                                       ]
                                     }
@@ -60379,16 +60199,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "林以安"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "R37El",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/192"
                                         }
                                       ]
                                     }
@@ -60746,16 +60556,6 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "content": "夜行列車"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "NNCDS",
-                                          "name": "Hi-Res Tag",
-                                          "fill": "$accent",
-                                          "fontFamily": "$mono",
-                                          "fontSize": 10,
-                                          "fontWeight": "normal",
-                                          "content": "24/96"
                                         }
                                       ]
                                     }

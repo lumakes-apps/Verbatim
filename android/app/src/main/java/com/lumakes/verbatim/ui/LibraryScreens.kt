@@ -346,11 +346,7 @@ fun AlbumCell(album: Album, lib: Library, modifier: Modifier, onClick: () -> Uni
         CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.fillMaxWidth().aspectRatio(1f), corner = 12.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(album.name, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(album.artist.orEmpty(), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.mono, color = c.accent) }
-            }
+            Text(album.artist.orEmpty(), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
