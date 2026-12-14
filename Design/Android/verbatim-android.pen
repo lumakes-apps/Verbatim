@@ -51732,7 +51732,9 @@
               "height": "fill_container",
               "gap": 48,
               "padding": [
-                8,
+                10,
+                40,
+                12,
                 40
               ],
               "children": [
@@ -51740,49 +51742,73 @@
                   "type": "frame",
                   "id": "cOBqO",
                   "name": "Player Column",
-                  "width": 340,
+                  "width": 260,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 14,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "frame",
-                      "id": "XUTrm",
-                      "name": "Compact Now Playing",
-                      "width": "fill_container",
-                      "gap": 12,
+                      "id": "n8ULL",
+                      "name": "Cover Gesture Area",
+                      "width": 184,
+                      "height": 184,
+                      "layout": "none",
                       "children": [
                         {
-                          "id": "Fqso5",
+                          "id": "V2SVjc",
                           "type": "ref",
                           "ref": "jbwWD",
-                          "name": "Compact Cover",
-                          "width": 104,
-                          "height": 104,
-                          "cornerRadius": 14
-                        },
+                          "name": "Now Playing Cover",
+                          "width": 184,
+                          "height": 184,
+                          "x": 0,
+                          "y": 0,
+                          "cornerRadius": 16,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3340",
+                            "offset": {
+                              "x": 0,
+                              "y": 18
+                            },
+                            "blur": 40
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RcT4M",
+                      "name": "Track Heading",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "j8v6s",
-                          "name": "Compact Text",
+                          "id": "NbpR3",
+                          "name": "Track Heading Text",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": 2,
+                          "gap": 4,
                           "children": [
                             {
                               "type": "text",
-                              "id": "s6VoZ",
-                              "name": "Compact Title",
+                              "id": "z3hwUE",
+                              "name": "Now Title",
                               "fill": "$text",
                               "fontFamily": "$font",
-                              "fontSize": 19,
+                              "fontSize": 20,
                               "fontWeight": "800",
+                              "letterSpacing": -0.3,
                               "content": "雨夜電車"
                             },
                             {
                               "type": "text",
-                              "id": "LsDR6",
-                              "name": "Compact Artist",
+                              "id": "Ydyb5",
+                              "name": "Now Artist",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -51792,109 +51818,21 @@
                           ]
                         },
                         {
-                          "type": "frame",
-                          "id": "mXRJB",
-                          "name": "Compact Actions",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Q65EA",
-                              "name": "Fav Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF99",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "I9o8a",
-                                  "name": "Fav Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "favorite",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "O6sdg",
-                              "name": "More Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF99",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "jivjC",
-                                  "name": "More Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "icon",
+                          "id": "e2MeO",
+                          "name": "Favorite Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "favorite",
+                          "weight": 300,
+                          "fill": "$accent"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "Z1MYF",
-                      "name": "Spacer",
-                      "width": "fill_container",
-                      "height": "fill_container"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "cIVVN",
+                      "id": "kswDU",
                       "name": "Progress",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -51902,7 +51840,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "eKYjB",
+                          "id": "dd471",
                           "name": "Progress Track",
                           "width": "fill_container",
                           "height": 16,
@@ -51910,41 +51848,41 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "sRD6V",
+                              "id": "I7lgYH",
                               "x": 0,
                               "y": 6,
                               "name": "Track Base",
-                              "width": 340,
+                              "width": 260,
                               "height": 4,
                               "fill": "#5A1A331F",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "v9XVBl",
+                              "id": "Le7NY",
                               "x": 0,
                               "y": 6,
                               "name": "Track Buffered",
-                              "width": 286,
+                              "width": 218,
                               "height": 4,
                               "fill": "#5A1A332E",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "K1MvP",
+                              "id": "KIrZt",
                               "x": 0,
                               "y": 6,
                               "name": "Track Played",
-                              "width": 136,
+                              "width": 104,
                               "height": 4,
                               "fill": "$text",
                               "cornerRadius": 2
                             },
                             {
                               "type": "ellipse",
-                              "id": "IW11i",
-                              "x": 128,
+                              "id": "j216x",
+                              "x": 96,
                               "y": 0,
                               "name": "Track Thumb",
                               "width": 16,
@@ -51955,14 +51893,14 @@
                         },
                         {
                           "type": "frame",
-                          "id": "vKYqz",
+                          "id": "XL1RH",
                           "name": "Time Row",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "children": [
                             {
                               "type": "text",
-                              "id": "SRUqM",
+                              "id": "kWJZ7",
                               "name": "Elapsed",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -51972,7 +51910,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "DyUUR",
+                              "id": "wWSzS",
                               "name": "Remaining",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -51986,80 +51924,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "gDhTE",
-                      "name": "Control Row",
+                      "id": "xcLXn",
+                      "name": "Spacer",
                       "width": "fill_container",
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "hTUIV",
-                          "name": "Prev Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-back-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "YpR6s",
-                          "name": "Pause Button",
-                          "width": 60,
-                          "height": 60,
-                          "fill": "$text",
-                          "cornerRadius": 30,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "UktUK",
-                              "name": "Pause Ctl",
-                              "width": 26,
-                              "height": 26,
-                              "library": "phosphor",
-                              "icon": "pause-fill",
-                              "weight": 500,
-                              "fill": "$bg"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "icon",
-                          "id": "rSIMk",
-                          "name": "Next Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-forward-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        }
-                      ]
+                      "height": "fill_container"
                     },
                     {
                       "type": "frame",
-                      "id": "gW44S",
+                      "id": "UFt7a",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "Qf710",
+                          "id": "J0RyXV",
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
@@ -52070,7 +51951,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "mqMpw",
+                              "id": "H4s2f",
                               "name": "Bottom Icon lyrics",
                               "width": 24,
                               "height": 24,
@@ -52083,7 +51964,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "dlXJC",
+                          "id": "fdmjH",
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
@@ -52094,7 +51975,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "PTyXE",
+                              "id": "OwXJg",
                               "name": "Bottom Icon route",
                               "width": 24,
                               "height": 24,
@@ -52107,7 +51988,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "H3Xpup",
+                          "id": "x2sR1",
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
@@ -52118,7 +51999,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "k36x1",
+                              "id": "u2cjk9",
                               "name": "Bottom Icon queue_music",
                               "width": 24,
                               "height": 24,
@@ -52351,7 +52232,9 @@
               "height": "fill_container",
               "gap": 48,
               "padding": [
-                8,
+                10,
+                40,
+                12,
                 40
               ],
               "children": [
@@ -52359,49 +52242,73 @@
                   "type": "frame",
                   "id": "RPxUE",
                   "name": "Player Column",
-                  "width": 340,
+                  "width": 260,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 14,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "frame",
-                      "id": "x2U7n",
-                      "name": "Compact Now Playing",
-                      "width": "fill_container",
-                      "gap": 12,
+                      "id": "HeVfD",
+                      "name": "Cover Gesture Area",
+                      "width": 184,
+                      "height": 184,
+                      "layout": "none",
                       "children": [
                         {
-                          "id": "CTbkc",
+                          "id": "Hpf1V",
                           "type": "ref",
                           "ref": "jbwWD",
-                          "name": "Compact Cover",
-                          "width": 104,
-                          "height": 104,
-                          "cornerRadius": 14
-                        },
+                          "name": "Now Playing Cover",
+                          "width": 184,
+                          "height": 184,
+                          "x": 0,
+                          "y": 0,
+                          "cornerRadius": 16,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3340",
+                            "offset": {
+                              "x": 0,
+                              "y": 18
+                            },
+                            "blur": 40
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M6CyBJ",
+                      "name": "Track Heading",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "aUuH4",
-                          "name": "Compact Text",
+                          "id": "Si0Zb",
+                          "name": "Track Heading Text",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": 2,
+                          "gap": 4,
                           "children": [
                             {
                               "type": "text",
-                              "id": "EPpIO",
-                              "name": "Compact Title",
+                              "id": "Yoov7",
+                              "name": "Now Title",
                               "fill": "$text",
                               "fontFamily": "$font",
-                              "fontSize": 19,
+                              "fontSize": 20,
                               "fontWeight": "800",
+                              "letterSpacing": -0.3,
                               "content": "雨夜電車"
                             },
                             {
                               "type": "text",
-                              "id": "XbTst",
-                              "name": "Compact Artist",
+                              "id": "sJ6XU",
+                              "name": "Now Artist",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -52411,109 +52318,21 @@
                           ]
                         },
                         {
-                          "type": "frame",
-                          "id": "HKYyN",
-                          "name": "Compact Actions",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "l3m9gr",
-                              "name": "Fav Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF99",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "Fn1uG",
-                                  "name": "Fav Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "favorite",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "QE9Ky",
-                              "name": "More Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF99",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "p6uF4",
-                                  "name": "More Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "icon",
+                          "id": "f3A8E",
+                          "name": "Favorite Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "favorite",
+                          "weight": 300,
+                          "fill": "$accent"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "UCOmy",
-                      "name": "Spacer",
-                      "width": "fill_container",
-                      "height": "fill_container"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "bg6q0",
+                      "id": "eIyLe",
                       "name": "Progress",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -52521,7 +52340,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "RIMcx",
+                          "id": "c8vI2",
                           "name": "Progress Track",
                           "width": "fill_container",
                           "height": 16,
@@ -52529,41 +52348,41 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "XP0Pn",
+                              "id": "EO3pT",
                               "x": 0,
                               "y": 6,
                               "name": "Track Base",
-                              "width": 340,
+                              "width": 260,
                               "height": 4,
                               "fill": "#5A1A331F",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "zXniz",
+                              "id": "gl81u",
                               "x": 0,
                               "y": 6,
                               "name": "Track Buffered",
-                              "width": 286,
+                              "width": 218,
                               "height": 4,
                               "fill": "#5A1A332E",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "hSPgq",
+                              "id": "p34oU",
                               "x": 0,
                               "y": 6,
                               "name": "Track Played",
-                              "width": 136,
+                              "width": 104,
                               "height": 4,
                               "fill": "$text",
                               "cornerRadius": 2
                             },
                             {
                               "type": "ellipse",
-                              "id": "Deo8U",
-                              "x": 128,
+                              "id": "K6UDRb",
+                              "x": 96,
                               "y": 0,
                               "name": "Track Thumb",
                               "width": 16,
@@ -52574,14 +52393,14 @@
                         },
                         {
                           "type": "frame",
-                          "id": "kZN11",
+                          "id": "R2AB2c",
                           "name": "Time Row",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "children": [
                             {
                               "type": "text",
-                              "id": "u6AHM",
+                              "id": "YSPDq",
                               "name": "Elapsed",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -52591,7 +52410,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ji44Y",
+                              "id": "xE0Gf",
                               "name": "Remaining",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -52605,80 +52424,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "TgJFK",
-                      "name": "Control Row",
+                      "id": "jMA5X",
+                      "name": "Spacer",
                       "width": "fill_container",
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "e8bZe",
-                          "name": "Prev Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-back-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "ffd4s",
-                          "name": "Pause Button",
-                          "width": 60,
-                          "height": 60,
-                          "fill": "$text",
-                          "cornerRadius": 30,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "olwVR",
-                              "name": "Pause Ctl",
-                              "width": 26,
-                              "height": 26,
-                              "library": "phosphor",
-                              "icon": "pause-fill",
-                              "weight": 500,
-                              "fill": "$bg"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "icon",
-                          "id": "O9KmEk",
-                          "name": "Next Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-forward-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        }
-                      ]
+                      "height": "fill_container"
                     },
                     {
                       "type": "frame",
-                      "id": "fhM6G",
+                      "id": "A0zU2N",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "D1Gvga",
+                          "id": "A5gKC",
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
@@ -52689,7 +52451,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "IBN98",
+                              "id": "TbvsS",
                               "name": "Bottom Icon lyrics",
                               "width": 24,
                               "height": 24,
@@ -52702,7 +52464,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Z0WlZb",
+                          "id": "i2hvYA",
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
@@ -52713,7 +52475,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "uDpsN",
+                              "id": "ZzvCb",
                               "name": "Bottom Icon route",
                               "width": 24,
                               "height": 24,
@@ -52726,7 +52488,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "VYQXf",
+                          "id": "e397UX",
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
@@ -52737,7 +52499,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "fxIaz",
+                              "id": "hA0jF",
                               "name": "Bottom Icon queue_music",
                               "width": 24,
                               "height": 24,
@@ -57403,7 +57165,9 @@
               "height": "fill_container",
               "gap": 48,
               "padding": [
-                8,
+                10,
+                40,
+                12,
                 40
               ],
               "children": [
@@ -57411,49 +57175,73 @@
                   "type": "frame",
                   "id": "qSXzI",
                   "name": "Player Column",
-                  "width": 340,
+                  "width": 260,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 14,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "frame",
-                      "id": "n82dNo",
-                      "name": "Compact Now Playing",
-                      "width": "fill_container",
-                      "gap": 12,
+                      "id": "CuLbx",
+                      "name": "Cover Gesture Area",
+                      "width": 184,
+                      "height": 184,
+                      "layout": "none",
                       "children": [
                         {
-                          "id": "xK4fz",
+                          "id": "Sk2DS",
                           "type": "ref",
                           "ref": "jbwWD",
-                          "name": "Compact Cover",
-                          "width": 104,
-                          "height": 104,
-                          "cornerRadius": 14
-                        },
+                          "name": "Now Playing Cover",
+                          "width": 184,
+                          "height": 184,
+                          "x": 0,
+                          "y": 0,
+                          "cornerRadius": 16,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3340",
+                            "offset": {
+                              "x": 0,
+                              "y": 18
+                            },
+                            "blur": 40
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "P1OQe4",
+                      "name": "Track Heading",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "IJxI2",
-                          "name": "Compact Text",
+                          "id": "u1i0AE",
+                          "name": "Track Heading Text",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": 2,
+                          "gap": 4,
                           "children": [
                             {
                               "type": "text",
-                              "id": "N4s8XO",
-                              "name": "Compact Title",
+                              "id": "nQdts",
+                              "name": "Now Title",
                               "fill": "$text",
                               "fontFamily": "$font",
-                              "fontSize": 19,
+                              "fontSize": 20,
                               "fontWeight": "800",
+                              "letterSpacing": -0.3,
                               "content": "雨夜電車"
                             },
                             {
                               "type": "text",
-                              "id": "SuDLZ",
-                              "name": "Compact Artist",
+                              "id": "N3KMPD",
+                              "name": "Now Artist",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -57463,109 +57251,21 @@
                           ]
                         },
                         {
-                          "type": "frame",
-                          "id": "i58hP",
-                          "name": "Compact Actions",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "B1iTe",
-                              "name": "Fav Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF1A",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "RMZNQ",
-                                  "name": "Fav Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "favorite",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "RRtB7",
-                              "name": "More Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF1A",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "xIDr5",
-                                  "name": "More Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "icon",
+                          "id": "R8UiH",
+                          "name": "Favorite Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "favorite",
+                          "weight": 300,
+                          "fill": "$accent"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "ThkgE",
-                      "name": "Spacer",
-                      "width": "fill_container",
-                      "height": "fill_container"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "kEyv7",
+                      "id": "Nt27g",
                       "name": "Progress",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -57573,7 +57273,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "MdZv6",
+                          "id": "K40cC",
                           "name": "Progress Track",
                           "width": "fill_container",
                           "height": 16,
@@ -57581,41 +57281,41 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "xzCw2",
+                              "id": "FDBMt",
                               "x": 0,
                               "y": 6,
                               "name": "Track Base",
-                              "width": 340,
+                              "width": 260,
                               "height": 4,
                               "fill": "#FFFFFF1F",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "t9grq",
+                              "id": "H2E0T0",
                               "x": 0,
                               "y": 6,
                               "name": "Track Buffered",
-                              "width": 286,
+                              "width": 218,
                               "height": 4,
                               "fill": "#FFFFFF33",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "tHg0J",
+                              "id": "J7tzw",
                               "x": 0,
                               "y": 6,
                               "name": "Track Played",
-                              "width": 136,
+                              "width": 104,
                               "height": 4,
                               "fill": "$text",
                               "cornerRadius": 2
                             },
                             {
                               "type": "ellipse",
-                              "id": "bBSjS",
-                              "x": 128,
+                              "id": "fUTpF",
+                              "x": 96,
                               "y": 0,
                               "name": "Track Thumb",
                               "width": 16,
@@ -57626,14 +57326,14 @@
                         },
                         {
                           "type": "frame",
-                          "id": "K1VbhK",
+                          "id": "zh9w3",
                           "name": "Time Row",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "children": [
                             {
                               "type": "text",
-                              "id": "OZyTR",
+                              "id": "jHAxU",
                               "name": "Elapsed",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -57643,7 +57343,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "AixIl",
+                              "id": "VfXWr",
                               "name": "Remaining",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -57657,80 +57357,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "yryRk",
-                      "name": "Control Row",
+                      "id": "GwWpG",
+                      "name": "Spacer",
                       "width": "fill_container",
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "Ye4ua",
-                          "name": "Prev Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-back-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "z9WsT",
-                          "name": "Pause Button",
-                          "width": 60,
-                          "height": 60,
-                          "fill": "$text",
-                          "cornerRadius": 30,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "enU41",
-                              "name": "Pause Ctl",
-                              "width": 26,
-                              "height": 26,
-                              "library": "phosphor",
-                              "icon": "pause-fill",
-                              "weight": 500,
-                              "fill": "$bg"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "icon",
-                          "id": "utvPL",
-                          "name": "Next Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-forward-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        }
-                      ]
+                      "height": "fill_container"
                     },
                     {
                       "type": "frame",
-                      "id": "WIPoK",
+                      "id": "iWpeW",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "D5AluX",
+                          "id": "T1F1Q4",
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
@@ -57741,7 +57384,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "GV4pt",
+                              "id": "q7GKo",
                               "name": "Bottom Icon lyrics",
                               "width": 24,
                               "height": 24,
@@ -57754,7 +57397,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "creEg",
+                          "id": "jlI70",
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
@@ -57765,7 +57408,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "jktNw",
+                              "id": "l8qUQ",
                               "name": "Bottom Icon route",
                               "width": 24,
                               "height": 24,
@@ -57778,7 +57421,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "eZoGZ",
+                          "id": "J036N",
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
@@ -57789,7 +57432,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "Rm3ef",
+                              "id": "vrYza",
                               "name": "Bottom Icon queue_music",
                               "width": 24,
                               "height": 24,
@@ -58022,7 +57665,9 @@
               "height": "fill_container",
               "gap": 48,
               "padding": [
-                8,
+                10,
+                40,
+                12,
                 40
               ],
               "children": [
@@ -58030,49 +57675,73 @@
                   "type": "frame",
                   "id": "cVsT9",
                   "name": "Player Column",
-                  "width": 340,
+                  "width": 260,
                   "height": "fill_container",
                   "layout": "vertical",
-                  "gap": 14,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "frame",
-                      "id": "tK48j",
-                      "name": "Compact Now Playing",
-                      "width": "fill_container",
-                      "gap": 12,
+                      "id": "SFHj1",
+                      "name": "Cover Gesture Area",
+                      "width": 184,
+                      "height": 184,
+                      "layout": "none",
                       "children": [
                         {
-                          "id": "b8uwSa",
+                          "id": "CODCq",
                           "type": "ref",
                           "ref": "jbwWD",
-                          "name": "Compact Cover",
-                          "width": 104,
-                          "height": 104,
-                          "cornerRadius": 14
-                        },
+                          "name": "Now Playing Cover",
+                          "width": 184,
+                          "height": 184,
+                          "x": 0,
+                          "y": 0,
+                          "cornerRadius": 16,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3340",
+                            "offset": {
+                              "x": 0,
+                              "y": 18
+                            },
+                            "blur": 40
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AZZaG",
+                      "name": "Track Heading",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "WDQaK",
-                          "name": "Compact Text",
+                          "id": "WA4ug",
+                          "name": "Track Heading Text",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": 2,
+                          "gap": 4,
                           "children": [
                             {
                               "type": "text",
-                              "id": "ZZ63o",
-                              "name": "Compact Title",
+                              "id": "V1zgL4",
+                              "name": "Now Title",
                               "fill": "$text",
                               "fontFamily": "$font",
-                              "fontSize": 19,
+                              "fontSize": 20,
                               "fontWeight": "800",
+                              "letterSpacing": -0.3,
                               "content": "雨夜電車"
                             },
                             {
                               "type": "text",
-                              "id": "gbzF6",
-                              "name": "Compact Artist",
+                              "id": "EKCLm",
+                              "name": "Now Artist",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -58082,109 +57751,21 @@
                           ]
                         },
                         {
-                          "type": "frame",
-                          "id": "cGcsG",
-                          "name": "Compact Actions",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Pxkyq",
-                              "name": "Fav Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF1A",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "zPZln",
-                                  "name": "Fav Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "favorite",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "zSl0i",
-                              "name": "More Button",
-                              "width": 36,
-                              "height": 36,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#1F14181F",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 2
-                                  },
-                                  "blur": 10
-                                },
-                                {
-                                  "type": "background_blur",
-                                  "radius": 30
-                                }
-                              ],
-                              "stroke": "$glass-rim",
-                              "strokeWidth": 1,
-                              "fill": "#FFFFFF1A",
-                              "cornerRadius": 18,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "Wq0it",
-                                  "name": "More Button Icon",
-                                  "width": 22,
-                                  "height": 22,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "more_horiz",
-                                  "weight": 300,
-                                  "fill": "$text"
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "icon",
+                          "id": "wvpmo",
+                          "name": "Favorite Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "favorite",
+                          "weight": 300,
+                          "fill": "$accent"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "f7uU46",
-                      "name": "Spacer",
-                      "width": "fill_container",
-                      "height": "fill_container"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "E5tpO",
+                      "id": "IRTFv",
                       "name": "Progress",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -58192,7 +57773,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "ux4oZ",
+                          "id": "woOM1",
                           "name": "Progress Track",
                           "width": "fill_container",
                           "height": 16,
@@ -58200,41 +57781,41 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "OqzfH",
+                              "id": "aqdDy",
                               "x": 0,
                               "y": 6,
                               "name": "Track Base",
-                              "width": 340,
+                              "width": 260,
                               "height": 4,
                               "fill": "#FFFFFF1F",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "qHYyR",
+                              "id": "rLcx5",
                               "x": 0,
                               "y": 6,
                               "name": "Track Buffered",
-                              "width": 286,
+                              "width": 218,
                               "height": 4,
                               "fill": "#FFFFFF33",
                               "cornerRadius": 2
                             },
                             {
                               "type": "rectangle",
-                              "id": "R2Ag1C",
+                              "id": "y8RPHK",
                               "x": 0,
                               "y": 6,
                               "name": "Track Played",
-                              "width": 136,
+                              "width": 104,
                               "height": 4,
                               "fill": "$text",
                               "cornerRadius": 2
                             },
                             {
                               "type": "ellipse",
-                              "id": "nzBMg",
-                              "x": 128,
+                              "id": "yvYfe",
+                              "x": 96,
                               "y": 0,
                               "name": "Track Thumb",
                               "width": 16,
@@ -58245,14 +57826,14 @@
                         },
                         {
                           "type": "frame",
-                          "id": "j8vcPk",
+                          "id": "BqB4U",
                           "name": "Time Row",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "children": [
                             {
                               "type": "text",
-                              "id": "DxG4V",
+                              "id": "tJxh8",
                               "name": "Elapsed",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -58262,7 +57843,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ugvWC",
+                              "id": "zfbuS",
                               "name": "Remaining",
                               "fill": "$text-2",
                               "fontFamily": "$mono",
@@ -58276,80 +57857,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "oOBOm",
-                      "name": "Control Row",
+                      "id": "Izy1K",
+                      "name": "Spacer",
                       "width": "fill_container",
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "bj2uO",
-                          "name": "Prev Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-back-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "e5mWX",
-                          "name": "Pause Button",
-                          "width": 60,
-                          "height": 60,
-                          "fill": "$text",
-                          "cornerRadius": 30,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "RTD1L",
-                              "name": "Pause Ctl",
-                              "width": 26,
-                              "height": 26,
-                              "library": "phosphor",
-                              "icon": "pause-fill",
-                              "weight": 500,
-                              "fill": "$bg"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "icon",
-                          "id": "nHgpD",
-                          "name": "Next Ctl",
-                          "width": 28,
-                          "height": 28,
-                          "library": "phosphor",
-                          "icon": "skip-forward-fill",
-                          "weight": 300,
-                          "fill": "$text"
-                        }
-                      ]
+                      "height": "fill_container"
                     },
                     {
                       "type": "frame",
-                      "id": "R5T1T4",
+                      "id": "GqTB1",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        24
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "lr3it",
+                          "id": "BcoTv",
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
@@ -58360,7 +57884,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "Z5Btn9",
+                              "id": "EO3zB",
                               "name": "Bottom Icon lyrics",
                               "width": 24,
                               "height": 24,
@@ -58373,7 +57897,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ckeC6",
+                          "id": "u4DHsy",
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
@@ -58384,7 +57908,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "dWc68",
+                              "id": "w7G8O",
                               "name": "Bottom Icon route",
                               "width": 24,
                               "height": 24,
@@ -58397,7 +57921,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "uCNZr",
+                          "id": "JGZGw",
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
@@ -58408,7 +57932,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "zSNOW",
+                              "id": "nBWmc",
                               "name": "Bottom Icon queue_music",
                               "width": 24,
                               "height": 24,
