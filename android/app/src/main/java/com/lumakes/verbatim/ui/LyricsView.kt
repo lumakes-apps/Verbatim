@@ -79,17 +79,23 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
     // 另外補上每 100 ms 才讀一次位置造成的平均延遲。
     val current by remember(lyrics) { derivedStateOf { lyrics.indexAt(position + LYRIC_LEAD_MS) } }
     val listState = rememberLazyListState()
-    val anchorPx = with(LocalDensity.current) { LYRIC_ANCHOR.roundToPx() }
+    val density = LocalDensity.current
     LaunchedEffect(current) {
         // 使用者正在手動捲動時不搶
         if (current < 0 || listState.isScrollInProgress) return@LaunchedEffect
-        val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == current }
+        val info = listState.layoutInfo
+        val viewport = info.viewportSize.height.toFloat()
+        // 以「這句的中心」對齊：矮的區域（橫向）接近中間，高的區域（直向）在上方三分之一
+        val ratio = if (with(density) { viewport.toDp() } < 440.dp) 0.42f else 0.33f
+        val target = info.visibleItemsInfo.firstOrNull { it.index == current }
         if (target == null) {
-            // 不在畫面上（剛打開或跳很遠）：直接定位，不做長距離捲動
-            listState.scrollToItem(current, -anchorPx)
+            // 不在畫面上（剛打開或跳很遠）：直接定位，不做長距離捲動（行高先用單行估計）
+            val estimate = with(density) { 66.dp.toPx() }
+            listState.scrollToItem(current, -(viewport * ratio - estimate / 2).toInt())
         } else {
             // 跟字級、顏色變化用同一條曲線、同樣長度，整體才會一起動
-            listState.animateScrollBy((target.offset - anchorPx).toFloat(), LYRIC_TWEEN)
+            val desiredTop = viewport * ratio - target.size / 2f
+            listState.animateScrollBy(target.offset - desiredTop, LYRIC_TWEEN)
         }
     }
     // 跟 Mac 版一樣：每行都以最大字級排版，目前這行原尺寸，其他行縮小（從左邊縮，不會左右跳）
@@ -132,8 +138,6 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
     }
 }
 
-/** 目前這行停在列表頂端往下這個距離（約畫面上方三分之一） */
-private val LYRIC_ANCHOR = 150.dp
 private const val LYRIC_MS = 550
 private const val LYRIC_LEAD_MS = LYRIC_MS + 50L
 private val LYRIC_TWEEN = tween<Float>(LYRIC_MS, easing = FastOutSlowInEasing)
