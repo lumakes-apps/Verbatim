@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -74,50 +75,50 @@ fun AlbumScreen(
     val detail = result?.getOrNull()
 
     val wide = LocalWide.current
-    val topBar: @Composable () -> Unit = {
-        SubpageBar(onBack) {
-            if (detail != null) GlassActions(emptyList()) {
-                if (urls != null) {
-                    val tracks = detail.songs.mapNotNull { downloads[it.id] }
-                    val allDone = tracks.size == detail.songs.size && tracks.all { it.completed }
-                    val active = tracks.any { it.inProgress }
-                    Box(Modifier.size(44.dp).clip(CircleShape).quietClickable {
-                        when {
-                            allDone -> confirmRemove = true
-                            !active && !offline && storageReady -> DownloadStore.downloadAlbum(context, urls, detail)
-                        }
-                    }, contentAlignment = Alignment.Center) {
-                        when {
-                            allDone -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
-                            active -> CircularProgressIndicator(
-                                progress = { (tracks.sumOf { it.percent.toDouble() } / detail.songs.size / 100).toFloat() },
-                                modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator,
-                            )
-                            else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
-                        }
+    // 右上角的下載、更多
+    val toolActions: @Composable () -> Unit = {
+        if (detail != null) GlassActions(emptyList()) {
+            if (urls != null) {
+                val tracks = detail.songs.mapNotNull { downloads[it.id] }
+                val allDone = tracks.size == detail.songs.size && tracks.all { it.completed }
+                val active = tracks.any { it.inProgress }
+                Box(Modifier.size(44.dp).clip(CircleShape).quietClickable {
+                    when {
+                        allDone -> confirmRemove = true
+                        !active && !offline && storageReady -> DownloadStore.downloadAlbum(context, urls, detail)
+                    }
+                }, contentAlignment = Alignment.Center) {
+                    when {
+                        allDone -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
+                        active -> CircularProgressIndicator(
+                            progress = { (tracks.sumOf { it.percent.toDouble() } / detail.songs.size / 100).toFloat() },
+                            modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator,
+                        )
+                        else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
                     }
                 }
-                Box {
-                    Box(Modifier.size(44.dp).clip(CircleShape).quietClickable { menu = true }, contentAlignment = Alignment.Center) {
-                        Symbol(Sym.moreHoriz, 22.dp, contentDescription = "更多")
+            }
+            Box {
+                Box(Modifier.size(44.dp).clip(CircleShape).quietClickable { menu = true }, contentAlignment = Alignment.Center) {
+                    Symbol(Sym.moreHoriz, 22.dp, contentDescription = "更多")
+                }
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    detail.album.artistId?.let { id ->
+                        DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, 20.dp) }, onClick = { menu = false; nav.artist(id) })
                     }
-                    DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                        detail.album.artistId?.let { id ->
-                            DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, 20.dp) }, onClick = { menu = false; nav.artist(id) })
-                        }
-                        DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, 20.dp) }, onClick = {
-                            menu = false
-                            if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
-                        })
-                    }
+                    DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, 20.dp) }, onClick = {
+                        menu = false
+                        if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
+                    })
                 }
             }
         }
     }
+    val topBar: @Composable () -> Unit = { SubpageBar(onBack) { toolActions() } }
     val header: @Composable (AlbumDetail) -> Unit = { detail ->
         val album = detail.album
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(if (wide) 120.dp else 148.dp), corner = 14.dp, elevation = 12.dp)
+            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), corner = 14.dp, elevation = 12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(listOfNotNull("專輯", album.year?.takeIf { it > 0 }?.toString()).joinToString(" · "),
                     style = VerbatimTheme.type.caption.weight(600), color = c.textTertiary)
@@ -181,24 +182,34 @@ fun AlbumScreen(
     val offlineNote: @Composable () -> Unit = { Text("離線模式：只顯示已下載的曲目", style = VerbatimTheme.type.caption, color = c.accent) }
 
     if (wide) {
-        // 橫向（設計稿 L4）：左欄固定放封面、資訊、播放鈕，右邊只捲動曲目
-        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        // 橫向：左欄是大封面，下面接藝人、首數時長、播放鈕；標題放在右邊曲目的最上方（不跟封面搶寬度）
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             Column(
-                Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop(), bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                topBar()
-                if (offline) offlineNote()
                 when {
                     result == null -> Loading()
                     detail == null -> LoadError(result?.exceptionOrNull()?.message) {}
-                    else -> { header(detail); actions(detail) }
+                    else -> {
+                        val album = detail.album
+                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(WIDE_COVER), corner = 16.dp, elevation = 16.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)
+                            val total = album.durationSec ?: detail.songs.sumOf { it.durationSec ?: 0 }
+                            Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
+                                style = VerbatimTheme.type.caption, color = c.textSecondary)
+                        }
+                        actions(detail)
+                    }
                 }
             }
-            if (detail != null) Column(
-                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())
-                    .padding(top = statusBarTop() + 8.dp, bottom = bottomInset + 16.dp),
-            ) { tracks(detail) }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                WideTitleBar(detail?.album?.name.orEmpty(), onBack) { toolActions() }
+                if (offline) offlineNote()
+                if (detail != null) Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp)) { tracks(detail) }
+            }
         }
     } else LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
@@ -224,4 +235,21 @@ fun AlbumScreen(
         confirmButton = { TextButton(onClick = { DownloadStore.removeAlbum(context, albumId); confirmRemove = false }) { Text("移除") } },
         dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("取消") } },
     )
+}
+
+/** 橫向兩欄頁面左欄的封面寬度。 */
+val WIDE_COVER = 236.dp
+
+/** 橫向兩欄頁面右欄的頁首：返回、標題（最多兩行）、工具。 */
+@Composable
+fun WideTitleBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = statusBarTop() + 4.dp, bottom = 8.dp).heightIn(min = 52.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+        Text(title, style = VerbatimTheme.type.title.copy(fontSize = 24.sp, lineHeight = 29.sp), color = VerbatimTheme.colors.textPrimary,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
+    }
 }

@@ -1,5 +1,9 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +72,7 @@ fun PlaylistScreen(
     SongListPage(
         lib = lib, playing = playing, bottomInset = bottomInset, onBack = onBack,
         loading = result == null, error = result?.exceptionOrNull()?.message,
-        art = { CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(176.dp), corner = 18.dp, elevation = 14.dp) },
+        art = { size -> CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(size), corner = 18.dp, elevation = 14.dp) },
         title = detail?.playlist?.name.orEmpty(),
         stats = detail?.let { d -> listOfNotNull("${d.songs.size} 首", d.playlist.durationSec?.let { formatLongDuration(it) }).joinToString(" · ") }.orEmpty(),
         note = if (offline) "離線模式：只顯示已下載的曲目" else null,
@@ -136,8 +140,8 @@ fun StarredScreen(lib: Library, playing: PlayerUiState, bottomInset: Dp, onBack:
     SongListPage(
         lib = lib, playing = playing, bottomInset = bottomInset, onBack = onBack,
         loading = result == null, error = result?.exceptionOrNull()?.message,
-        art = {
-            Box(Modifier.size(176.dp).clip(RoundedCornerShape(18.dp)).background(c.primaryFill), contentAlignment = Alignment.Center) {
+        art = { size ->
+            Box(Modifier.size(size).clip(RoundedCornerShape(18.dp)).background(c.primaryFill), contentAlignment = Alignment.Center) {
                 Symbol(Sym.favorite, 72.dp, tint = c.onPrimary, filled = true)
             }
         },
@@ -152,12 +156,54 @@ fun StarredScreen(lib: Library, playing: PlayerUiState, bottomInset: Dp, onBack:
 private fun SongListPage(
     lib: Library, playing: PlayerUiState, bottomInset: Dp, onBack: () -> Unit,
     loading: Boolean, error: String?,
-    art: @Composable () -> Unit, title: String, stats: String, songs: List<Song>, source: String,
+    art: @Composable (Dp) -> Unit, title: String, stats: String, songs: List<Song>, source: String,
     note: String? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val c = VerbatimTheme.colors
     val context = LocalContext.current
+    val buttons: @Composable (Modifier) -> Unit = { modifier ->
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { if (songs.isNotEmpty()) lib.play(context, songs, 0, source = source) }
+            PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) {
+                if (songs.isNotEmpty()) lib.play(context, songs, songs.indices.random(), shuffle = true, source = source)
+            }
+        }
+    }
+    if (LocalWide.current) {
+        // 橫向：跟專輯內頁一樣，左欄大封面＋首數時長＋播放鈕，標題在右邊歌曲的最上方
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Column(
+                Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (loading) Loading() else {
+                    art(WIDE_COVER)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stats, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                        note?.let { Text(it, style = VerbatimTheme.type.caption, color = c.accent) }
+                    }
+                    buttons(Modifier)
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                WideTitleBar(title, onBack) { actions() }
+                when {
+                    loading -> {}
+                    error != null && songs.isEmpty() -> LoadError(error) {}
+                    else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = bottomInset + 16.dp)) {
+                        itemsIndexed(songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
+                            SongRow(
+                                song, lib.coverUrl(song.coverArt, 120) ?: DownloadStore.localAlbumCover(song.albumId)?.toURI()?.toString(),
+                                current = playing.item?.mediaId == song.id,
+                            ) { lib.play(context, songs, index, source = source) }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 16.dp),
@@ -170,20 +216,13 @@ private fun SongListPage(
             else -> {
                 item {
                     Column(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        art()
+                        art(176.dp)
                         Text(title, style = VerbatimTheme.type.title, color = c.textPrimary, textAlign = TextAlign.Center)
                         Text(stats, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
                         note?.let { Text(it, style = VerbatimTheme.type.caption, color = c.accent) }
                     }
                 }
-                item {
-                    Row(Modifier.padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { if (songs.isNotEmpty()) lib.play(context, songs, 0, source = source) }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) {
-                            if (songs.isNotEmpty()) lib.play(context, songs, songs.indices.random(), shuffle = true, source = source)
-                        }
-                    }
-                }
+                item { buttons(Modifier.padding(bottom = 14.dp)) }
                 itemsIndexed(songs, key = { i, s -> "$i-${s.id}" }) { index, song ->
                     SongRow(
                         song, lib.coverUrl(song.coverArt, 120) ?: DownloadStore.localAlbumCover(song.albumId)?.toURI()?.toString(),
