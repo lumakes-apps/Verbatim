@@ -1,0 +1,52 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "com.lumakes.verbatim"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.lumakes.verbatim"
+        minSdk = 31
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures { compose = true }
+    // 字型不壓縮，讓系統可以直接 mmap，不必整份讀進記憶體
+    androidResources { noCompress += "ttf" }
+}
+
+dependencies {
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
+    implementation(libs.media3.datasource)
+    implementation(libs.media3.database)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network)
+    implementation(libs.haze)
+    implementation(libs.palette)
+    implementation(libs.compose.material.icons)
+    implementation(libs.navigation.compose)
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json) // Android 的 org.json 在 JVM 單元測試裡是 stub
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}

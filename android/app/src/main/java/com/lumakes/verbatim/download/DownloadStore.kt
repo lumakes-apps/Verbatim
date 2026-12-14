@@ -1,0 +1,400 @@
+package com.lumakes.verbatim.download
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
+import android.os.Environment
+import android.util.Log
+import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.cache.CacheDataSink
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.NoOpCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
+import androidx.media3.exoplayer.offline.DefaultDownloaderFactory
+import androidx.media3.exoplayer.offline.Download
+import androidx.media3.exoplayer.offline.DownloadManager
+import androidx.media3.exoplayer.offline.DownloadRequest
+import androidx.media3.exoplayer.offline.DownloadService
+import com.lumakes.verbatim.data.Album
+import com.lumakes.verbatim.data.AlbumDetail
+import com.lumakes.verbatim.data.Playlist
+import com.lumakes.verbatim.data.PlaylistDetail
+import com.lumakes.verbatim.data.Song
+import com.lumakes.verbatim.data.SubsonicUrls
+import com.lumakes.verbatim.playback.MediaStorage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+
+enum class StorageLocation { SD_CARD, INTERNAL }
+
+data class TrackDownload(val meta: DownloadMeta, val state: Int, val percent: Float, val bytes: Long) {
+    val completed get() = state == Download.STATE_COMPLETED
+    val inProgress get() = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING || state == Download.STATE_RESTARTING
+}
+
+/**
+ * 下載庫：放在 SD 卡（預設，若有插）或內部空間的 APP 專屬目錄，不需要儲存權限。
+ * - NoOpCacheEvictor：下載的東西不會被自動刪掉
+ * - 不分段（FAT32 單一資料夾檔案數有限，一首歌一個檔）
+ * - 下載索引依儲存位置分表，避免切換位置後指到另一個快取
+ * - SD 卡被拔掉：暫停下載、播放改走串流；插回來後恢復
+ * - 同一首歌只存一份；記錄「主動下載的專輯／清單」，移除時只刪沒有被其他下載引用的歌
+ */
+@OptIn(UnstableApi::class, ExperimentalCoroutinesApi::class)
+object DownloadStore {
+    private const val TAG = "LosslessDownload"
+    private lateinit var app: Context
+    private val prefs by lazy { app.getSharedPreferences("downloads", Context.MODE_PRIVATE) }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** 封面、歌詞這類小檔最多同時 4 個連線（清單可能有上千張封面）。 */
+    private val smallFiles = Dispatchers.IO.limitedParallelism(4)
+
+    private var cache: SimpleCache? = null
+    private var manager: DownloadManager? = null
+    private var progressJob: Job? = null
+    private val refreshing = AtomicBoolean(false)
+    private val refreshAgain = AtomicBoolean(false)
+    private var migratePinned = false
+
+    /** 已存檔的封面 ID（記憶體）：建立大型佇列時每首都要查，不能每次都去 SD 卡 stat（1185 首會卡住主執行緒）。 */
+    private val savedCovers = ConcurrentHashMap.newKeySet<String>()
+    /** albumId → 該專輯的封面 ID，隨下載清單更新，避免每次查詢都掃過所有下載。 */
+    @Volatile private var albumCovers: Map<String, String> = emptyMap()
+
+    private val _location = MutableStateFlow(StorageLocation.INTERNAL)
+    val location: StateFlow<StorageLocation> = _location.asStateFlow()
+
+    /** 目前下載庫是否可用（SD 卡模式下卡被拔掉時為 false）。 */
+    private val _available = MutableStateFlow(false)
+    val available: StateFlow<Boolean> = _available.asStateFlow()
+
+    private val _downloads = MutableStateFlow<Map<String, TrackDownload>>(emptyMap())
+    val downloads: StateFlow<Map<String, TrackDownload>> = _downloads.asStateFlow()
+
+    /** 使用者在專輯頁按過「下載」的專輯。 */
+    private val _pinnedAlbums = MutableStateFlow<Set<String>>(emptySet())
+    val pinnedAlbums: StateFlow<Set<String>> = _pinnedAlbums.asStateFlow()
+
+    /** 已下載的播放清單。 */
+    private val _playlists = MutableStateFlow<Map<String, DownloadedPlaylist>>(emptyMap())
+    val playlists: StateFlow<Map<String, DownloadedPlaylist>> = _playlists.asStateFlow()
+
+    fun init(context: Context) {
+        if (::app.isInitialized) return
+        app = context.applicationContext
+        val saved = prefs.getString("location", null)?.let { runCatching { StorageLocation.valueOf(it) }.getOrNull() }
+        _location.value = saved ?: if (sdCardDir() != null) StorageLocation.SD_CARD else StorageLocation.INTERNAL
+        open()
+        registerMediaReceiver()
+    }
+
+    fun sdCardDir(): File? = app.getExternalFilesDirs(null).filterNotNull().firstOrNull {
+        Environment.isExternalStorageRemovable(it) && Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED
+    }
+
+    private fun dirFor(loc: StorageLocation): File? = when (loc) {
+        StorageLocation.SD_CARD -> sdCardDir()?.resolve("downloads")
+        StorageLocation.INTERNAL -> File(app.filesDir, "downloads")
+    }
+
+    private fun sibling(name: String): File? = dirFor(_location.value)?.parentFile?.resolve(name)
+    /** 封面、歌詞、清單放在下載庫旁邊（不能放進 SimpleCache 的資料夾，它會刪掉不認得的檔案）。 */
+    private fun coversDir() = sibling("covers")
+    private fun lyricsDir() = sibling("lyrics")
+    private fun playlistsDir() = sibling("playlists")
+
+    private val pinnedKey get() = "pinnedAlbums:${_location.value.name}"
+
+    private fun open() {
+        val dir = dirFor(_location.value)
+        if (dir == null) {
+            Log.w(TAG, "storage ${_location.value} unavailable")
+            _available.value = false
+            return
+        }
+        dir.mkdirs()
+        val c = SimpleCache(dir, NoOpCacheEvictor(), MediaStorage.database)
+        val writer = CacheDataSource.Factory()
+            .setCache(c)
+            .setUpstreamDataSourceFactory(MediaStorage.http())
+            .setCacheWriteDataSinkFactory(CacheDataSink.Factory().setCache(c).setFragmentSize(C.LENGTH_UNSET.toLong()))
+        val m = DownloadManager(
+            app,
+            DefaultDownloadIndex(MediaStorage.database, _location.value.name),
+            DefaultDownloaderFactory(writer, Executors.newFixedThreadPool(2)),
+        ).apply {
+            maxParallelDownloads = 2
+            addListener(object : DownloadManager.Listener {
+                override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
+                    finalException?.let { Log.w(TAG, "download ${download.request.id} failed", it) }
+                    refresh()
+                }
+                override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) = refresh()
+                override fun onInitialized(downloadManager: DownloadManager) = refresh()
+            })
+        }
+        cache = c
+        manager = m
+        savedCovers.clear()
+        coversDir()?.listFiles { f -> f.name.endsWith(".jpg") && f.length() > 0 }?.forEach { savedCovers += it.name.removeSuffix(".jpg") }
+        // 舊版沒有記錄主動下載的專輯：第一次讀到下載清單時，把現有的專輯都當成主動下載的
+        migratePinned = !prefs.contains(pinnedKey)
+        _pinnedAlbums.value = prefs.getStringSet(pinnedKey, emptySet())!!.toSet()
+        _playlists.value = playlistsDir()?.listFiles { f -> f.name.endsWith(".json") }
+            ?.mapNotNull { DownloadedPlaylist.decode(it.readText()) }?.associateBy { it.id }.orEmpty()
+        _available.value = true
+        Log.i(TAG, "download store at $dir")
+    }
+
+    fun cacheIfAvailable(): SimpleCache? = if (_available.value) cache else null
+
+    /** 已下載的封面檔；離線時用它，不必連伺服器。 */
+    fun localCover(coverId: String?): File? {
+        if (coverId == null || !_available.value || coverId !in savedCovers) return null
+        return coversDir()?.resolve("$coverId.jpg")
+    }
+
+    /** Navidrome 的歌曲封面 ID（mf-…）和專輯封面 ID（al-…）不同；歌曲沒有本機封面時改用所屬專輯的。 */
+    fun localAlbumCover(albumId: String?): File? = albumId?.let { albumCovers[it] }?.let(::localCover)
+
+    /** 已下載的歌詞（subsonic-response 原始 JSON）；離線時讀這個。 */
+    fun localLyrics(songId: String): String? {
+        if (!_available.value) return null
+        return lyricsDir()?.resolve("$songId.json")?.takeIf { it.isFile }?.readText()
+    }
+
+    private fun saveLyrics(urls: SubsonicUrls, songIds: List<String>) {
+        val dir = lyricsDir() ?: return
+        scope.launch(smallFiles) {
+            dir.mkdirs()
+            songIds.forEach { id ->
+                val target = dir.resolve("$id.json")
+                if (target.isFile) return@forEach
+                runCatching {
+                    val conn = java.net.URL(urls.lyrics(id)).openConnection() as java.net.HttpURLConnection
+                    conn.setRequestProperty("User-Agent", "Verbatim")
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    conn.disconnect()
+                    val response = org.json.JSONObject(body).getJSONObject("subsonic-response")
+                    // 沒有歌詞的歌也不存檔，之後有網路時仍會向伺服器要
+                    if ((response.optJSONObject("lyricsList")?.optJSONArray("structuredLyrics")?.length() ?: 0) > 0) {
+                        target.writeText(response.toString())
+                    }
+                }.onFailure { Log.w(TAG, "lyrics $id failed", it) }
+            }
+        }
+    }
+
+    private fun saveCover(urls: SubsonicUrls, coverId: String, size: Int = 800) {
+        if (coverId in savedCovers) return
+        val dir = coversDir() ?: return
+        scope.launch(smallFiles) {
+            runCatching {
+                dir.mkdirs()
+                val target = dir.resolve("$coverId.jpg")
+                val tmp = dir.resolve("$coverId.part")
+                val conn = java.net.URL(urls.coverArt(coverId, size)).openConnection() as java.net.HttpURLConnection
+                conn.setRequestProperty("User-Agent", "Verbatim")
+                conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                conn.disconnect()
+                if (tmp.renameTo(target)) savedCovers += coverId
+            }.onFailure { Log.w(TAG, "cover $coverId failed", it) }
+        }
+    }
+
+    fun requireManager(): DownloadManager = checkNotNull(manager) { "下載庫無法使用" }
+
+    fun usage(): Pair<Long, Long>? {
+        val c = cache ?: return null
+        val dir = dirFor(_location.value) ?: return null
+        return c.cacheSpace to dir.usableSpace
+    }
+
+    /** 還沒下載的部分大約要多少空間（用 Navidrome 提供的檔案大小）。 */
+    fun bytesToDownload(songs: List<Song>): Long =
+        songs.distinctBy { it.id }.filter { _downloads.value[it.id]?.completed != true }.sumOf { it.sizeBytes ?: 0L }
+
+    fun freeBytes(): Long? = dirFor(_location.value)?.usableSpace
+
+    fun downloadAlbum(context: Context, urls: SubsonicUrls, detail: AlbumDetail) {
+        if (!_available.value) return
+        setPinned(_pinnedAlbums.value + detail.album.id)
+        detail.album.coverArt?.let { saveCover(urls, it) }
+        saveLyrics(urls, detail.songs.map { it.id })
+        addAll(context, urls, detail.songs.map { it to detail.album })
+    }
+
+    /**
+     * 下載整個播放清單：清單資訊存成 playlists/<id>.json；每首歌用所屬專輯的資訊建下載紀錄；
+     * 每張專輯存一張封面（600 px），清單封面另存一張。
+     */
+    fun downloadPlaylist(context: Context, urls: SubsonicUrls, detail: PlaylistDetail) {
+        if (!_available.value) return
+        val p = detail.playlist
+        val record = DownloadedPlaylist(p.id, p.name, p.owner, p.coverArt, detail.songs.map { it.id })
+        playlistsDir()?.let { dir -> dir.mkdirs(); dir.resolve("${p.id}.json").writeText(record.encode()) }
+        _playlists.value = _playlists.value + (p.id to record)
+        p.coverArt?.let { saveCover(urls, it) }
+
+        val albumCover = detail.songs.groupBy { it.albumId }.mapValues { (_, s) -> s.firstNotNullOfOrNull { it.coverArt } }
+        albumCover.values.filterNotNull().forEach { saveCover(urls, it, size = 600) }
+        saveLyrics(urls, detail.songs.map { it.id })
+        addAll(context, urls, detail.songs.distinctBy { it.id }.map { song ->
+            song to Album(song.albumId ?: "", song.album.orEmpty(), song.artist, albumCover[song.albumId], null, null, null, null)
+        })
+    }
+
+    /** 直接交給同一個 process 的 DownloadManager，最後只啟動一次服務（不必每首送一個 intent）。已完成的不重送。 */
+    private fun addAll(context: Context, urls: SubsonicUrls, items: List<Pair<Song, Album>>) {
+        val m = manager ?: return
+        items.filter { (song, _) -> _downloads.value[song.id]?.completed != true }.forEach { (song, album) ->
+            m.addDownload(
+                DownloadRequest.Builder(song.id, Uri.parse(urls.stream(song.id)))
+                    .setCustomCacheKey(song.id) // 跟播放時的 MediaItem.customCacheKey 一致，播放才找得到
+                    .setData(DownloadMeta.of(song, album).encode())
+                    .build(),
+            )
+        }
+        DownloadService.start(context, VerbatimDownloadService::class.java)
+    }
+
+    fun removeAlbum(context: Context, albumId: String) {
+        setPinned(_pinnedAlbums.value - albumId)
+        val candidates = _downloads.value.values.filter { it.meta.albumId == albumId }.map { it.meta.song.id }
+        removeSongs(context, candidates, _playlists.value.values)
+    }
+
+    fun removePlaylist(context: Context, playlistId: String) {
+        val record = _playlists.value[playlistId] ?: return
+        _playlists.value = _playlists.value - playlistId
+        playlistsDir()?.resolve("$playlistId.json")?.delete()
+        record.coverArt?.let { id -> localCover(id)?.delete(); savedCovers -= id }
+        removeSongs(context, record.songIds, _playlists.value.values)
+    }
+
+    private fun removeSongs(context: Context, candidates: Collection<String>, otherPlaylists: Collection<DownloadedPlaylist>) {
+        val downloads = _downloads.value
+        val ids = DownloadedPlaylist.removable(candidates, { downloads[it]?.meta?.albumId }, _pinnedAlbums.value, otherPlaylists)
+        ids.forEach { id ->
+            lyricsDir()?.resolve("$id.json")?.delete()
+            DownloadService.sendRemoveDownload(context, VerbatimDownloadService::class.java, id, false)
+        }
+        Log.i(TAG, "remove ${ids.size}/${candidates.size} songs (others still referenced)")
+    }
+
+    private fun setPinned(value: Set<String>) {
+        _pinnedAlbums.value = value
+        prefs.edit().putStringSet(pinnedKey, value).apply()
+    }
+
+    /** 離線時用下載紀錄組出專輯；沒有任何已完成的曲目就回傳 null。 */
+    fun offlineAlbum(albumId: String): AlbumDetail? {
+        val tracks = _downloads.value.values.filter { it.meta.albumId == albumId && it.completed }
+        if (tracks.isEmpty()) return null
+        val m = tracks.first().meta
+        val songs = tracks.map { it.meta.song }.sortedWith(compareBy({ it.discNumber ?: 1 }, { it.track ?: Int.MAX_VALUE }))
+        return AlbumDetail(Album(m.albumId, m.albumName, m.albumArtist, m.albumCover, songs.size, songs.sumOf { it.durationSec ?: 0 }, null, null), songs)
+    }
+
+    /** 離線時用下載紀錄組出播放清單（依原本順序，只含已下載完的曲目）。 */
+    fun offlinePlaylist(playlistId: String): PlaylistDetail? {
+        val record = _playlists.value[playlistId] ?: return null
+        val songs = record.songIds.mapNotNull { id -> _downloads.value[id]?.takeIf { it.completed }?.meta?.song }
+        if (songs.isEmpty()) return null
+        return PlaylistDetail(Playlist(record.id, record.name, songs.size, songs.sumOf { it.durationSec ?: 0 }, record.owner, record.coverArt, null), songs)
+    }
+
+    /** 下載庫是空的才能換位置（不搬檔案，避免 SD 卡與內部空間之間大量複製）。 */
+    fun setLocation(loc: StorageLocation): Boolean {
+        if (loc == _location.value) return true
+        if (_downloads.value.isNotEmpty()) return false
+        if (loc == StorageLocation.SD_CARD && sdCardDir() == null) return false
+        manager?.release(); cache?.release()
+        manager = null; cache = null
+        _location.value = loc
+        prefs.edit().putString("location", loc.name).apply()
+        open()
+        return true
+    }
+
+    /**
+     * 重新讀取下載索引。上千首時解析很花時間，所以在背景執行；
+     * 執行中又被要求時只記一個「再跑一次」，不會疊加。
+     */
+    private fun refresh() {
+        if (!refreshing.compareAndSet(false, true)) { refreshAgain.set(true); return }
+        val m = manager ?: run { refreshing.set(false); return }
+        val current = m.currentDownloads.associateBy { it.request.id } // 只能在主執行緒讀
+        scope.launch {
+            val previous = _downloads.value
+            val map = withContext(Dispatchers.IO) {
+                val result = HashMap<String, TrackDownload>()
+                m.downloadIndex.getDownloads().use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val d = current[cursor.download.request.id] ?: cursor.download
+                        // 曲目資訊不會變，沿用上次解析的結果
+                        val meta = previous[d.request.id]?.meta ?: DownloadMeta.decode(d.request.data) ?: continue
+                        result[d.request.id] = TrackDownload(meta, d.state, d.percentDownloaded.coerceAtLeast(0f), d.bytesDownloaded)
+                    }
+                }
+                result
+            }
+            albumCovers = map.values.mapNotNull { t -> t.meta.albumCover?.let { t.meta.albumId to it } }.toMap()
+            _downloads.value = map
+            if (migratePinned) {
+                migratePinned = false
+                setPinned(map.values.map { it.meta.albumId }.toSet())
+            }
+            if (map.values.any { it.inProgress } && progressJob?.isActive != true) {
+                progressJob = scope.launch { while (isActive) { delay(1000); refresh(); if (_downloads.value.values.none { it.inProgress }) break } }
+            }
+            refreshing.set(false)
+            if (refreshAgain.getAndSet(false)) refresh()
+        }
+    }
+
+    private fun registerMediaReceiver() {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (_location.value != StorageLocation.SD_CARD) return
+                when (intent.action) {
+                    Intent.ACTION_MEDIA_EJECT, Intent.ACTION_MEDIA_UNMOUNTED, Intent.ACTION_MEDIA_BAD_REMOVAL -> {
+                        Log.w(TAG, "SD card removed: ${intent.action}")
+                        manager?.pauseDownloads()
+                        _available.value = false
+                    }
+                    Intent.ACTION_MEDIA_MOUNTED -> {
+                        Log.i(TAG, "SD card mounted")
+                        if (manager == null) open() else { _available.value = true; manager?.resumeDownloads() }
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_MEDIA_EJECT); addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(Intent.ACTION_MEDIA_BAD_REMOVAL); addAction(Intent.ACTION_MEDIA_MOUNTED)
+            addDataScheme("file")
+        }
+        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+    }
+}
