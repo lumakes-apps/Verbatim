@@ -1,5 +1,7 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -465,6 +467,65 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
     val result by produceState<Result<ArtistDetail>?>(null, artistId, reload) { value = runCatching { lib.artist(artistId) } }
     val detail = result?.getOrNull()
     val top by produceState<List<Song>>(emptyList(), detail) { detail?.let { value = lib.topSongs(it.artist) } }
+    fun playAll(shuffle: Boolean) = scope.launch {
+        val d = detail ?: return@launch
+        val songs = d.albums.flatMap { runCatching { lib.album(it.id).songs }.getOrDefault(emptyList()) }
+        if (songs.isNotEmpty()) lib.play(context, songs, if (shuffle) songs.indices.random() else 0, shuffle, "artist:$artistId")
+    }
+    if (LocalWide.current) {
+        // 橫向：跟專輯內頁同一套。左欄藝人照片＋統計＋播放鈕，右欄頂端是名字，下面熱門歌曲和專輯
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Column(
+                Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CoverArt(lib.coverUrl(detail?.artist?.coverArt ?: detail?.albums?.firstOrNull()?.coverArt, 600), Modifier.size(WIDE_COVER), corner = 16.dp, elevation = 16.dp)
+                detail?.let { d ->
+                    val songs = d.albums.sumOf { it.songCount ?: 0 }
+                    Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })
+                        .joinToString(" · "), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { playAll(false) }
+                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) { playAll(true) }
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                WideTitleBar(detail?.artist?.name.orEmpty(), onBack)
+                when {
+                    result == null -> Loading()
+                    detail == null -> LoadError(result?.exceptionOrNull()?.message) { reload++ }
+                    else -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = bottomInset + 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (top.isNotEmpty()) item {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                SectionHeader("熱門歌曲")
+                                top.forEachIndexed { i, song ->
+                                    SongRow(song, lib.coverUrl(song.coverArt, 200), current = playing.item?.mediaId == song.id, subtitle = song.album) {
+                                        lib.play(context, top, i, source = "artist:$artistId")
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SectionHeader("專輯", meta = "${detail.albums.size} 張")
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    items(detail.albums.sortedByDescending { it.year ?: 0 }, key = { it.id }) { album ->
+                                        Column(Modifier.width(140.dp).quietClickable { nav.album(album.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.size(140.dp), corner = 12.dp)
+                                            Text(album.name, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = bottomInset + 16.dp)) {
         item {
             Box(Modifier.fillMaxWidth().height(380.dp)) {
@@ -490,10 +551,6 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
             else -> {
                 item {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        fun playAll(shuffle: Boolean) = scope.launch {
-                            val songs = detail.albums.flatMap { runCatching { lib.album(it.id).songs }.getOrDefault(emptyList()) }
-                            if (songs.isNotEmpty()) lib.play(context, songs, if (shuffle) songs.indices.random() else 0, shuffle, "artist:$artistId")
-                        }
                         PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { playAll(false) }
                         PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) { playAll(true) }
                     }
