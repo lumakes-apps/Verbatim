@@ -2,6 +2,15 @@
 
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -156,6 +165,79 @@ fun NowPlayingScreen(
     LaunchedEffect(panel) { morph.animate() }
     val fadeIn = Modifier.graphicsLayer { alpha = morph.contentAlpha }
 
+    // 直向、橫向共用的區塊
+    val headerRow: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundButton(Sym.keyboardArrowDown, "收合", 26.dp, onClick = onClose)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(if (remoteName != null) "正在遙控" else "正在播放", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary)
+                Text(remoteName ?: meta?.albumTitle?.toString().orEmpty(), style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 14.sp),
+                    color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box {
+                RoundButton(Sym.moreHoriz, "更多", 24.dp) { menu = true }
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    albumId?.let { id ->
+                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, 20.dp) }, onClick = { menu = false; onClose(); nav.album(id) })
+                    }
+                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, 20.dp) }, onClick = { menu = false; showRoute = true })
+                    DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, 20.dp, filled = starred) }, onClick = { menu = false; toggleStar() })
+                }
+            }
+        }
+    }
+    /** 歌名、音質、進度條、播放控制（封面頁）。 */
+    val trackInfo: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(letterSpacing = (-0.3).sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = VerbatimTheme.type.body, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                (state.error ?: (player as? RemoteMacPlayer)?.statusText?.collectAsStateWithLifecycle()?.value)?.let {
+                    Text(it, style = VerbatimTheme.type.caption, color = c.accent)
+                }
+            }
+            Box(Modifier.quietClickable(toggleStar)) {
+                Symbol(Sym.favorite, 28.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            quality?.let { QualityBadge(it, meta?.extras?.getString(Queue.EXTRA_FORMAT), Modifier.quietClickable { showRoute = true }, background = c.overlay) }
+            OutputChip(remoteName, meta?.extras?.getString(RemoteMacPlayer.EXTRA_DEVICE), snapshot) { showRoute = true }
+        }
+        ProgressBar(state, player)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.quietClickable {
+                if (player is RemoteMacPlayer) player.shuffleModeEnabled = true
+                else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
+            }) { Symbol(Sym.shuffle, 26.dp, tint = if (state.shuffle) c.accent else c.textSecondary, contentDescription = "隨機播放") }
+            Transport(state, player, big = true)
+            Box(Modifier.quietClickable {
+                player.repeatMode = when (state.repeatMode) {
+                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                    else -> Player.REPEAT_MODE_OFF
+                }
+            }) {
+                Symbol(if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat, 26.dp,
+                    tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) c.accent else c.textSecondary, contentDescription = "重複")
+            }
+        }
+    }
+    val switcher: @Composable (Modifier, Arrangement.Horizontal) -> Unit = { modifier, arrangement ->
+        Row(modifier, horizontalArrangement = arrangement, verticalAlignment = Alignment.CenterVertically) {
+            BottomButton(Sym.lyrics, "歌詞", panel == NowPlayingPanel.LYRICS) {
+                panel = if (panel == NowPlayingPanel.LYRICS) NowPlayingPanel.COVER else NowPlayingPanel.LYRICS
+            }
+            BottomButton(Sym.route, "訊號路徑", showRoute) { showRoute = true }
+            BottomButton(Sym.queueMusic, "播放佇列", panel == NowPlayingPanel.QUEUE) {
+                panel = if (panel == NowPlayingPanel.QUEUE) NowPlayingPanel.COVER else NowPlayingPanel.QUEUE
+            }
+        }
+    }
+    // 螢幕很矮（手機橫放）時改成左右兩欄（設計稿 L1–L3）
+    val config = LocalConfiguration.current
+    val landscape = config.screenHeightDp < 480 && config.screenWidthDp > config.screenHeightDp
+
     Box(
         Modifier
             .fillMaxSize()
@@ -168,68 +250,18 @@ fun NowPlayingScreen(
                 ) { _, dy -> dragTotal += dy }
             },
     ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        if (!landscape) Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             if (panel == NowPlayingPanel.COVER) {
                 Column(Modifier.weight(1f).padding(start = 28.dp, end = 28.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                     // 頁首：收合、來源、更多
-                    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RoundButton(Sym.keyboardArrowDown, "收合", 26.dp, onClick = onClose)
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(if (remoteName != null) "正在遙控" else "正在播放", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary)
-                            Text(remoteName ?: meta?.albumTitle?.toString().orEmpty(), style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 14.sp),
-                                color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Box {
-                            RoundButton(Sym.moreHoriz, "更多", 24.dp) { menu = true }
-                            DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                albumId?.let { id ->
-                                    DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, 20.dp) }, onClick = { menu = false; onClose(); nav.album(id) })
-                                }
-                                DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, 20.dp) }, onClick = { menu = false; showRoute = true })
-                                DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, 20.dp, filled = starred) }, onClick = { menu = false; toggleStar() })
-                            }
-                        }
-                    }
+                    headerRow()
                     // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val slot = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
                         CoverArt(art, coverModifier.then(slot).then(morph.hideWhileMorphing), corner = 20.dp, elevation = 24.dp)
                     }
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(letterSpacing = (-0.3).sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(subtitle, style = VerbatimTheme.type.body, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                (state.error ?: (player as? RemoteMacPlayer)?.statusText?.collectAsStateWithLifecycle()?.value)?.let {
-                                    Text(it, style = VerbatimTheme.type.caption, color = c.accent)
-                                }
-                            }
-                            Box(Modifier.quietClickable(toggleStar)) {
-                                Symbol(Sym.favorite, 28.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            quality?.let { QualityBadge(it, meta?.extras?.getString(Queue.EXTRA_FORMAT), Modifier.quietClickable { showRoute = true }, background = c.overlay) }
-                            OutputChip(remoteName, meta?.extras?.getString(RemoteMacPlayer.EXTRA_DEVICE), snapshot) { showRoute = true }
-                        }
-                        ProgressBar(state, player)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.quietClickable {
-                                if (player is RemoteMacPlayer) player.shuffleModeEnabled = true
-                                else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
-                            }) { Symbol(Sym.shuffle, 26.dp, tint = if (state.shuffle) c.accent else c.textSecondary, contentDescription = "隨機播放") }
-                            Transport(state, player, big = true)
-                            Box(Modifier.quietClickable {
-                                player.repeatMode = when (state.repeatMode) {
-                                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                                    else -> Player.REPEAT_MODE_OFF
-                                }
-                            }) {
-                                Symbol(if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat, 26.dp,
-                                    tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) c.accent else c.textSecondary, contentDescription = "重複")
-                            }
-                        }
+                        trackInfo()
                     }
                 }
             } else {
@@ -270,23 +302,126 @@ fun NowPlayingScreen(
                 }
             }
             // 底部：歌詞、訊號路徑、佇列
-            Row(
-                Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 72.dp).then(if (panel == NowPlayingPanel.COVER) Modifier else Modifier.padding(top = 0.dp)),
-                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BottomButton(Sym.lyrics, "歌詞", panel == NowPlayingPanel.LYRICS) {
-                    panel = if (panel == NowPlayingPanel.LYRICS) NowPlayingPanel.COVER else NowPlayingPanel.LYRICS
-                }
-                BottomButton(Sym.route, "訊號路徑", showRoute) { showRoute = true }
-                BottomButton(Sym.queueMusic, "播放佇列", panel == NowPlayingPanel.QUEUE) {
-                    panel = if (panel == NowPlayingPanel.QUEUE) NowPlayingPanel.COVER else NowPlayingPanel.QUEUE
-                }
-            }
+            switcher(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 72.dp), Arrangement.SpaceBetween)
             Spacer(Modifier.height(16.dp))
+        } else Row(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 40.dp, end = 40.dp, top = 6.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (panel == NowPlayingPanel.COVER) 44.dp else 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (panel == NowPlayingPanel.COVER) {
+                // L1：左邊大封面（以高度為準的正方形），右邊資訊與控制
+                val slot = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
+                CoverArt(art, coverModifier.then(slot).then(morph.hideWhileMorphing), corner = 20.dp, elevation = 24.dp)
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+                    headerRow()
+                    Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(14.dp)) { trackInfo() }
+                    switcher(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 32.dp).then(fadeIn), Arrangement.SpaceBetween)
+                }
+            } else {
+                // L2／L3：左欄不放控制鍵，封面本身就是控制（點一下暫停、左右滑切歌）
+                Column(Modifier.width(260.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val slot = Modifier.size(176.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
+                    GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player)
+                    Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(fontSize = 20.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(subtitle, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Box(Modifier.quietClickable(toggleStar)) {
+                                Symbol(Sym.favorite, 24.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+                            }
+                        }
+                        ProgressBar(state, player)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
+                }
+                val content = Modifier.weight(1f).fillMaxHeight().then(fadeIn)
+                if (panel == NowPlayingPanel.LYRICS) LyricsView(lyricsState, player, if (remoteName != null) remoteName else "Navidrome", content)
+                else QueueView(player, state, content)
+            }
         }
         MorphingCover(art, morph)
     }
     if (showRoute) SignalPathSheet(quality, state, player, snapshot) { showRoute = false }
+}
+
+private const val COVER_HINT_KEY = "landscapeCoverHintShown"
+
+/**
+ * 橫向歌詞／佇列的封面：點一下播放／暫停（中央閃一下圖示），左右滑切上一首／下一首（封面跟著手指，
+ * 滑不夠遠就彈回）。第一次出現時顯示一次操作提示。讀螢幕時提供同樣的三個動作。
+ */
+@Composable
+private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val offset = remember { Animatable(0f) }
+    val flash = remember { Animatable(0f) }
+    var flashIcon by remember { mutableStateOf(Sym.pause) }
+    val prefs = remember { context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE) }
+    var hint by remember { mutableStateOf(!prefs.getBoolean(COVER_HINT_KEY, false)) }
+    LaunchedEffect(Unit) {
+        if (hint) { delay(4000); hint = false; prefs.edit().putBoolean(COVER_HINT_KEY, true).apply() }
+    }
+    fun toggle() {
+        flashIcon = if (player.isPlaying) Sym.pause else Sym.playArrow
+        Util.handlePlayPauseButtonAction(player)
+        scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(650, delayMillis = 150)) }
+    }
+    fun skip(next: Boolean, width: Float) = scope.launch {
+        offset.animateTo(if (next) -width else width, tween(160))
+        if (next) player.seekToNext() else player.seekToPrevious()
+        offset.snapTo(if (next) width * 0.6f else -width * 0.6f)
+        offset.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 420f))
+    }
+    BoxWithConstraints(modifier) {
+        val width = constraints.maxWidth.toFloat()
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = offset.value
+                    alpha = 1f - (kotlin.math.abs(offset.value) / width).coerceIn(0f, 1f) * 0.7f
+                }
+                .semantics {
+                    contentDescription = "封面"
+                    onClick("播放／暫停") { toggle(); true }
+                    customActions = listOf(
+                        CustomAccessibilityAction("上一首") { player.seekToPrevious(); true },
+                        CustomAccessibilityAction("下一首") { player.seekToNext(); true },
+                    )
+                }
+                .pointerInput(player) { detectTapGestures(onTap = { toggle() }) }
+                .pointerInput(player) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            val v = offset.value
+                            when {
+                                v < -width * 0.28f -> skip(true, width)
+                                v > width * 0.28f -> skip(false, width)
+                                else -> scope.launch { offset.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 500f)) }
+                            }
+                        },
+                        onDragCancel = { scope.launch { offset.animateTo(0f) } },
+                    ) { change, dx -> change.consume(); scope.launch { offset.snapTo(offset.value + dx) } }
+                },
+        ) {
+            CoverArt(art, Modifier.fillMaxSize(), corner = 16.dp, elevation = 16.dp)
+            Box(
+                Modifier.align(Alignment.Center).size(64.dp).graphicsLayer { alpha = flash.value; scaleX = 0.85f + 0.15f * flash.value; scaleY = scaleX }
+                    .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+                contentAlignment = Alignment.Center,
+            ) { Symbol(flashIcon, 34.dp, tint = Color.White, filled = true, weight = 500) }
+        }
+        androidx.compose.animation.AnimatedVisibility(hint, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
+            enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+            Text("點一下暫停・左右滑動切歌", style = VerbatimTheme.type.caption.weight(600), color = Color.White,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 5.dp))
+        }
+    }
 }
 
 /** 上一首、播放／暫停、下一首。大的在封面頁（68），小的在歌詞／佇列頁（60）。 */
