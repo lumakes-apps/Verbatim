@@ -209,6 +209,39 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
     }
 }
 
+/** 手機橫放（畫面很矮）時為 true：導覽改到左側、內頁改成兩欄。 */
+val LocalWide = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** 橫向的左側導覽（設計稿 L4–L6 Nav Rail）：直立的玻璃膠囊放分頁，下面獨立一顆搜尋。 */
+@Composable
+fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSelected: Boolean, onSearch: () -> Unit, onSelect: (String) -> Unit) {
+    val c = VerbatimTheme.colors
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.width(64.dp).glass(hazeState, RoundedCornerShape(32.dp)).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            tabs.forEach { tab ->
+                val selected = tab.route == current && !searchSelected
+                Column(
+                    Modifier.size(56.dp).quietClickable { onSelect(tab.route) }.clip(RoundedCornerShape(24.dp))
+                        .background(if (selected) c.rowActive else Color.Transparent),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                ) {
+                    val tint = if (selected) c.accent else c.textPrimary
+                    Symbol(tab.icon, 24.dp, tint = tint, weight = if (selected) 400 else 300, contentDescription = tab.label)
+                    Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
+                }
+            }
+        }
+        Box(
+            Modifier.size(56.dp).quietClickable(onSearch).then(
+                if (searchSelected) Modifier.shadow(10.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
+                else Modifier.glass(hazeState, CircleShape),
+            ),
+            contentAlignment = Alignment.Center,
+        ) { Symbol(Sym.search, 24.dp, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
+    }
+}
+
 /** 頁首的玻璃圓鈕（44，圖示 22）。 */
 @Composable
 fun GlassIconButton(icon: String, label: String, tint: Color = VerbatimTheme.colors.textPrimary, size: Dp = 22.dp, onClick: () -> Unit) {
@@ -237,6 +270,15 @@ fun GlassActions(actions: List<Triple<String, String, () -> Unit>>, content: @Co
 /** 主分頁的頁首：上面 44 高的工具列（按鈕靠右），下面 34 / 800 的大標題，間距 4。 */
 @Composable
 fun LargeTitle(title: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+    // 橫向：高度很珍貴，標題縮成 26 跟工具放同一行（設計稿 L5、L6）
+    if (LocalWide.current) {
+        Row(modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = VerbatimTheme.type.largeTitle.copy(fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.4).sp),
+                color = VerbatimTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+            actions()
+        }
+        return
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().height(44.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically, content = actions)
         Text(title, style = VerbatimTheme.type.largeTitle.copy(lineHeight = 42.sp), color = VerbatimTheme.colors.textPrimary)

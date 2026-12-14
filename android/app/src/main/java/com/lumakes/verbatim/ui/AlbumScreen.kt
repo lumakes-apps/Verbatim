@@ -1,5 +1,8 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,119 +73,147 @@ fun AlbumScreen(
     var menu by remember { mutableStateOf(false) }
     val detail = result?.getOrNull()
 
-    LazyColumn(
-        Modifier.fillMaxSize().background(c.bg),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item {
-            SubpageBar(onBack) {
-                if (detail != null) GlassActions(emptyList()) {
-                    if (urls != null) {
-                        val tracks = detail.songs.mapNotNull { downloads[it.id] }
-                        val allDone = tracks.size == detail.songs.size && tracks.all { it.completed }
-                        val active = tracks.any { it.inProgress }
-                        Box(Modifier.size(44.dp).clip(CircleShape).quietClickable {
-                            when {
-                                allDone -> confirmRemove = true
-                                !active && !offline && storageReady -> DownloadStore.downloadAlbum(context, urls, detail)
-                            }
-                        }, contentAlignment = Alignment.Center) {
-                            when {
-                                allDone -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
-                                active -> CircularProgressIndicator(
-                                    progress = { (tracks.sumOf { it.percent.toDouble() } / detail.songs.size / 100).toFloat() },
-                                    modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator,
-                                )
-                                else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
-                            }
+    val wide = LocalWide.current
+    val topBar: @Composable () -> Unit = {
+        SubpageBar(onBack) {
+            if (detail != null) GlassActions(emptyList()) {
+                if (urls != null) {
+                    val tracks = detail.songs.mapNotNull { downloads[it.id] }
+                    val allDone = tracks.size == detail.songs.size && tracks.all { it.completed }
+                    val active = tracks.any { it.inProgress }
+                    Box(Modifier.size(44.dp).clip(CircleShape).quietClickable {
+                        when {
+                            allDone -> confirmRemove = true
+                            !active && !offline && storageReady -> DownloadStore.downloadAlbum(context, urls, detail)
+                        }
+                    }, contentAlignment = Alignment.Center) {
+                        when {
+                            allDone -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
+                            active -> CircularProgressIndicator(
+                                progress = { (tracks.sumOf { it.percent.toDouble() } / detail.songs.size / 100).toFloat() },
+                                modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator,
+                            )
+                            else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
                         }
                     }
-                    Box {
-                        Box(Modifier.size(44.dp).clip(CircleShape).quietClickable { menu = true }, contentAlignment = Alignment.Center) {
-                            Symbol(Sym.moreHoriz, 22.dp, contentDescription = "更多")
+                }
+                Box {
+                    Box(Modifier.size(44.dp).clip(CircleShape).quietClickable { menu = true }, contentAlignment = Alignment.Center) {
+                        Symbol(Sym.moreHoriz, 22.dp, contentDescription = "更多")
+                    }
+                    DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                        detail.album.artistId?.let { id ->
+                            DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, 20.dp) }, onClick = { menu = false; nav.artist(id) })
                         }
-                        DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                            detail.album.artistId?.let { id ->
-                                DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, 20.dp) }, onClick = { menu = false; nav.artist(id) })
-                            }
-                            DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, 20.dp) }, onClick = {
-                                menu = false
-                                if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
-                            })
-                        }
+                        DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, 20.dp) }, onClick = {
+                            menu = false
+                            if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
+                        })
                     }
                 }
             }
         }
-        if (offline) item { Text("離線模式：只顯示已下載的曲目", style = VerbatimTheme.type.caption, color = c.accent) }
+    }
+    val header: @Composable (AlbumDetail) -> Unit = { detail ->
+        val album = detail.album
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
+            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(if (wide) 120.dp else 148.dp), corner = 14.dp, elevation = 12.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(listOfNotNull("專輯", album.year?.takeIf { it > 0 }?.toString()).joinToString(" · "),
+                    style = VerbatimTheme.type.caption.weight(600), color = c.textTertiary)
+                Text(album.name, style = VerbatimTheme.type.title.copy(lineHeight = 31.sp), color = c.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)
+                val total = album.durationSec ?: detail.songs.sumOf { it.durationSec ?: 0 }
+                // 規格是檔案本身的事實（不是播放狀態），用等寬字接在後面
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
+                        style = VerbatimTheme.type.caption, color = c.textSecondary)
+                    detail.dominantFormat?.let { Text(" · $it", style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, maxLines = 1) }
+                }
+            }
+        }
+    }
+    val actions: @Composable (AlbumDetail) -> Unit = { detail ->
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { lib.play(context, detail.songs, 0, source = "album:$albumId") }
+            PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) {
+                if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
+            }
+        }
+    }
+    val tracks: @Composable (AlbumDetail) -> Unit = { detail ->
+        val album = detail.album
+        Column {
+            detail.songs.forEachIndexed { index, song ->
+                val isCurrent = playing.item?.mediaId == song.id
+                Row(
+                    Modifier.fillMaxWidth().height(54.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") }
+                        .clip(RoundedCornerShape(12.dp)).background(if (isCurrent) c.rowActive else Color.Transparent).padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Box(Modifier.width(18.dp), contentAlignment = Alignment.CenterStart) {
+                        if (isCurrent) Symbol(Sym.graphicEq, 18.dp, tint = c.accent)
+                        else Text("${song.track ?: index + 1}", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textTertiary)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = VerbatimTheme.type.body.weight(if (isCurrent) 600 else 500), color = if (isCurrent) c.accent else c.textPrimary)
+                        // 跟專輯藝人不同（合作、客串）時才多一行
+                        if (song.artist != null && song.artist != album.artist) Text(song.artist, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    // 跟專輯主要規格不同的曲目才標出來
+                    song.formatLabel?.takeIf { it != detail.dominantFormat }?.let {
+                        Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1)
+                    }
+                    downloads[song.id]?.let { d ->
+                        when {
+                            d.completed -> Symbol(Sym.downloadDone, 16.dp, tint = c.textTertiary, contentDescription = "已下載")
+                            d.inProgress -> CircularProgressIndicator(progress = { d.percent / 100f }, modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp, color = c.accent)
+                        }
+                    }
+                    song.durationSec?.let { Text(formatDuration(it.toLong()), style = VerbatimTheme.type.caption, color = c.textSecondary) }
+                }
+            }
+        }
+    }
+    val offlineNote: @Composable () -> Unit = { Text("離線模式：只顯示已下載的曲目", style = VerbatimTheme.type.caption, color = c.accent) }
+
+    if (wide) {
+        // 橫向（設計稿 L4）：左欄固定放封面、資訊、播放鈕，右邊只捲動曲目
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(
+                Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop(), bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                topBar()
+                if (offline) offlineNote()
+                when {
+                    result == null -> Loading()
+                    detail == null -> LoadError(result?.exceptionOrNull()?.message) {}
+                    else -> { header(detail); actions(detail) }
+                }
+            }
+            if (detail != null) Column(
+                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())
+                    .padding(top = statusBarTop() + 8.dp, bottom = bottomInset + 16.dp),
+            ) { tracks(detail) }
+        }
+    } else LazyColumn(
+        Modifier.fillMaxSize().background(c.bg),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item { topBar() }
+        if (offline) item { offlineNote() }
         when {
             result == null -> item { Loading() }
             detail == null -> item { LoadError(result?.exceptionOrNull()?.message) {} }
             else -> {
-                val album = detail.album
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), corner = 14.dp, elevation = 12.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(listOfNotNull("專輯", album.year?.takeIf { it > 0 }?.toString()).joinToString(" · "),
-                                style = VerbatimTheme.type.caption.weight(600), color = c.textTertiary)
-                            Text(album.name, style = VerbatimTheme.type.title.copy(lineHeight = 31.sp), color = c.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)
-                            val total = album.durationSec ?: detail.songs.sumOf { it.durationSec ?: 0 }
-                            // 規格是檔案本身的事實（不是播放狀態），用等寬字接在後面
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
-                                    style = VerbatimTheme.type.caption, color = c.textSecondary)
-                                detail.dominantFormat?.let { Text(" · $it", style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, maxLines = 1) }
-                            }
-                        }
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { lib.play(context, detail.songs, 0, source = "album:$albumId") }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) {
-                            if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
-                        }
-                    }
-                }
-                item {
-                    Column {
-                        detail.songs.forEachIndexed { index, song ->
-                            val isCurrent = playing.item?.mediaId == song.id
-                            Row(
-                                Modifier.fillMaxWidth().height(54.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") }
-                                    .clip(RoundedCornerShape(12.dp)).background(if (isCurrent) c.rowActive else Color.Transparent).padding(horizontal = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                Box(Modifier.width(18.dp), contentAlignment = Alignment.CenterStart) {
-                                    if (isCurrent) Symbol(Sym.graphicEq, 18.dp, tint = c.accent)
-                                    else Text("${song.track ?: index + 1}", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textTertiary)
-                                }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                        style = VerbatimTheme.type.body.weight(if (isCurrent) 600 else 500), color = if (isCurrent) c.accent else c.textPrimary)
-                                    // 跟專輯藝人不同（合作、客串）時才多一行
-                                    if (song.artist != null && song.artist != album.artist) Text(song.artist, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                                // 跟專輯主要規格不同的曲目才標出來
-                                song.formatLabel?.takeIf { it != detail.dominantFormat }?.let {
-                                    Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1)
-                                }
-                                downloads[song.id]?.let { d ->
-                                    when {
-                                        d.completed -> Symbol(Sym.downloadDone, 16.dp, tint = c.textTertiary, contentDescription = "已下載")
-                                        d.inProgress -> CircularProgressIndicator(progress = { d.percent / 100f }, modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp, color = c.accent)
-                                    }
-                                }
-                                song.durationSec?.let { Text(formatDuration(it.toLong()), style = VerbatimTheme.type.caption, color = c.textSecondary) }
-                            }
-                        }
-                    }
-                }
+                item { header(detail) }
+                item { actions(detail) }
+                item { tracks(detail) }
             }
         }
     }

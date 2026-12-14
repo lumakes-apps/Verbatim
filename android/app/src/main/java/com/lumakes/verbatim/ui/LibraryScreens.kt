@@ -263,7 +263,8 @@ fun AlbumsScreen(lib: Library, bottomInset: Dp) {
 
     Box(Modifier.fillMaxSize().background(c.bg)) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            // 橫向一排放 5 張左右（設計稿 L5），直向 2 張
+            columns = if (LocalWide.current) GridCells.Adaptive(130.dp) else GridCells.Fixed(2),
             state = grid,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 16.dp),

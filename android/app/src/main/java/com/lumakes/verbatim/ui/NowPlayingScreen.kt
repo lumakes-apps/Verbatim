@@ -2,6 +2,7 @@
 
 package com.lumakes.verbatim.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -258,7 +259,7 @@ fun NowPlayingScreen(
                     // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val slot = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                        CoverArt(art, coverModifier.then(slot).then(morph.hideWhileMorphing), corner = 20.dp, elevation = 24.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
                     }
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                         trackInfo()
@@ -272,7 +273,7 @@ fun NowPlayingScreen(
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val slot = Modifier.size(60.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
-                        CoverArt(art, coverModifier.then(slot).then(morph.hideWhileMorphing), corner = 10.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 10.dp, elevation = 0.dp)
                         Column(Modifier.weight(1f).then(fadeIn), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(fontSize = 17.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(subtitle, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -312,7 +313,7 @@ fun NowPlayingScreen(
             if (panel == NowPlayingPanel.COVER) {
                 // L1：左邊大封面（以高度為準的正方形），右邊資訊與控制
                 val slot = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                CoverArt(art, coverModifier.then(slot).then(morph.hideWhileMorphing), corner = 20.dp, elevation = 24.dp)
+                GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
                     headerRow()
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(14.dp)) { trackInfo() }
@@ -355,7 +356,7 @@ private const val COVER_HINT_KEY = "landscapeCoverHintShown"
  * 滑不夠遠就彈回）。第一次出現時顯示一次操作提示。讀螢幕時提供同樣的三個動作。
  */
 @Composable
-private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
+private fun GestureCover(art: String?, modifier: Modifier, player: Player, corner: Dp = 16.dp, elevation: Dp = 16.dp) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val offset = remember { Animatable(0f) }
@@ -363,9 +364,6 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
     var flashIcon by remember { mutableStateOf(Sym.pause) }
     val prefs = remember { context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE) }
     var hint by remember { mutableStateOf(!prefs.getBoolean(COVER_HINT_KEY, false)) }
-    LaunchedEffect(Unit) {
-        if (hint) { delay(4000); hint = false; prefs.edit().putBoolean(COVER_HINT_KEY, true).apply() }
-    }
     fun toggle() {
         flashIcon = if (player.isPlaying) Sym.pause else Sym.playArrow
         Util.handlePlayPauseButtonAction(player)
@@ -379,6 +377,14 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
     }
     BoxWithConstraints(modifier) {
         val width = constraints.maxWidth.toFloat()
+        // 小封面（直向歌詞頁 60）也能滑，但至少要滑 48dp 才算，避免不小心切歌
+        val threshold = maxOf(width * 0.28f, with(LocalDensity.current) { 48.dp.toPx() })
+        val flashSize = minOf(64.dp, maxWidth * 0.6f)
+        val showHint = hint && maxWidth >= 150.dp
+        // 提示只在夠大的封面上顯示，真的顯示過才記下來
+        LaunchedEffect(showHint) {
+            if (showHint) { delay(4000); hint = false; prefs.edit().putBoolean(COVER_HINT_KEY, true).apply() }
+        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -400,8 +406,8 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
                         onDragEnd = {
                             val v = offset.value
                             when {
-                                v < -width * 0.28f -> skip(true, width)
-                                v > width * 0.28f -> skip(false, width)
+                                v < -threshold -> skip(true, width)
+                                v > threshold -> skip(false, width)
                                 else -> scope.launch { offset.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 500f)) }
                             }
                         },
@@ -409,14 +415,14 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player) {
                     ) { change, dx -> change.consume(); scope.launch { offset.snapTo(offset.value + dx) } }
                 },
         ) {
-            CoverArt(art, Modifier.fillMaxSize(), corner = 16.dp, elevation = 16.dp)
+            CoverArt(art, Modifier.fillMaxSize(), corner = corner, elevation = elevation)
             Box(
-                Modifier.align(Alignment.Center).size(64.dp).graphicsLayer { alpha = flash.value; scaleX = 0.85f + 0.15f * flash.value; scaleY = scaleX }
+                Modifier.align(Alignment.Center).size(flashSize).graphicsLayer { alpha = flash.value; scaleX = 0.85f + 0.15f * flash.value; scaleY = scaleX }
                     .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
                 contentAlignment = Alignment.Center,
-            ) { Symbol(flashIcon, 34.dp, tint = Color.White, filled = true, weight = 500) }
+            ) { Symbol(flashIcon, flashSize * 0.53f, tint = Color.White, filled = true, weight = 500) }
         }
-        androidx.compose.animation.AnimatedVisibility(hint, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
+        androidx.compose.animation.AnimatedVisibility(showHint, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
             enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
             Text("點一下暫停・左右滑動切歌", style = VerbatimTheme.type.caption.weight(600), color = Color.White,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 5.dp))

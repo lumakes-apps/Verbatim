@@ -1,5 +1,16 @@
 package com.lumakes.verbatim.ui
 
+import android.content.pm.ActivityInfo
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -72,6 +83,12 @@ fun VerbatimApp(session: SessionStore) {
 
 private const val COVER_KEY = "now-playing-cover"
 
+/** 只有直向版的頁面（設定類）。 */
+private val PORTRAIT_ONLY = listOf("settings", "diagnostics", "downloads")
+
+/** 橫向左側導覽佔的寬度：左邊距 16 ＋ 導覽 64 ＋ 間距 20。 */
+private val RAIL_SPACE = 100.dp
+
 private val TABS = listOf(
     TabItem("home", "首頁", Sym.home),
     TabItem("albums", "專輯", Sym.album),
@@ -128,12 +145,28 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
     LaunchedEffect(route) { if (route == "search" || TABS.any { it.route == route }) currentTab = route!! }
     val hazeState = remember { HazeState() }
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+    // 手機橫放：導覽改到左側直欄，迷你播放器縮到右下角
+    val screen = LocalConfiguration.current
+    val wide = screen.screenHeightDp < 480 && screen.screenWidthDp > screen.screenHeightDp
     // 底部迷你播放器＋導覽列的高度，讓各頁內容捲到底時不會被蓋住
-    val bottomInset = if (playerState.item != null) 160.dp else 90.dp
+    val bottomInset = when {
+        wide -> if (playerState.item != null) 84.dp else 16.dp
+        playerState.item != null -> 160.dp
+        else -> 90.dp
+    }
+    // 設定這類頁面只有直向版：進去時鎖直向，離開後交還給系統（照使用者的自動旋轉設定）
+    val activity = LocalActivity.current
+    val portraitOnly = route != null && PORTRAIT_ONLY.any { route.startsWith(it) }
+    LaunchedEffect(portraitOnly) {
+        activity?.requestedOrientation = if (portraitOnly) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
 
     fun go(target: String) {
+        // 分頁還原到子頁面（例如首頁底下開著的清單）時，導覽列也要亮在這個分頁上
+        val from = currentTab
+        currentTab = target
         // 再點一次目前的分頁：回到這個分頁的最上層
-        if (target == currentTab && route != target) {
+        if (target == from && route != target) {
             nav.popBackStack(target, inclusive = false)
             return
         }
@@ -159,11 +192,16 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
     CompositionLocalProvider(
         LocalServerIndicator provides ServerIndicator(status) { nav.navigate("settings/servers") },
         LocalLibraryNav provides libraryNav,
+        LocalWide provides wide,
     ) {
     // 封面共享轉場：迷你播放器的小封面放大成 Now Playing 的大封面
     SharedTransitionLayout(Modifier.fillMaxSize()) {
     Box(Modifier.fillMaxSize().background(VerbatimTheme.colors.bg)) {
-        NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
+        // 橫向時內容讓出左側導覽的寬度（左右的瀏海、相機挖孔也一起避開）
+        val contentModifier = if (wide) Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal))
+            .padding(start = RAIL_SPACE) else Modifier.fillMaxSize()
+        NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().hazeSource(hazeState).then(contentModifier)) {
             composable("home") { HomeScreen(lib, bottomInset) }
             composable("albums") { AlbumsScreen(lib, bottomInset) }
             composable("artists") { ArtistsScreen(lib, bottomInset) }
@@ -199,24 +237,50 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
             composable("diagnostics") { ProbeScreen(onBack = { nav.popBackStack() }) }
         }
 
-        // 底部淡出（設計稿 Navigation Bar：上方 24 漸層），讓懸浮的播放列和分頁列浮在內容上
-        val bg = VerbatimTheme.colors.bg
-        Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomInset + 24.dp)
-                .background(Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.75f to bg.copy(alpha = 0.92f), 1f to bg)),
-        )
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AnimatedVisibility(!nowPlayingOpen && playerState.item != null, enter = fadeIn(), exit = fadeOut()) {
+        if (wide) {
+            // 左側導覽（設計稿 L4–L6）
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal))
+                    .padding(start = 16.dp),
+            ) {
+                NavRail(TABS, current = currentTab, hazeState, searchSelected = currentTab == "search", onSearch = { go("search") }) { go(it) }
+            }
+            // 迷你播放器浮在右下角
+            AnimatedVisibility(
+                !nowPlayingOpen && playerState.item != null,
+                Modifier.align(Alignment.BottomEnd).navigationBarsPadding()
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                    .padding(end = 16.dp, bottom = 8.dp).width(380.dp),
+                enter = fadeIn(), exit = fadeOut(),
+            ) {
                 MiniPlayer(
                     playerState, player, hazeState,
                     coverModifier = Modifier.sharedElement(rememberSharedContentState(COVER_KEY), animatedVisibilityScope = this),
                     onOpen = { nowPlayingOpen = true },
                 )
             }
-            TabBar(TABS, current = currentTab, hazeState, searchSelected = currentTab == "search", onSearch = { go("search") }) { go(it) }
+        } else {
+            // 底部淡出（設計稿 Navigation Bar：上方 24 漸層），讓懸浮的播放列和分頁列浮在內容上
+            val bg = VerbatimTheme.colors.bg
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottomInset + 24.dp)
+                    .background(Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.75f to bg.copy(alpha = 0.92f), 1f to bg)),
+            )
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AnimatedVisibility(!nowPlayingOpen && playerState.item != null, enter = fadeIn(), exit = fadeOut()) {
+                    MiniPlayer(
+                        playerState, player, hazeState,
+                        coverModifier = Modifier.sharedElement(rememberSharedContentState(COVER_KEY), animatedVisibilityScope = this),
+                        onOpen = { nowPlayingOpen = true },
+                    )
+                }
+                TabBar(TABS, current = currentTab, hazeState, searchSelected = currentTab == "search", onSearch = { go("search") }) { go(it) }
+            }
+
         }
 
         AnimatedVisibility(
