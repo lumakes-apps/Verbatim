@@ -327,8 +327,11 @@ fun NowPlayingScreen(
                 }
             } else {
                 // L2／L3：左欄不放控制鍵也不放進度條，封面本身就是控制（點一下暫停、左右滑切歌）
-                Column(Modifier.width(260.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val slot = Modifier.size(176.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
+                // 封面吃掉左欄剩下的高度（扣掉歌名與切換器），左欄寬度跟封面一樣
+                BoxWithConstraints(Modifier.fillMaxHeight()) {
+                val side = (maxHeight - 120.dp).coerceIn(140.dp, 300.dp)
+                Column(Modifier.width(side).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val slot = Modifier.size(side).onGloballyPositioned { morph.small = morph.boundsOf(it) }
                     GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player)
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -343,6 +346,7 @@ fun NowPlayingScreen(
                     }
                     Spacer(Modifier.weight(1f))
                     switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
+                }
                 }
                 val content = Modifier.weight(1f).fillMaxHeight().then(fadeIn)
                 if (panel == NowPlayingPanel.LYRICS) LyricsView(lyricsState, player, if (remoteName != null) remoteName else "Navidrome", content)
