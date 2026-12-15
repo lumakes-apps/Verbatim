@@ -85,6 +85,7 @@ class OutputInspector : AnalyticsListener {
                 bitDepth = bitDepthOf(format) ?: bitDepthFromMetadata(),
             ),
         )
+        UsbDac.sourceBitDepthHint = _snapshot.value.source?.bitDepth
     }
 
     override fun onAudioTrackInitialized(

@@ -8,6 +8,7 @@ import com.lumakes.verbatim.playback.BitExactEvaluator
 import com.lumakes.verbatim.playback.PlayerHolder
 import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.playback.RemoteMacPlayer
+import com.lumakes.verbatim.playback.UsbDac
 import com.lumakes.verbatim.ui.theme.SignalQuality
 
 data class QualityInfo(val title: String, val color: Color, val explanation: String? = null)
@@ -29,9 +30,14 @@ fun rememberQuality(state: PlayerUiState): QualityInfo? {
     val format = extras.getString(Queue.EXTRA_FORMAT)
     val lossy = format != null && LOSSY.any { format.startsWith(it) }
     val result = snapshot.result
+    val dac by UsbDac.status.collectAsStateWithLifecycle()
+    val d = dac
     val tier = when {
         lossy -> SignalQuality.LOW_QUALITY
         result == null -> SignalQuality.LOSSLESS
+        // 接 USB DAC：APP 端完全沒動，但系統那段有改到 → 不能算 Bit-perfect
+        result.verdict == BitExactEvaluator.Verdict.BIT_EXACT && d != null && !d.exact ->
+            if (d.applied?.matched == true && !d.volumeAtMax) SignalQuality.ENHANCED else SignalQuality.HIGH_QUALITY
         result.verdict == BitExactEvaluator.Verdict.BIT_EXACT -> SignalQuality.BIT_PERFECT
         result.verdict == BitExactEvaluator.Verdict.DEGRADED && result.reasons.all { it.startsWith("軟體音量") } -> SignalQuality.ENHANCED
         result.verdict == BitExactEvaluator.Verdict.DEGRADED -> SignalQuality.HIGH_QUALITY

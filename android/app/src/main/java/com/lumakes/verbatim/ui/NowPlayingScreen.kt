@@ -31,6 +31,7 @@ import com.lumakes.verbatim.data.Library
 import com.lumakes.verbatim.data.MacOutput
 import com.lumakes.verbatim.data.PathNode
 import com.lumakes.verbatim.data.PlaybackSettings
+import com.lumakes.verbatim.playback.UsbDac
 import com.lumakes.verbatim.playback.OutputMode
 import com.lumakes.verbatim.ui.theme.SignalQuality
 import kotlinx.coroutines.delay
@@ -476,12 +477,16 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
     ) { Symbol(icon, 24.dp, tint = if (active) c.textPrimary else c.textSecondary, contentDescription = label) }
 }
 
-/** 輸出晶片：遙控 Mac 時是 Mac 的輸出裝置，手機播放時是交給系統的格式。 */
+/** 輸出晶片：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
 @Composable
 private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: OutputSnapshot, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
+    val dac by UsbDac.status.collectAsStateWithLifecycle()
+    // 接 USB DAC 且已指定格式：顯示 DAC 實際收到的格式
+    val dacApplied = dac?.applied?.takeIf { remoteName == null && it.matched }
     val label = when {
         remoteName != null -> remoteDevice ?: remoteName
+        dacApplied != null -> "${dacApplied.bitDepth}-bit · ${khz(dacApplied.sampleRate)} kHz"
         snapshot.output != null -> outputLabel(snapshot.output.encoding, snapshot.output.sampleRate)
         else -> return
     }
@@ -489,7 +494,7 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
         Modifier.quietClickable(onClick).clip(RoundedCornerShape(50)).background(c.overlay).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Symbol(if (remoteName != null) Sym.laptopMac else Sym.speaker, 16.dp, tint = c.textSecondary)
+        Symbol(when { remoteName != null -> Sym.laptopMac; dac != null -> Sym.usb; else -> Sym.speaker }, 16.dp, tint = c.textSecondary)
         Text(label, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -508,6 +513,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
         while (true) { runCatching { remote.mac.output() }.onSuccess { output = it }; delay(2_000) }
     }
     val localMode by PlaybackSettings.outputMode.collectAsStateWithLifecycle()
+    val dac by UsbDac.status.collectAsStateWithLifecycle()
     fun send(action: String, build: org.json.JSONObject.() -> Unit) = scope.launch {
         runCatching { remote?.mac?.command(action, build) }; refresh++
     }
@@ -516,7 +522,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
     val tierTitle = output?.quality ?: quality?.title ?: "訊號路徑"
     val tierColor = output?.qualityColor?.let(::hexColor) ?: quality?.color ?: c.textTertiary
     val explanation = output?.explanation ?: quality?.explanation
-    val nodes: List<PathNode> = if (remote != null) output?.nodes.orEmpty() else localNodes(meta, snapshot, quality)
+    val nodes: List<PathNode> = if (remote != null) output?.nodes.orEmpty() else localNodes(meta, snapshot, quality, dac)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -636,7 +642,7 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 /** 手機自己播時的訊號路徑：來源 → 處理 → 交給系統。 */
-private fun localNodes(meta: androidx.media3.common.MediaMetadata?, snapshot: OutputSnapshot, quality: QualityInfo?): List<PathNode> {
+private fun localNodes(meta: androidx.media3.common.MediaMetadata?, snapshot: OutputSnapshot, quality: QualityInfo?, dac: UsbDac.Status?): List<PathNode> {
     val hex = quality?.color?.let { "#%06X".format(0xFFFFFF and it.toArgb()) }
     val src = snapshot.source
     val out = snapshot.output
@@ -645,9 +651,28 @@ private fun localNodes(meta: androidx.media3.common.MediaMetadata?, snapshot: Ou
         PathNode("來源", listOfNotNull(listOfNotNull(meta?.title?.toString(), meta?.artist?.toString()).joinToString(" — "),
             src?.let { sourceLabel(it.mimeType, it.bitDepth, it.sampleRate) }), emptyList(), hex),
         PathNode("處理", if (reasons.isEmpty()) listOf("沒有處理（音量 1.0）") else reasons, emptyList(), hex),
-        out?.let { PathNode("Android 音訊", listOf("交給系統：" + outputLabel(it.encoding, it.sampleRate)), listOf("系統之後的路徑要用 dumpsys media.audio_flinger 確認"), hex) },
+        out?.let {
+            PathNode("Android 音訊", listOf("交給系統：" + outputLabel(it.encoding, it.sampleRate)),
+                if (dac == null) listOf("系統之後的路徑要用 dumpsys media.audio_flinger 確認") else emptyList(), hex)
+        },
+        dac?.let { d -> PathNode("USB DAC", listOf(d.name) + dacLines(d), dacNotes(d), hex) },
     )
 }
+
+private fun dacLines(d: UsbDac.Status): List<String> {
+    val a = d.applied
+    return when {
+        d.unsupported -> listOf("由系統決定格式（Android 14 以上才能指定）")
+        a == null -> listOf("由系統決定格式")
+        a.matched -> listOf("以 ${a.bitDepth}-bit · ${khz(a.sampleRate)} kHz 開啟（跟來源相同，不重新取樣）")
+        else -> listOf("DAC 不支援 ${khz(a.sampleRate)} kHz，由系統轉換")
+    }
+}
+
+private fun dacNotes(d: UsbDac.Status): List<String> = listOfNotNull(
+    if (!d.volumeAtMax) "手機音量沒有開到最大：系統會調整音量，數值會改變。建議手機音量開滿，用 DAC 調音量" else null,
+    if (d.applied != null && !d.unsupported) "仍經過 Android 混音器；有其他 App 同時出聲時會混在一起" else null,
+)
 
 private fun hexColor(hex: String): Color? = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
 

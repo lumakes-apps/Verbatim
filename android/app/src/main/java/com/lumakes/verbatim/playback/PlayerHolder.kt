@@ -10,6 +10,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 
 /** 全 APP 共用一個播放器，存活到 process 結束；PlaybackService 和 UI 都從這裡拿，不要另外釋放。 */
@@ -24,13 +25,19 @@ object PlayerHolder {
             instance ?: create(context.applicationContext).also { instance = it }
         }
 
+    @Suppress("DEPRECATION")
     private fun create(context: Context): ExoPlayer {
         // 關鍵：預設會把所有 PCM 轉成 16-bit（DefaultAudioSink 的 ToInt16PcmAudioProcessor）。
         // 開 float 後，24-bit 來源以 float32 輸出（精確），16-bit 來源維持 int16。
         val renderers = object : DefaultRenderersFactory(context) {
             // 多聲道 → 立體聲在 sink 外處理（見 StereoDownmixAudioSink）
-            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink? =
-                super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams)?.let(::StereoDownmixAudioSink)
+            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink =
+                DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioTrackProvider(UsbDacTrackProvider)
+                    .build()
+                    .let(::StereoDownmixAudioSink)
         }.setEnableAudioFloatOutput(true)
 
         // http(s)：下載庫 → 串流快取 → 網路；content:// 和 file:// 由 DefaultDataSource 直接讀
@@ -65,5 +72,19 @@ object PlayerHolder {
         player.addListener(ReplayGainController(player))
         inspector.attach(player)
         return player
+    }
+}
+
+// Media3 1.11 把 AudioTrackProvider 標成 deprecated（改推 AudioOutputProvider），但 DefaultAudioSink 仍照用
+@Suppress("DEPRECATION")
+/** 建立 AudioTrack 之前先讓 USB DAC 切到這首歌的格式（系統在建立 AudioTrack 時決定輸出）。 */
+@OptIn(UnstableApi::class)
+private object UsbDacTrackProvider : DefaultAudioSink.AudioTrackProvider {
+    private val delegate = androidx.media3.exoplayer.audio.DefaultAudioTrackProvider()
+    override fun getAudioTrack(
+        config: AudioSink.AudioTrackConfig, audioAttributes: androidx.media3.common.AudioAttributes, audioSessionId: Int, context: Context?,
+    ): android.media.AudioTrack {
+        if (!config.offload && !config.tunneling) UsbDac.prepare(config.encoding, config.sampleRate)
+        return delegate.getAudioTrack(config, audioAttributes, audioSessionId, context)
     }
 }

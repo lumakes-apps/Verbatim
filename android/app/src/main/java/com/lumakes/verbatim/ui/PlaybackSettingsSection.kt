@@ -45,7 +45,13 @@ fun PlaybackSettingsSection() {
         CheckItem("輸出模式為 Bit-exact", outputMode == OutputMode.BIT_EXACT)
         CheckItem("播放器音量 1.0（沒有 ReplayGain）", snapshot.volume >= 1f)
         CheckItem("N7 系統 PEQ 關閉", peq?.not(), unknownHint = "讀不到系統設定，請到 N7 設定確認")
-        CheckItem("輸出到有線耳機 / Line Out（不是藍牙）", wired)
+        val dac by com.lumakes.verbatim.playback.UsbDac.status.collectAsStateWithLifecycle()
+        CheckItem("輸出到有線耳機 / Line Out / USB DAC（不是藍牙）", wired || dac != null)
+        dac?.let { d ->
+            CheckItem("USB DAC（${d.name}）以來源格式開啟", if (d.unsupported) false else d.applied?.matched,
+                unknownHint = if (d.unsupported) null else "播放一首歌後再看")
+            CheckItem("手機音量開到最大（改用 DAC 調音量）", d.volumeAtMax)
+        }
         CheckItem(
             "目前播放的歌 APP 端判定 Bit-exact",
             when (snapshot.result?.verdict) {
