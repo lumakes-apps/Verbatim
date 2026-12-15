@@ -283,7 +283,10 @@ fun NowPlayingScreen(
                             Text(subtitle, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Row(Modifier.then(fadeIn), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SmallRoundButton(Sym.favorite, if (starred) "從喜愛移除" else "加入喜愛", filled = starred, tint = if (starred) c.accent else c.textPrimary, onClick = toggleStar)
+                            // 愛心不加圓形外框，只留圖示
+                            Box(Modifier.size(36.dp).quietClickable(toggleStar), contentAlignment = Alignment.Center) {
+                                Symbol(Sym.favorite, 24.dp, tint = if (starred) c.accent else c.textPrimary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+                            }
                             Box {
                                 SmallRoundButton(Sym.moreHoriz, "更多") { menu = true }
                                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
@@ -478,12 +481,12 @@ private fun SmallRoundButton(icon: String, label: String, filled: Boolean = fals
     ) { Symbol(icon, 22.dp, tint = tint, filled = filled, contentDescription = label) }
 }
 
-/** 底部的切換鈕（48×40、圓角 14），選中時有淡淡的底色。 */
+/** 底部的切換鈕（44 圓形），選中時有淡淡的底色。 */
 @Composable
 private fun BottomButton(icon: String, label: String, active: Boolean, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Box(
-        Modifier.size(48.dp, 40.dp).quietClickable(onClick).clip(RoundedCornerShape(14.dp)).background(if (active) c.overlayStrong else Color.Transparent),
+        Modifier.size(44.dp).quietClickable(onClick).clip(CircleShape).background(if (active) c.overlayStrong else Color.Transparent),
         contentAlignment = Alignment.Center,
     ) { Symbol(icon, 24.dp, tint = if (active) c.textPrimary else c.textSecondary, contentDescription = label) }
 }
