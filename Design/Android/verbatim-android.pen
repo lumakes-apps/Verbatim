@@ -51063,23 +51063,119 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "ISFhV",
-                  "type": "ref",
-                  "ref": "jbwWD",
-                  "name": "Now Playing Cover",
+                  "type": "frame",
+                  "id": "bvOqo",
+                  "name": "Cover Column",
                   "width": 300,
-                  "height": 300,
-                  "cornerRadius": 20,
-                  "effect": {
-                    "type": "shadow",
-                    "shadowType": "outer",
-                    "color": "#5A1A3340",
-                    "offset": {
-                      "x": 0,
-                      "y": 18
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "id": "ISFhV",
+                      "type": "ref",
+                      "ref": "jbwWD",
+                      "name": "Now Playing Cover",
+                      "width": 300,
+                      "height": 300,
+                      "cornerRadius": 20,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3340",
+                        "offset": {
+                          "x": 0,
+                          "y": 18
+                        },
+                        "blur": 40
+                      }
                     },
-                    "blur": 40
-                  }
+                    {
+                      "type": "frame",
+                      "id": "Gpg8z",
+                      "name": "Player Bottom Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Phuqx",
+                          "name": "Bottom Btn lyrics",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "kPTju",
+                              "name": "Bottom Icon lyrics",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "lyrics",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A9j5P5",
+                          "name": "Bottom Btn route",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "uTVDq",
+                              "name": "Bottom Icon route",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "route",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iE3gc",
+                          "name": "Bottom Btn queue_music",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "slSl9",
+                              "name": "Bottom Icon queue_music",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "frame",
@@ -51461,90 +51557,6 @@
                           "icon": "repeat",
                           "weight": 300,
                           "fill": "$text-2"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Gpg8z",
-                      "name": "Player Bottom Row",
-                      "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        32
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "Phuqx",
-                          "name": "Bottom Btn lyrics",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "kPTju",
-                              "name": "Bottom Icon lyrics",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "lyrics",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "A9j5P5",
-                          "name": "Bottom Btn route",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "uTVDq",
-                              "name": "Bottom Icon route",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "route",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "iE3gc",
-                          "name": "Bottom Btn queue_music",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "slSl9",
-                              "name": "Bottom Icon queue_music",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "queue_music",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
                         }
                       ]
                     }
@@ -56452,23 +56464,119 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "vhmJB",
-                  "type": "ref",
-                  "ref": "jbwWD",
-                  "name": "Now Playing Cover",
+                  "type": "frame",
+                  "id": "tWD23",
+                  "name": "Cover Column",
                   "width": 300,
-                  "height": 300,
-                  "cornerRadius": 20,
-                  "effect": {
-                    "type": "shadow",
-                    "shadowType": "outer",
-                    "color": "#5A1A3340",
-                    "offset": {
-                      "x": 0,
-                      "y": 18
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "id": "vhmJB",
+                      "type": "ref",
+                      "ref": "jbwWD",
+                      "name": "Now Playing Cover",
+                      "width": 300,
+                      "height": 300,
+                      "cornerRadius": 20,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3340",
+                        "offset": {
+                          "x": 0,
+                          "y": 18
+                        },
+                        "blur": 40
+                      }
                     },
-                    "blur": 40
-                  }
+                    {
+                      "type": "frame",
+                      "id": "Gaurb",
+                      "name": "Player Bottom Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "GNzwT",
+                          "name": "Bottom Btn lyrics",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "A56kxg",
+                              "name": "Bottom Icon lyrics",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "lyrics",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cthvN",
+                          "name": "Bottom Btn route",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "F3znWA",
+                              "name": "Bottom Icon route",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "route",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yj4RZ",
+                          "name": "Bottom Btn queue_music",
+                          "width": 48,
+                          "height": 40,
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "GqInq",
+                              "name": "Bottom Icon queue_music",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$text-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "frame",
@@ -56850,90 +56958,6 @@
                           "icon": "repeat",
                           "weight": 300,
                           "fill": "$text-2"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Gaurb",
-                      "name": "Player Bottom Row",
-                      "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        32
-                      ],
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "GNzwT",
-                          "name": "Bottom Btn lyrics",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "A56kxg",
-                              "name": "Bottom Icon lyrics",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "lyrics",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "cthvN",
-                          "name": "Bottom Btn route",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "F3znWA",
-                              "name": "Bottom Icon route",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "route",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "yj4RZ",
-                          "name": "Bottom Btn queue_music",
-                          "width": 48,
-                          "height": 40,
-                          "cornerRadius": 14,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "GqInq",
-                              "name": "Bottom Icon queue_music",
-                              "width": 24,
-                              "height": 24,
-                              "library": "Material Symbols Rounded",
-                              "icon": "queue_music",
-                              "weight": 300,
-                              "fill": "$text-2"
-                            }
-                          ]
                         }
                       ]
                     }

@@ -312,13 +312,18 @@ fun NowPlayingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (panel == NowPlayingPanel.COVER) {
-                // L1：左邊大封面（以高度為準的正方形），右邊資訊與控制
-                val slot = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
+                // L1：左邊大封面（以高度為準的正方形），下方歌詞／訊號路徑／佇列；右邊資訊與控制
+                BoxWithConstraints(Modifier.fillMaxHeight()) {
+                    val side = maxHeight - 52.dp
+                    Column(Modifier.width(side).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+                        val slot = Modifier.size(side).onGloballyPositioned { morph.big = morph.boundsOf(it) }
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
+                        switcher(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 12.dp).then(fadeIn), Arrangement.SpaceBetween)
+                    }
+                }
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
                     headerRow()
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(14.dp)) { trackInfo() }
-                    switcher(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 32.dp).then(fadeIn), Arrangement.SpaceBetween)
                 }
             } else {
                 // L2／L3：左欄不放控制鍵，封面本身就是控制（點一下暫停、左右滑切歌）
