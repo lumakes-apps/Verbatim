@@ -212,7 +212,8 @@ object DownloadStore {
         val m = DownloadManager(
             app,
             DefaultDownloadIndex(MediaStorage.database, _location.value.name),
-            DefaultDownloaderFactory(writer, Executors.newFixedThreadPool(2)),
+            // 每首歌的下載都在這個執行緒池上跑：要跟「同時下載」的上限一樣大，否則多出來的會標成下載中卻一直等（實測設 6 只跑 2）
+            DefaultDownloaderFactory(writer, Executors.newFixedThreadPool(MAX_PARALLEL)),
         ).apply {
             maxParallelDownloads = _parallel.value
             addListener(object : DownloadManager.Listener {
