@@ -12,7 +12,6 @@ Phosphor 的 circle（light）在 256 的格子裡高 204，所以縮放 100/204
 import hashlib, io, json, re, shutil, sys, tarfile, tempfile, urllib.request
 from pathlib import Path
 
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.svgLib.path import parse_path
@@ -72,12 +71,11 @@ def build(svg_text):
     x0 = 1650 - 128 * SCALE
     y0 = BASELINE["M"] - CENTER - 128 * SCALE
     pen = SVGPathPen(None, ntos=lambda v: f"{v:.3f}".rstrip("0").rstrip("."))
-    bounds = BoundsPen(None)
     for d in ds:
-        for p in (pen, bounds):
-            parse_path(d, TransformPen(p, (SCALE, 0, 0, SCALE, x0, y0)))
-    bx0, _, bx1, _ = bounds.bounds
-    return template(pen.getCommands(), bx0, bx1)
+        parse_path(d, TransformPen(pen, (SCALE, 0, 0, SCALE, x0, y0)))
+    # 左右邊界用整個 256 格子，不用輪廓：Phosphor 會在格子裡做視覺置中（例如播放三角形刻意偏右），
+    # 用輪廓當邊界會把這個補正抵銷，三角形放進圓鈕就會看起來偏左。跟 Android 畫整個格子一樣。
+    return template(pen.getCommands(), x0, x0 + 256 * SCALE)
 
 
 def read_list():
