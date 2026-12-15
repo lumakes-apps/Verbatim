@@ -67,7 +67,7 @@ struct SearchResultsView: View {
     var body: some View {
         Group {
             if let error {
-                ContentUnavailableView("搜尋失敗", systemImage: "exclamationmark.triangle", description: Text(error))
+                ContentUnavailableView("搜尋失敗", image: PhosphorName.warningLight.asset, description: Text(error))
             } else if let result {
                 if (result.artist ?? []).isEmpty, (result.album ?? []).isEmpty, (result.song ?? []).isEmpty {
                     ContentUnavailableView.search(text: query)

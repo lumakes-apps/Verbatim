@@ -31,11 +31,11 @@ struct PlaylistDetailView: View {
                             DownloadButton(songs: songs, collection: .playlist(id: playlist.id, name: playlist.name), coverArt: playlist.coverArt)
                             // 編輯：智慧清單開規則編輯器（含名稱、封面），一般清單開名稱＋封面
                             if let smart, smart.rules != nil, canEdit(smart) {
-                                Button { editingRules = true } label: { Image(systemName: "pencil") }
+                                Button { editingRules = true } label: { Image(ph: .pencilSimple) }
                                     .buttonStyle(CircleIconButtonStyle())
                                     .help("編輯智慧播放清單（規則、名稱、封面）")
                             } else if playlist.readonly != true {
-                                Button { editingPlaylist = true } label: { Image(systemName: "pencil") }
+                                Button { editingPlaylist = true } label: { Image(ph: .pencilSimple) }
                                     .buttonStyle(CircleIconButtonStyle())
                                     .help("編輯播放清單（名稱、封面）")
                             }
@@ -205,7 +205,7 @@ struct StarredView: View {
                     if let songs = starred.song, !songs.isEmpty {
                         SongTable(songs: songs)
                     } else if (starred.album ?? []).isEmpty {
-                        ContentUnavailableView("還沒有喜愛的項目", systemImage: "heart", description: Text("在歌曲旁點 ♡ 加星號"))
+                        ContentUnavailableView("還沒有喜愛的項目", image: PhosphorName.heartLight.asset, description: Text("在歌曲旁點 ♡ 加星號"))
                     }
                 }
             }
@@ -238,7 +238,7 @@ struct PlaylistGridView: View {
         Group {
             if lists.isEmpty {
                 ContentUnavailableView {
-                    Label("還沒有播放清單", systemImage: "music.note.list")
+                    Label("還沒有播放清單", ph: .playlist)
                 } description: {
                     Text("在歌曲上按右鍵 › 加入播放清單，或從這裡新增")
                 } actions: {
@@ -276,7 +276,7 @@ struct PlaylistGridView: View {
                     }
                     Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                 } label: {
-                    Label("新增播放清單", systemImage: "plus")
+                    Label("新增播放清單", ph: .plus)
                 }
                 .menuIndicator(.hidden)
             }

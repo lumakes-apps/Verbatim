@@ -90,12 +90,12 @@ struct FloatingPlayerBar: View {
                         + (player.streamProgress.map { " · 緩衝 \(Int($0 * 100))%" } ?? "") + "\n點一下查看訊號路徑")
             }
             moreMenu
-            Button { ui.openNowPlaying(.lyrics) } label: { Image(systemName: "quote.bubble") }
+            Button { ui.openNowPlaying(.lyrics) } label: { Image(ph: .quotes) }
                 .help("歌詞")
-            Button { ui.openNowPlaying(.queue) } label: { Image(systemName: "list.bullet") }
+            Button { ui.openNowPlaying(.queue) } label: { Image(ph: .queue) }
                 .help("佇列")
             Button { FloatingMiniPlayer.toggle(open: openWindow, dismiss: dismissWindow) } label: {
-                Image(systemName: "pip.enter")
+                Image(ph: .pictureInPicture)
             }
             .help("開啟／關閉迷你播放器（⇧⌘M）")
             VolumeControl()
@@ -106,7 +106,7 @@ struct FloatingPlayerBar: View {
 
     private var moreMenu: some View {
         SongActionsMenu(song: player.current, includesStar: true) {
-            Image(systemName: "ellipsis")
+            Image(ph: .dotsThree)
         }
         .fixedSize()
     }
@@ -200,21 +200,21 @@ struct TransportControls: View {
     /// 播放列用：一排單純的圖示（隨機、上一首、播放、下一首、重複）。
     private var bar: some View {
         HStack(spacing: 4) {  // 每個按鈕本身至少 32pt 寬，間距改小，視覺上和原本差不多
-            Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
+            Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
                 .font(.system(size: 13)).foregroundStyle(.secondary)
                 .help("隨機排序接下來的歌")
-            Button(action: player.previous) { Image(systemName: "backward.fill") }
+            Button(action: player.previous) { Image(ph: .skipBackFill) }
                 .font(.system(size: 17))
             Button(action: player.togglePlayPause) {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                Image(ph: player.isPlaying ? .pauseFill : .playFill)
                     .font(.system(size: 22))
                     .frame(width: 24)
             }
             .help(player.isPlaying ? "暫停" : "播放")
-            Button(action: player.next) { Image(systemName: "forward.fill") }
+            Button(action: player.next) { Image(ph: .skipForwardFill) }
                 .font(.system(size: 17))
             Button { player.cycleRepeat() } label: {
-                Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+                Image(ph: player.repeatMode == .one ? .repeatOnce : .repeat)
             }
             .font(.system(size: 13))
             .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
@@ -232,11 +232,11 @@ struct TransportControls: View {
                 leading.frame(width: 44, height: 44, alignment: .leading)
                 Spacer(minLength: 8)
             }
-            Button(action: player.previous) { Image(systemName: "backward.end.fill") }
+            Button(action: player.previous) { Image(ph: .skipBackFill) }
                 .font(.system(size: size == .compact ? 16 : 26))
             if size == .regular { Spacer(minLength: 8) }
             Button(action: player.togglePlayPause) {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                Image(ph: player.isPlaying ? .pauseFill : .playFill)
                     .font(.system(size: size == .compact ? 13 : 24, weight: .bold))
                     .frame(width: size == .compact ? 34 : 68, height: size == .compact ? 34 : 68)
                     // 正在播放的背景是封面顏色、每首都不同：用中性色（淺色模式深底白字、深色模式白底深字）才不會跟封面打架。
@@ -247,7 +247,7 @@ struct TransportControls: View {
                     .foregroundStyle(size == .regular ? Sakura.background : Sakura.onPrimary)
             }
             if size == .regular { Spacer(minLength: 8) }
-            Button(action: player.next) { Image(systemName: "forward.end.fill") }
+            Button(action: player.next) { Image(ph: .skipForwardFill) }
                 .font(.system(size: size == .compact ? 16 : 26))
             if size == .regular, let trailing {
                 Spacer(minLength: 8)
@@ -370,9 +370,9 @@ struct VolumeControl: View {
             Button {
                 showsSlider.toggle()
             } label: {
-                Image(systemName: "speaker.wave.2")
+                Image(ph: .speakerHigh)
                     .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "lock.fill")
+                        Image(ph: .lockFill)
                             .font(.system(size: 8, weight: .bold))
                             .padding(2)
                             .background(Circle().fill(.background))
@@ -381,7 +381,7 @@ struct VolumeControl: View {
             }
             .popover(isPresented: $showsSlider, arrowEdge: .top) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("音量已鎖定", systemImage: "lock.fill").font(.headline)
+                    Label("音量已鎖定", ph: .lock).font(.headline)
                     Text("Bit-perfect 模式下，APP 不調整音量，資料原樣送到 DAC。請用 DAC 本機的旋鈕調整音量。")
                         .font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -399,13 +399,13 @@ struct VolumeControl: View {
             Button {
                 showsSlider.toggle()
             } label: {
-                Image(systemName: output.volume == 0 ? "speaker.slash" : "speaker.wave.2")
+                Image(ph: output.volume == 0 ? .speakerSlash : .speakerHigh)
             }
             .popover(isPresented: $showsSlider, arrowEdge: .top) {
                 HStack {
-                    Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                    Image(ph: .speakerNone).foregroundStyle(.secondary)
                     Slider(value: $output.volume, in: 0...1).frame(width: 160)
-                    Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                    Image(ph: .speakerHigh).foregroundStyle(.secondary)
                 }
                 .padding(14)
             }
@@ -481,7 +481,7 @@ private struct NodeRow: View {
                         .textSelection(.enabled)
                 }
                 ForEach(node.notes, id: \.self) { note in
-                    Label(note, systemImage: "exclamationmark.triangle.fill")
+                    Label(note, ph: .warningFill)
                         .font(.caption).foregroundStyle(node.quality.color)
                 }
             }
@@ -510,7 +510,7 @@ struct OutputQuickControls: View {
                     HStack {
                         Text(deviceName(output.deviceUID)).lineLimit(1)
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                        Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 10)
@@ -552,14 +552,14 @@ struct OutputQuickControls: View {
             GridRow(alignment: .center) {
                 Text("音量").foregroundStyle(.secondary)
                 if output.mode == .bitPerfect {
-                    Label("Bit-perfect 下鎖定，請用 DAC 調整", systemImage: "lock.fill")
+                    Label("Bit-perfect 下鎖定，請用 DAC 調整", ph: .lock)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     HStack {
-                        Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                        Image(ph: .speakerNone).foregroundStyle(.secondary)
                         Slider(value: $output.volume, in: 0...1)
-                        Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                        Image(ph: .speakerHigh).foregroundStyle(.secondary)
                     }
                     .help("軟體音量（會改變樣本值）")
                 }
@@ -587,7 +587,7 @@ struct OutputQuickControls: View {
         Button {
             model.output.deviceUID = uid
         } label: {
-            if uid == selected { Label(name, systemImage: "checkmark") } else { Text(name) }
+            if uid == selected { Label(name, ph: .check) } else { Text(name) }
         }
     }
 }

@@ -28,7 +28,7 @@ struct AlbumDetailView: View {
                             Button {
                                 model.setStarred(!starred, album: detail)
                             } label: {
-                                Image(systemName: starred ? "heart.fill" : "heart")
+                                Image(ph: starred ? .heartFill : .heart)
                                     .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.primary))
                             }
                             .buttonStyle(CircleIconButtonStyle())
@@ -88,7 +88,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                 // 可以換封面的（播放清單）已經有自己的右鍵選單
                 .contextMenu {
                     if coverEditing == nil, let coverID {
-                        Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                        Button("重新整理圖片", ph: .arrowClockwise) {
                             model.invalidateImages(coverIDPrefix: coverID)
                         }
                     }
@@ -112,7 +112,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     Button {
                         model.player.play(songs)
                     } label: {
-                        Label("播放", systemImage: "play.fill").font(.system(size: 15, weight: .semibold))
+                        Label("播放", ph: .playFill).font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 22).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
@@ -122,7 +122,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     Button {
                         model.player.play(songs.shuffled())
                     } label: {
-                        Label("隨機", systemImage: "shuffle").font(.system(size: 15, weight: .semibold))
+                        Label("隨機", ph: .shuffle).font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 18).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點

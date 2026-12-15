@@ -21,7 +21,7 @@ struct LyricsView: View {
                     }
                 } else {
                     ContentUnavailableView {
-                        Label("沒有歌詞", systemImage: "quote.bubble")
+                        Label("沒有歌詞", ph: .quotes)
                     } description: {
                         Text(song.title)
                     } actions: {
@@ -29,7 +29,7 @@ struct LyricsView: View {
                     }
                 }
             } else {
-                ContentUnavailableView("歌詞", systemImage: "quote.bubble", description: Text("開始播放後顯示歌詞"))
+                ContentUnavailableView("歌詞", image: PhosphorName.quotesLight.asset, description: Text("開始播放後顯示歌詞"))
             }
         }
         .contextMenu {

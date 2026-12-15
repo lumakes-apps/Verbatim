@@ -52,7 +52,7 @@ struct NowPlayingView: View {
                     Button {
                         ui.closeNowPlaying()
                     } label: {
-                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                        Image(ph: .caretDown).font(.system(size: 13, weight: .semibold))
                             .frame(width: 36, height: 36)  // 與右邊分頁同高
                             .contentShape(Circle())  // .plain 按鈕預設只有箭頭本身可點；整個圓都要能點
                     }
@@ -68,7 +68,7 @@ struct NowPlayingView: View {
                             Button {
                                 ui.toggleNowPlayingTab(tab)
                             } label: {
-                                Image(systemName: tab.symbol)
+                                Image(ph: tab.symbol)
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(on ? AnyShapeStyle(Sakura.background) : AnyShapeStyle(.primary))
                                     .frame(width: 36, height: 36)
@@ -110,7 +110,7 @@ struct NowPlayingView: View {
     private var moreButton: some View {
         SongActionsMenu(song: player.current) {
             // 「⋯」的右緣貼齊封面右緣，和左邊的燈對稱
-            Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold))
+            Image(ph: .dotsThree).font(.system(size: 18, weight: .semibold))
                 .frame(width: 32, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -137,7 +137,7 @@ struct NowPlayingView: View {
                     Button {
                         model.setStarred(!starred, songs: [song])
                     } label: {
-                        Image(systemName: starred ? "heart.fill" : "heart")
+                        Image(ph: starred ? .heartFill : .heart)
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
                     }
@@ -193,15 +193,15 @@ struct QueuePanel: View {
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
                 Button { player.cycleRepeat() } label: {
-                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
+                    Image(ph: player.repeatMode == .one ? .repeatOnce : .repeat)
                         .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
                 }
                 .help(player.repeatMode == .off ? "重複：關閉（點一下改為重複全部）"
                       : player.repeatMode == .all ? "重複：全部（點一下改為單曲）" : "重複：單曲（點一下關閉）")
-                Button { player.shuffleUpcoming() } label: { Image(systemName: "shuffle") }
+                Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
                     .disabled(upcoming.count < 2)
                     .help("隨機排序接下來的歌")
-                Button { player.clearUpcoming() } label: { Image(systemName: "trash") }
+                Button { player.clearUpcoming() } label: { Image(ph: .trash) }
                     .disabled(upcoming.isEmpty)
                     .help("清除接下來的歌")
             }

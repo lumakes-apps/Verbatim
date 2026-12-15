@@ -126,7 +126,7 @@ struct BlurredArtwork: View {
 /// 播放中的小動畫圖示（三根長條）。
 struct PlayingBars: View {
     var body: some View {
-        Image(systemName: "chart.bar.fill")
+        Image(ph: .chartBarFill)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(Sakura.accent)
             .accessibilityLabel("播放中")
@@ -140,7 +140,7 @@ final class UIState {
         case lyrics, queue
         var id: String { rawValue }
         var title: String { self == .lyrics ? "歌詞" : "佇列" }
-        var symbol: String { self == .lyrics ? "quote.bubble" : "list.bullet" }
+        var symbol: PhosphorName { self == .lyrics ? .quotes : .queue }
     }
 
     var showsNowPlaying = false

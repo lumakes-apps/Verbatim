@@ -24,11 +24,11 @@ struct MiniPlayerView: View {
                 Text(formatTime(player.position)).monospacedDigit()
                 Spacer()
                 HStack(spacing: 14) {
-                    Button(action: player.previous) { Image(systemName: "backward.fill") }
+                    Button(action: player.previous) { Image(ph: .skipBackFill) }
                     Button(action: player.togglePlayPause) {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title2)
+                        Image(ph: player.isPlaying ? .pauseFill : .playFill).font(.title2)
                     }
-                    Button(action: player.next) { Image(systemName: "forward.fill") }
+                    Button(action: player.next) { Image(ph: .skipForwardFill) }
                 }
                 .buttonStyle(.borderless)
                 .disabled(player.current == nil)

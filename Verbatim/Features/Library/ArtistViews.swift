@@ -22,7 +22,7 @@ struct ArtistListView: View {
                                     .buttonStyle(.plain)
                                     .contextMenu {
                                         if let coverID = artist.coverArt {
-                                            Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                                            Button("重新整理圖片", ph: .arrowClockwise) {
                                                 model.invalidateImages(coverIDPrefix: coverID)
                                             }
                                         }
@@ -170,7 +170,7 @@ struct ArtistDetailView: View {
             .frame(width: 400, height: 400)
             .contextMenu {
                 if let coverID {
-                    Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                    Button("重新整理圖片", ph: .arrowClockwise) {
                         model.invalidateImages(coverIDPrefix: coverID)
                     }
                 }
@@ -195,7 +195,7 @@ struct ArtistDetailView: View {
                     Button {
                         Task { await playAll(shuffled: false) }
                     } label: {
-                        Label("播放", systemImage: "play.fill").font(.system(size: 15, weight: .semibold))
+                        Label("播放", ph: .playFill).font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 22).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
@@ -204,7 +204,7 @@ struct ArtistDetailView: View {
                     Button {
                         Task { await playAll(shuffled: true) }
                     } label: {
-                        Label("隨機播放", systemImage: "shuffle").font(.system(size: 15, weight: .semibold))
+                        Label("隨機播放", ph: .shuffle).font(.system(size: 15, weight: .semibold))
                             .padding(.horizontal, 18).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點

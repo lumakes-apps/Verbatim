@@ -7,12 +7,12 @@ struct SettingsView: View {
 
     var body: some View {
         TabView {
-            Tab("播放", systemImage: "hifispeaker") { PlaybackSettings() }
-            Tab("一般", systemImage: "gearshape") { GeneralSettings() }
-            Tab("遙控", systemImage: "iphone.radiowaves.left.and.right") {
+            Tab("播放", image: PhosphorName.speakerHifi.asset) { PlaybackSettings() }
+            Tab("一般", image: PhosphorName.gear.asset) { GeneralSettings() }
+            Tab("遙控", image: PhosphorName.deviceMobile.asset) {
                 Form { RemoteSettingsSection(remote: model.remote) }.formStyle(.grouped)
             }
-            Tab("快取", systemImage: "internaldrive") { CacheSettings() }
+            Tab("快取", image: PhosphorName.hardDrive.asset) { CacheSettings() }
         }
         .frame(width: 500)
         .frame(minHeight: 360)

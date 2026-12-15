@@ -55,7 +55,7 @@ struct VerbatimApp: App {
         MenuBarExtra(isInserted: $showsMenuBarPlayer) {
             if let model { MiniPlayerView().environment(model) }
         } label: {
-            Image(systemName: model?.player.isPlaying == true ? "music.note" : "music.note.list")
+            Image(ph: model?.player.isPlaying == true ? .musicNote : .playlist)
         }
         .menuBarExtraStyle(.window)
     }

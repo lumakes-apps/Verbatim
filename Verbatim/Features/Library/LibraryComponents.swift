@@ -14,7 +14,7 @@ struct CoverArtView: View {
         } placeholder: {
             ZStack {
                 Rectangle().fill(.quaternary)
-                Image(systemName: "music.note").font(.system(size: size * 0.3)).foregroundStyle(.secondary)
+                Image(ph: .musicNoteLight).font(.system(size: size * 0.3)).foregroundStyle(.secondary)
             }
         }
         .frame(width: size, height: size)
@@ -67,7 +67,7 @@ struct AlbumCard: View {
                 .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
                 .contextMenu {
                     if let coverID = album.coverArt {
-                        Button("重新整理圖片", systemImage: "arrow.clockwise") {
+                        Button("重新整理圖片", ph: .arrowClockwise) {
                             model.invalidateImages(coverIDPrefix: coverID)
                         }
                     }
@@ -89,7 +89,7 @@ struct LoadingContainer<Content: View>: View {
     var body: some View {
         if let error {
             ContentUnavailableView {
-                Label("載入失敗", systemImage: "exclamationmark.triangle")
+                Label("載入失敗", ph: .warning)
             } description: {
                 Text(error)
             } actions: {
@@ -178,7 +178,7 @@ struct TrackList: View {
                         // 正在播放：封面蓋一層暗色＋波形，跟序號模式的指示一致
                         if playing {
                             RoundedRectangle(cornerRadius: 5, style: .continuous).fill(.black.opacity(0.45))
-                            Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
+                            Image(ph: model.player.isPlaying ? .waveform : .speakerNoneFill)
                                 .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(.white)
@@ -187,7 +187,7 @@ struct TrackList: View {
             } else {
                 Group {
                     if playing {
-                        Image(systemName: model.player.isPlaying ? "waveform" : "speaker.fill")
+                        Image(ph: model.player.isPlaying ? .waveform : .speakerNoneFill)
                             .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
                             .foregroundStyle(Sakura.accent)
                     } else {
@@ -213,7 +213,7 @@ struct TrackList: View {
             Button {
                 model.setStarred(!starred, songs: [song])
             } label: {
-                Image(systemName: starred ? "heart.fill" : "heart")
+                Image(ph: starred ? .heartFill : .heart)
                     .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.tertiary))
                     .opacity(starred || hovered == index ? 1 : 0)
             }

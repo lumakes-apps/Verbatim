@@ -100,7 +100,7 @@ struct MainView: View {
 
     @ViewBuilder private var content: some View {
         if model.client == nil {
-            ContentUnavailableView("尚未連線到 Navidrome", systemImage: "server.rack", description: Text("請先登入伺服器"))
+            ContentUnavailableView("尚未連線到 Navidrome", image: PhosphorName.hardDrivesLight.asset, description: Text("請先登入伺服器"))
         } else if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
             SearchResultsView(query: searchText)
         } else {
@@ -136,7 +136,7 @@ struct Sidebar: View {
         List(selection: $selection) {
             Section("資料庫") {
                 ForEach(SidebarItem.library) { item in
-                    Label(item.title, systemImage: item.symbol).tag(SidebarSelection.library(item))
+                    Label(item.title, ph: item.symbol).tag(SidebarSelection.library(item))
                 }
             }
             Section(isExpanded: $playlistsExpanded) {
@@ -159,7 +159,7 @@ struct Sidebar: View {
                         }
                         Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                     } label: {
-                        Image(systemName: "plus")
+                        Image(ph: .plusBold)
                             .font(.system(size: 11, weight: .semibold))
                             .frame(width: 20, height: 20)
                             .contentShape(Rectangle())
@@ -196,7 +196,7 @@ struct PlaylistThumbnail: View {
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(.primary.opacity(0.08)))
         } placeholder: {
-            Image(systemName: "music.note.list")
+            Image(ph: .playlist)
         }
     }
 }
@@ -212,7 +212,7 @@ struct ServerMenu: View {
                     model.switchServer(profile.id)
                 } label: {
                     if profile.id == model.servers.currentID {
-                        Label(profile.name, systemImage: "checkmark")
+                        Label(profile.name, ph: .check)
                     } else {
                         Text(profile.name)
                     }
@@ -237,7 +237,7 @@ struct ServerMenu: View {
                     if model.isSyncing {
                         ProgressView().controlSize(.mini)
                     }
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                    Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.tertiary)
                 }
                 Text(model.isSyncing ? "同步中…" : statusText).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
@@ -321,15 +321,15 @@ enum SidebarItem: String, Identifiable, Hashable {
         }
     }
 
-    var symbol: String {
+    var symbol: PhosphorName {
         switch self {
-        case .recentlyAdded: "clock"
-        case .artists: "music.mic"
-        case .albums: "square.stack"
-        case .songs: "music.note"
-        case .playlists: "music.note.list"
-        case .starred: "heart"
-        case .downloads: "arrow.down.circle"
+        case .recentlyAdded: .clock
+        case .artists: .microphoneStage
+        case .albums: .disc
+        case .songs: .musicNote
+        case .playlists: .playlist
+        case .starred: .heart
+        case .downloads: .checkCircle
         }
     }
 }

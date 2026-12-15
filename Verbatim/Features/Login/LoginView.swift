@@ -30,7 +30,7 @@ struct LoginView: View {
             Text("密碼存在 macOS Keychain，只用來產生每次請求的驗證 token。")
                 .font(.caption).foregroundStyle(.secondary)
             if let errorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                Label(errorMessage, ph: .warningFill)
                     .foregroundStyle(.red).font(.callout)
             }
             HStack {

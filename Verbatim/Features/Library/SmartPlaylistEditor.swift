@@ -67,7 +67,7 @@ struct SmartPlaylistEditor: View {
             Button {
                 criteria.sortFields.append(.init(key: criteria.sortFields.isEmpty ? "dateadded" : "title", descending: criteria.sortFields.isEmpty))
             } label: {
-                Label(criteria.sortFields.isEmpty ? "新增排序" : "新增次要排序", systemImage: "plus")
+                Label(criteria.sortFields.isEmpty ? "新增排序" : "新增次要排序", ph: .plus)
             }
             .buttonStyle(.borderless).font(.callout)
 
@@ -110,7 +110,7 @@ struct SmartPlaylistEditor: View {
             Spacer()
             Button(role: .destructive) {
                 if criteria.sortFields.indices.contains(i) { criteria.sortFields.remove(at: i) }
-            } label: { Image(systemName: "minus.circle") }
+            } label: { Image(ph: .minusCircle) }
                 .buttonStyle(.borderless).help("移除排序")
         }
     }
@@ -134,7 +134,7 @@ private struct SmartGroupEditor: View {
                 Text("條件")
                 Spacer()
                 if let onDelete {
-                    Button(role: .destructive, action: onDelete) { Image(systemName: "trash") }
+                    Button(role: .destructive, action: onDelete) { Image(ph: .trash) }
                         .buttonStyle(.borderless).help("刪除這組條件")
                 }
             }
@@ -147,12 +147,12 @@ private struct SmartGroupEditor: View {
             HStack(spacing: 12) {
                 Button {
                     group.rules.append(.condition(.init(op: "contains", field: "title", value: .string(""))))
-                } label: { Label("新增條件", systemImage: "plus") }
+                } label: { Label("新增條件", ph: .plus) }
                 if depth < 3 {
                     Button {
                         group.rules.append(.group(.init(
                             match: .any, rules: [.condition(.init(op: "contains", field: "genre", value: .string("")))])))
-                    } label: { Label("新增條件群組", systemImage: "plus.square.on.square") }
+                    } label: { Label("新增條件群組", ph: .plusSquare) }
                 }
             }
             .buttonStyle(.borderless)
@@ -220,7 +220,7 @@ private struct SmartConditionRow: View {
 
             valueEditor.frame(maxWidth: .infinity, alignment: .leading)
 
-            Button(role: .destructive, action: onDelete) { Image(systemName: "minus.circle") }
+            Button(role: .destructive, action: onDelete) { Image(ph: .minusCircle) }
                 .buttonStyle(.borderless).help("刪除條件")
         }
     }
@@ -367,7 +367,7 @@ private struct MenuPicker: View {
             Button {
                 if item.key != selection { selection = item.key }
             } label: {
-                if item.key == selection { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
+                if item.key == selection { Label(item.title, ph: .check) } else { Text(item.title) }
             }
         }
     }

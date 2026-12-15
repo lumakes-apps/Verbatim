@@ -28,7 +28,7 @@ struct OutputRatePicker: View {
                 HStack {
                     Text(current.map { "固定 \(formatRate($0))" } ?? "跟隨歌曲（Bit-perfect）").lineLimit(1)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                    Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 10)
@@ -50,7 +50,7 @@ struct OutputRatePicker: View {
         Button {
             model.output.setFixedOutputRate(rate, for: uid)
         } label: {
-            if rate == current { Label(title, systemImage: "checkmark") } else { Text(title) }
+            if rate == current { Label(title, ph: .check) } else { Text(title) }
         }
     }
 

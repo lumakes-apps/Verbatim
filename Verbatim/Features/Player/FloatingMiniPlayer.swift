@@ -54,12 +54,12 @@ struct FloatingMiniPlayer: View {
         // 跟系統子母畫面一樣：Hover 時左上角關閉、右上角回到主視窗
         .overlay(alignment: .topLeading) {
             if expanded {
-                cornerButton("xmark", help: "關閉迷你播放器（⇧⌘M）") { dismissWindow(id: Self.windowID) }
+                cornerButton(.xBold, help: "關閉迷你播放器（⇧⌘M）") { dismissWindow(id: Self.windowID) }
             }
         }
         .overlay(alignment: .topTrailing) {
             if expanded {
-                cornerButton("arrow.up.left.and.arrow.down.right", help: "回到主視窗（或雙擊）", action: showMainWindow)
+                cornerButton(.arrowsOutBold, help: "回到主視窗（或雙擊）", action: showMainWindow)
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -87,7 +87,7 @@ struct FloatingMiniPlayer: View {
             .overlay {
                 if expanded {
                     Button(action: player.togglePlayPause) {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        Image(ph: player.isPlaying ? .pauseFill : .playFill)
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -102,9 +102,9 @@ struct FloatingMiniPlayer: View {
     }
 
     /// Hover 時浮在視窗角落的小圓鈕。
-    private func cornerButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+    private func cornerButton(_ symbol: PhosphorName, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            Image(ph: symbol)
                 .font(.system(size: 8, weight: .bold))
                 .foregroundStyle(.primary)
                 .frame(width: 16, height: 16)

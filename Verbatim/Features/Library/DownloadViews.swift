@@ -21,7 +21,7 @@ struct DownloadButton: View {
                     Circle().trim(from: 0, to: fraction)
                         .stroke(Sakura.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Image(systemName: "stop.fill").font(.system(size: 9)).foregroundStyle(Sakura.accent)
+                    Image(ph: .stopFill).font(.system(size: 9)).foregroundStyle(Sakura.accent)
                 }
                 .frame(width: 26, height: 26)
                 .frame(width: 40, height: 40)
@@ -35,7 +35,7 @@ struct DownloadButton: View {
             Menu {
                 Button("移除下載", role: .destructive) { store.remove(info) }
             } label: {
-                Image(systemName: "checkmark").foregroundStyle(Sakura.accent)
+                Image(ph: .check).foregroundStyle(Sakura.accent)
             }
             .menuStyle(.button)
             .buttonStyle(CircleIconButtonStyle())
@@ -46,7 +46,7 @@ struct DownloadButton: View {
             Button {
                 model.download(songs, as: collection, coverArt: coverArt)
             } label: {
-                Image(systemName: "arrow.down")
+                Image(ph: .downloadSimple)
             }
             .buttonStyle(CircleIconButtonStyle())
             .disabled(songs.isEmpty)
@@ -67,7 +67,7 @@ struct DownloadsView: View {
         Group {
             if items.isEmpty {
                 ContentUnavailableView(
-                    "還沒有下載", systemImage: "arrow.down.circle", description: Text("在專輯或播放清單頁按「下載」，離線時也能播放"))
+                    "還沒有下載", image: PhosphorName.downloadSimpleLight.asset, description: Text("在專輯或播放清單頁按「下載」，離線時也能播放"))
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
@@ -110,7 +110,7 @@ private struct DownloadCollectionRow: View {
         let store = model.downloads
         let songs = store.songs(in: info)
         HStack(spacing: 14) {
-            Image(systemName: "chevron.right")
+            Image(ph: .caretRight)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
@@ -132,14 +132,14 @@ private struct DownloadCollectionRow: View {
                 Button {
                     model.player.play(songs)
                 } label: {
-                    Image(systemName: "play.fill")
+                    Image(ph: .playFill)
                 }
                 .disabled(songs.isEmpty)
                 .help("播放")
                 Button(role: .destructive) {
                     store.remove(info)
                 } label: {
-                    Image(systemName: "trash")
+                    Image(ph: .trash)
                 }
                 .help("移除下載")
             }
