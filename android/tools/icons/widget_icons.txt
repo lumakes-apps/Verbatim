@@ -1,0 +1,10 @@
+# 桌面小工具（Glance 只能用 drawable）的圖示：drawable 名稱  Phosphor 圖示名稱-樣式
+# 改完執行 tools/icons/gen_icons.py，會重新產生 res/drawable/<名稱>.xml。
+wg_play          play-fill
+wg_pause         pause-fill
+wg_prev          skip-back-fill
+wg_next          skip-forward-fill
+wg_shuffle       shuffle-light
+wg_repeat        repeat-light
+wg_repeat_one    repeat-once-light
+wg_album         disc-light
