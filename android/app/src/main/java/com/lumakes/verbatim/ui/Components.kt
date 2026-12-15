@@ -116,6 +116,17 @@ fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = 10.dp): Mod
         .border(1.dp, c.glassRim, shape)
 }
 
+/** 歌曲列右側的格式：編碼一行、規格一行，靠右對齊（FLAC / 24/192）。沒有規格（例如只有 FLAC）就只有一行。 */
+@Composable
+fun FormatStack(label: String, modifier: Modifier = Modifier) {
+    val c = VerbatimTheme.colors
+    val style = VerbatimTheme.mono.copy(lineHeight = 13.sp, textAlign = TextAlign.End)
+    Column(modifier, horizontalAlignment = Alignment.End) {
+        Text(label.substringBefore(' '), style = style, color = c.textTertiary, maxLines = 1)
+        label.substringAfter(' ', "").takeIf { it.isNotEmpty() }?.let { Text(it, style = style, color = c.textTertiary, maxLines = 1) }
+    }
+}
+
 /** 品質燈號（設計稿 Quality Badge）：只用圓點顏色表示等級、不寫名稱，後面接格式；名稱留給讀屏。 */
 @Composable
 fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier, background: Color = VerbatimTheme.colors.field) {

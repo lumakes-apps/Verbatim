@@ -163,9 +163,7 @@ fun AlbumScreen(
                         if (song.artist != null && song.artist != album.artist) Text(song.artist, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     // 跟專輯主要規格不同的曲目才標出來
-                    song.formatLabel?.takeIf { it != detail.dominantFormat }?.let {
-                        Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1)
-                    }
+                    song.formatLabel?.takeIf { it != detail.dominantFormat }?.let { FormatStack(it) }
                     downloads[song.id]?.let { d ->
                         when {
                             d.completed -> Symbol(Sym.downloadDone, 16.dp, tint = c.textTertiary, contentDescription = "已下載")

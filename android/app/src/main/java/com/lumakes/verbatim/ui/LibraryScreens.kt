@@ -859,7 +859,7 @@ fun SongRow(
             Text(song.title, style = VerbatimTheme.type.headline, color = if (current) c.accent else c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        song.formatLabel?.let { Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1) }
+        song.formatLabel?.let { FormatStack(it) }
         if (trailing && song.albumId != null) Box {
             Box(Modifier.quietClickable { menu = true }) { Symbol(Sym.moreHoriz, 20.dp, tint = c.textTertiary, contentDescription = "更多") }
             DropdownMenu(menu, onDismissRequest = { menu = false }) {

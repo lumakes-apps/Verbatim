@@ -2936,7 +2936,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         },
                         {
                           "type": "text",
@@ -6365,7 +6367,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         }
                       ]
                     },
@@ -6425,7 +6429,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         }
                       ]
                     },
@@ -6485,7 +6491,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n24/48"
                         }
                       ]
                     }
@@ -9069,7 +9077,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         },
                         {
                           "type": "icon",
@@ -9142,7 +9152,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/48"
                         },
                         {
                           "type": "icon",
@@ -9215,7 +9227,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n16/44.1"
                         },
                         {
                           "type": "icon",
@@ -9793,7 +9807,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -9866,7 +9882,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -9939,7 +9957,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -10627,7 +10647,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -10700,7 +10722,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -10773,7 +10797,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/88.2"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/88.2"
                         },
                         {
                           "type": "icon",
@@ -10846,7 +10872,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/176.4"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/176.4"
                         },
                         {
                           "type": "icon",
@@ -16455,7 +16483,9 @@
                   "fontFamily": "$mono",
                   "fontSize": 11,
                   "fontWeight": "normal",
-                  "content": "FLAC 24/96"
+                  "lineHeight": 1.2,
+                  "textAlign": "right",
+                  "content": "FLAC\n24/96"
                 }
               ]
             },
@@ -17654,7 +17684,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         }
                       ]
                     },
@@ -17714,7 +17746,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         }
                       ]
                     },
@@ -17774,7 +17808,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n24/48"
                         }
                       ]
                     }
@@ -20793,7 +20829,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         },
                         {
                           "type": "text",
@@ -24222,7 +24260,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         }
                       ]
                     },
@@ -24282,7 +24322,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         }
                       ]
                     },
@@ -24342,7 +24384,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n24/48"
                         }
                       ]
                     }
@@ -25859,7 +25903,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         },
                         {
                           "type": "icon",
@@ -25932,7 +25978,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/48"
                         },
                         {
                           "type": "icon",
@@ -26005,7 +26053,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n16/44.1"
                         },
                         {
                           "type": "icon",
@@ -26583,7 +26633,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -26656,7 +26708,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -26729,7 +26783,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -32485,7 +32541,9 @@
                   "fontFamily": "$mono",
                   "fontSize": 11,
                   "fontWeight": "normal",
-                  "content": "FLAC 24/96"
+                  "lineHeight": 1.2,
+                  "textAlign": "right",
+                  "content": "FLAC\n24/96"
                 }
               ]
             },
@@ -33684,7 +33742,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         }
                       ]
                     },
@@ -33744,7 +33804,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 16/44.1"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n16/44.1"
                         }
                       ]
                     },
@@ -33804,7 +33866,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "ALAC 24/48"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "ALAC\n24/48"
                         }
                       ]
                     }
@@ -35163,7 +35227,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -35236,7 +35302,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -35309,7 +35377,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/88.2"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/88.2"
                         },
                         {
                           "type": "icon",
@@ -35382,7 +35452,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/176.4"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/176.4"
                         },
                         {
                           "type": "icon",
@@ -37224,7 +37296,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -37297,7 +37371,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -37370,7 +37446,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/88.2"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/88.2"
                         },
                         {
                           "type": "icon",
@@ -37443,7 +37521,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/176.4"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/176.4"
                         },
                         {
                           "type": "icon",
@@ -37984,7 +38064,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/192"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/192"
                         },
                         {
                           "type": "icon",
@@ -38057,7 +38139,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/96"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/96"
                         },
                         {
                           "type": "icon",
@@ -38130,7 +38214,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/88.2"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/88.2"
                         },
                         {
                           "type": "icon",
@@ -38203,7 +38289,9 @@
                           "fontFamily": "$mono",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "FLAC 24/176.4"
+                          "lineHeight": 1.2,
+                          "textAlign": "right",
+                          "content": "FLAC\n24/176.4"
                         },
                         {
                           "type": "icon",
@@ -53590,7 +53678,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 16/44.1"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n16/44.1"
                             },
                             {
                               "type": "text",
@@ -58806,7 +58896,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 16/44.1"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n16/44.1"
                             },
                             {
                               "type": "text",
@@ -61920,7 +62012,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/192"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/192"
                                 },
                                 {
                                   "type": "icon",
@@ -61993,7 +62087,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/192"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/192"
                                 },
                                 {
                                   "type": "icon",
@@ -62066,7 +62162,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/96"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/96"
                                 },
                                 {
                                   "type": "icon",
@@ -62948,7 +63046,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/192"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/192"
                             },
                             {
                               "type": "icon",
@@ -63021,7 +63121,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/96"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/96"
                             },
                             {
                               "type": "icon",
@@ -63094,7 +63196,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/88.2"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/88.2"
                             },
                             {
                               "type": "icon",
@@ -63167,7 +63271,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/176.4"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/176.4"
                             },
                             {
                               "type": "icon",
@@ -63768,7 +63874,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/192"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/192"
                                 },
                                 {
                                   "type": "icon",
@@ -63841,7 +63949,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/192"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/192"
                                 },
                                 {
                                   "type": "icon",
@@ -63914,7 +64024,9 @@
                                   "fontFamily": "$mono",
                                   "fontSize": 11,
                                   "fontWeight": "normal",
-                                  "content": "FLAC 24/96"
+                                  "lineHeight": 1.2,
+                                  "textAlign": "right",
+                                  "content": "FLAC\n24/96"
                                 },
                                 {
                                   "type": "icon",
@@ -64796,7 +64908,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/192"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/192"
                             },
                             {
                               "type": "icon",
@@ -64869,7 +64983,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/96"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/96"
                             },
                             {
                               "type": "icon",
@@ -64942,7 +65058,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/88.2"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/88.2"
                             },
                             {
                               "type": "icon",
@@ -65015,7 +65133,9 @@
                               "fontFamily": "$mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "FLAC 24/176.4"
+                              "lineHeight": 1.2,
+                              "textAlign": "right",
+                              "content": "FLAC\n24/176.4"
                             },
                             {
                               "type": "icon",
