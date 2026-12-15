@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.lumakes.verbatim.download.DownloadStore.onAppForeground() // 背景時只能在 App 內下載的，交給下載服務
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         controllerFuture = MediaController.Builder(this, token).buildAsync()
     }

@@ -445,6 +445,7 @@ object DownloadStore {
                 migratePinned = false
                 setPinned(map.values.map { it.meta.albumId }.toSet())
             }
+            if (map.values.none { it.inProgress }) cancelResumeNotice()
             if (map.values.any { it.inProgress } && progressJob?.isActive != true) {
                 progressJob = scope.launch { while (isActive) { delay(1000); refresh(); if (_downloads.value.values.none { it.inProgress }) break } }
             }
@@ -454,17 +455,81 @@ object DownloadStore {
     }
 
     /**
-     * DownloadManager 建立時是暫停的，要等 DownloadService 啟動才會恢復。
-     * App 被關掉（系統回收、更新安裝、強制停止）後重開，還沒下載完的歌會一直停在「等待中」：這裡把它們接著下載。
+     * DownloadManager 建立時是暫停的，要等 DownloadService 啟動才會恢復。App 重開時把上次沒下載完的接著下載：
+     * - App 在前景：啟動下載服務（通知列顯示進度，離開 App 也繼續）
+     * - App 在背景被叫起來（開機、小工具、耳機鍵）：系統不准啟動服務，先在 App 內直接下載，並發通知讓使用者點一下交給服務
+     * - App 更新後由 [DownloadResumeReceiver] 以前景服務重新啟動（系統允許）
+     * - 系統回收時下載服務是 START_STICKY，系統會自己重啟它
      */
     private fun resumeUnfinished(m: DownloadManager) {
-        val pending = m.currentDownloads.count { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_RESTARTING }
+        val pending = pendingCount(m)
         if (pending == 0) return
         Log.i(TAG, "接續上次沒下載完的 $pending 首")
-        // 前景服務：通知列顯示進度、App 關掉也繼續。App 在背景被叫起來（小工具、耳機鍵）時系統不准啟動前景服務，
-        // 那就先在 App 裡直接下載，下次開 App 再交給服務
-        runCatching { DownloadService.start(app, VerbatimDownloadService::class.java) }
-            .onFailure { Log.w(TAG, "無法啟動下載服務，先在 App 內繼續下載", it); m.resumeDownloads() }
+        val started = runCatching { DownloadService.start(app, VerbatimDownloadService::class.java) }
+            .onFailure { Log.i(TAG, "App 在背景，先在 App 內繼續下載：${it.javaClass.simpleName}") }
+            .isSuccess
+        if (started) {
+            serviceStarted = true
+            cancelResumeNotice()
+        } else {
+            m.resumeDownloads()
+            showResumeNotice(pending)
+        }
+    }
+
+    @Volatile private var serviceStarted = false
+
+    /** App 回到前景：之前在背景只能在 App 內下載的，現在交給下載服務。 */
+    fun onAppForeground() {
+        val m = manager ?: return
+        if (!serviceStarted && m.isInitialized) resumeUnfinished(m)
+    }
+
+    private fun pendingCount(m: DownloadManager) =
+        m.currentDownloads.count { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_RESTARTING }
+
+    /** 下載庫準備好（讀完索引）後執行；已經好了就馬上執行。給 [DownloadResumeReceiver] 用。 */
+    fun whenReady(block: (pending: Int) -> Unit) {
+        val m = manager ?: return block(0)
+        if (m.isInitialized) block(pendingCount(m))
+        else m.addListener(object : DownloadManager.Listener {
+            override fun onInitialized(downloadManager: DownloadManager) {
+                downloadManager.removeListener(this)
+                block(pendingCount(downloadManager))
+            }
+        })
+    }
+
+    /** App 更新後（系統允許從這個廣播啟動前景服務）：直接交給下載服務。 */
+    fun resumeWithForegroundService(context: Context) {
+        runCatching { DownloadService.startForeground(context, VerbatimDownloadService::class.java) }
+            .onSuccess { serviceStarted = true; cancelResumeNotice(); Log.i(TAG, "更新後接著下載") }
+            .onFailure { Log.w(TAG, "更新後無法啟動下載服務", it) }
+    }
+
+    private const val RESUME_NOTICE_ID = 2002
+
+    private fun showResumeNotice(pending: Int) {
+        val nm = app.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (!nm.areNotificationsEnabled()) return
+        nm.createNotificationChannel(android.app.NotificationChannel("downloads", app.getString(com.lumakes.verbatim.R.string.download_channel), android.app.NotificationManager.IMPORTANCE_LOW))
+        val open = android.app.PendingIntent.getActivity(
+            app, 0, Intent(app, com.lumakes.verbatim.ui.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = android.app.Notification.Builder(app, "downloads")
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("還有 $pending 首沒下載完")
+            .setContentText("正在背景繼續下載；點一下打開原音，關掉 App 也會繼續")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+        nm.notify(RESUME_NOTICE_ID, n)
+    }
+
+    private fun cancelResumeNotice() {
+        app.getSystemService(android.app.NotificationManager::class.java)?.cancel(RESUME_NOTICE_ID)
     }
 
     private fun registerMediaReceiver() {
