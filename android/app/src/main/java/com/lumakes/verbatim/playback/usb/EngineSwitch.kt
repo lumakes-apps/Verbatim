@@ -8,6 +8,7 @@ import com.lumakes.verbatim.playback.PlaybackEngine
 fun chooseEngine(context: Context, engine: PlaybackEngine) {
     if (PlaybackSettings.engine.value == engine) return
     PlaybackSettings.setEngine(engine)
+    UsbExclusive.resetFailures()
     if (engine == PlaybackEngine.CUSTOM) UsbExclusive.requestPermission(context)
     UsbExclusive.reopenOutput?.invoke()
 }

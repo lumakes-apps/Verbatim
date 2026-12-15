@@ -46,6 +46,7 @@ class UsbExclusiveAudioSink(delegate: AudioSink) : ForwardingAudioSink(delegate)
     private var idleSaved: ByteArray? = null
     private var idlePositionUs = C.TIME_UNSET
     private val idleRelease = Runnable { goIdle() }
+    private var deadReported = false
 
     override fun configure(config: AudioSink.AudioSinkConfig) {
         val f = config.format
@@ -63,6 +64,8 @@ class UsbExclusiveAudioSink(delegate: AudioSink) : ForwardingAudioSink(delegate)
         if (handler == null) handler = Looper.myLooper()?.let(::Handler)
         usb = true
         if (idle) { idle = false; idleSaved = null; started = false; fmt = null } // 閒置中換歌：重新開始
+        // 換了新的 session（串流死掉後重新接管）：舊串流不算數，重新開始
+        if (session != null && session !== s) { started = false; fmt = null; pending = null }
         session = s
         val isFloat = f.pcmEncoding == C.ENCODING_PCM_FLOAT
         val sourceBits = UsbDac.sourceBitDepthHint ?: if (isFloat) 24 else 16
@@ -84,6 +87,7 @@ class UsbExclusiveAudioSink(delegate: AudioSink) : ForwardingAudioSink(delegate)
         fmt = p
         pending = null
         started = ok
+        deadReported = false
         startMediaUs = C.TIME_UNSET
         playedBase = 0
         UsbAudioNative.setPaused(s.handle, !playing)
@@ -94,7 +98,14 @@ class UsbExclusiveAudioSink(delegate: AudioSink) : ForwardingAudioSink(delegate)
         if (!usb) return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         if (idle) return false // 暫停中、DAC 已交還：等繼續播放
         val s = session ?: return false
-        if (started && !UsbAudioNative.alive(s.handle)) return false // DAC 被拔掉：等 onDeviceLost 改回官方核心
+        if (started && !UsbAudioNative.alive(s.handle)) {
+            // 拔掉了：等 onDeviceLost 改回官方核心；DAC 還在但串流停了：重新接管（見 UsbExclusive.streamDied）
+            if (!deadReported) {
+                deadReported = true
+                UsbExclusive.streamDied()
+            }
+            return false
+        }
         if (pending != null && !applyPending()) return false
         val f = fmt ?: return false
         if (!started) { buffer.position(buffer.limit()); return true } // 開不起來：丟掉，避免卡住

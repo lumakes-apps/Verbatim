@@ -80,6 +80,7 @@ object UsbExclusive {
             override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>) {
                 val dev = findDac() ?: return
                 if (dev.deviceName == seen) return
+                if (seen != null) attachedAt = android.os.SystemClock.elapsedRealtime()
                 val first = seen == null
                 seen = dev.deviceName
                 if (first || PlaybackSettings.engine.value != PlaybackEngine.CUSTOM || session != null) return
@@ -95,6 +96,10 @@ object UsbExclusive {
                 @Suppress("DEPRECATION")
                 val dev = i.getParcelableExtra<UsbDevice>(UsbManager.EXTRA_DEVICE)
                 asked.remove(dev?.deviceName)
+                // 重新插拔 = 使用者想再試一次
+                if (suspended) Log.i(TAG, "DAC 拔掉了，下次插上再試自定義核心")
+                suspended = false
+                failures.clear()
                 if (dev?.deviceName == seen) seen = ""
                 val s = session
                 if (s != null && dev?.deviceName == s.device.deviceName) {
@@ -209,8 +214,17 @@ object UsbExclusive {
     /** 接管 DAC（已接管就沿用）。沒有 DAC、沒有權限、不是 UAC2、接管失敗都回傳 null（改用官方核心）。 */
     @Synchronized
     fun acquire(): Session? {
+        // 串流死掉的 session 在這裡（播放執行緒）才釋放，避免 sink 還在用時就被關掉
+        if (needsReset) { needsReset = false; releaseLocked() }
         session?.let { s -> if (findDac()?.deviceName == s.device.deviceName) return s else releaseLocked() }
         val dev = findDac() ?: return null
+        if (suspended) return null
+        // 剛插上時 Android 還在設定 DAC（音訊 HAL、系統驅動），這時接管會被系統搶回去、串流停掉（實測）：先等它弄完
+        val wait = attachedAt + SETTLE_MS - android.os.SystemClock.elapsedRealtime()
+        if (wait > 0) {
+            Log.i(TAG, "DAC 剛插上，等 $wait ms 再接管")
+            Thread.sleep(wait)
+        }
         if (!um.hasPermission(dev)) {
             Log.i(TAG, "沒有 USB 權限，先用官方核心")
             if (dev.deviceName !in asked) main.post { requestPermission() }
@@ -237,6 +251,39 @@ object UsbExclusive {
             Log.i(TAG, "已接管 ${it.name}")
             control.execute { refreshVolume() }
         }
+    }
+
+    private const val SETTLE_MS = 3_000L
+    @Volatile private var attachedAt = 0L
+
+    /** 串流接連死掉：先停用自定義核心，直到重新插拔 DAC 或重新選核心。 */
+    @Volatile private var suspended = false
+    @Volatile private var needsReset = false
+    private val failures = ArrayDeque<Long>()
+
+    /** 播放中串流停了、DAC 還插著（例如被系統搶回去）：交還後重開輸出再接一次；1 分鐘內第 2 次就改用官方核心。 */
+    fun streamDied() {
+        synchronized(this) {
+            val s = session ?: return
+            if (findDac()?.deviceName != s.device.deviceName) return // 拔掉了：交給 onDeviceLost
+            val now = android.os.SystemClock.elapsedRealtime()
+            failures.addLast(now)
+            while (failures.isNotEmpty() && now - failures.first() > 60_000) failures.removeFirst()
+            if (failures.size >= 2) {
+                suspended = true
+                Log.w(TAG, "串流接連中斷 ${failures.size} 次，先改用官方核心（重新插拔 DAC 或重新選核心後再試）")
+            } else {
+                Log.w(TAG, "串流中斷，重新接管 DAC")
+            }
+            needsReset = true
+        }
+        main.post { reopenOutput?.invoke() }
+    }
+
+    /** 使用者重新選了核心：清掉停用狀態。 */
+    fun resetFailures() {
+        suspended = false
+        failures.clear()
     }
 
     /** 暫停太久交還 DAC 時，介面上仍顯示在用自定義核心（標示閒置）。 */

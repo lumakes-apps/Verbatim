@@ -51,6 +51,11 @@ struct Stream {
     std::atomic<bool> gone{false};    // DAC 被拔掉
     size_t primeBytes = 0;
     std::atomic<int> active{0};
+    std::atomic<int> outActive{0};        // 資料端點還在跑的傳輸數
+    std::atomic<long long> lastOkMs{0};   // 最後一次資料傳輸成功完成的時間
+    std::atomic<int> lastStatus{0};       // 最後一次失敗的傳輸狀態（libusb_transfer_status）
+    std::atomic<int> lastSubmitErr{0};    // 最後一次重送失敗的錯誤碼
+    std::atomic<bool> deadLogged{false};
     std::atomic<long long> played{0};     // 從環形緩衝區取走、送上 USB 的取樣數
     std::atomic<long long> underruns{0};  // 播放中資料不夠、補了 0 的封包數
     std::atomic<long long> packetErrors{0};
@@ -113,20 +118,27 @@ void fill(Stream* s, libusb_transfer* x) {
     x->length = off;
 }
 
+long long nowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
 void LIBUSB_CALL onOut(libusb_transfer* x) {
     auto* s = static_cast<Stream*>(x->user_data);
     if (x->status == LIBUSB_TRANSFER_NO_DEVICE) s->gone = true;
     if (x->status == LIBUSB_TRANSFER_COMPLETED) {
+        s->lastOkMs = nowMs();
         for (int i = 0; i < x->num_iso_packets; i++)
             if (x->iso_packet_desc[i].status != LIBUSB_TRANSFER_COMPLETED) s->packetErrors++;
+    } else if (x->status != LIBUSB_TRANSFER_CANCELLED) {
+        s->lastStatus = x->status;
     }
     if (!s->running || x->status == LIBUSB_TRANSFER_CANCELLED || x->status == LIBUSB_TRANSFER_NO_DEVICE) {
-        s->active--;
+        s->active--; s->outActive--;
         return;
     }
     fill(s, x);
     int r = libusb_submit_transfer(x);
-    if (r != 0) { if (r == LIBUSB_ERROR_NO_DEVICE) s->gone = true; s->active--; }
+    if (r != 0) { if (r == LIBUSB_ERROR_NO_DEVICE) s->gone = true; s->lastSubmitErr = r; s->active--; s->outActive--; }
 }
 
 void LIBUSB_CALL onFeedback(libusb_transfer* x) {
@@ -286,8 +298,9 @@ Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_start(JNIEnv*, jobject, jl
         fill(s, x);
         s->xfers.push_back(x);
         int sr = libusb_submit_transfer(x);
-        if (sr == 0) s->active++; else LOGW("資料端點送出失敗：%s", libusb_error_name(sr));
+        if (sr == 0) { s->active++; s->outActive++; } else LOGW("資料端點送出失敗：%s", libusb_error_name(sr));
     }
+    s->lastOkMs = nowMs();
     e->s = s;
     LOGI("開始串流：%d Hz（DAC 回報 %d）、%d-bit（%d bytes）、alt %d", rate, cur, bits, subslot, alt);
     return s->active > 0;
@@ -385,7 +398,14 @@ Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_endOfStream(JNIEnv*, jobje
 JNIEXPORT jboolean JNICALL
 Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_alive(JNIEnv*, jobject, jlong handle) {
     Stream* s = fromHandle(handle)->s;
-    return s && !s->gone && s->active > 0;
+    if (!s) return false;
+    // 資料傳輸全停、或超過 1 秒沒有任何一筆完成：串流已死（例如系統在我們接管後又把 DAC 搶回去）
+    bool ok = !s->gone && s->outActive > 0 && nowMs() - s->lastOkMs < 1000;
+    if (!ok && !s->deadLogged.exchange(true))
+        LOGW("串流停了：%s、資料傳輸 %d 個、%lld ms 沒有完成、最後狀態 %d、最後重送錯誤 %s",
+             s->gone ? "DAC 不見了" : "DAC 還在", s->outActive.load(), nowMs() - s->lastOkMs.load(),
+             s->lastStatus.load(), libusb_error_name(s->lastSubmitErr.load()));
+    return ok;
 }
 
 /** 取出還沒送出的資料（DAC 格式），清空環形緩衝區。閒置交還 DAC 前用，之後用 putRaw 放回去。 */
