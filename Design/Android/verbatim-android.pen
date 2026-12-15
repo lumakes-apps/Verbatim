@@ -61779,6 +61779,3702 @@
               "layoutPosition": "absolute"
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "qVndM",
+          "x": 5970,
+          "y": 4000,
+          "name": "L7 藝人內頁（橫向）",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 915,
+          "height": 412,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "jhdI7",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 28
+            },
+            {
+              "type": "frame",
+              "id": "K7skW",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 20,
+              "padding": [
+                0,
+                24,
+                0,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XwhS0",
+                  "name": "Nav Rail",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ead0x",
+                      "name": "Rail Capsule",
+                      "width": 64,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 32,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ZK0Ae",
+                          "name": "Rail 首頁",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "bizWe",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "home",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "A0WE35",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "首頁"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "romcp",
+                          "name": "Rail 專輯",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "N5ID7n",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "album",
+                              "weight": 400,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FaD5b",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "700",
+                              "content": "專輯"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ySfjW",
+                          "name": "Rail 藝人",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "$row-active",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "HEdzM",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "artist",
+                              "weight": 300,
+                              "fill": "$accent"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BROEK",
+                              "name": "Rail Label",
+                              "fill": "$accent",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "藝人"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H3LMve",
+                          "name": "Rail 播放清單",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "F4w73G",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lAFAr",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "播放清單"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oZsp2",
+                      "name": "Rail Search",
+                      "width": 56,
+                      "height": 56,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ZiOAv",
+                          "name": "Search Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "search",
+                          "weight": 300,
+                          "fill": "$text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JOpZg",
+                  "name": "Album Pane",
+                  "width": 236,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "id": "ojAYb",
+                      "type": "ref",
+                      "ref": "eNg3Q",
+                      "name": "Hero Photo",
+                      "width": 236,
+                      "height": 236,
+                      "cornerRadius": 16
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n9NjO",
+                      "name": "Album Meta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "krVVv",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "5 張專輯 · 61 首 · 古典鋼琴"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UOmFS",
+                      "name": "Album Actions",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "F4xwo",
+                          "name": "Play Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "$primary-fill",
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "vamSr",
+                              "name": "Play Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "play_arrow",
+                              "weight": 300,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jshQH",
+                              "name": "Play Label",
+                              "fill": "$on-primary",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "播放"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H1BNfd",
+                          "name": "Shuffle Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "BN2kc",
+                              "name": "Shuffle Icon",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "f6xcq",
+                              "name": "Shuffle Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "隨機"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "S1J34",
+                  "name": "Track Pane",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jYDrX",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jixNn",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "hfMc4",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "eSk73",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "林以安"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y9oDJ4",
+                      "name": "Artist Body",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "y0BYwK",
+                          "name": "Top Songs",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "AkR58",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "熱門歌曲"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sPDNS",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "xZksh",
+                                  "type": "ref",
+                                  "ref": "eNg3Q",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IMtAL",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "i5Uat",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Nocturne No. 2"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "E4vJy",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Nocturnes, Op. 9"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ptwSQ",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/192"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "AYcvQ",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NRHbO",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "r7GbOn",
+                                  "type": "ref",
+                                  "ref": "eNg3Q",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ve9hj",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nngZW",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Clair de lune"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "p4z8D",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Nocturnes, Op. 9"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kcnCP",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/192"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "PY1y1",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "brX26",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "jNnnz",
+                                  "type": "ref",
+                                  "ref": "OGqOL",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "G7V6f",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Q73Mn",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Gymnopédie No. 1"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "E3FGgb",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Rain Études"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "z7cLLl",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/96"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "LdeWx",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iAQ3b",
+                          "name": "Discography",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hdJs2",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "專輯"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "d7dz0u",
+                              "name": "Album Row",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "vKK1c",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "aed8W",
+                                      "type": "ref",
+                                      "ref": "eNg3Q",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kmwOs",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Nocturnes, Op. 9"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "e7Vr5a",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2024"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "k3Kr1a",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "dGzue",
+                                      "type": "ref",
+                                      "ref": "OGqOL",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "C4Jir",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Rain Études"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Fj4Go",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2022"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "EiBfo",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "yjPbU",
+                                      "type": "ref",
+                                      "ref": "k9lah3",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "QUbQc",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Live at Hall"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jy1fw",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2019"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ymkaQ",
+              "name": "Gesture Area",
+              "width": "fill_container",
+              "height": 20,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "WzvuR",
+                  "name": "Gesture Handle",
+                  "width": 108,
+                  "height": 4,
+                  "fill": "$text-3",
+                  "cornerRadius": 2
+                }
+              ]
+            },
+            {
+              "id": "wF2Bv",
+              "type": "ref",
+              "ref": "w8TITR",
+              "name": "Mini Player",
+              "width": 380,
+              "x": 523,
+              "y": 328,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Y7Iq2m",
+          "x": 6965,
+          "y": 4000,
+          "name": "L8 播放清單內頁（橫向）",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 915,
+          "height": 412,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "AmnLT",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 28
+            },
+            {
+              "type": "frame",
+              "id": "Y0TAL",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 20,
+              "padding": [
+                0,
+                24,
+                0,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "X80fUj",
+                  "name": "Nav Rail",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y1z5N",
+                      "name": "Rail Capsule",
+                      "width": 64,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 32,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pvM85",
+                          "name": "Rail 首頁",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RPqSy",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "home",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "x4rS8",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "首頁"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tX0y7",
+                          "name": "Rail 專輯",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "wTN7m",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "album",
+                              "weight": 400,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "s9jhq",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "700",
+                              "content": "專輯"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RAeNM",
+                          "name": "Rail 藝人",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "IvDf7",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "artist",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "X1BQ9V",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "藝人"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NhZa7",
+                          "name": "Rail 播放清單",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "$row-active",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "XtmiK",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$accent"
+                            },
+                            {
+                              "type": "text",
+                              "id": "G0DiDv",
+                              "name": "Rail Label",
+                              "fill": "$accent",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "播放清單"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qv9tA",
+                      "name": "Rail Search",
+                      "width": 56,
+                      "height": 56,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Zd7i8",
+                          "name": "Search Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "search",
+                          "weight": 300,
+                          "fill": "$text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fPkFQ",
+                  "name": "Album Pane",
+                  "width": 236,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "p0zZx3",
+                      "name": "Big Mosaic",
+                      "width": 236,
+                      "height": 236,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1F141833",
+                        "offset": {
+                          "x": 0,
+                          "y": 12
+                        },
+                        "blur": 28
+                      },
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xYqUE",
+                          "name": "Mosaic Row",
+                          "width": 236,
+                          "height": 118,
+                          "children": [
+                            {
+                              "id": "wFjyC",
+                              "type": "ref",
+                              "ref": "eNg3Q",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            },
+                            {
+                              "id": "lcXzz",
+                              "type": "ref",
+                              "ref": "k9lah3",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MAU4S",
+                          "name": "Mosaic Row",
+                          "width": 236,
+                          "height": 118,
+                          "children": [
+                            {
+                              "id": "M4N5B",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            },
+                            {
+                              "id": "RVlph",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PPdeN",
+                      "name": "Album Meta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "C7k1tl",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "312 首 · 21 小時"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C1kYR",
+                      "name": "Album Actions",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hlx2u",
+                          "name": "Play Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "$primary-fill",
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "c7nV3",
+                              "name": "Play Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "play_arrow",
+                              "weight": 300,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kofdb",
+                              "name": "Play Label",
+                              "fill": "$on-primary",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "播放"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TQTIn",
+                          "name": "Shuffle Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "HxqZl",
+                              "name": "Shuffle Icon",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "JxHWI",
+                              "name": "Shuffle Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "隨機"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Wopfb",
+                  "name": "Track Pane",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LYYlV",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v4g7S",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ReYbZ",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "t4dJO",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "Hi-Res 精選"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZZ1g2",
+                          "name": "Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UKD1Z",
+                          "name": "Detail Top Actions",
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "AhRBL",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "PyxUT",
+                                  "name": "Download Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LY2qd",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "la5yi",
+                                  "name": "More Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WEdZY",
+                      "name": "Song List",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "akNi1",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "cxdHt",
+                              "type": "ref",
+                              "ref": "eNg3Q",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rhAl6",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "RbG1z",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Nocturne No. 2"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "f5FJWA",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "林以安"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bbzxb",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/192"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "zVnuD",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Al5th",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "L4sS3",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gpANQ",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "q65jL",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "CAV1R",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Yb8PQ",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/96"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "D7k5b",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tDiAC",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "ZE9jS",
+                              "type": "ref",
+                              "ref": "k9lah3",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "eIglg",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "yVaIw",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Blue in Green (Live)"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "dwtLj",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "The Blue Room Quartet"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "iPijE",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/88.2"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "k8LNw",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hZZqs",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "gMB81",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PPzRP",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oJ12M",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "潮間帶"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "V1LlF1",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "海岸線"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "S0zSoq",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/176.4"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "C7KTIt",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tXuNZ",
+              "name": "Gesture Area",
+              "width": "fill_container",
+              "height": 20,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "tuYSw",
+                  "name": "Gesture Handle",
+                  "width": 108,
+                  "height": 4,
+                  "fill": "$text-3",
+                  "cornerRadius": 2
+                }
+              ]
+            },
+            {
+              "id": "QJxim",
+              "type": "ref",
+              "ref": "w8TITR",
+              "name": "Mini Player",
+              "width": 380,
+              "x": 523,
+              "y": 328,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "E8lLO",
+          "x": 5970,
+          "y": 4600,
+          "name": "L7 藝人內頁（橫向・深色）",
+          "theme": {
+            "mode": "dark"
+          },
+          "width": 915,
+          "height": 412,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "t4m8M",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 28
+            },
+            {
+              "type": "frame",
+              "id": "v4N2f",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 20,
+              "padding": [
+                0,
+                24,
+                0,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UMgg1",
+                  "name": "Nav Rail",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YFsqe",
+                      "name": "Rail Capsule",
+                      "width": 64,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 32,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o6ZvC",
+                          "name": "Rail 首頁",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "h9rYV",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "home",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jwB4y",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "首頁"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Y1KW4",
+                          "name": "Rail 專輯",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "xu4GG",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "album",
+                              "weight": 400,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cF2Nq",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "700",
+                              "content": "專輯"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uxMEW",
+                          "name": "Rail 藝人",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "$row-active",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "zMnBx",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "artist",
+                              "weight": 300,
+                              "fill": "$accent"
+                            },
+                            {
+                              "type": "text",
+                              "id": "j3yWV",
+                              "name": "Rail Label",
+                              "fill": "$accent",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "藝人"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A0A5x",
+                          "name": "Rail 播放清單",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "MXT50",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Hbl67",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "播放清單"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jvATv",
+                      "name": "Rail Search",
+                      "width": 56,
+                      "height": 56,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "JQ3t5",
+                          "name": "Search Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "search",
+                          "weight": 300,
+                          "fill": "$text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pViRJ",
+                  "name": "Album Pane",
+                  "width": 236,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "id": "GLJRt",
+                      "type": "ref",
+                      "ref": "eNg3Q",
+                      "name": "Hero Photo",
+                      "width": 236,
+                      "height": 236,
+                      "cornerRadius": 16
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Lcg6Q",
+                      "name": "Album Meta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YjWuT",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "5 張專輯 · 61 首 · 古典鋼琴"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mIMeC",
+                      "name": "Album Actions",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "f637yg",
+                          "name": "Play Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "$primary-fill",
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "E9Oy6",
+                              "name": "Play Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "play_arrow",
+                              "weight": 300,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "x4Ylz",
+                              "name": "Play Label",
+                              "fill": "$on-primary",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "播放"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FEsIt",
+                          "name": "Shuffle Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Mwoyv",
+                              "name": "Shuffle Icon",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "aFL1I",
+                              "name": "Shuffle Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "隨機"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "w1dpYS",
+                  "name": "Track Pane",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jNaE9",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uqIQt",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "eu3Jz",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "sfOxU",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "林以安"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Cpo1i",
+                      "name": "Artist Body",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AEhPl",
+                          "name": "Top Songs",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ntas0",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "熱門歌曲"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hMzPI",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "MQC6b",
+                                  "type": "ref",
+                                  "ref": "eNg3Q",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "U4GkBm",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "B81mp",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Nocturne No. 2"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SiisK",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Nocturnes, Op. 9"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "XjTNh",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/192"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "T7cfbw",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JKYYG",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "G6mqY",
+                                  "type": "ref",
+                                  "ref": "eNg3Q",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Z4NUd",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FIJE1",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Clair de lune"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "tIU9K",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Nocturnes, Op. 9"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "rAODg",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/192"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "bQ4MW",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UHuyv",
+                              "name": "Song Row",
+                              "width": "fill_container",
+                              "height": 56,
+                              "fill": "#00000000",
+                              "cornerRadius": 12,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "a8Kpzz",
+                                  "type": "ref",
+                                  "ref": "OGqOL",
+                                  "name": "Song Cover",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "AfgfR",
+                                  "name": "Song Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "A2IA79",
+                                      "name": "Song Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Gymnopédie No. 1"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Wn77q",
+                                      "name": "Song Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "Rain Études"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sLvQP",
+                                  "name": "Song Spec",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "FLAC 24/96"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "foSZ1",
+                                  "name": "Song Trail",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text-3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s0pwke",
+                          "name": "Discography",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gFRqY",
+                              "name": "Section Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "800",
+                              "content": "專輯"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BNRpD",
+                              "name": "Album Row",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "OKp7s",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "u02yD4",
+                                      "type": "ref",
+                                      "ref": "eNg3Q",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "PyfFE",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Nocturnes, Op. 9"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "yysgX",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2024"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zUpJ1",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "s6561w",
+                                      "type": "ref",
+                                      "ref": "OGqOL",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "yCALP",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Rain Études"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "nPGAk",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2022"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "fuDp6",
+                                  "name": "Disc Card",
+                                  "width": 140,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "HRujA",
+                                      "type": "ref",
+                                      "ref": "k9lah3",
+                                      "name": "Disc Cover",
+                                      "width": 140,
+                                      "height": 140,
+                                      "cornerRadius": 12
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "itE33",
+                                      "name": "Disc Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "content": "Live at Hall"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "C5bHFK",
+                                      "name": "Disc Year",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "2019"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "d4giKa",
+              "name": "Gesture Area",
+              "width": "fill_container",
+              "height": 20,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "xGz3D",
+                  "name": "Gesture Handle",
+                  "width": 108,
+                  "height": 4,
+                  "fill": "$text-3",
+                  "cornerRadius": 2
+                }
+              ]
+            },
+            {
+              "id": "i2tYzj",
+              "type": "ref",
+              "ref": "w8TITR",
+              "name": "Mini Player",
+              "width": 380,
+              "x": 523,
+              "y": 328,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jruFo",
+          "x": 6965,
+          "y": 4600,
+          "name": "L8 播放清單內頁（橫向・深色）",
+          "theme": {
+            "mode": "dark"
+          },
+          "width": 915,
+          "height": 412,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "m2UdJ",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "height": 28
+            },
+            {
+              "type": "frame",
+              "id": "vBUFn",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 20,
+              "padding": [
+                0,
+                24,
+                0,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eo2kr",
+                  "name": "Nav Rail",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "D6z16N",
+                      "name": "Rail Capsule",
+                      "width": 64,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 32,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TERUD",
+                          "name": "Rail 首頁",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "GSyKz",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "home",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BMtqV",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "首頁"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "K4Aju",
+                          "name": "Rail 專輯",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "qspeM",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "album",
+                              "weight": 400,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zFNWz",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "700",
+                              "content": "專輯"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q9ESkT",
+                          "name": "Rail 藝人",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ygYAU",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "artist",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lmVXJ",
+                              "name": "Rail Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "藝人"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cjnmm",
+                          "name": "Rail 播放清單",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "$row-active",
+                          "cornerRadius": 24,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "hnF1J",
+                              "name": "Rail Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "queue_music",
+                              "weight": 300,
+                              "fill": "$accent"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BB4Pr",
+                              "name": "Rail Label",
+                              "fill": "$accent",
+                              "fontFamily": "$font",
+                              "fontSize": 10,
+                              "fontWeight": "500",
+                              "content": "播放清單"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xEgE1",
+                      "name": "Rail Search",
+                      "width": 56,
+                      "height": 56,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#1F141826",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 24
+                        },
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        }
+                      ],
+                      "stroke": "$glass-rim",
+                      "strokeWidth": 1,
+                      "fill": "$glass-tint",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "kH4m9",
+                          "name": "Search Icon",
+                          "width": 24,
+                          "height": 24,
+                          "library": "Material Symbols Rounded",
+                          "icon": "search",
+                          "weight": 300,
+                          "fill": "$text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o8TiV",
+                  "name": "Album Pane",
+                  "width": 236,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "M8jFs",
+                      "name": "Big Mosaic",
+                      "width": 236,
+                      "height": 236,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1F141833",
+                        "offset": {
+                          "x": 0,
+                          "y": 12
+                        },
+                        "blur": 28
+                      },
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bS0xc",
+                          "name": "Mosaic Row",
+                          "width": 236,
+                          "height": 118,
+                          "children": [
+                            {
+                              "id": "ILDlZ",
+                              "type": "ref",
+                              "ref": "eNg3Q",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            },
+                            {
+                              "id": "kaJBF",
+                              "type": "ref",
+                              "ref": "k9lah3",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AR2Ub",
+                          "name": "Mosaic Row",
+                          "width": 236,
+                          "height": 118,
+                          "children": [
+                            {
+                              "id": "N7RjCa",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            },
+                            {
+                              "id": "PPT3u",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Mosaic Cell",
+                              "width": 118,
+                              "height": 118,
+                              "cornerRadius": 0
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V7PIF",
+                      "name": "Album Meta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N66ZjK",
+                          "name": "Info Stats",
+                          "fill": "$text-2",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "312 首 · 21 小時"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d2i3kT",
+                      "name": "Album Actions",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "t02Srh",
+                          "name": "Play Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "$primary-fill",
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Q7gqcF",
+                              "name": "Play Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "Material Symbols Rounded",
+                              "icon": "play_arrow",
+                              "weight": 300,
+                              "fill": "$on-primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "vpXG8",
+                              "name": "Play Label",
+                              "fill": "$on-primary",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "播放"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p0f0zZ",
+                          "name": "Shuffle Button",
+                          "width": "fill_container",
+                          "height": 48,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "cornerRadius": 24,
+                          "gap": 6,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "t7ir5",
+                              "name": "Shuffle Icon",
+                              "width": 22,
+                              "height": 22,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "weight": 300,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Zffpe",
+                              "name": "Shuffle Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "隨機"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sFSE1",
+                  "name": "Track Pane",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vN4y8",
+                      "name": "Detail Top Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "gap": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ANU4R",
+                          "name": "Back Button",
+                          "width": 44,
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "UKQ3T",
+                              "name": "Back Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "arrow_back_ios_new",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "dYQh0",
+                          "name": "Info Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "letterSpacing": -0.4,
+                          "content": "Hi-Res 精選"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dAVK9",
+                          "name": "Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R4c9Ij",
+                          "name": "Detail Top Actions",
+                          "height": 44,
+                          "effect": [
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#1F14181F",
+                              "offset": {
+                                "x": 0,
+                                "y": 2
+                              },
+                              "blur": 10
+                            },
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            }
+                          ],
+                          "stroke": "$glass-rim",
+                          "strokeWidth": 1,
+                          "fill": "$glass-tint",
+                          "cornerRadius": 22,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zm4jQ",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "eV3Wt",
+                                  "name": "Download Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Dcyeq",
+                              "name": "Action Slot",
+                              "width": 44,
+                              "height": 44,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Md1lx",
+                                  "name": "More Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f9cuAB",
+                      "name": "Song List",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q4zYi",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "F2Za4",
+                              "type": "ref",
+                              "ref": "eNg3Q",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tThCv",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wRdoL",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Nocturne No. 2"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "czJ2t",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "林以安"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "uYFEw",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/192"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "swfjD",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Mge1b",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "K8Dqe7",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EacbE",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lfWR7",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "SwhjY",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "wXxV1",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/96"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "CesEd",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "W0fiT",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "ZnpLD",
+                              "type": "ref",
+                              "ref": "k9lah3",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "O6xc4",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "a3jck",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Blue in Green (Live)"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lv36K",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "The Blue Room Quartet"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "PpBBV",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/88.2"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "ysN0L",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c29bJ",
+                          "name": "Song Row",
+                          "width": "fill_container",
+                          "height": 56,
+                          "fill": "#00000000",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "it6aN",
+                              "type": "ref",
+                              "ref": "agYvR",
+                              "name": "Song Cover",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 8
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IxlGS",
+                              "name": "Song Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HDMoU",
+                                  "name": "Song Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "潮間帶"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "JLt4q",
+                                  "name": "Song Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "海岸線"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "UOo0s",
+                              "name": "Song Spec",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "FLAC 24/176.4"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Q1CNlE",
+                              "name": "Song Trail",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "weight": 300,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jyhgs",
+              "name": "Gesture Area",
+              "width": "fill_container",
+              "height": 20,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "P86JDz",
+                  "name": "Gesture Handle",
+                  "width": 108,
+                  "height": 4,
+                  "fill": "$text-3",
+                  "cornerRadius": 2
+                }
+              ]
+            },
+            {
+              "id": "w1BR51",
+              "type": "ref",
+              "ref": "w8TITR",
+              "name": "Mini Player",
+              "width": 380,
+              "x": 523,
+              "y": 328,
+              "layoutPosition": "absolute"
+            }
+          ]
         }
       ]
     }
