@@ -169,10 +169,25 @@ object DownloadStore {
         return speed.toLong()
     }
 
+    /** 只在 Wi‑Fi（不計費網路）下載；行動網路時下載會停在等待中。 */
+    private val _wifiOnly = MutableStateFlow(false)
+    val wifiOnly: StateFlow<Boolean> = _wifiOnly.asStateFlow()
+
+    fun setWifiOnly(on: Boolean) {
+        _wifiOnly.value = on
+        prefs.edit().putBoolean("wifiOnly", on).apply()
+        manager?.requirements = requirements()
+    }
+
+    private fun requirements() = androidx.media3.exoplayer.scheduler.Requirements(
+        if (_wifiOnly.value) androidx.media3.exoplayer.scheduler.Requirements.NETWORK_UNMETERED else androidx.media3.exoplayer.scheduler.Requirements.NETWORK,
+    )
+
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
         _parallel.value = prefs.getInt("parallel", DEFAULT_PARALLEL).coerceIn(1, MAX_PARALLEL)
+        _wifiOnly.value = prefs.getBoolean("wifiOnly", false)
         val saved = prefs.getString("location", null)?.let { runCatching { StorageLocation.valueOf(it) }.getOrNull() }
         _location.value = saved ?: if (sdCardDir() != null) StorageLocation.SD_CARD else StorageLocation.INTERNAL
         open()
@@ -216,6 +231,7 @@ object DownloadStore {
             DefaultDownloaderFactory(writer, Executors.newFixedThreadPool(MAX_PARALLEL)),
         ).apply {
             maxParallelDownloads = _parallel.value
+            requirements = requirements()
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
                     finalException?.let {

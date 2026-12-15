@@ -15,7 +15,7 @@ import java.io.File
 /** 共用的資料庫與串流快取；SimpleCache 同一個資料夾只能有一個實例，所以集中在這裡建立一次。 */
 @OptIn(UnstableApi::class)
 object MediaStorage {
-    private const val STREAM_CACHE_BYTES = 4L * 1024 * 1024 * 1024 // 4 GB，無損檔很大
+    const val STREAM_CACHE_BYTES = 4L * 1024 * 1024 * 1024 // 4 GB，無損檔很大
 
     lateinit var database: StandaloneDatabaseProvider
         private set
@@ -26,6 +26,14 @@ object MediaStorage {
         if (::database.isInitialized) return
         database = StandaloneDatabaseProvider(context)
         streamCache = SimpleCache(File(context.cacheDir, "media"), LeastRecentlyUsedCacheEvictor(STREAM_CACHE_BYTES), database)
+    }
+
+    /** 串流暫存（聽過的歌）佔用的空間。 */
+    fun streamCacheBytes(): Long = streamCache.cacheSpace
+
+    /** 清掉串流暫存（不影響已下載的歌）。正在播放的那首若還在讀，會留下來。 */
+    fun clearStreamCache() {
+        for (key in streamCache.keys.toList()) runCatching { streamCache.removeResource(key) }
     }
 
     fun http(): DataSource.Factory = DefaultHttpDataSource.Factory().setUserAgent("Verbatim")

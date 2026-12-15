@@ -1,5 +1,10 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.playback.usb.UsbExclusive
+import com.lumakes.verbatim.playback.UsbDac
+import com.lumakes.verbatim.playback.MediaStorage
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,7 +105,8 @@ fun SettingsScreen(
     lib: Library,
     bottomInset: Dp,
     onServers: () -> Unit,
-    onDownloads: () -> Unit,
+    onPlayback: () -> Unit,
+    onStorage: () -> Unit,
     onDiagnostics: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -108,13 +114,9 @@ fun SettingsScreen(
     val uri = LocalUriHandler.current
     val local = activeMac == null && config != null
     val outputMode by PlaybackSettings.outputMode.collectAsStateWithLifecycle()
-    val rgMode by PlaybackSettings.replayGain.collectAsStateWithLifecycle()
-    val location by DownloadStore.location.collectAsStateWithLifecycle()
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
-    val parallel by DownloadStore.parallel.collectAsStateWithLifecycle()
     val folders by LibraryFilter.folders.collectAsStateWithLifecycle()
     val disabled by LibraryFilter.disabled.collectAsStateWithLifecycle()
-    val hasSd = remember { DownloadStore.sdCardDir() != null }
 
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
@@ -124,67 +126,38 @@ fun SettingsScreen(
         item { SubpageTitle("設定", onBack) }
         item { ServerCard(config, activeMac, lib, onServers) }
         if (activeMac != null) item { MacOutputGroup(activeMac) }
-        if (local) {
-            item {
-                val engine by PlaybackSettings.engine.collectAsStateWithLifecycle()
-                val context = LocalContext.current
-                Group("播放核心", null) {
-                    Column(Modifier.fillMaxWidth().padding(top = 14.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Segmented(listOf(PlaybackEngine.OFFICIAL to "官方", PlaybackEngine.CUSTOM to "自定義（實驗性）"), engine, Modifier.fillMaxWidth()) {
-                            chooseEngine(context, it)
-                        }
-                        Text(
-                            if (engine == PlaybackEngine.OFFICIAL) "交給 Android 音訊系統播放。部分 DAC 在 Android 上無法用原始取樣率播放（例如 44.1 kHz），會由系統轉換。"
-                            else "接 USB DAC 時由 Verbatim 自己的 USB 驅動直接送到 DAC：取樣率、位元深度跟來源相同，不經過 Android 混音器。" +
-                                "音量鍵改調 DAC 的硬體音量，不套用 ReplayGain。沒接 USB DAC 時自動用官方核心；暫停 1 分鐘後把 DAC 交還系統。",
-                            style = VerbatimTheme.type.caption.copy(lineHeight = 17.sp), color = c.textSecondary,
-                        )
-                    }
+        if (local && folders.size > 1) item {
+            Group("媒體庫", "關掉的媒體庫不會出現在專輯、藝人與搜尋裡；已下載的內容不受影響。") {
+                folders.forEachIndexed { i, f ->
+                    SettingRow(Sym.folderOpen, Tile.AMBER, f.name, last = i == folders.lastIndex, trailing = {
+                        Toggle(f.id !in disabled) { on -> LibraryFilter.setEnabled(f.id, on) }
+                    }, onClick = null)
+                    if (i < folders.lastIndex) RowDivider()
                 }
             }
-            item {
-                Group("播放模式", "ReplayGain 只在一般模式生效，訊號路徑會標示為 Enhanced。") {
-                    Column(Modifier.fillMaxWidth().padding(top = 14.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Segmented(listOf(OutputMode.BIT_EXACT to "Bit-perfect", OutputMode.NORMAL to "一般"), outputMode, Modifier.fillMaxWidth()) { PlaybackSettings.setOutputMode(it) }
-                        Text(
-                            if (outputMode == OutputMode.BIT_EXACT) "資料原樣交給系統：不套用 ReplayGain、不調整音量。請用 DAC 或系統調音量。"
-                            else "允許 ReplayGain：只會調小聲（音量上限 1.0），並用 peak 防止破音。",
-                            style = VerbatimTheme.type.caption.copy(lineHeight = 17.sp), color = c.textSecondary,
-                        )
-                    }
-                    RowDivider()
-                    MenuRow(
-                        null, null, "ReplayGain", listOf(ReplayGainMode.OFF to "關", ReplayGainMode.TRACK to "單曲", ReplayGainMode.ALBUM to "專輯"), rgMode,
-                        enabled = outputMode == OutputMode.NORMAL, last = true,
-                    ) { PlaybackSettings.setReplayGain(it) }
-                }
-            }
-            item {
-                Group("串流與下載", "下載的檔案放在 APP 專屬資料夾，解除安裝 APP 時會一起刪除。" + if (downloads.isNotEmpty()) "已有下載內容時不能換位置。" else "") {
-                    MenuRow(
-                        Sym.folderOpen, Tile.SKY, "下載位置",
-                        listOfNotNull(StorageLocation.SD_CARD.takeIf { hasSd }?.let { it to "SD 卡" }, StorageLocation.INTERNAL to "內部空間"), location,
-                        enabled = downloads.isEmpty(),
-                    ) { DownloadStore.setLocation(it) }
-                    RowDivider()
-                    MenuRow(
-                        Sym.download, Tile.SKY, "同時下載",
-                        listOf(1, 2, 3, 4, 6).map { it to "$it 首" }, parallel,
-                    ) { DownloadStore.setParallel(it) }
-                    RowDivider()
-                    val bytes = downloads.values.filter { it.completed }.sumOf { it.bytes }
-                    SettingRow(Sym.downloadDone, Tile.SKY, "已下載", value = if (bytes > 0) formatBytes(bytes) else "無", chevron = true, last = true, onClick = onDownloads)
-                }
-            }
-            if (folders.size > 1) item {
-                Group("媒體庫", "關掉的媒體庫不會出現在專輯、藝人與搜尋裡；已下載的內容不受影響。") {
-                    folders.forEachIndexed { i, f ->
-                        SettingRow(Sym.folderOpen, Tile.AMBER, f.name, last = i == folders.lastIndex, trailing = {
-                            Toggle(f.id !in disabled) { on -> LibraryFilter.setEnabled(f.id, on) }
-                        }, onClick = null)
-                        if (i < folders.lastIndex) RowDivider()
-                    }
-                }
+        }
+        if (local) item {
+            val engine by PlaybackSettings.engine.collectAsStateWithLifecycle()
+            val dac by UsbDac.status.collectAsStateWithLifecycle()
+            val exclusive by UsbExclusive.active.collectAsStateWithLifecycle()
+            val downloaded = downloads.values.filter { it.completed }.sumOf { it.bytes }
+            val cacheBytes by produceState(0L) { value = withContext(Dispatchers.IO) { MediaStorage.streamCacheBytes() } }
+            Group("播放與下載", null) {
+                SettingRow(
+                    Sym.graphicEq, Tile.LAVENDER, "播放",
+                    sub = listOfNotNull(
+                        if (outputMode == OutputMode.BIT_EXACT) "Bit-perfect" else "一般",
+                        if (engine == PlaybackEngine.CUSTOM) "USB 獨占" else "Android 原生",
+                        exclusive?.deviceName ?: dac?.name,
+                    ).joinToString(" · "),
+                    chevron = true, onClick = onPlayback,
+                )
+                RowDivider()
+                SettingRow(
+                    Sym.download, Tile.SKY, "下載與儲存空間",
+                    sub = "已下載 ${if (downloaded > 0) formatBytes(downloaded) else "無"} · 快取 ${formatBytes(cacheBytes)}",
+                    chevron = true, last = true, onClick = onStorage,
+                )
             }
         }
         item {
@@ -403,7 +376,7 @@ fun Group(title: String?, footer: String?, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun RowDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(VerbatimTheme.colors.separator))
+internal fun RowDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(VerbatimTheme.colors.separator))
 
 /** 設定列（52 高、有說明時 68）：圖示方塊、標題、右邊的值或箭頭。 */
 @Composable
@@ -442,7 +415,7 @@ private fun MonoRow(title: String, value: String) {
 
 /** 值是幾個選項之一的設定列：右邊顯示目前的值＋上下箭頭，點了跳出選單。 */
 @Composable
-private fun <T> MenuRow(
+internal fun <T> MenuRow(
     icon: String?, tile: Tile?, title: String, options: List<Pair<T, String>>, selected: T,
     enabled: Boolean = true, last: Boolean = false, onSelect: (T) -> Unit,
 ) {

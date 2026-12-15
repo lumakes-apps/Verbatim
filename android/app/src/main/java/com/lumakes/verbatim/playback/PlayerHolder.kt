@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.playback
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -62,7 +63,7 @@ object PlayerHolder {
                     .build(),
                 /* handleAudioFocus = */ true,
             )
-            .setHandleAudioBecomingNoisy(true)
+            .setHandleAudioBecomingNoisy(com.lumakes.verbatim.data.PlaybackSettings.pauseOnUnplug.value)
             .build()
 
         // offload 的音質取決於韌體，而且繞過我們能驗證的路徑 → 明確關閉。
@@ -83,6 +84,10 @@ object PlayerHolder {
         inspector.attach(player)
         com.lumakes.verbatim.widget.WidgetData.attach(player) // 桌面小工具
         QueueStore.attach(context, player) // 保存佇列，App 被關掉後還能繼續播
+        // 設定頁的「耳機拔除時暫停」
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate).launch {
+            com.lumakes.verbatim.data.PlaybackSettings.pauseOnUnplug.collect { player.setHandleAudioBecomingNoisy(it) }
+        }
         // DAC 實測速度不對：重開輸出（放掉 AudioTrack），下一次建立時改用系統轉換的格式，播放位置不變
         val reopen = {
             val pos = player.currentPosition

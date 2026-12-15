@@ -23,12 +23,22 @@ object PlaybackSettings {
     private val _replayGain = MutableStateFlow(ReplayGainMode.OFF)
     val replayGain: StateFlow<ReplayGainMode> = _replayGain.asStateFlow()
 
+    /** 耳機或藍牙裝置斷線時自動暫停（預設開）。 */
+    private val _pauseOnUnplug = MutableStateFlow(true)
+    val pauseOnUnplug: StateFlow<Boolean> = _pauseOnUnplug.asStateFlow()
+
+    fun setPauseOnUnplug(on: Boolean) {
+        _pauseOnUnplug.value = on
+        prefs.edit().putBoolean("pauseOnUnplug", on).apply()
+    }
+
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.getSharedPreferences("playback", Context.MODE_PRIVATE)
         _outputMode.value = prefs.getString("outputMode", null)?.let { runCatching { OutputMode.valueOf(it) }.getOrNull() } ?: OutputMode.BIT_EXACT
         _engine.value = prefs.getString("engine", null)?.let { runCatching { PlaybackEngine.valueOf(it) }.getOrNull() } ?: PlaybackEngine.OFFICIAL
         _replayGain.value = prefs.getString("replayGain", null)?.let { runCatching { ReplayGainMode.valueOf(it) }.getOrNull() } ?: ReplayGainMode.OFF
+        _pauseOnUnplug.value = prefs.getBoolean("pauseOnUnplug", true)
     }
 
     fun setOutputMode(mode: OutputMode) {

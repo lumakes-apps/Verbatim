@@ -84,7 +84,7 @@ fun VerbatimApp(session: SessionStore) {
 private const val COVER_KEY = "now-playing-cover"
 
 /** 只有直向版的頁面（設定類）。 */
-private val PORTRAIT_ONLY = listOf("settings", "diagnostics", "downloads", "downloads/queue")
+private val PORTRAIT_ONLY = listOf("settings", "diagnostics", "downloads", "downloads/queue", "settings/playback", "settings/storage", "settings/cache")
 
 /** 橫向左側導覽佔的寬度：左邊距 16 ＋ 導覽 64 ＋ 間距 20。 */
 private val RAIL_SPACE = 100.dp
@@ -229,11 +229,17 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
                 SettingsScreen(
                     session, config, mac, lib, bottomInset,
                     onServers = { nav.navigate("settings/servers") },
-                    onDownloads = { nav.navigate("downloads") },
+                    onPlayback = { nav.navigate("settings/playback") },
+                    onStorage = { nav.navigate("settings/storage") },
                     onDiagnostics = { nav.navigate("diagnostics") },
                     onBack = { nav.popBackStack() },
                 )
             }
+            composable("settings/playback") { PlaybackSettingsScreen(bottomInset, onBack = { nav.popBackStack() }) }
+            composable("settings/storage") {
+                StorageSettingsScreen(bottomInset, onDownloads = { nav.navigate("downloads") }, onCache = { nav.navigate("settings/cache") }, onBack = { nav.popBackStack() })
+            }
+            composable("settings/cache") { CacheScreen(bottomInset, onBack = { nav.popBackStack() }) }
             composable("settings/servers") {
                 ServersScreen(session, config, mac, lib, bottomInset, onAdd = { nav.navigate("settings/add") }, onBack = { nav.popBackStack() })
             }
