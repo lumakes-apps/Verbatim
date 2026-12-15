@@ -65129,6 +65129,3677 @@
               "layoutPosition": "absolute"
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "BQQBs",
+          "x": 0,
+          "y": 5132,
+          "name": "W 桌面小工具",
+          "fill": "#F3EEF0",
+          "layout": "vertical",
+          "gap": 40,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "XQA6Y",
+              "name": "Board Title",
+              "fill": "#1F1418",
+              "fontFamily": "$font",
+              "fontSize": 28,
+              "fontWeight": "700",
+              "content": "桌面小工具（4×1、3×2）"
+            },
+            {
+              "type": "frame",
+              "id": "IdrOs",
+              "name": "Light Home",
+              "theme": {
+                "mode": "light"
+              },
+              "width": 900,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#F9D9E3",
+                    "position": 0
+                  },
+                  {
+                    "color": "#E7D3F2",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 32,
+              "gap": 36,
+              "padding": [
+                40,
+                36
+              ],
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "coPTy",
+                  "name": "4x1 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "uyUqj",
+                      "name": "4x1 Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "4 × 1"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lN5Fv",
+                      "name": "Widget 4x1",
+                      "width": 360,
+                      "height": 80,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "$surface",
+                      "cornerRadius": 26,
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        14,
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "b07Zy",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Cover",
+                          "width": 60,
+                          "height": 60,
+                          "cornerRadius": 16
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bDUiN",
+                          "name": "Track Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "I53ZB",
+                              "name": "Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "雨夜電車"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NulMP",
+                              "name": "Artist",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "夜行列車"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iFgHV",
+                              "name": "Quality",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "zbyQT",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "vbAYy",
+                                  "name": "Quality Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "normal",
+                                  "content": "24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GZcUW",
+                          "name": "Controls",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "e3XNj",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GPaqU",
+                              "name": "Play Button",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$text",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "g0xp5u",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "a5K9Cb",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c0j2o",
+                  "name": "3x2 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "d2cW7h",
+                      "name": "3x2 Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "3 × 2"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OWEU1",
+                      "name": "Widget 3x2",
+                      "width": 270,
+                      "height": 184,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "$surface",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tmM6e",
+                          "name": "Top Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "Gdo3R",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Cover",
+                              "width": 76,
+                              "height": 76,
+                              "cornerRadius": 18
+                            },
+                            {
+                              "type": "frame",
+                              "id": "y3b3Fu",
+                              "name": "Track Info",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 3,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YITkM",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "r2qOj",
+                                  "name": "Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車 — Neon Rain"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TVl4v",
+                                  "name": "Quality Pad",
+                                  "padding": [
+                                    4,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Y93FAl",
+                                      "name": "Quality",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "IwQie",
+                                          "name": "Tier Dot",
+                                          "width": 7,
+                                          "height": 7,
+                                          "fill": "$q-bitperfect"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "wzNfN",
+                                          "name": "Quality Label",
+                                          "fill": "$text-2",
+                                          "fontFamily": "$mono",
+                                          "fontSize": 10.5,
+                                          "fontWeight": "normal",
+                                          "content": "24/96"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UPp3n",
+                          "name": "Progress",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "PH3Xo",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "VsKq4",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill",
+                                  "width": 100,
+                                  "height": 4,
+                                  "fill": "$accent",
+                                  "cornerRadius": 2
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mFsag",
+                              "x": 0,
+                              "y": 8,
+                              "name": "Times",
+                              "enabled": false,
+                              "width": "fill_container(242)",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "l6wQal",
+                                  "name": "Elapsed",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "1:43"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "EZnG6",
+                                  "name": "Remain",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "-2:35"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TByAu",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            6
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "DFT1S",
+                              "name": "Shuffle",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "fill": "$text-2"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "D4uBi",
+                              "name": "Prev",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "c4M2I",
+                              "name": "Play Button",
+                              "width": 46,
+                              "height": 46,
+                              "fill": "$text",
+                              "cornerRadius": 23,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "bOqNS",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "dm8wy",
+                              "name": "Next",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Yn8r6",
+                              "name": "Repeat",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "repeat",
+                              "fill": "$text-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RD5qz",
+              "name": "Dark Home",
+              "theme": {
+                "mode": "dark"
+              },
+              "width": 900,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#2B1B2A",
+                    "position": 0
+                  },
+                  {
+                    "color": "#120E18",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 32,
+              "gap": 36,
+              "padding": [
+                40,
+                36
+              ],
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WFrLi",
+                  "name": "4x1 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "N9Ganq",
+                      "name": "4x1 Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "4 × 1"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ly4dH",
+                      "name": "Widget 4x1",
+                      "width": 360,
+                      "height": 80,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "$surface",
+                      "cornerRadius": 26,
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        14,
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "aGmnR",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Cover",
+                          "width": 60,
+                          "height": 60,
+                          "cornerRadius": 16
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DSF4M",
+                          "name": "Track Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Gc4Kt",
+                              "name": "Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "雨夜電車"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AzQWX",
+                              "name": "Artist",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "夜行列車"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kyN8K",
+                              "name": "Quality",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "NjG1Y",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "s4pKY",
+                                  "name": "Quality Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "normal",
+                                  "content": "24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fheFp",
+                          "name": "Controls",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "voRWG",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EWerx",
+                              "name": "Play Button",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$text",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "jp7Vp",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "s8Vrg",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H7E6d",
+                  "name": "3x2 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "O6RGn9",
+                      "name": "3x2 Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "3 × 2"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iW1Wn",
+                      "name": "Widget 3x2",
+                      "width": 270,
+                      "height": 184,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "$surface",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "t1zXRX",
+                          "name": "Top Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "E71dTc",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Cover",
+                              "width": 76,
+                              "height": 76,
+                              "cornerRadius": 18
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PKVmi",
+                              "name": "Track Info",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 3,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BmD4O",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Q8K4SB",
+                                  "name": "Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車 — Neon Rain"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "I8liYG",
+                                  "name": "Quality Pad",
+                                  "padding": [
+                                    4,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "O0hBq",
+                                      "name": "Quality",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "cPkIv",
+                                          "name": "Tier Dot",
+                                          "width": 7,
+                                          "height": 7,
+                                          "fill": "$q-bitperfect"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "AyNT8",
+                                          "name": "Quality Label",
+                                          "fill": "$text-2",
+                                          "fontFamily": "$mono",
+                                          "fontSize": 10.5,
+                                          "fontWeight": "normal",
+                                          "content": "24/96"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Qm890",
+                          "name": "Progress",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Q1609R",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "wfevu",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill",
+                                  "width": 100,
+                                  "height": 4,
+                                  "fill": "$accent",
+                                  "cornerRadius": 2
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BSUpC",
+                              "x": 0,
+                              "y": 8,
+                              "name": "Times",
+                              "enabled": false,
+                              "width": "fill_container(242)",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Knt1X",
+                                  "name": "Elapsed",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "1:43"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "bniqO",
+                                  "name": "Remain",
+                                  "fill": "$text-3",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "-2:35"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D9VIK",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            6
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "clvx9",
+                              "name": "Shuffle",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "fill": "$text-2"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "YaI0K",
+                              "name": "Prev",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fu9dn",
+                              "name": "Play Button",
+                              "width": 46,
+                              "height": 46,
+                              "fill": "$text",
+                              "cornerRadius": 23,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "aifsS",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LpBc8",
+                              "name": "Next",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "P40e3",
+                              "name": "Repeat",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "repeat",
+                              "fill": "$text-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RnpnW",
+              "name": "States",
+              "theme": {
+                "mode": "light"
+              },
+              "width": 900,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#F9D9E3",
+                    "position": 0
+                  },
+                  {
+                    "color": "#E7D3F2",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 32,
+              "gap": 36,
+              "padding": [
+                40,
+                36
+              ],
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KZrJS",
+                  "name": "Empty Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Tc4ej",
+                      "name": "Empty Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "4 × 1 · 沒有在播放"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C4oyP",
+                      "name": "Widget 4x1 Empty",
+                      "width": 360,
+                      "height": 80,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "$surface",
+                      "cornerRadius": 26,
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        14,
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "f4WVf",
+                          "name": "Cover Placeholder",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "$field",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "sxWX4",
+                              "name": "Disc",
+                              "width": 26,
+                              "height": 26,
+                              "library": "Material Symbols Rounded",
+                              "icon": "album",
+                              "fill": "$accent"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xXbCf",
+                          "name": "Empty Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XXc3U",
+                              "name": "Empty Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "Verbatim"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uC4vF",
+                              "name": "Empty Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "繼續播放上次的佇列"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H9ZZvD",
+                          "name": "Play Button",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$primary-fill",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "o6N4zX",
+                              "name": "Play Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "phosphor",
+                              "icon": "play-fill",
+                              "fill": "$on-primary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ta8Q8",
+                  "name": "Art Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mRm3D",
+                      "name": "Art Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "3 × 2 · 封面背景（可選樣式）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x0Vltc",
+                      "name": "Widget 3x2 Art",
+                      "width": 270,
+                      "height": 184,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3340",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 22
+                      },
+                      "fill": "#1A1218",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "clip": true,
+                      "children": [
+                        {
+                          "id": "xmag2",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Art Background",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": -43,
+                          "width": 270,
+                          "height": 270,
+                          "opacity": 0.9
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "bAJaD",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Art Scrim",
+                          "layoutPosition": "absolute",
+                          "width": 270,
+                          "height": 184,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 180,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#00000010",
+                                "position": 0
+                              },
+                              {
+                                "color": "#000000B8",
+                                "position": 0.75
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E48UPU",
+                          "name": "Art Top",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "u411D",
+                              "name": "Art Quality",
+                              "height": 22,
+                              "fill": "#00000066",
+                              "cornerRadius": 999,
+                              "gap": 5,
+                              "padding": [
+                                4,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "OnXAw",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sCopv",
+                                  "name": "Art Quality Label",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "600",
+                                  "content": "獨占 · 24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fQ9iL",
+                          "name": "Art Bottom",
+                          "width": "fill_container",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jLZ5P",
+                              "name": "Art Info",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "GqW4f",
+                                  "name": "Art Title",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 17,
+                                  "fontWeight": "700",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "p1yBa8",
+                                  "name": "Art Artist",
+                                  "fill": "#FFFFFFB3",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "UCAvk",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "#FFFFFF"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GCRue",
+                              "name": "Art Play",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "unODq",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "#1A1218"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Yc4jj",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "e51zb",
+              "name": "Portrait 2x3",
+              "theme": {
+                "mode": "light"
+              },
+              "width": 900,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#F9D9E3",
+                    "position": 0
+                  },
+                  {
+                    "color": "#E7D3F2",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 32,
+              "gap": 36,
+              "padding": [
+                40,
+                36
+              ],
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UoUxx",
+                  "name": "2 × 3 · 卡片 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cQhf4",
+                      "name": "Col Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "2 × 3 · 卡片"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b4K9k",
+                      "name": "Widget 2x3",
+                      "width": 176,
+                      "height": 284,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "fill": "$surface",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "id": "pCAv6",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Cover",
+                          "width": "fill_container",
+                          "height": 152,
+                          "cornerRadius": 18
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QG2Uo",
+                          "name": "Track Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yjmTt",
+                              "name": "Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "雨夜電車"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ksc6M",
+                              "name": "Artist",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "夜行列車"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "l8r9C7",
+                              "name": "Quality",
+                              "gap": 5,
+                              "padding": [
+                                3,
+                                0,
+                                0,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "LuRaN",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sRMeN",
+                                  "name": "Quality Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D9YTU",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "U8Ro5",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "z8heL6",
+                              "name": "Play Button",
+                              "width": 42,
+                              "height": 42,
+                              "fill": "$text",
+                              "cornerRadius": 21,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Z2Lshu",
+                                  "name": "Pause Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "NFpob",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CvsqA",
+                  "name": "2 × 3 · 卡片（深色） Column",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MHac1",
+                      "name": "Col Label",
+                      "fill": "#6E5A62",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "2 × 3 · 卡片（深色）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y1L3Au",
+                      "name": "Widget 2x3",
+                      "width": 176,
+                      "height": 284,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3326",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "fill": "$surface",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "id": "pJIey",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Cover",
+                          "width": "fill_container",
+                          "height": 152,
+                          "cornerRadius": 18
+                        },
+                        {
+                          "type": "frame",
+                          "id": "g8sk19",
+                          "name": "Track Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            0,
+                            4
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QlI1e",
+                              "name": "Title",
+                              "fill": "#6E5A62",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "雨夜電車"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Lpoed",
+                              "name": "Artist",
+                              "fill": "#6E5A62",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "夜行列車"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "QVn6j",
+                              "name": "Quality",
+                              "gap": 5,
+                              "padding": [
+                                3,
+                                0,
+                                0,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "vagyD",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "cCxmx",
+                                  "name": "Quality Label",
+                                  "fill": "#6E5A62",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ifZKq",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "gT3CK",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yCJXx",
+                              "name": "Play Button",
+                              "width": 42,
+                              "height": 42,
+                              "fill": "$text",
+                              "cornerRadius": 21,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "g8uRF",
+                                  "name": "Pause Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Cmeu9",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Xk8jZ",
+                  "name": "2 × 3 · 封面背景 Column",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NVAvi",
+                      "name": "Col Label",
+                      "fill": "$text-2",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "2 × 3 · 封面背景"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s05kO",
+                      "name": "Widget 2x3 Art",
+                      "width": 176,
+                      "height": 284,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3340",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 22
+                      },
+                      "fill": "#1A1218",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "clip": true,
+                      "children": [
+                        {
+                          "id": "P3jgj",
+                          "type": "ref",
+                          "ref": "jbwWD",
+                          "name": "Art Background",
+                          "layoutPosition": "absolute",
+                          "x": -54,
+                          "y": 0,
+                          "width": 284,
+                          "height": 284
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "dQncx",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Art Scrim",
+                          "layoutPosition": "absolute",
+                          "width": 176,
+                          "height": 284,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 180,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#00000000",
+                                "position": 0.3
+                              },
+                              {
+                                "color": "#000000C8",
+                                "position": 0.85
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jbQxU",
+                          "name": "Art Top",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "I7QGR",
+                              "name": "Art Quality",
+                              "height": 22,
+                              "fill": "#00000066",
+                              "cornerRadius": 999,
+                              "gap": 5,
+                              "padding": [
+                                4,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "W7Tji",
+                                  "name": "Tier Dot",
+                                  "width": 7,
+                                  "height": 7,
+                                  "fill": "$q-bitperfect"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "t5zI7",
+                                  "name": "Art Quality Label",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "600",
+                                  "content": "獨占 · 24/96"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tcSSk",
+                          "name": "Art Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DXd0q",
+                              "name": "Art Title",
+                              "fill": "#FFFFFF",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "content": "雨夜電車"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Kfqgv",
+                              "name": "Art Artist",
+                              "fill": "#FFFFFFB3",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "夜行列車"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pul5u",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "padding": [
+                            4,
+                            8,
+                            0,
+                            8
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "q8ybc0",
+                              "name": "Prev",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "#FFFFFF"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "I478RM",
+                              "name": "Art Play",
+                              "width": 42,
+                              "height": 42,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 21,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "dAc2o",
+                                  "name": "Pause Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "#1A1218"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "QrDny",
+                              "name": "Next",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "x3rXi",
+              "name": "Opacity Row",
+              "theme": {
+                "mode": "light"
+              },
+              "width": 900,
+              "height": 330,
+              "cornerRadius": 32,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                28,
+                36
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "id": "Q9CPh3",
+                  "type": "ref",
+                  "ref": "wGQUs",
+                  "name": "Photo Wallpaper",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": -285,
+                  "width": 900,
+                  "height": 900
+                },
+                {
+                  "type": "text",
+                  "id": "PrUc9",
+                  "name": "Opacity Title",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "背景不透明度（文字與按鈕不變）"
+                },
+                {
+                  "type": "frame",
+                  "id": "I3xF7S",
+                  "name": "Opacity Samples",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zTHnH",
+                      "name": "Sample 100",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DFWvx",
+                          "name": "Widget 3x2",
+                          "width": 270,
+                          "height": 184,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3326",
+                            "offset": {
+                              "x": 0,
+                              "y": 6
+                            },
+                            "blur": 18
+                          },
+                          "stroke": "#00000000",
+                          "fill": "#FFFFFFFF",
+                          "cornerRadius": 28,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "yNXFq",
+                              "name": "Top Row",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "qxKx5",
+                                  "type": "ref",
+                                  "ref": "jbwWD",
+                                  "name": "Cover",
+                                  "width": 76,
+                                  "height": 76,
+                                  "cornerRadius": 18
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "J9PR5",
+                                  "name": "Track Info",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "m5u1hj",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "雨夜電車"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JOh3o",
+                                      "name": "Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "夜行列車 — Neon Rain"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "n1VXPL",
+                                      "name": "Quality Pad",
+                                      "padding": [
+                                        4,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "fOzAN",
+                                          "name": "Quality",
+                                          "gap": 5,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "mqvKb",
+                                              "name": "Tier Dot",
+                                              "width": 7,
+                                              "height": 7,
+                                              "fill": "$q-bitperfect"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "dRDZ5",
+                                              "name": "Quality Label",
+                                              "fill": "$text-2",
+                                              "fontFamily": "$mono",
+                                              "fontSize": 10.5,
+                                              "fontWeight": "normal",
+                                              "content": "24/96"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RPDIa",
+                              "name": "Progress",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "fWnWL",
+                                  "name": "Track",
+                                  "width": "fill_container",
+                                  "height": 4,
+                                  "fill": "$line",
+                                  "cornerRadius": 2,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "O3vBjt",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Fill",
+                                      "width": 100,
+                                      "height": 4,
+                                      "fill": "$accent",
+                                      "cornerRadius": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Vc5ti",
+                                  "x": 0,
+                                  "y": 8,
+                                  "name": "Times",
+                                  "enabled": false,
+                                  "width": "fill_container(242)",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LEXCl",
+                                      "name": "Elapsed",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "1:43"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "sAOjC",
+                                      "name": "Remain",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "-2:35"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j3Xhgl",
+                              "name": "Controls",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                6
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "FzvqI",
+                                  "name": "Shuffle",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "shuffle",
+                                  "fill": "$text-2"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "fmAJL",
+                                  "name": "Prev",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-back-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "A3KF9Q",
+                                  "name": "Play Button",
+                                  "width": 46,
+                                  "height": 46,
+                                  "fill": "$text",
+                                  "cornerRadius": 23,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "sx0oi",
+                                      "name": "Pause Icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "phosphor",
+                                      "icon": "pause-fill",
+                                      "fill": "$bg"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "CNhDH",
+                                  "name": "Next",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-forward-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "NpMww",
+                                  "name": "Repeat",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "repeat",
+                                  "fill": "$text-2"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sdXu6",
+                          "name": "Pct Tag",
+                          "fill": "#FFFFFFCC",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gz9j4",
+                              "name": "Pct Label",
+                              "fill": "$text",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "100%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "puYk3",
+                      "name": "Sample 60",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qYWwV",
+                          "name": "Widget 3x2",
+                          "width": 270,
+                          "height": 184,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5A1A3317",
+                            "offset": {
+                              "x": 0,
+                              "y": 6
+                            },
+                            "blur": 18
+                          },
+                          "stroke": "#00000000",
+                          "fill": "#FFFFFF99",
+                          "cornerRadius": 28,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RpiYl",
+                              "name": "Top Row",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "k8P65S",
+                                  "type": "ref",
+                                  "ref": "jbwWD",
+                                  "name": "Cover",
+                                  "width": 76,
+                                  "height": 76,
+                                  "cornerRadius": 18
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DCQoS",
+                                  "name": "Track Info",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TUF6O",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "雨夜電車"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "MdpnH",
+                                      "name": "Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "夜行列車 — Neon Rain"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "gpU19",
+                                      "name": "Quality Pad",
+                                      "padding": [
+                                        4,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "GRP8m",
+                                          "name": "Quality",
+                                          "gap": 5,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "EeLTO",
+                                              "name": "Tier Dot",
+                                              "width": 7,
+                                              "height": 7,
+                                              "fill": "$q-bitperfect"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "bwhKI",
+                                              "name": "Quality Label",
+                                              "fill": "$text-2",
+                                              "fontFamily": "$mono",
+                                              "fontSize": 10.5,
+                                              "fontWeight": "normal",
+                                              "content": "24/96"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cTFpZ",
+                              "name": "Progress",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "lapaf",
+                                  "name": "Track",
+                                  "width": "fill_container",
+                                  "height": 4,
+                                  "fill": "$line",
+                                  "cornerRadius": 2,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "Cf5ua",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Fill",
+                                      "width": 100,
+                                      "height": 4,
+                                      "fill": "$accent",
+                                      "cornerRadius": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RQHUX",
+                                  "x": 0,
+                                  "y": 8,
+                                  "name": "Times",
+                                  "enabled": false,
+                                  "width": "fill_container(242)",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QOSDr",
+                                      "name": "Elapsed",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "1:43"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "xVqwA",
+                                      "name": "Remain",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "-2:35"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aXCVd",
+                              "name": "Controls",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                6
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ktw4j",
+                                  "name": "Shuffle",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "shuffle",
+                                  "fill": "$text-2"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "L99WXU",
+                                  "name": "Prev",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-back-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X44iVl",
+                                  "name": "Play Button",
+                                  "width": 46,
+                                  "height": 46,
+                                  "fill": "$text",
+                                  "cornerRadius": 23,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "JCV4d",
+                                      "name": "Pause Icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "phosphor",
+                                      "icon": "pause-fill",
+                                      "fill": "$bg"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "Ip0Zb",
+                                  "name": "Next",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-forward-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "MajCN",
+                                  "name": "Repeat",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "repeat",
+                                  "fill": "$text-2"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v6zo5",
+                          "name": "Pct Tag",
+                          "fill": "#FFFFFFCC",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O6ZqI",
+                              "name": "Pct Label",
+                              "fill": "$text",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "60%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R1ewd",
+                      "name": "Sample 20",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "LNnDy",
+                          "name": "Widget 3x2",
+                          "width": 270,
+                          "height": 184,
+                          "stroke": "#00000000",
+                          "fill": "#FFFFFF33",
+                          "cornerRadius": 28,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "NPTR2",
+                              "name": "Top Row",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "hPQxz",
+                                  "type": "ref",
+                                  "ref": "jbwWD",
+                                  "name": "Cover",
+                                  "width": 76,
+                                  "height": 76,
+                                  "cornerRadius": 18
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "M90aCJ",
+                                  "name": "Track Info",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "fISYD",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "雨夜電車"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZYgo6",
+                                      "name": "Artist",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "夜行列車 — Neon Rain"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "z5UKJl",
+                                      "name": "Quality Pad",
+                                      "padding": [
+                                        4,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "dk3v1",
+                                          "name": "Quality",
+                                          "gap": 5,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "x6kif",
+                                              "name": "Tier Dot",
+                                              "width": 7,
+                                              "height": 7,
+                                              "fill": "$q-bitperfect"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "EEuuo",
+                                              "name": "Quality Label",
+                                              "fill": "$text-2",
+                                              "fontFamily": "$mono",
+                                              "fontSize": 10.5,
+                                              "fontWeight": "normal",
+                                              "content": "24/96"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "G9Kp5",
+                              "name": "Progress",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "G7KWT",
+                                  "name": "Track",
+                                  "width": "fill_container",
+                                  "height": 4,
+                                  "fill": "$line",
+                                  "cornerRadius": 2,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "I3338F",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Fill",
+                                      "width": 100,
+                                      "height": 4,
+                                      "fill": "$accent",
+                                      "cornerRadius": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KmvIv",
+                                  "x": 0,
+                                  "y": 8,
+                                  "name": "Times",
+                                  "enabled": false,
+                                  "width": "fill_container(242)",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "C3OnH",
+                                      "name": "Elapsed",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "1:43"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "S6pxP",
+                                      "name": "Remain",
+                                      "fill": "$text-2",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "-2:35"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hk7bW",
+                              "name": "Controls",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                6
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ZVLIK",
+                                  "name": "Shuffle",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "shuffle",
+                                  "fill": "$text-2"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "D9lnDG",
+                                  "name": "Prev",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-back-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cjT4N",
+                                  "name": "Play Button",
+                                  "width": 46,
+                                  "height": 46,
+                                  "fill": "$text",
+                                  "cornerRadius": 23,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "jupyv",
+                                      "name": "Pause Icon",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "phosphor",
+                                      "icon": "pause-fill",
+                                      "fill": "$bg"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "w4D0r",
+                                  "name": "Next",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "skip-forward-fill",
+                                  "fill": "$text"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "IDosI",
+                                  "name": "Repeat",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "repeat",
+                                  "fill": "$text-2"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "saYt5",
+                          "name": "Pct Tag",
+                          "fill": "#FFFFFFCC",
+                          "cornerRadius": 999,
+                          "padding": [
+                            3,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "h6lua",
+                              "name": "Pct Label",
+                              "fill": "$text",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "20%"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "vuJH0",
+          "x": 1076,
+          "y": 5132,
+          "name": "W1 小工具設定",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 412,
+          "height": 915,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "BdW70",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar"
+            },
+            {
+              "type": "frame",
+              "id": "yzliw",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                8,
+                20,
+                32,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "do9Lt",
+                  "name": "Header",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "onuli",
+                      "name": "Screen Title",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 30,
+                      "fontWeight": "700",
+                      "content": "小工具設定"
+                    },
+                    {
+                      "type": "text",
+                      "id": "y2m6Gd",
+                      "name": "Screen Sub",
+                      "fill": "$text-2",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "之後長按小工具也能回來調整"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m51C3N",
+                  "name": "Preview",
+                  "width": "fill_container",
+                  "height": 250,
+                  "cornerRadius": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "id": "ZSQS2",
+                      "type": "ref",
+                      "ref": "wGQUs",
+                      "name": "Preview Wallpaper",
+                      "layoutPosition": "absolute",
+                      "x": 0,
+                      "y": -80,
+                      "width": 372,
+                      "height": 420
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JcXlp",
+                      "name": "Widget 3x2",
+                      "width": 270,
+                      "height": 184,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#5A1A3317",
+                        "offset": {
+                          "x": 0,
+                          "y": 6
+                        },
+                        "blur": 18
+                      },
+                      "stroke": "#00000000",
+                      "fill": "#FFFFFF99",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "klSf6",
+                          "name": "Top Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "Jnfl2",
+                              "type": "ref",
+                              "ref": "jbwWD",
+                              "name": "Cover",
+                              "width": 76,
+                              "height": 76,
+                              "cornerRadius": 18
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C3r9A",
+                              "name": "Track Info",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 3,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "CJhsO",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "雨夜電車"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nJoDX",
+                                  "name": "Artist",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "夜行列車 — Neon Rain"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sAN5c",
+                                  "name": "Quality Pad",
+                                  "padding": [
+                                    4,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "e9esUk",
+                                      "name": "Quality",
+                                      "gap": 5,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "h9qu4Y",
+                                          "name": "Tier Dot",
+                                          "width": 7,
+                                          "height": 7,
+                                          "fill": "$q-bitperfect"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "F4eyw",
+                                          "name": "Quality Label",
+                                          "fill": "$text-2",
+                                          "fontFamily": "$mono",
+                                          "fontSize": 10.5,
+                                          "fontWeight": "normal",
+                                          "content": "24/96"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ujY51",
+                          "name": "Progress",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jwFzh",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "MvJql",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill",
+                                  "width": 100,
+                                  "height": 4,
+                                  "fill": "$accent",
+                                  "cornerRadius": 2
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sqoXQ",
+                              "x": 0,
+                              "y": 8,
+                              "name": "Times",
+                              "enabled": false,
+                              "width": "fill_container(242)",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Rm4D7",
+                                  "name": "Elapsed",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "1:43"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "c4RAEc",
+                                  "name": "Remain",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "-2:35"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yrO13",
+                          "name": "Controls",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            6
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "xz4Ft",
+                              "name": "Shuffle",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "shuffle",
+                              "fill": "$text-2"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "BFnnf",
+                              "name": "Prev",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-back-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NHZBu",
+                              "name": "Play Button",
+                              "width": 46,
+                              "height": 46,
+                              "fill": "$text",
+                              "cornerRadius": 23,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "I9Rsrc",
+                                  "name": "Pause Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "fill": "$bg"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "wrrPo",
+                              "name": "Next",
+                              "width": 24,
+                              "height": 24,
+                              "library": "phosphor",
+                              "icon": "skip-forward-fill",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "KAO1J",
+                              "name": "Repeat",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "repeat",
+                              "fill": "$text-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YR2EW",
+                  "name": "Settings Group",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kk01a",
+                      "name": "Row 背景不透明度",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        16,
+                        16,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a44LMJ",
+                          "name": "Opacity Head",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "NN5AO",
+                              "name": "Opacity Label",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "背景不透明度"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zXKKl",
+                              "name": "Opacity Value",
+                              "fill": "$accent",
+                              "fontFamily": "$mono",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "60%"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iMjcq",
+                          "name": "Slider",
+                          "width": "fill_container",
+                          "height": 24,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "acwoS",
+                              "x": 0,
+                              "y": 9,
+                              "name": "Slider Track",
+                              "width": 340,
+                              "height": 6,
+                              "fill": "$field",
+                              "cornerRadius": 3
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Jwgwz",
+                              "x": 0,
+                              "y": 9,
+                              "name": "Slider Fill",
+                              "width": 204,
+                              "height": 6,
+                              "fill": "$accent",
+                              "cornerRadius": 3
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "LLrhX",
+                              "x": 192,
+                              "y": 0,
+                              "name": "Slider Thumb",
+                              "width": 24,
+                              "height": 24,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#1F141833",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 4
+                              },
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "fill": "$surface"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RnyLG",
+                          "name": "Slider Ends",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BkbrB",
+                              "name": "End Min",
+                              "fill": "$text-3",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "透明"
+                            },
+                            {
+                              "type": "text",
+                              "id": "T0DCCE",
+                              "name": "End Max",
+                              "fill": "$text-3",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "不透明"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Vafup",
+                      "name": "Row 樣式",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": [
+                        14,
+                        16,
+                        14,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UFY9h",
+                          "name": "樣式 Label",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "樣式"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d5zFqR",
+                          "name": "樣式 Segmented",
+                          "width": "fill_container",
+                          "fill": "$field",
+                          "cornerRadius": 10,
+                          "padding": 3,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "COxOQ",
+                              "name": "Seg 卡片",
+                              "width": "fill_container",
+                              "height": 34,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#1F141826",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 4
+                              },
+                              "fill": "$surface",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "b9EZw",
+                                  "name": "Seg Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "content": "卡片"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gen4s",
+                              "name": "Seg 封面背景",
+                              "width": "fill_container",
+                              "height": 34,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "gMgJl",
+                                  "name": "Seg Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "封面背景"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UqNog",
+                      "name": "Row 顏色",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": [
+                        14,
+                        16,
+                        14,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jKvTh",
+                          "name": "顏色 Label",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "顏色"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S5sDke",
+                          "name": "顏色 Segmented",
+                          "width": "fill_container",
+                          "fill": "$field",
+                          "cornerRadius": 10,
+                          "padding": 3,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dWg3W",
+                              "name": "Seg 自動",
+                              "width": "fill_container",
+                              "height": 34,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#1F141826",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 4
+                              },
+                              "fill": "$surface",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FS2RG",
+                                  "name": "Seg Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "content": "自動"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xJE5G",
+                              "name": "Seg 白天",
+                              "width": "fill_container",
+                              "height": 34,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FxRxG",
+                                  "name": "Seg Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "白天"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qxXgj",
+                              "name": "Seg 晚上",
+                              "width": "fill_container",
+                              "height": 34,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Zvewu",
+                                  "name": "Seg Label",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "晚上"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ewhdF",
+                      "name": "Row 顯示進度條",
+                      "width": "fill_container",
+                      "height": 52,
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        16,
+                        0,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JaFbR",
+                          "name": "Toggle Label",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "顯示進度條",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MWZy5",
+                          "name": "Switch",
+                          "width": 52,
+                          "height": 32,
+                          "fill": "$accent",
+                          "cornerRadius": 16,
+                          "padding": 4,
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "OhZoD",
+                              "name": "Knob",
+                              "width": 24,
+                              "height": 24,
+                              "fill": "$on-accent"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gm7YE",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "km60i",
+                  "name": "Done Button",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primary-fill",
+                  "cornerRadius": 26,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dLSxl",
+                      "name": "Done Label",
+                      "fill": "$on-primary",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700",
+                      "content": "完成"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

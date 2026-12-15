@@ -53,5 +53,43 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <!-- 桌面小工具（4×1、3×2、2×3）與設定頁 -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".widget.NowPlayingWidget4x1Receiver"
+            android:exported="true"
+            android:label="@string/widget_4x1_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_4x1_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NowPlayingWidget3x2Receiver"
+            android:exported="true"
+            android:label="@string/widget_3x2_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_3x2_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NowPlayingWidget2x3Receiver"
+            android:exported="true"
+            android:label="@string/widget_2x3_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_2x3_info" />
+        </receiver>
     </application>
 </manifest>

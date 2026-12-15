@@ -458,7 +458,7 @@ private fun Modifier.graphicsAlpha(a: Float) = this.then(Modifier.alpha(a))
 
 /** 分段選擇（field 底、選中的是 surface 底）。 */
 @Composable
-private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     val c = VerbatimTheme.colors
     Row(modifier.clip(RoundedCornerShape(10.dp)).background(c.field).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEach { (value, label) ->

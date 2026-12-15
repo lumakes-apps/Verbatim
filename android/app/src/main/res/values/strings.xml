@@ -1,4 +1,10 @@
 <resources>
     <string name="app_name">原音</string>
     <string name="download_channel">下載</string>
+    <string name="widget_4x1_desc">正在播放（4 × 1）</string>
+    <string name="widget_3x2_desc">正在播放（3 × 2，含進度條）</string>
+    <string name="widget_2x3_desc">正在播放（2 × 3，大封面）</string>
+    <string name="widget_4x1_label">原音 · 橫條</string>
+    <string name="widget_3x2_label">原音 · 播放器</string>
+    <string name="widget_2x3_label">原音 · 封面</string>
 </resources>

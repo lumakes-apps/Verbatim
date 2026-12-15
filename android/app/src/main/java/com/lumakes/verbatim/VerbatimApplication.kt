@@ -20,5 +20,6 @@ class VerbatimApplication : Application() {
         com.lumakes.verbatim.playback.UsbDac.init(this)
         com.lumakes.verbatim.playback.usb.UsbExclusive.init(this)
         DownloadStore.init(this)
+        com.lumakes.verbatim.widget.WidgetData.init(this)
     }
 }

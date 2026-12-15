@@ -28,14 +28,21 @@ fun rememberQuality(state: PlayerUiState): QualityInfo? {
         return QualityInfo(title, color, SignalQuality.entries.firstOrNull { it.color == color }?.explanation)
     }
     val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
-    val format = extras.getString(Queue.EXTRA_FORMAT)
-    val lossy = format != null && LOSSY.any { format.startsWith(it) }
-    val result = snapshot.result
     val dac by UsbDac.status.collectAsStateWithLifecycle()
     val exclusive by UsbExclusive.active.collectAsStateWithLifecycle()
-    val d = dac
-    val x = exclusive
-    val tier = when {
+    val tier = signalTier(extras.getString(Queue.EXTRA_FORMAT), snapshot.result, dac, exclusive)
+    return QualityInfo(tier.title, tier.color, tier.explanation)
+}
+
+/** 不依賴 Compose 的等級計算（桌面小工具也用）。 */
+fun signalTier(
+    format: String?,
+    result: BitExactEvaluator.Result?,
+    d: UsbDac.Status?,
+    x: UsbExclusive.Active?,
+): SignalQuality {
+    val lossy = format != null && LOSSY.any { format.startsWith(it) }
+    return when {
         lossy -> SignalQuality.LOW_QUALITY
         // 自定義核心：Verbatim USB 驅動直接送到 DAC，不經過 Android
         x != null -> if (x.exact) SignalQuality.BIT_PERFECT else SignalQuality.HIGH_QUALITY
@@ -48,7 +55,6 @@ fun rememberQuality(state: PlayerUiState): QualityInfo? {
         result.verdict == BitExactEvaluator.Verdict.DEGRADED -> SignalQuality.HIGH_QUALITY
         else -> SignalQuality.LOSSLESS
     }
-    return QualityInfo(tier.title, tier.color, tier.explanation)
 }
 
 private fun parseHex(hex: String): Color? = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()

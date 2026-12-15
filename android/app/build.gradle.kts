@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.navigation.compose)
     implementation(libs.code.scanner)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // Android 的 org.json 在 JVM 單元測試裡是 stub
 }
