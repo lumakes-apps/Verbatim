@@ -63929,7 +63929,8 @@
                           "id": "tmM6e",
                           "name": "Top Row",
                           "width": "fill_container",
-                          "gap": 12,
+                          "height": "fill_container",
+                          "gap": 14,
                           "alignItems": "center",
                           "children": [
                             {
@@ -63937,8 +63938,8 @@
                               "type": "ref",
                               "ref": "jbwWD",
                               "name": "Cover",
-                              "width": 76,
-                              "height": 76,
+                              "width": 104,
+                              "height": 104,
                               "cornerRadius": 18
                             },
                             {
@@ -63955,7 +63956,7 @@
                                   "name": "Title",
                                   "fill": "$text",
                                   "fontFamily": "$font",
-                                  "fontSize": 16,
+                                  "fontSize": 18,
                                   "fontWeight": "700",
                                   "content": "雨夜電車"
                                 },
@@ -63965,7 +63966,7 @@
                                   "name": "Artist",
                                   "fill": "$text-2",
                                   "fontFamily": "$font",
-                                  "fontSize": 12,
+                                  "fontSize": 13,
                                   "fontWeight": "normal",
                                   "content": "夜行列車 — Neon Rain"
                                 },
@@ -64008,71 +64009,6 @@
                                       ]
                                     }
                                   ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "UPp3n",
-                          "name": "Progress",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 4,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "PH3Xo",
-                              "name": "Track",
-                              "width": "fill_container",
-                              "height": 4,
-                              "fill": "$line",
-                              "cornerRadius": 2,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "VsKq4",
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Fill",
-                                  "width": 100,
-                                  "height": 4,
-                                  "fill": "$accent",
-                                  "cornerRadius": 2
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "mFsag",
-                              "x": 0,
-                              "y": 8,
-                              "name": "Times",
-                              "enabled": false,
-                              "width": "fill_container(242)",
-                              "justifyContent": "space_between",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "l6wQal",
-                                  "name": "Elapsed",
-                                  "fill": "$text-3",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "1:43"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "EZnG6",
-                                  "name": "Remain",
-                                  "fill": "$text-3",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "-2:35"
                                 }
                               ]
                             }
@@ -64408,7 +64344,8 @@
                           "id": "t1zXRX",
                           "name": "Top Row",
                           "width": "fill_container",
-                          "gap": 12,
+                          "height": "fill_container",
+                          "gap": 14,
                           "alignItems": "center",
                           "children": [
                             {
@@ -64416,8 +64353,8 @@
                               "type": "ref",
                               "ref": "jbwWD",
                               "name": "Cover",
-                              "width": 76,
-                              "height": 76,
+                              "width": 104,
+                              "height": 104,
                               "cornerRadius": 18
                             },
                             {
@@ -64434,7 +64371,7 @@
                                   "name": "Title",
                                   "fill": "$text",
                                   "fontFamily": "$font",
-                                  "fontSize": 16,
+                                  "fontSize": 18,
                                   "fontWeight": "700",
                                   "content": "雨夜電車"
                                 },
@@ -64444,7 +64381,7 @@
                                   "name": "Artist",
                                   "fill": "$text-2",
                                   "fontFamily": "$font",
-                                  "fontSize": 12,
+                                  "fontSize": 13,
                                   "fontWeight": "normal",
                                   "content": "夜行列車 — Neon Rain"
                                 },
@@ -64487,71 +64424,6 @@
                                       ]
                                     }
                                   ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "Qm890",
-                          "name": "Progress",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 4,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Q1609R",
-                              "name": "Track",
-                              "width": "fill_container",
-                              "height": 4,
-                              "fill": "$line",
-                              "cornerRadius": 2,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "wfevu",
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Fill",
-                                  "width": 100,
-                                  "height": 4,
-                                  "fill": "$accent",
-                                  "cornerRadius": 2
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "BSUpC",
-                              "x": 0,
-                              "y": 8,
-                              "name": "Times",
-                              "enabled": false,
-                              "width": "fill_container(242)",
-                              "justifyContent": "space_between",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Knt1X",
-                                  "name": "Elapsed",
-                                  "fill": "$text-3",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "1:43"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "bniqO",
-                                  "name": "Remain",
-                                  "fill": "$text-3",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "-2:35"
                                 }
                               ]
                             }
@@ -65705,7 +65577,8 @@
                               "id": "yNXFq",
                               "name": "Top Row",
                               "width": "fill_container",
-                              "gap": 12,
+                              "height": "fill_container",
+                              "gap": 14,
                               "alignItems": "center",
                               "children": [
                                 {
@@ -65713,8 +65586,8 @@
                                   "type": "ref",
                                   "ref": "jbwWD",
                                   "name": "Cover",
-                                  "width": 76,
-                                  "height": 76,
+                                  "width": 104,
+                                  "height": 104,
                                   "cornerRadius": 18
                                 },
                                 {
@@ -65731,7 +65604,7 @@
                                       "name": "Title",
                                       "fill": "$text",
                                       "fontFamily": "$font",
-                                      "fontSize": 16,
+                                      "fontSize": 18,
                                       "fontWeight": "700",
                                       "content": "雨夜電車"
                                     },
@@ -65741,7 +65614,7 @@
                                       "name": "Artist",
                                       "fill": "$text-2",
                                       "fontFamily": "$font",
-                                      "fontSize": 12,
+                                      "fontSize": 13,
                                       "fontWeight": "normal",
                                       "content": "夜行列車 — Neon Rain"
                                     },
@@ -65784,71 +65657,6 @@
                                           ]
                                         }
                                       ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "RPDIa",
-                              "name": "Progress",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "fWnWL",
-                                  "name": "Track",
-                                  "width": "fill_container",
-                                  "height": 4,
-                                  "fill": "$line",
-                                  "cornerRadius": 2,
-                                  "layout": "none",
-                                  "children": [
-                                    {
-                                      "type": "rectangle",
-                                      "id": "O3vBjt",
-                                      "x": 0,
-                                      "y": 0,
-                                      "name": "Fill",
-                                      "width": 100,
-                                      "height": 4,
-                                      "fill": "$accent",
-                                      "cornerRadius": 2
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Vc5ti",
-                                  "x": 0,
-                                  "y": 8,
-                                  "name": "Times",
-                                  "enabled": false,
-                                  "width": "fill_container(242)",
-                                  "justifyContent": "space_between",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "LEXCl",
-                                      "name": "Elapsed",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "1:43"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "sAOjC",
-                                      "name": "Remain",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-2:35"
                                     }
                                   ]
                                 }
@@ -65994,7 +65802,8 @@
                               "id": "RpiYl",
                               "name": "Top Row",
                               "width": "fill_container",
-                              "gap": 12,
+                              "height": "fill_container",
+                              "gap": 14,
                               "alignItems": "center",
                               "children": [
                                 {
@@ -66002,8 +65811,8 @@
                                   "type": "ref",
                                   "ref": "jbwWD",
                                   "name": "Cover",
-                                  "width": 76,
-                                  "height": 76,
+                                  "width": 104,
+                                  "height": 104,
                                   "cornerRadius": 18
                                 },
                                 {
@@ -66020,7 +65829,7 @@
                                       "name": "Title",
                                       "fill": "$text",
                                       "fontFamily": "$font",
-                                      "fontSize": 16,
+                                      "fontSize": 18,
                                       "fontWeight": "700",
                                       "content": "雨夜電車"
                                     },
@@ -66030,7 +65839,7 @@
                                       "name": "Artist",
                                       "fill": "$text-2",
                                       "fontFamily": "$font",
-                                      "fontSize": 12,
+                                      "fontSize": 13,
                                       "fontWeight": "normal",
                                       "content": "夜行列車 — Neon Rain"
                                     },
@@ -66073,71 +65882,6 @@
                                           ]
                                         }
                                       ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "cTFpZ",
-                              "name": "Progress",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "lapaf",
-                                  "name": "Track",
-                                  "width": "fill_container",
-                                  "height": 4,
-                                  "fill": "$line",
-                                  "cornerRadius": 2,
-                                  "layout": "none",
-                                  "children": [
-                                    {
-                                      "type": "rectangle",
-                                      "id": "Cf5ua",
-                                      "x": 0,
-                                      "y": 0,
-                                      "name": "Fill",
-                                      "width": 100,
-                                      "height": 4,
-                                      "fill": "$accent",
-                                      "cornerRadius": 2
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "RQHUX",
-                                  "x": 0,
-                                  "y": 8,
-                                  "name": "Times",
-                                  "enabled": false,
-                                  "width": "fill_container(242)",
-                                  "justifyContent": "space_between",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "QOSDr",
-                                      "name": "Elapsed",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "1:43"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "xVqwA",
-                                      "name": "Remain",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-2:35"
                                     }
                                   ]
                                 }
@@ -66273,7 +66017,8 @@
                               "id": "NPTR2",
                               "name": "Top Row",
                               "width": "fill_container",
-                              "gap": 12,
+                              "height": "fill_container",
+                              "gap": 14,
                               "alignItems": "center",
                               "children": [
                                 {
@@ -66281,8 +66026,8 @@
                                   "type": "ref",
                                   "ref": "jbwWD",
                                   "name": "Cover",
-                                  "width": 76,
-                                  "height": 76,
+                                  "width": 104,
+                                  "height": 104,
                                   "cornerRadius": 18
                                 },
                                 {
@@ -66299,7 +66044,7 @@
                                       "name": "Title",
                                       "fill": "$text",
                                       "fontFamily": "$font",
-                                      "fontSize": 16,
+                                      "fontSize": 18,
                                       "fontWeight": "700",
                                       "content": "雨夜電車"
                                     },
@@ -66309,7 +66054,7 @@
                                       "name": "Artist",
                                       "fill": "$text-2",
                                       "fontFamily": "$font",
-                                      "fontSize": 12,
+                                      "fontSize": 13,
                                       "fontWeight": "normal",
                                       "content": "夜行列車 — Neon Rain"
                                     },
@@ -66352,71 +66097,6 @@
                                           ]
                                         }
                                       ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "G9Kp5",
-                              "name": "Progress",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "G7KWT",
-                                  "name": "Track",
-                                  "width": "fill_container",
-                                  "height": 4,
-                                  "fill": "$line",
-                                  "cornerRadius": 2,
-                                  "layout": "none",
-                                  "children": [
-                                    {
-                                      "type": "rectangle",
-                                      "id": "I3338F",
-                                      "x": 0,
-                                      "y": 0,
-                                      "name": "Fill",
-                                      "width": 100,
-                                      "height": 4,
-                                      "fill": "$accent",
-                                      "cornerRadius": 2
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "KmvIv",
-                                  "x": 0,
-                                  "y": 8,
-                                  "name": "Times",
-                                  "enabled": false,
-                                  "width": "fill_container(242)",
-                                  "justifyContent": "space_between",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "C3OnH",
-                                      "name": "Elapsed",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "1:43"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "S6pxP",
-                                      "name": "Remain",
-                                      "fill": "$text-2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-2:35"
                                     }
                                   ]
                                 }
@@ -66648,7 +66328,8 @@
                           "id": "klSf6",
                           "name": "Top Row",
                           "width": "fill_container",
-                          "gap": 12,
+                          "height": "fill_container",
+                          "gap": 14,
                           "alignItems": "center",
                           "children": [
                             {
@@ -66656,8 +66337,8 @@
                               "type": "ref",
                               "ref": "jbwWD",
                               "name": "Cover",
-                              "width": 76,
-                              "height": 76,
+                              "width": 104,
+                              "height": 104,
                               "cornerRadius": 18
                             },
                             {
@@ -66674,7 +66355,7 @@
                                   "name": "Title",
                                   "fill": "$text",
                                   "fontFamily": "$font",
-                                  "fontSize": 16,
+                                  "fontSize": 18,
                                   "fontWeight": "700",
                                   "content": "雨夜電車"
                                 },
@@ -66684,7 +66365,7 @@
                                   "name": "Artist",
                                   "fill": "$text-2",
                                   "fontFamily": "$font",
-                                  "fontSize": 12,
+                                  "fontSize": 13,
                                   "fontWeight": "normal",
                                   "content": "夜行列車 — Neon Rain"
                                 },
@@ -66727,71 +66408,6 @@
                                       ]
                                     }
                                   ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "ujY51",
-                          "name": "Progress",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 4,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "jwFzh",
-                              "name": "Track",
-                              "width": "fill_container",
-                              "height": 4,
-                              "fill": "$line",
-                              "cornerRadius": 2,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "MvJql",
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Fill",
-                                  "width": 100,
-                                  "height": 4,
-                                  "fill": "$accent",
-                                  "cornerRadius": 2
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "sqoXQ",
-                              "x": 0,
-                              "y": 8,
-                              "name": "Times",
-                              "enabled": false,
-                              "width": "fill_container(242)",
-                              "justifyContent": "space_between",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Rm4D7",
-                                  "name": "Elapsed",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "1:43"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "c4RAEc",
-                                  "name": "Remain",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 10,
-                                  "fontWeight": "normal",
-                                  "content": "-2:35"
                                 }
                               ]
                             }
@@ -67131,9 +66747,6 @@
                       "name": "Row 顏色",
                       "width": "fill_container",
                       "stroke": "$line",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
                       "layout": "vertical",
                       "gap": 10,
                       "padding": [
@@ -67240,57 +66853,6 @@
                                   "content": "晚上"
                                 }
                               ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ewhdF",
-                      "name": "Row 顯示進度條",
-                      "width": "fill_container",
-                      "height": 52,
-                      "gap": 12,
-                      "padding": [
-                        0,
-                        16,
-                        0,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "JaFbR",
-                          "name": "Toggle Label",
-                          "width": "fill_container",
-                          "fill": "$text",
-                          "fontFamily": "$font",
-                          "fontSize": 16,
-                          "fontWeight": "normal",
-                          "content": "顯示進度條",
-                          "textGrowth": "fixed-width"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "MWZy5",
-                          "name": "Switch",
-                          "width": 52,
-                          "height": 32,
-                          "fill": "$accent",
-                          "cornerRadius": 16,
-                          "padding": 4,
-                          "justifyContent": "end",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "ellipse",
-                              "id": "OhZoD",
-                              "name": "Knob",
-                              "width": 24,
-                              "height": 24,
-                              "fill": "$on-accent"
                             }
                           ]
                         }
