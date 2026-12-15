@@ -75,6 +75,15 @@ fun ProbeScreen(onBack: () -> Unit) {
                         android.os.Handler(android.os.Looper.getMainLooper()).post { usbDac = r; usbBusy = false }
                     }.start()
                 }) { Text("試開 Bit-perfect") }
+                OutlinedButton(enabled = !usbBusy, onClick = {
+                    PlayerHolder.get(context).pause()
+                    usbBusy = true
+                    usbDac = listOf("測試中…（只送靜音）")
+                    Thread {
+                        val r = UsbDacProbe.tryMixerRates(context)
+                        android.os.Handler(android.os.Looper.getMainLooper()).post { usbDac = r; usbBusy = false }
+                    }.start()
+                }) { Text("混音器取樣率") }
             }
         }
         usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }

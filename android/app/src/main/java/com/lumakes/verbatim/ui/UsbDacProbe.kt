@@ -62,6 +62,7 @@ object UsbDacProbe {
                 val mixers = am.getSupportedMixerAttributes(d)
                 val bp = mixers.filter { it.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT }
                 out += "  Bit-perfect 可用組合：${bp.size} 個（全部混音器組合 ${mixers.size} 個）"
+                mixers.forEach { m -> out += "    mixer ${encodingName(m.format.encoding)} ${m.format.sampleRate} ch=0x${Integer.toHexString(m.format.channelMask)} behavior=${m.mixerBehavior}" }
                 bp.groupBy { it.format.encoding }.forEach { (enc, list) ->
                     out += "    ${encodingName(enc)}：" + rates(list.map { it.format.sampleRate }.distinct().toIntArray())
                 }
@@ -101,7 +102,36 @@ object UsbDacProbe {
         return out
     }
 
-    private fun playSilence(dac: AudioDeviceInfo, f: AudioFormat): String {
+    /**
+     * 一般混音器（DEFAULT）組合：逐一設成偏好、送 3 秒靜音，期間可用 dumpsys media.audio_flinger 看輸出執行緒的實際格式。
+     */
+    fun tryMixerRates(context: Context): List<String> {
+        if (Build.VERSION.SDK_INT < 34) return listOf("需要 Android 14 以上")
+        val am = context.getSystemService(AudioManager::class.java)
+        val dac = usbOutputs(am).firstOrNull() ?: return listOf("沒有偵測到 USB DAC").onEach { Log.i(TAG, it) }
+        val out = mutableListOf("混音器取樣率測試：${dac.productName}")
+        val mixers = am.getSupportedMixerAttributes(dac).filter { it.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_DEFAULT }
+            .sortedWith(compareBy({ it.format.encoding }, { it.format.sampleRate }))
+        mixers.forEach { mixer ->
+            val f = mixer.format
+            val label = "${encodingName(f.encoding)} ${f.sampleRate}"
+            Log.i(TAG, "BEGIN $label")
+            val set = runCatching { am.setPreferredMixerAttributes(musicAttrs, dac, mixer) }.getOrElse { Log.w(TAG, "set $label", it); false }
+            var line = "$label → 設定${if (set) "成功" else "失敗"}"
+            if (set) {
+                // AudioTrack 用 FLOAT、同取樣率，模擬 ExoPlayer 的輸出
+                val trackFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(f.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()
+                line += "；" + runCatching { playSilence(dac, trackFmt, 5.0) }.getOrElse { "AudioTrack 錯誤：${it.message}" }
+            }
+            runCatching { am.clearPreferredMixerAttributes(musicAttrs, dac) }
+            Log.i(TAG, "END $line")
+            out += line
+            Thread.sleep(700)
+        }
+        return out
+    }
+
+    private fun playSilence(dac: AudioDeviceInfo, f: AudioFormat, seconds: Double = 0.8): String {
         val channelMask = if (f.channelMask != 0 && f.channelMask != AudioFormat.CHANNEL_INVALID) f.channelMask else AudioFormat.CHANNEL_OUT_STEREO
         val fmt = AudioFormat.Builder().setEncoding(f.encoding).setSampleRate(f.sampleRate).setChannelMask(channelMask).build()
         val minBuf = AudioTrack.getMinBufferSize(f.sampleRate, channelMask, f.encoding).coerceAtLeast(4096)
@@ -111,13 +141,15 @@ object UsbDacProbe {
             track.setPreferredDevice(dac)
             track.play()
             val frameBytes = fmt.frameSizeInBytes
-            val chunk = ByteArray(minBuf)
-            val total = (f.sampleRate * 0.8).toInt() * frameBytes
-            var written = 0
+            // 用 ByteBuffer 寫：FLOAT 編碼不接受 byte[]（會回 ERROR_INVALID_OPERATION）
+            val chunk = java.nio.ByteBuffer.allocateDirect(minBuf).order(java.nio.ByteOrder.nativeOrder())
+            val total = (f.sampleRate * seconds).toLong() * frameBytes
+            var written = 0L
             var routed: AudioDeviceInfo? = null
             while (written < total) {
-                val n = track.write(chunk, 0, minOf(chunk.size, total - written))
-                if (n <= 0) break
+                chunk.clear(); chunk.limit(minOf(chunk.capacity().toLong(), total - written).toInt())
+                val n = track.write(chunk, chunk.remaining(), AudioTrack.WRITE_BLOCKING)
+                if (n <= 0) { Log.w(TAG, "write → $n"); break }
                 written += n
                 if (routed == null) routed = track.routedDevice
             }
