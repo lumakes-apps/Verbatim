@@ -43,8 +43,6 @@ data class NowPlaying(
     val playing: Boolean,
     val shuffle: Boolean,
     val repeatMode: Int,
-    /** 0..1；不知道長度時為 null */
-    val progress: Float?,
 )
 
 object WidgetData {
@@ -78,7 +76,7 @@ object WidgetData {
                         artist = meta.artist?.toString().orEmpty(),
                         quality = format?.substringAfter(' ', "")?.takeIf { it.contains('/') } ?: format,
                         qualityColor = signalTier(format, null, null, null).color,
-                        art = null, playing = false, shuffle = false, repeatMode = Player.REPEAT_MODE_OFF, progress = null,
+                        art = null, playing = false, shuffle = false, repeatMode = Player.REPEAT_MODE_OFF,
                     )
                     savedPreview = true
                 }
@@ -102,7 +100,6 @@ object WidgetData {
                         Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_TIMELINE_CHANGED,
                     )
                 ) bump()
-                if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) scheduleTick()
             }
         })
         // 訊號路徑等級會在開始播放後才算出來（輸出格式、DAC 狀態），一起監聽
@@ -119,20 +116,6 @@ object WidgetData {
 
     private fun bump() { tick.value++ }
 
-    /** 播放中每 15 秒更新一次進度條（小工具不能每秒重畫）。 */
-    private val ticker = object : Runnable {
-        override fun run() {
-            if (player?.isPlaying != true) return
-            bump()
-            main.postDelayed(this, 15_000)
-        }
-    }
-
-    private fun scheduleTick() {
-        main.removeCallbacks(ticker)
-        if (player?.isPlaying == true) main.postDelayed(ticker, 15_000)
-    }
-
     private fun snapshot(): NowPlaying? {
         val p = player ?: return null
         val item = p.currentMediaItem ?: return null
@@ -143,9 +126,6 @@ object WidgetData {
         // 「FLAC 24/96」→「24/96」；沒有位元數就顯示格式
         val detail = format?.substringAfter(' ', "")?.takeIf { it.contains('/') } ?: format
         val exclusive = UsbExclusive.active.value != null
-        val duration = p.duration.takeIf { it != C.TIME_UNSET && it > 0 }
-        // 進度以 1% 為單位，避免每次 tick 都觸發重畫
-        val progress = duration?.let { (p.currentPosition.toFloat() / it).coerceIn(0f, 1f) }?.let { Math.round(it * 100) / 100f }
         return NowPlaying(
             title = meta.title?.toString().orEmpty(),
             artist = meta.artist?.toString().orEmpty(),
@@ -156,7 +136,6 @@ object WidgetData {
             playing = p.playWhenReady && p.playbackState != Player.STATE_ENDED,
             shuffle = p.shuffleModeEnabled,
             repeatMode = p.repeatMode,
-            progress = progress,
         )
     }
 

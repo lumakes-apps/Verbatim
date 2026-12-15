@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -135,13 +136,6 @@ private fun ConfigScreen(kind: WidgetKind, initial: WidgetSettings, onDone: (Wid
                         Segmented(WidgetTheme.entries.map { it to it.label }, s.theme, Modifier.fillMaxWidth()) { s = s.copy(theme = it) }
                     }
                 }
-                if (kind == WidgetKind.PLAYER) {
-                    Divider()
-                    Row(Modifier.fillMaxWidth().height(52.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("顯示進度條", style = VerbatimTheme.type.body.copy(fontSize = 16.sp), color = c.textPrimary, modifier = Modifier.weight(1f))
-                        Toggle(s.progress) { s = s.copy(progress = it) }
-                    }
-                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -209,15 +203,12 @@ private fun CardPreview(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, da
                 PIcon(R.drawable.wg_prev, c.text); PPlay(np, 44.dp, c.text, c.playIcon); PIcon(R.drawable.wg_next, c.text)
             }
             WidgetKind.PLAYER -> Column(Modifier.fillMaxSize().padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PCover(np, 76.dp, 18.dp, c); Spacer(Modifier.width(12.dp)); Column { PInfo(np, c.text, c.text2) }
-                }
-                Spacer(Modifier.weight(1f))
-                if (s.progress) {
-                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.track)) {
-                        Box(Modifier.fillMaxWidth(np?.progress ?: 0.4f).height(4.dp).background(c.accent))
+                // 與小工具相同：封面吃掉控制列以外的高度
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val cover = minOf(maxHeight - 10.dp, maxWidth * 0.42f, 120.dp).coerceAtLeast(56.dp)
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        PCover(np, cover, 18.dp, c); Spacer(Modifier.width(14.dp)); Column { PInfo(np, c.text, c.text2) }
                     }
-                    Spacer(Modifier.weight(1f))
                 }
                 PControls(np, c.text, c.text2, c.playIcon, full = true)
             }

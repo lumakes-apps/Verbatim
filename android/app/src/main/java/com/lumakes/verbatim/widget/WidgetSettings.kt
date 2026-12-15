@@ -13,7 +13,6 @@ data class WidgetSettings(
     val opacity: Int = 100,
     val style: WidgetStyle = WidgetStyle.CARD,
     val theme: WidgetTheme = WidgetTheme.AUTO,
-    val progress: Boolean = true,
 ) {
     companion object {
         /** 設定改了就加一，讓執行中的小工具重新讀取。 */
@@ -27,7 +26,6 @@ data class WidgetSettings(
                 opacity = p.getInt("opacity_$id", 100),
                 style = runCatching { WidgetStyle.valueOf(p.getString("style_$id", null)!!) }.getOrDefault(WidgetStyle.CARD),
                 theme = runCatching { WidgetTheme.valueOf(p.getString("theme_$id", null)!!) }.getOrDefault(WidgetTheme.AUTO),
-                progress = p.getBoolean("progress_$id", true),
             )
         }
 
@@ -36,7 +34,6 @@ data class WidgetSettings(
                 .putInt("opacity_$id", s.opacity)
                 .putString("style_$id", s.style.name)
                 .putString("theme_$id", s.theme.name)
-                .putBoolean("progress_$id", s.progress)
                 .apply()
             changes.value++
         }

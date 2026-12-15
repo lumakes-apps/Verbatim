@@ -173,16 +173,12 @@ private fun CardContent(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, pa
             }
         }
         WidgetKind.PLAYER -> Column(GlanceModifier.fillMaxSize().padding(14.dp)) {
-            val cover = minOf(76.dp, size.height * 0.42f)
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // 控制列（46）以外的高度都給封面與文字，上下不留空白
+            val cover = minOf(size.height - 28.dp - 46.dp - 10.dp, (size.width - 28.dp) * 0.42f, 120.dp).coerceAtLeast(56.dp)
+            Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                 Cover(np, cover, 18.dp, pal)
-                Spacer(GlanceModifier.width(12.dp))
-                Column(GlanceModifier.defaultWeight()) { Info(np, c, 16, 12) }
-            }
-            Spacer(GlanceModifier.defaultWeight())
-            if (s.progress && np?.progress != null) {
-                LinearProgressIndicator(np.progress, GlanceModifier.fillMaxWidth().height(4.dp).cornerRadius(2.dp), color = c.accent, backgroundColor = c.track)
-                Spacer(GlanceModifier.defaultWeight())
+                Spacer(GlanceModifier.width(14.dp))
+                Column(GlanceModifier.defaultWeight()) { Info(np, c, if (cover >= 96.dp) 18 else 16, if (cover >= 96.dp) 13 else 12) }
             }
             Controls(np, c, full = size.width >= 200.dp)
         }
@@ -304,10 +300,6 @@ private fun ArtContent(kind: WidgetKind, s: WidgetSettings, np: NowPlaying) {
             QualityPill(np)
             Spacer(GlanceModifier.defaultWeight())
             ArtInfo(np, if (kind == WidgetKind.TALL) 16 else 17, pill = false)
-            if (kind == WidgetKind.PLAYER && s.progress && np.progress != null) {
-                Spacer(GlanceModifier.height(10.dp))
-                LinearProgressIndicator(np.progress, GlanceModifier.fillMaxWidth().height(4.dp).cornerRadius(2.dp), color = c.text, backgroundColor = c.track)
-            }
             Spacer(GlanceModifier.height(8.dp))
             Controls(np, c, full = kind == WidgetKind.PLAYER && size.width >= 200.dp)
         }
