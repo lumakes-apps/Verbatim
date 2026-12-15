@@ -110,3 +110,21 @@ MVP（0–2）約 **1 週**，到可日常使用（0–3）約 **2 週**。第 1
 - [Symfonium 論壇：Snowsky Retro Nano（兩種 USB 模式的行為）](https://support.symfonium.app/t/usb-dac-issue-snowsky-retro-nano/15038)
 - [nori issue #4：Own USB audio driver](https://github.com/filipton/nori/issues/4)
 - [Flick（Rust，UAC2）](https://github.com/moss-apps/Flick)、[BitPerfect（C++ + libusb）](https://steve-keep.github.io/BitPerfect/philosophy)、[tsrossa](https://github.com/yukaatsu/tsrossa/releases)、[sh.hnet.music（F-Droid）](https://f-droid.org/packages/sh.hnet.music/)
+
+## 附錄：第 0 階段結果（2026-12-15，ROSE RZ500S，Pixel 7）
+
+診斷工具「USB 獨占：讀取 DAC 描述元」讀到（只讀，未 claim）：
+
+- `262a:0001`，**UAC2**，控制介面 #1，串流介面 #2。
+- **一個內部可程式時脈（#1）**，沒有時脈選擇器——設定取樣率只要對時脈 #1 送 `SET_CUR SAM_FREQ`。
+- 播放 alt settings（全部 2 聲道、非同步、資料 EP 0x03、**回饋 EP 0x84**、high-speed 間隔 1）：
+  - alt 1：16-bit（2 bytes），每 microframe 最多 200 bytes
+  - alt 2：24-bit（3 bytes），最多 300 bytes
+  - alt 3：32-bit（4 bytes），最多 400 bytes（= 每 microframe 50 個取樣 → 可到 384 kHz）
+  - alt 4：非 PCM、32-bit 容器（多半是原生 DSD）
+- 音量單元 #10：主控制只有靜音，**左右聲道各有硬體音量**。
+- 取樣率查詢（`GET RANGE`）失敗：控制介面仍由系統驅動占用，第 1 階段 claim 後再問。
+
+判讀：這是最好做的類型（UAC2 + 獨立回饋端點 + 單一可程式時脈），不需要隱式回饋或時脈選擇器。
+另外，Android 路徑 16-bit 的 ×1.5 剛好等於 3 bytes ÷ 2 bytes，推測系統送 16-bit 時用了 24-bit 的 alt setting（打包格式對不上）；
+44.1k 的 ×1.089 則是時脈沒被設成 44.1k。兩者在自帶驅動裡都由 App 自己控制。

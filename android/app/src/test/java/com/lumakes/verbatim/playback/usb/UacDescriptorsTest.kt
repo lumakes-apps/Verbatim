@@ -50,6 +50,20 @@ class UacDescriptorsTest {
     }
 
     @Test
+    fun parsesPerChannelVolume() {
+        // ROSE RZ500S 實際的 feature unit：master 只有 mute，各聲道才有音量
+        val fu = bytes(
+            9, 0x04, 0, 0, 0, 0x01, 0x01, 0x20, 0,
+            9, 0x24, 0x01, 0x00, 0x02, 0x0A, 0x40, 0, 0,
+            0x12, 0x24, 0x06, 0x0A, 0x03, 0x03, 0, 0, 0, 0x0C, 0, 0, 0, 0x0C, 0, 0, 0, 0,
+        )
+        val f = UacDescriptors.parse(fu).featureUnits.single()
+        assertTrue(f.masterMute)
+        assertTrue(!f.masterVolume)
+        assertTrue(f.channelVolume)
+    }
+
+    @Test
     fun parsesFrequencyRanges() {
         val r = bytes(
             2, 0,

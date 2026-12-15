@@ -43,7 +43,7 @@ object UacDescriptors {
     data class ClockSource(val id: Int, val type: String, val frequencyProgrammable: Boolean, val frequencyReadable: Boolean)
     data class ClockSelector(val id: Int, val inputs: List<Int>)
     data class Terminal(val id: Int, val type: Int, val output: Boolean, val sourceId: Int?, val clockId: Int?)
-    data class FeatureUnit(val id: Int, val sourceId: Int, val masterMute: Boolean, val masterVolume: Boolean)
+    data class FeatureUnit(val id: Int, val sourceId: Int, val masterMute: Boolean, val masterVolume: Boolean, val channelVolume: Boolean = false)
 
     data class Device(
         val usbVersion: Int,
@@ -172,8 +172,11 @@ object UacDescriptors {
             sub == 0x02 && len >= 8 -> Terminal(u8(i + 3), u16(i + 4), output = false, sourceId = null, clockId = if (uac2) u8(i + 7) else null)
             sub == 0x03 && len >= 8 -> Terminal(u8(i + 3), u16(i + 4), output = true, sourceId = u8(i + 7), clockId = if (uac2 && len >= 9) u8(i + 8) else null)
             sub == 0x06 && uac2 && len >= 9 -> {
-                val master = u16(i + 5) or (u16(i + 7) shl 16)
-                FeatureUnit(u8(i + 3), u8(i + 4), masterMute = master and 0x03 != 0, masterVolume = (master shr 2) and 0x03 != 0)
+                // bmaControls：master 一組、之後每個聲道一組，各 4 bytes（每個控制 2 bits：mute 在 0–1、volume 在 2–3）
+                val controls = (0 until (len - 6) / 4).map { k -> u16(i + 5 + k * 4) or (u16(i + 7 + k * 4) shl 16) }
+                val master = controls.firstOrNull() ?: 0
+                FeatureUnit(u8(i + 3), u8(i + 4), masterMute = master and 0x03 != 0, masterVolume = (master shr 2) and 0x03 != 0,
+                    channelVolume = controls.drop(1).any { (it shr 2) and 0x03 != 0 })
             }
             sub == 0x06 && !uac2 && len >= 7 -> {
                 val master = if (u8(i + 5) >= 1) u8(i + 6) else 0

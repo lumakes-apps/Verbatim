@@ -58,7 +58,7 @@ object UsbExclusiveProbe {
 
     private fun describe(dev: UsbDevice, d: UacDescriptors.Device, conn: UsbDeviceConnection): List<String> {
         val out = mutableListOf<String>()
-        out += "${dev.productName ?: "?"}（%04x:%04x）USB %x.%02x".format(d.vendorId, d.productId, d.usbVersion shr 8, d.usbVersion and 0xFF)
+        out += "${dev.productName?.filter { it.isLetterOrDigit() || it == ' ' || it == '-' }?.trim() ?: "?"}（%04x:%04x）USB %x.%02x".format(d.vendorId, d.productId, d.usbVersion shr 8, d.usbVersion and 0xFF)
         out += "音訊規格：" + when (d.uacVersion) { 0x0200 -> "UAC2"; 0x0100 -> "UAC1"; null -> "沒有音訊控制介面"; else -> "bcdADC %04x".format(d.uacVersion) } +
             "，控制介面 #${d.controlInterface}"
         d.clockSources.forEach { c ->
@@ -71,7 +71,7 @@ object UsbExclusiveProbe {
             }
         }
         d.clockSelectors.forEach { s -> out += "時脈選擇器 #${s.id}：輸入 ${s.inputs.joinToString()}" }
-        d.featureUnits.forEach { f -> out += "音量單元 #${f.id}：${listOfNotNull("硬體音量".takeIf { f.masterVolume }, "靜音".takeIf { f.masterMute }).ifEmpty { listOf("無主控制") }.joinToString("、")}" }
+        d.featureUnits.forEach { f -> out += "音量單元 #${f.id}：${listOfNotNull("硬體音量".takeIf { f.masterVolume }, "各聲道硬體音量".takeIf { f.channelVolume }, "靜音".takeIf { f.masterMute }).ifEmpty { listOf("無主控制") }.joinToString("、")}" }
         val playback = d.playback
         out += "播放用 alt setting：${playback.size} 組"
         playback.forEach { a ->
