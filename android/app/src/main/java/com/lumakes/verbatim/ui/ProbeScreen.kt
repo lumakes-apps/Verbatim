@@ -48,6 +48,8 @@ fun ProbeScreen(onBack: () -> Unit) {
     val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
     var decoders by remember { mutableStateOf<List<AudioDecoder>?>(null) }
     var offload by remember { mutableStateOf<List<String>?>(null) }
+    var usbDac by remember { mutableStateOf<List<String>?>(null) }
+    var usbBusy by remember { mutableStateOf(false) }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) playLocal(context, uri)
     }
@@ -60,6 +62,22 @@ fun ProbeScreen(onBack: () -> Unit) {
         item { SubpageTitle("診斷工具", onBack) }
         item { Text("Bit-perfect 檢查", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { PlaybackSettingsSection() }
+        item { Text("USB DAC", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !usbBusy, onClick = { usbDac = UsbDacProbe.describe(context) }) { Text("偵測 DAC 格式") }
+                OutlinedButton(enabled = !usbBusy, onClick = {
+                    PlayerHolder.get(context).pause()
+                    usbBusy = true
+                    usbDac = listOf("測試中…（只送靜音）")
+                    Thread {
+                        val r = UsbDacProbe.describe(context) + "" + UsbDacProbe.tryBitPerfect(context)
+                        android.os.Handler(android.os.Looper.getMainLooper()).post { usbDac = r; usbBusy = false }
+                    }.start()
+                }) { Text("試開 Bit-perfect") }
+            }
+        }
+        usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }
         item {
