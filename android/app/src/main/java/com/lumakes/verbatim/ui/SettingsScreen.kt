@@ -47,6 +47,8 @@ import com.lumakes.verbatim.data.PlaybackSettings
 import com.lumakes.verbatim.download.DownloadStore
 import com.lumakes.verbatim.download.StorageLocation
 import com.lumakes.verbatim.playback.OutputMode
+import com.lumakes.verbatim.playback.PlaybackEngine
+import com.lumakes.verbatim.playback.usb.chooseEngine
 import com.lumakes.verbatim.playback.ReplayGainMode
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Text
@@ -122,6 +124,23 @@ fun SettingsScreen(
         item { ServerCard(config, activeMac, lib, onServers) }
         if (activeMac != null) item { MacOutputGroup(activeMac) }
         if (local) {
+            item {
+                val engine by PlaybackSettings.engine.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                Group("播放核心", null) {
+                    Column(Modifier.fillMaxWidth().padding(top = 14.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Segmented(listOf(PlaybackEngine.OFFICIAL to "官方", PlaybackEngine.CUSTOM to "自定義（實驗性）"), engine, Modifier.fillMaxWidth()) {
+                            chooseEngine(context, it)
+                        }
+                        Text(
+                            if (engine == PlaybackEngine.OFFICIAL) "交給 Android 音訊系統播放。部分 DAC 在 Android 上無法用原始取樣率播放（例如 44.1 kHz），會由系統轉換。"
+                            else "接 USB DAC 時由 Verbatim 自己的 USB 驅動直接送到 DAC：取樣率、位元深度跟來源相同，不經過 Android 混音器。" +
+                                "音量鍵改調 DAC 的硬體音量，不套用 ReplayGain。沒接 USB DAC 時自動用官方核心；暫停 1 分鐘後把 DAC 交還系統。",
+                            style = VerbatimTheme.type.caption.copy(lineHeight = 17.sp), color = c.textSecondary,
+                        )
+                    }
+                }
+            }
             item {
                 Group("播放模式", "ReplayGain 只在一般模式生效，訊號路徑會標示為 Enhanced。") {
                     Column(Modifier.fillMaxWidth().padding(top = 14.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

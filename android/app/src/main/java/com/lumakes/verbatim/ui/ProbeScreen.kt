@@ -115,7 +115,7 @@ fun ProbeScreen(onBack: () -> Unit) {
                 val next = if (custom) com.lumakes.verbatim.playback.PlaybackEngine.OFFICIAL else com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM
                 if (next == com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM) com.lumakes.verbatim.playback.usb.UsbExclusive.requestPermission(context)
                 com.lumakes.verbatim.data.PlaybackSettings.setEngine(next)
-                com.lumakes.verbatim.playback.UsbDac.reopenOutput?.invoke() // 重開輸出，馬上換核心
+                com.lumakes.verbatim.playback.usb.UsbExclusive.reopenOutput?.invoke() // 重開輸出，馬上換核心
                 usbDac = listOf("播放核心：" + if (next == com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM) "自定義（Verbatim USB，測試中）" else "官方（Android 音訊）")
             }) { Text(if (custom) "播放核心：自定義（測試）→ 改回官方" else "播放核心：官方 → 改用自定義（測試）") }
         }

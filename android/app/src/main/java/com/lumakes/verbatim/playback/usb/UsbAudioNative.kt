@@ -32,5 +32,19 @@ object UsbAudioNative {
     external fun queuedFrames(handle: Long): Long
     external fun flush(handle: Long)
     external fun stop(handle: Long)
+    /** 來源送完了：不再等預先緩衝 */
+    external fun endOfStream(handle: Long)
+    /** 串流還在跑（DAC 沒被拔掉） */
+    external fun alive(handle: Long): Boolean
+    /** 取出還沒送出的資料（DAC 格式）並清空；閒置交還 DAC 前用 */
+    external fun takeQueued(handle: Long): ByteArray
+    /** 放回 [takeQueued] 取出的資料 */
+    external fun putRaw(handle: Long, data: ByteArray): Int
+    /** 硬體音量範圍 {min, max, res}（1/256 dB）；[ch] 0 = master */
+    external fun volumeRange(handle: Long, unit: Int, ch: Int): IntArray?
+    /** 目前硬體音量（1/256 dB）；讀不到回傳 Int.MIN_VALUE */
+    external fun getVolume(handle: Long, unit: Int, ch: Int): Int
+    external fun setVolume(handle: Long, unit: Int, ch: Int, value: Int): Boolean
+    external fun setMute(handle: Long, unit: Int, ch: Int, mute: Boolean): Boolean
     external fun close(handle: Long)
 }

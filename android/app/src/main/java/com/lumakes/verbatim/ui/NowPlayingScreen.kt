@@ -33,6 +33,9 @@ import com.lumakes.verbatim.data.PathNode
 import com.lumakes.verbatim.data.PlaybackSettings
 import com.lumakes.verbatim.playback.UsbDac
 import com.lumakes.verbatim.playback.OutputMode
+import com.lumakes.verbatim.playback.PlaybackEngine
+import com.lumakes.verbatim.playback.usb.UsbExclusive
+import com.lumakes.verbatim.playback.usb.chooseEngine
 import com.lumakes.verbatim.ui.theme.SignalQuality
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -490,10 +493,13 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
 private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: OutputSnapshot, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     val dac by UsbDac.status.collectAsStateWithLifecycle()
+    val exclusive by UsbExclusive.active.collectAsStateWithLifecycle()
     // 接 USB DAC 且已指定格式：顯示 DAC 實際收到的格式
     val dacApplied = dac?.applied?.takeIf { remoteName == null && it.matched }
+    val x = exclusive?.takeIf { remoteName == null }
     val label = when {
         remoteName != null -> remoteDevice ?: remoteName
+        x != null -> "獨占 · ${x.bitDepth}/${khz(x.sampleRate)}"
         dacApplied != null -> "${dacApplied.bitDepth}-bit · ${khz(dacApplied.sampleRate)} kHz"
         snapshot.output != null -> outputLabel(snapshot.output.encoding, snapshot.output.sampleRate)
         else -> return
@@ -502,7 +508,7 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
         Modifier.quietClickable(onClick).clip(RoundedCornerShape(50)).background(c.overlay).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Symbol(when { remoteName != null -> Sym.laptopMac; dac != null -> Sym.usb; else -> Sym.speaker }, 16.dp, tint = c.textSecondary)
+        Symbol(when { remoteName != null -> Sym.laptopMac; dac != null || x != null -> Sym.usb; else -> Sym.speaker }, 16.dp, tint = c.textSecondary)
         Text(label, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -522,6 +528,10 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
     }
     val localMode by PlaybackSettings.outputMode.collectAsStateWithLifecycle()
     val dac by UsbDac.status.collectAsStateWithLifecycle()
+    val engine by PlaybackSettings.engine.collectAsStateWithLifecycle()
+    val exclusive by UsbExclusive.active.collectAsStateWithLifecycle()
+    val dacVolume by UsbExclusive.volume.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     fun send(action: String, build: org.json.JSONObject.() -> Unit) = scope.launch {
         runCatching { remote?.mac?.command(action, build) }; refresh++
     }
@@ -530,7 +540,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
     val tierTitle = output?.quality ?: quality?.title ?: "訊號路徑"
     val tierColor = output?.qualityColor?.let(::hexColor) ?: quality?.color ?: c.textTertiary
     val explanation = output?.explanation ?: quality?.explanation
-    val nodes: List<PathNode> = if (remote != null) output?.nodes.orEmpty() else localNodes(meta, snapshot, quality, dac)
+    val nodes: List<PathNode> = if (remote != null) output?.nodes.orEmpty() else localNodes(meta, snapshot, quality, dac, exclusive, dacVolume)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -569,9 +579,23 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                                         trailingIcon = { if (uid == o.deviceUid) Symbol(Sym.check, 18.dp, tint = c.accent) })
                                 }
                             }
-                        } else Text(snapshot.output?.let { outputLabel(it.encoding, it.sampleRate) } ?: "—", style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent)
+                        } else Text(exclusive?.takeIf { remote == null }?.deviceName ?: snapshot.output?.let { outputLabel(it.encoding, it.sampleRate) } ?: "—", maxLines = 1, style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent)
                     }
-                    ControlRow("模式") {
+                    if (remote == null && (dac != null || exclusive != null)) ControlRow("獨占 USB") {
+                        Toggle(engine == PlaybackEngine.CUSTOM) { on -> chooseEngine(context, if (on) PlaybackEngine.CUSTOM else PlaybackEngine.OFFICIAL) }
+                    }
+                    dacVolume?.takeIf { remote == null }?.let { v ->
+                        ControlRow("DAC 音量") {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                VolumeStep("−", "調小聲") { UsbExclusive.adjustVolume(-1) }
+                                Text(if (v.index == 0) "最小" else "%.0f dB".format(v.db),
+                                    style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent,
+                                    modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                VolumeStep("+", "調大聲") { UsbExclusive.adjustVolume(1) }
+                            }
+                        }
+                    }
+                    if (remote != null || exclusive == null) ControlRow("模式") {
                         val bitPerfect = if (remote != null) output?.bitPerfect ?: true else localMode == OutputMode.BIT_EXACT
                         Row(Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             listOf(true to "Bit-perfect", false to "一般").forEach { (v, label) ->
@@ -630,6 +654,17 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
     }
 }
 
+/** DAC 音量的 −／+ 小圓鈕（32）。 */
+@Composable
+private fun VolumeStep(label: String, description: String, onClick: () -> Unit) {
+    val c = VerbatimTheme.colors
+    Box(
+        Modifier.size(32.dp).clip(CircleShape).background(c.surface).clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { Text(label, style = VerbatimTheme.type.body.weight(700).copy(fontSize = 18.sp), color = c.textPrimary) }
+}
+
 @Composable
 private fun ControlRow(label: String, content: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -650,14 +685,40 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 /** 手機自己播時的訊號路徑：來源 → 處理 → 交給系統。 */
-private fun localNodes(meta: androidx.media3.common.MediaMetadata?, snapshot: OutputSnapshot, quality: QualityInfo?, dac: UsbDac.Status?): List<PathNode> {
+private fun localNodes(
+    meta: androidx.media3.common.MediaMetadata?, snapshot: OutputSnapshot, quality: QualityInfo?, dac: UsbDac.Status?,
+    exclusive: UsbExclusive.Active?, volume: UsbExclusive.Volume?,
+): List<PathNode> {
     val hex = quality?.color?.let { "#%06X".format(0xFFFFFF and it.toArgb()) }
     val src = snapshot.source
     val out = snapshot.output
     val reasons = snapshot.result?.reasons.orEmpty()
+    val sourceNode = PathNode("來源", listOfNotNull(listOfNotNull(meta?.title?.toString(), meta?.artist?.toString()).joinToString(" — "),
+        src?.let { sourceLabel(it.mimeType, it.bitDepth, it.sampleRate) }), emptyList(), hex)
+    if (exclusive != null) {
+        val x = exclusive
+        val fmt = "${x.bitDepth}-bit · ${khz(x.sampleRate)} kHz"
+        return listOf(
+            sourceNode,
+            PathNode("處理", listOf("沒有處理（不套用 ReplayGain、不調整音量）"), emptyList(), hex),
+            PathNode(
+                "Verbatim USB 驅動",
+                listOf(
+                    when {
+                        x.sourceBits == x.bitDepth -> "直接送到 DAC：$fmt（跟來源相同，不重新取樣）"
+                        x.exact -> "直接送到 DAC：$fmt（${x.sourceBits}-bit 補 0 放進 ${x.bitDepth}-bit，數值不變）"
+                        else -> "直接送到 DAC：$fmt（DAC 最高 ${x.bitDepth}-bit，來源 ${x.sourceBits}-bit 會截掉低位）"
+                    },
+                    "不經過 Android 混音器；其他 App 的聲音不會混進來",
+                ),
+                listOfNotNull(if (x.idle) "暫停超過 1 分鐘，DAC 暫時交還系統；繼續播放時再接管" else null),
+                hex,
+            ),
+            PathNode("USB DAC", listOfNotNull(x.deviceName, volume?.let { "硬體音量 %.1f dB（用手機音量鍵調整）".format(it.db) }), emptyList(), hex),
+        )
+    }
     return listOfNotNull(
-        PathNode("來源", listOfNotNull(listOfNotNull(meta?.title?.toString(), meta?.artist?.toString()).joinToString(" — "),
-            src?.let { sourceLabel(it.mimeType, it.bitDepth, it.sampleRate) }), emptyList(), hex),
+        sourceNode,
         PathNode("處理", if (reasons.isEmpty()) listOf("沒有處理（音量 1.0）") else reasons, emptyList(), hex),
         out?.let {
             PathNode("Android 音訊", listOf("交給系統：" + outputLabel(it.encoding, it.sampleRate)),

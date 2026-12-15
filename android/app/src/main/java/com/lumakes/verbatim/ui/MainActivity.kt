@@ -46,6 +46,21 @@ class MainActivity : ComponentActivity() {
         controllerFuture = MediaController.Builder(this, token).buildAsync()
     }
 
+    // 獨占模式（自定義核心）：音量鍵調 DAC 的硬體音量（Android 音量不會作用到 DAC）。
+    // 播放中系統會把音量鍵交給 MediaSession（DacVolumePlayer）；這裡處理 App 在前景、暫停時的情況。
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val delta = when (keyCode) {
+            android.view.KeyEvent.KEYCODE_VOLUME_UP -> 1
+            android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> -1
+            else -> 0
+        }
+        if (delta != 0 && com.lumakes.verbatim.playback.usb.UsbExclusive.volume.value != null) {
+            com.lumakes.verbatim.playback.usb.UsbExclusive.adjustVolume(delta)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun onStop() {
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null

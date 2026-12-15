@@ -17,7 +17,7 @@ class PlaybackService : MediaSessionService() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, PlayerHolder.get(this)).setSessionActivity(openApp).build()
+        session = MediaSession.Builder(this, PlayerHolder.sessionPlayer(this)).setSessionActivity(openApp).build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session

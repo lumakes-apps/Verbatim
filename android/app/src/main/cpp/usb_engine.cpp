@@ -47,6 +47,9 @@ struct Stream {
 
     std::atomic<bool> running{true};
     std::atomic<bool> paused{true};
+    std::atomic<bool> priming{true};  // 跳轉／開始後先等緩衝有 primeBytes 才開始送（避免開頭補 0）
+    std::atomic<bool> gone{false};    // DAC 被拔掉
+    size_t primeBytes = 0;
     std::atomic<int> active{0};
     std::atomic<long long> played{0};     // 從環形緩衝區取走、送上 USB 的取樣數
     std::atomic<long long> underruns{0};  // 播放中資料不夠、補了 0 的封包數
@@ -85,7 +88,12 @@ void fill(Stream* s, libusb_transfer* x) {
         if (n > s->maxFrames) n = s->maxFrames;
         size_t want = static_cast<size_t>(n) * s->frameBytes;
         size_t take = 0;
-        if (!paused) {
+        bool consume = !paused;
+        if (consume && s->priming) {
+            uint64_t avail = s->wpos.load(std::memory_order_acquire) - s->rpos.load(std::memory_order_relaxed);
+            if (avail >= s->primeBytes) s->priming = false; else consume = false;
+        }
+        if (consume) {
             uint64_t r = s->rpos.load(std::memory_order_relaxed);
             uint64_t avail = s->wpos.load(std::memory_order_acquire) - r;
             take = std::min<uint64_t>(want, avail - avail % s->frameBytes);
@@ -107,6 +115,7 @@ void fill(Stream* s, libusb_transfer* x) {
 
 void LIBUSB_CALL onOut(libusb_transfer* x) {
     auto* s = static_cast<Stream*>(x->user_data);
+    if (x->status == LIBUSB_TRANSFER_NO_DEVICE) s->gone = true;
     if (x->status == LIBUSB_TRANSFER_COMPLETED) {
         for (int i = 0; i < x->num_iso_packets; i++)
             if (x->iso_packet_desc[i].status != LIBUSB_TRANSFER_COMPLETED) s->packetErrors++;
@@ -116,7 +125,8 @@ void LIBUSB_CALL onOut(libusb_transfer* x) {
         return;
     }
     fill(s, x);
-    if (libusb_submit_transfer(x) != 0) s->active--;
+    int r = libusb_submit_transfer(x);
+    if (r != 0) { if (r == LIBUSB_ERROR_NO_DEVICE) s->gone = true; s->active--; }
 }
 
 void LIBUSB_CALL onFeedback(libusb_transfer* x) {
@@ -230,11 +240,6 @@ Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_open(JNIEnv*, jobject, jin
         }
     });
     LOGI("已接管 DAC（控制 #%d、串流 #%d、時脈 #%d）", ctrlIf, streamIf, clock);
-    // 診斷：DAC 的硬體音量（獨占模式下 Android 音量不再作用，實際音量只看這個）
-    for (int unit = 1; unit < 32; unit++) {
-        int l = volumeCur(e->h, ctrlIf, unit, 1), r = volumeCur(e->h, ctrlIf, unit, 2);
-        if (l != INT32_MIN) LOGI("硬體音量（單元 #%d）：左 %.1f dB、右 %.1f dB", unit, l / 256.0, r == INT32_MIN ? -999.0 : r / 256.0);
-    }
     return reinterpret_cast<jlong>(e);
 }
 
@@ -262,6 +267,7 @@ Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_start(JNIEnv*, jobject, jl
     s->fb = s->nominal;
     s->cap = static_cast<size_t>(rate / 2) * s->frameBytes;  // 0.5 秒
     s->ring.assign(s->cap, 0);
+    s->primeBytes = static_cast<size_t>(rate / 20) * s->frameBytes;  // 50 ms
     s->bufs.reserve(OUT_TRANSFERS + FB_TRANSFERS);
 
     for (int k = 0; k < FB_TRANSFERS && epFb; k++) {
@@ -364,7 +370,95 @@ Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_flush(JNIEnv*, jobject, jl
     std::this_thread::sleep_for(std::chrono::milliseconds(2));  // 讓正在填的封包結束
     s->rpos.store(s->wpos.load());
     s->played = 0;
+    s->priming = true;
     s->paused = was;
+}
+
+/** 來源送完了：不要再等預先緩衝（短於 50 ms 的結尾也要送出去）。 */
+JNIEXPORT void JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_endOfStream(JNIEnv*, jobject, jlong handle) {
+    Stream* s = fromHandle(handle)->s;
+    if (s) s->priming = false;
+}
+
+/** 串流還在跑（DAC 沒被拔掉、傳輸還在）。 */
+JNIEXPORT jboolean JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_alive(JNIEnv*, jobject, jlong handle) {
+    Stream* s = fromHandle(handle)->s;
+    return s && !s->gone && s->active > 0;
+}
+
+/** 取出還沒送出的資料（DAC 格式），清空環形緩衝區。閒置交還 DAC 前用，之後用 putRaw 放回去。 */
+JNIEXPORT jbyteArray JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_takeQueued(JNIEnv* env, jobject, jlong handle) {
+    Stream* s = fromHandle(handle)->s;
+    if (!s) return env->NewByteArray(0);
+    s->paused = true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    uint64_t r = s->rpos.load(), w = s->wpos.load();
+    auto n = static_cast<jsize>(w - r);
+    jbyteArray out = env->NewByteArray(n);
+    size_t at = r % s->cap, first = std::min<size_t>(n, s->cap - at);
+    env->SetByteArrayRegion(out, 0, first, reinterpret_cast<jbyte*>(s->ring.data() + at));
+    if (static_cast<size_t>(n) > first) env->SetByteArrayRegion(out, first, n - first, reinterpret_cast<jbyte*>(s->ring.data()));
+    s->rpos.store(w);
+    return out;
+}
+
+/** 放回 takeQueued 取出的資料（同一個格式）。回傳放進去的位元組數。 */
+JNIEXPORT jint JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_putRaw(JNIEnv* env, jobject, jlong handle, jbyteArray data) {
+    Stream* s = fromHandle(handle)->s;
+    if (!s) return 0;
+    jsize len = env->GetArrayLength(data);
+    uint64_t w = s->wpos.load(std::memory_order_relaxed);
+    size_t space = s->cap - (w - s->rpos.load(std::memory_order_acquire));
+    size_t n = std::min<size_t>(len, space);
+    n -= n % s->frameBytes;
+    size_t at = w % s->cap, first = std::min(n, s->cap - at);
+    env->GetByteArrayRegion(data, 0, first, reinterpret_cast<jbyte*>(s->ring.data() + at));
+    if (n > first) env->GetByteArrayRegion(data, first, n - first, reinterpret_cast<jbyte*>(s->ring.data()));
+    s->wpos.store(w + n, std::memory_order_release);
+    return static_cast<jint>(n);
+}
+
+// ---- 硬體音量（UAC2 feature unit，單位 1/256 dB）----
+
+/** GET RANGE：回傳 {min, max, res}；讀不到回傳 null。[ch] 0 = master。 */
+JNIEXPORT jintArray JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_volumeRange(JNIEnv* env, jobject, jlong handle, jint unit, jint ch) {
+    Engine* e = fromHandle(handle);
+    uint8_t b[2 + 6 * 8];
+    int r = libusb_control_transfer(e->h, 0xA1, 0x02, (0x02 << 8) | ch, (unit << 8) | e->ctrlIf, b, sizeof(b), 1000);
+    if (r < 8) { LOGW("音量範圍讀取失敗：%s", r < 0 ? libusb_error_name(r) : "太短"); return nullptr; }
+    int n = b[0] | (b[1] << 8);
+    auto v = [&](int off) { return static_cast<jint>(static_cast<int16_t>(b[off] | (b[off + 1] << 8))); };
+    jint lo = v(2), hi = v(4), res = v(6);
+    for (int i = 1; i < n && 2 + 6 * i + 6 <= r; i++) hi = std::max(hi, v(2 + 6 * i + 2));  // 多段：取整體最大
+    jint vals[3] = {lo, hi, res};
+    jintArray out = env->NewIntArray(3);
+    env->SetIntArrayRegion(out, 0, 3, vals);
+    return out;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_getVolume(JNIEnv*, jobject, jlong handle, jint unit, jint ch) {
+    Engine* e = fromHandle(handle);
+    return volumeCur(e->h, e->ctrlIf, unit, ch);
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_setVolume(JNIEnv*, jobject, jlong handle, jint unit, jint ch, jint value) {
+    Engine* e = fromHandle(handle);
+    uint8_t b[2] = {static_cast<uint8_t>(value), static_cast<uint8_t>(value >> 8)};
+    return libusb_control_transfer(e->h, 0x21, 0x01, (0x02 << 8) | ch, (unit << 8) | e->ctrlIf, b, 2, 1000) == 2;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_lumakes_verbatim_playback_usb_UsbAudioNative_setMute(JNIEnv*, jobject, jlong handle, jint unit, jint ch, jboolean mute) {
+    Engine* e = fromHandle(handle);
+    uint8_t b[1] = {static_cast<uint8_t>(mute ? 1 : 0)};
+    return libusb_control_transfer(e->h, 0x21, 0x01, (0x01 << 8) | ch, (unit << 8) | e->ctrlIf, b, 1, 1000) == 1;
 }
 
 JNIEXPORT void JNICALL
