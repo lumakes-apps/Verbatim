@@ -169,15 +169,15 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                 }
             }
         }
-        // 播放清單：卡片比「最近加入」小一號，兩排橫向捲動才不會長得一模一樣
+        // 播放清單：卡片跟「最近加入」一樣大
         playlists?.takeIf { it.isNotEmpty() }?.let { list ->
             item(key = "playlists") {
                 Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeader("播放清單", Modifier.padding(horizontal = 20.dp), meta = "${list.size} 個", onClick = nav.playlistsTab)
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(list, key = { it.id }) { pl ->
-                            Column(Modifier.width(120.dp).quietClickable { nav.playlist(pl.id) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                CoverArt(lib.coverUrl(pl.coverArt, 300), Modifier.size(120.dp), corner = 12.dp)
+                            Column(Modifier.width(150.dp).quietClickable { nav.playlist(pl.id) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                CoverArt(lib.coverUrl(pl.coverArt, 400), Modifier.size(150.dp), corner = 12.dp)
                                 Column {
                                     Text(pl.name, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 14.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     pl.songCount?.let { Text("$it 首", style = VerbatimTheme.type.caption, color = c.textSecondary) }
