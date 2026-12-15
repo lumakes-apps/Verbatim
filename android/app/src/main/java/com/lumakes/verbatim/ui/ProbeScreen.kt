@@ -92,6 +92,13 @@ fun ProbeScreen(onBack: () -> Unit) {
                 usbDac = listOf("已清除：下次播放會重新實測每個取樣率")
             }) { Text("重新實測 DAC 速度") }
         }
+        item {
+            OutlinedButton(enabled = !usbBusy, onClick = {
+                usbBusy = true
+                usbDac = listOf("讀取中…（只讀描述元，不送聲音）")
+                UsbExclusiveProbe.run(context) { usbDac = it; usbBusy = false }
+            }) { Text("USB 獨占：讀取 DAC 描述元") }
+        }
         usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }
