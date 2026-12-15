@@ -47,9 +47,19 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 enum class StorageLocation { SD_CARD, INTERNAL }
 
-data class TrackDownload(val meta: DownloadMeta, val state: Int, val percent: Float, val bytes: Long) {
+data class TrackDownload(
+    val meta: DownloadMeta, val state: Int, val percent: Float, val bytes: Long,
+    /** 檔案大小（伺服器還沒回應時用曲目資訊的大小估），不知道是 -1。 */
+    val total: Long = -1,
+    /** 每秒下載的 bytes（最近幾秒的平滑值），只有下載中才有。 */
+    val speed: Long = 0,
+    /** 加入下載的時間：等待中的歌照這個順序開始。 */
+    val queuedAt: Long = 0,
+) {
     val completed get() = state == Download.STATE_COMPLETED
     val inProgress get() = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING || state == Download.STATE_RESTARTING
+    val downloading get() = state == Download.STATE_DOWNLOADING
+    val failed get() = state == Download.STATE_FAILED
 }
 
 /**
@@ -112,6 +122,53 @@ object DownloadStore {
         manager?.maxParallelDownloads = v // 立刻生效：多出來的名額馬上開始下一首，減少的等手上的下載完
     }
 
+    /** 下載失敗的原因（這次開 App 之後發生的；更早的只知道失敗）。 */
+    private val _failures = MutableStateFlow<Map<String, String>>(emptyMap())
+    val failures: StateFlow<Map<String, String>> = _failures.asStateFlow()
+
+    private fun describe(e: Throwable): String {
+        var t: Throwable? = e
+        while (t != null) {
+            when {
+                t is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException -> return "伺服器回應 ${t.responseCode}"
+                t.message?.contains("ENOSPC") == true || t.message?.contains("No space") == true -> return "空間不足"
+                t is java.net.UnknownHostException -> return "連不到伺服器"
+                t is java.net.SocketTimeoutException -> return "連線逾時"
+                t is androidx.media3.datasource.HttpDataSource.HttpDataSourceException -> return "連線中斷"
+            }
+            t = t.cause
+        }
+        return "下載失敗"
+    }
+
+    /** 重新下載失敗的歌（null = 全部）。 */
+    fun retry(context: Context, id: String? = null) {
+        val m = manager ?: return
+        val targets = m.currentDownloads.filter { it.state == Download.STATE_FAILED && (id == null || it.request.id == id) }
+            .ifEmpty {
+                // 不在 currentDownloads 裡（App 重開後）：從索引讀
+                buildList { m.downloadIndex.getDownloads(Download.STATE_FAILED).use { c -> while (c.moveToNext()) if (id == null || c.download.request.id == id) add(c.download) } }
+            }
+        if (targets.isEmpty()) return
+        targets.forEach { m.addDownload(it.request) } // 失敗的下載再加一次 = 重新排隊
+        _failures.value = _failures.value - targets.map { it.request.id }.toSet()
+        DownloadService.start(context, VerbatimDownloadService::class.java)
+        refresh()
+    }
+
+    /** 速度取樣：id → (bytes, 時間, 平滑後的速度) */
+    private val samples = HashMap<String, Triple<Long, Long, Double>>()
+
+    private fun speedOf(id: String, bytes: Long, now: Long): Long {
+        val prev = samples[id]
+        val speed = if (prev == null || now <= prev.second) 0.0 else {
+            val inst = (bytes - prev.first).coerceAtLeast(0) * 1000.0 / (now - prev.second)
+            if (prev.third == 0.0) inst else prev.third * 0.6 + inst * 0.4
+        }
+        samples[id] = Triple(bytes, now, speed)
+        return speed.toLong()
+    }
+
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
@@ -160,7 +217,10 @@ object DownloadStore {
             maxParallelDownloads = _parallel.value
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
-                    finalException?.let { Log.w(TAG, "download ${download.request.id} failed", it) }
+                    finalException?.let {
+                        Log.w(TAG, "download ${download.request.id} failed", it)
+                        _failures.value = _failures.value + (download.request.id to describe(it))
+                    }
                     refresh()
                 }
                 override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) = refresh()
@@ -361,6 +421,7 @@ object DownloadStore {
         val current = m.currentDownloads.associateBy { it.request.id } // 只能在主執行緒讀
         scope.launch {
             val previous = _downloads.value
+            val now = android.os.SystemClock.elapsedRealtime()
             val map = withContext(Dispatchers.IO) {
                 val result = HashMap<String, TrackDownload>()
                 m.downloadIndex.getDownloads().use { cursor ->
@@ -368,7 +429,9 @@ object DownloadStore {
                         val d = current[cursor.download.request.id] ?: cursor.download
                         // 曲目資訊不會變，沿用上次解析的結果
                         val meta = previous[d.request.id]?.meta ?: DownloadMeta.decode(d.request.data) ?: continue
-                        result[d.request.id] = TrackDownload(meta, d.state, d.percentDownloaded.coerceAtLeast(0f), d.bytesDownloaded)
+                        val total = d.contentLength.takeIf { it > 0 } ?: meta.song.sizeBytes ?: -1
+                        val speed = if (d.state == Download.STATE_DOWNLOADING) speedOf(d.request.id, d.bytesDownloaded, now) else { samples.remove(d.request.id); 0 }
+                        result[d.request.id] = TrackDownload(meta, d.state, d.percentDownloaded.coerceAtLeast(0f), d.bytesDownloaded, total, speed, d.startTimeMs)
                     }
                 }
                 result

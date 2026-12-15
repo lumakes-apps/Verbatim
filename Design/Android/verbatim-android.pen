@@ -14129,7 +14129,7 @@
                           "fontFamily": "$font",
                           "fontSize": 14,
                           "fontWeight": "600",
-                          "content": "全部暫停"
+                          "content": "每首進度 ›"
                         }
                       ]
                     },
@@ -30187,7 +30187,7 @@
                           "fontFamily": "$font",
                           "fontSize": 14,
                           "fontWeight": "600",
-                          "content": "全部暫停"
+                          "content": "每首進度 ›"
                         }
                       ]
                     },
@@ -68855,6 +68855,1155 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "u2Jka",
+          "x": 12792,
+          "y": 0,
+          "name": "16b 下載中（逐首進度・完整長度）",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 412,
+          "height": 1165,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "B4ygk3",
+              "type": "ref",
+              "ref": "L49AIG",
+              "name": "Status Bar"
+            },
+            {
+              "type": "frame",
+              "id": "JTept",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                0,
+                20
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zD7xP",
+                  "name": "Header",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MZjwp",
+                      "name": "Toolbar",
+                      "width": "fill_container",
+                      "height": 44,
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FdNn5",
+                          "name": "Toolbar Left",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "R6Z21x",
+                              "name": "Btn arrow_back_ios_new",
+                              "width": 44,
+                              "height": 44,
+                              "effect": [
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "#1F14181F",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": 2
+                                  },
+                                  "blur": 10
+                                },
+                                {
+                                  "type": "background_blur",
+                                  "radius": 30
+                                }
+                              ],
+                              "stroke": "$glass-rim",
+                              "strokeWidth": 1,
+                              "fill": "$glass-tint",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "D921g",
+                                  "name": "Btn arrow_back_ios_new Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "arrow_back_ios_new",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U7hZ2A",
+                          "name": "Toolbar Right",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iqA1I",
+                              "name": "Btn more_horiz",
+                              "width": 44,
+                              "height": 44,
+                              "effect": [
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "#1F14181F",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": 2
+                                  },
+                                  "blur": 10
+                                },
+                                {
+                                  "type": "background_blur",
+                                  "radius": 30
+                                }
+                              ],
+                              "stroke": "$glass-rim",
+                              "strokeWidth": 1,
+                              "fill": "$glass-tint",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "e8y47Q",
+                                  "name": "Btn more_horiz Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "more_horiz",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "b8JGh",
+                      "name": "Screen Title",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 34,
+                      "fontWeight": "800",
+                      "letterSpacing": -0.6,
+                      "content": "下載中"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q9sk0",
+                  "name": "Summary Card",
+                  "width": "fill_container",
+                  "fill": "$field",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "i34Zw",
+                      "name": "Summary Head",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "R7eQOX",
+                          "name": "Summary Left",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q3sQ4",
+                              "name": "Summary Count",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 22,
+                              "fontWeight": "700",
+                              "content": "3 首同時下載"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dGBVf",
+                              "name": "Summary Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "還有 9 首等待 · 1 首失敗"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t1n5mB",
+                          "name": "Summary Right",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "EGhqy",
+                              "name": "Summary Speed",
+                              "fill": "$accent",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "6.4 MB/s"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rFffF",
+                              "name": "Summary Left Size",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "剩 1.3 GB"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NAq67",
+                      "name": "Summary Bar",
+                      "width": "fill_container",
+                      "height": 6,
+                      "fill": "#78284622",
+                      "cornerRadius": 3,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "LyDPh",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Summary Fill",
+                          "width": 96,
+                          "height": 6,
+                          "fill": "$accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "YdOjN",
+                      "name": "Summary Hint",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "同時下載的數量在 設定 → 串流與下載 調整"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KjfYn",
+                  "name": "Section 正在下載",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RZh6q",
+                      "name": "Section Head",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        6,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Lpnw4",
+                          "name": "Section Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 19,
+                          "fontWeight": "700",
+                          "content": "正在下載"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "P27sH",
+                      "name": "Song DL Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "gApGn",
+                          "type": "ref",
+                          "ref": "CMW47",
+                          "name": "Song DL Cover",
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d2kgx8",
+                          "name": "Song DL Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "GBojN",
+                              "name": "Song DL Top",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "TuyVq",
+                                  "name": "Song DL Title",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "content": "Rooftop Lights",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "zJsF9",
+                                  "name": "Song DL Speed",
+                                  "fill": "$accent",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "2.4 MB/s"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "s5Wrl",
+                              "name": "Song DL Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Neon Rain · 夜行列車"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mW7JH",
+                              "name": "Song DL Bar",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "#78284622",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "LzLp5",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Song DL Fill",
+                                  "width": 213,
+                                  "height": 4,
+                                  "fill": "$accent"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "HcXEq",
+                              "name": "Song DL Meta",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "80.6 / 112 MB · 72%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a61UNi",
+                      "name": "Song DL Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "cjNpY",
+                          "type": "ref",
+                          "ref": "wGQUs",
+                          "name": "Song DL Cover",
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pWTUA",
+                          "name": "Song DL Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sjyWO",
+                              "name": "Song DL Top",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LWwCL",
+                                  "name": "Song DL Title",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "content": "Nocturne No. 2",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "CQg3f",
+                                  "name": "Song DL Speed",
+                                  "fill": "$accent",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "2.2 MB/s"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "cU8Tq",
+                              "name": "Song DL Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Nocturnes, Op. 9 · 林以安"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e0JNKP",
+                              "name": "Song DL Bar",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "#78284622",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "plONr",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Song DL Fill",
+                                  "width": 101,
+                                  "height": 4,
+                                  "fill": "$accent"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "hN6uh",
+                              "name": "Song DL Meta",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "38.2 / 112 MB · 34%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "L7yVw",
+                      "name": "Song DL Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "cVDO3",
+                          "type": "ref",
+                          "ref": "k9lah3",
+                          "name": "Song DL Cover",
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q4Nhqi",
+                          "name": "Song DL Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "XXlNm",
+                              "name": "Song DL Top",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rqyvL",
+                                  "name": "Song DL Title",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "content": "春日小品",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "QzUK9",
+                                  "name": "Song DL Speed",
+                                  "fill": "$accent",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "1.8 MB/s"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ECmqL",
+                              "name": "Song DL Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "春日小品 · 吉岡みどり"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wfdtD",
+                              "name": "Song DL Bar",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "#78284622",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "xTBeK",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Song DL Fill",
+                                  "width": 18,
+                                  "height": 4,
+                                  "fill": "$accent"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "NBVpu",
+                              "name": "Song DL Meta",
+                              "fill": "$text-2",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "3.1 / 51.6 MB · 6%"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OGWvN",
+                  "name": "Section 等待中 · 9 首",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yD2ZL",
+                      "name": "Section Head",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        6,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aoBpF",
+                          "name": "Section Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 19,
+                          "fontWeight": "700",
+                          "content": "等待中 · 9 首"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JSgdk",
+                      "name": "Wait Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        6,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "LpQEf",
+                          "name": "Wait Index",
+                          "width": 44,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oRPeX",
+                              "name": "Wait Num",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "01"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cM5hK",
+                          "name": "Wait Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "G29zT",
+                              "name": "Wait Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "Wet Asphalt"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QkLKp",
+                              "name": "Wait Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Neon Rain"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qaqCF",
+                          "name": "Wait Size",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "58 MB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I0AXu1",
+                      "name": "Wait Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        6,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wYqzt",
+                          "name": "Wait Index",
+                          "width": 44,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uAzmF",
+                              "name": "Wait Num",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "02"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hzV0M",
+                          "name": "Wait Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aRnap",
+                              "name": "Wait Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "末班"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hzB6b",
+                              "name": "Wait Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Neon Rain"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "hQUia",
+                          "name": "Wait Size",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "61 MB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZChSz",
+                      "name": "Wait Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        6,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "C1VxT",
+                          "name": "Wait Index",
+                          "width": 44,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "azg7b",
+                              "name": "Wait Num",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "03"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wXCeF",
+                          "name": "Wait Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TOd6Y",
+                              "name": "Wait Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "傘下"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NLhBJ",
+                              "name": "Wait Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Neon Rain"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "aASmh",
+                          "name": "Wait Size",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "44 MB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TzB6z",
+                      "name": "Wait Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        6,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c3Yl9A",
+                          "name": "Wait Index",
+                          "width": 44,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eMWxX",
+                              "name": "Wait Num",
+                              "fill": "$text-3",
+                              "fontFamily": "$mono",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "04"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O5rAR",
+                          "name": "Wait Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "PfDBp",
+                              "name": "Wait Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "Platform 9"
+                            },
+                            {
+                              "type": "text",
+                              "id": "XdwND",
+                              "name": "Wait Sub",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Neon Rain"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "CUv95",
+                          "name": "Wait Size",
+                          "fill": "$text-3",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "70 MB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tpNy6",
+                      "name": "Wait More",
+                      "width": "fill_container",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        56
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LBq42",
+                          "name": "Wait More Text",
+                          "fill": "$text-3",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "還有 5 首"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JQQ0M",
+                  "name": "Section 失敗 · 1 首",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BZoqh",
+                      "name": "Section Head",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        6,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gGnqR",
+                          "name": "Section Title",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 19,
+                          "fontWeight": "700",
+                          "content": "失敗 · 1 首"
+                        },
+                        {
+                          "type": "text",
+                          "id": "R6LB7o",
+                          "name": "Section Action",
+                          "fill": "$accent",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "全部重試"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z7lOWy",
+                      "name": "Fail Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        6,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "KdQwg",
+                          "type": "ref",
+                          "ref": "eNg3Q",
+                          "name": "Fail Cover",
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": 8,
+                          "opacity": 0.5
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VWMQ9",
+                          "name": "Fail Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "h6tVw",
+                              "name": "Fail Title",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "Quartet Live '62 — Side A"
+                            },
+                            {
+                              "type": "text",
+                              "id": "p9KHU",
+                              "name": "Fail Sub",
+                              "fill": "#C2414A",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "連線中斷 · 已重試 3 次"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TKcHH",
+                          "name": "Fail Button",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$surface",
+                          "cornerRadius": 18,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "KKAcG",
+                              "name": "Fail Btn Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "refresh",
+                              "weight": 300,
+                              "fill": "$text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "r7uqhh",
+              "type": "ref",
+              "ref": "w8TITR",
+              "name": "Mini Player",
+              "x": 0,
+              "y": 1009,
+              "layoutPosition": "absolute"
+            },
+            {
+              "id": "SFvdU",
+              "type": "ref",
+              "ref": "NlZF7",
+              "name": "Navigation Bar",
+              "x": 0,
+              "y": 1051,
+              "layoutPosition": "absolute",
+              "descendants": {
+                "ui32R": {
+                  "variant": {
+                    "state": "selected"
+                  }
+                }
+              }
             }
           ]
         }

@@ -28,11 +28,12 @@ import com.lumakes.verbatim.download.StorageLocation
 import com.lumakes.verbatim.download.TrackDownload
 import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
+import com.lumakes.verbatim.ui.theme.weight
 
 private data class DownloadedAlbum(val id: String, val name: String, val artist: String?, val cover: String?, val done: Int, val total: Int, val bytes: Long, val inProgress: Boolean)
 
 @Composable
-fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Unit, onPlaylist: (String) -> Unit, onBack: () -> Unit) {
+fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Unit, onPlaylist: (String) -> Unit, onQueue: () -> Unit, onBack: () -> Unit) {
     val c = VerbatimTheme.colors
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
     val available by DownloadStore.available.collectAsStateWithLifecycle()
@@ -62,8 +63,19 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
             Text("找不到 SD 卡。已下載的歌暫時無法離線播放，有網路時會改用串流；插回 SD 卡後會自動恢復。",
                 style = VerbatimTheme.type.caption, color = c.accent)
         }
-        if (active.isNotEmpty()) item {
-            Text("下載中 ${active.size} 首 · ${active.map { it.percent }.average().toInt()}%", style = VerbatimTheme.type.headline, color = c.accent)
+        val failed = downloads.values.count { it.failed }
+        if (active.isNotEmpty() || failed > 0) item {
+            // 點進去看每首的進度、速度、等待順序與失敗重試（設計稿 16b）
+            Row(Modifier.fillMaxWidth().quietClickable(onQueue), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    listOfNotNull(
+                        active.takeIf { it.isNotEmpty() }?.let { "下載中 ${it.size} 首 · ${it.map { t -> t.percent }.average().toInt()}%" },
+                        failed.takeIf { it > 0 }?.let { "$it 首失敗" },
+                    ).joinToString(" · "),
+                    style = VerbatimTheme.type.headline, color = c.accent, modifier = Modifier.weight(1f),
+                )
+                Text("每首進度 ›", style = VerbatimTheme.type.caption.weight(600), color = c.accent)
+            }
         }
         if (albums.isEmpty() && playlistRows.isEmpty()) item {
             Text("還沒有下載的內容。到專輯頁或播放清單頁按右上角的下載按鈕。", style = VerbatimTheme.type.body, color = c.textSecondary, modifier = Modifier.padding(top = 24.dp))

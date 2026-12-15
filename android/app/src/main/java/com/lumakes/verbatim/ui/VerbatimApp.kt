@@ -84,7 +84,7 @@ fun VerbatimApp(session: SessionStore) {
 private const val COVER_KEY = "now-playing-cover"
 
 /** 只有直向版的頁面（設定類）。 */
-private val PORTRAIT_ONLY = listOf("settings", "diagnostics", "downloads")
+private val PORTRAIT_ONLY = listOf("settings", "diagnostics", "downloads", "downloads/queue")
 
 /** 橫向左側導覽佔的寬度：左邊距 16 ＋ 導覽 64 ＋ 間距 20。 */
 private val RAIL_SPACE = 100.dp
@@ -219,7 +219,11 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
             }
             composable("downloads") {
                 val urls = (lib as? NavidromeLibrary)?.urls
-                if (urls != null) DownloadsScreen(urls, bottomInset, onAlbum = { nav.navigate("album/$it") }, onPlaylist = { nav.navigate("playlist/$it") }, onBack = { nav.popBackStack() })
+                if (urls != null) DownloadsScreen(urls, bottomInset, onAlbum = { nav.navigate("album/$it") }, onPlaylist = { nav.navigate("playlist/$it") }, onQueue = { nav.navigate("downloads/queue") }, onBack = { nav.popBackStack() })
+            }
+            composable("downloads/queue") {
+                val urls = (lib as? NavidromeLibrary)?.urls
+                if (urls != null) DownloadQueueScreen(urls, bottomInset, onBack = { nav.popBackStack() })
             }
             composable("settings") {
                 SettingsScreen(

@@ -89,6 +89,7 @@ object Sym {
     const val trendingUp = "\uE8E5"
     const val folderOpen = "\uE2C8"
     const val error = "\uF8B6"
+    const val refresh = "\uE5D5"
     const val tune = "\uE429"
     const val equalizer = "\uE01D"
     const val home = "\uE9B2"
