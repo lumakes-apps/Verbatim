@@ -63778,6 +63778,7 @@
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 3,
+                          "clip": true,
                           "children": [
                             {
                               "type": "text",
@@ -63949,6 +63950,7 @@
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": 3,
+                              "clip": true,
                               "children": [
                                 {
                                   "type": "text",
@@ -63968,7 +63970,7 @@
                                   "fontFamily": "$font",
                                   "fontSize": 13,
                                   "fontWeight": "normal",
-                                  "content": "夜行列車 — Neon Rain"
+                                  "content": "夜行列車 — Neon…"
                                 },
                                 {
                                   "type": "frame",
@@ -64193,6 +64195,7 @@
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 3,
+                          "clip": true,
                           "children": [
                             {
                               "type": "text",
@@ -64364,6 +64367,7 @@
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": 3,
+                              "clip": true,
                               "children": [
                                 {
                                   "type": "text",
@@ -64383,7 +64387,7 @@
                                   "fontFamily": "$font",
                                   "fontSize": 13,
                                   "fontWeight": "normal",
-                                  "content": "夜行列車 — Neon Rain"
+                                  "content": "夜行列車 — Neon…"
                                 },
                                 {
                                   "type": "frame",
@@ -64980,6 +64984,7 @@
                             0,
                             4
                           ],
+                          "clip": true,
                           "children": [
                             {
                               "type": "text",
@@ -65160,6 +65165,7 @@
                             0,
                             4
                           ],
+                          "clip": true,
                           "children": [
                             {
                               "type": "text",
@@ -65597,6 +65603,7 @@
                                   "width": "fill_container",
                                   "layout": "vertical",
                                   "gap": 3,
+                                  "clip": true,
                                   "children": [
                                     {
                                       "type": "text",
@@ -65616,7 +65623,7 @@
                                       "fontFamily": "$font",
                                       "fontSize": 13,
                                       "fontWeight": "normal",
-                                      "content": "夜行列車 — Neon Rain"
+                                      "content": "夜行列車 — Neon…"
                                     },
                                     {
                                       "type": "frame",
@@ -65822,6 +65829,7 @@
                                   "width": "fill_container",
                                   "layout": "vertical",
                                   "gap": 3,
+                                  "clip": true,
                                   "children": [
                                     {
                                       "type": "text",
@@ -65841,7 +65849,7 @@
                                       "fontFamily": "$font",
                                       "fontSize": 13,
                                       "fontWeight": "normal",
-                                      "content": "夜行列車 — Neon Rain"
+                                      "content": "夜行列車 — Neon…"
                                     },
                                     {
                                       "type": "frame",
@@ -66037,6 +66045,7 @@
                                   "width": "fill_container",
                                   "layout": "vertical",
                                   "gap": 3,
+                                  "clip": true,
                                   "children": [
                                     {
                                       "type": "text",
@@ -66056,7 +66065,7 @@
                                       "fontFamily": "$font",
                                       "fontSize": 13,
                                       "fontWeight": "normal",
-                                      "content": "夜行列車 — Neon Rain"
+                                      "content": "夜行列車 — Neon…"
                                     },
                                     {
                                       "type": "frame",
@@ -66348,6 +66357,7 @@
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": 3,
+                              "clip": true,
                               "children": [
                                 {
                                   "type": "text",
@@ -66367,7 +66377,7 @@
                                   "fontFamily": "$font",
                                   "fontSize": 13,
                                   "fontWeight": "normal",
-                                  "content": "夜行列車 — Neon Rain"
+                                  "content": "夜行列車 — Neon…"
                                 },
                                 {
                                   "type": "frame",
