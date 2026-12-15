@@ -139,12 +139,12 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
         Modifier
             .fillMaxWidth()
             .quietClickable(onOpen)
-            .glass(hazeState, RoundedCornerShape(24.dp), shadow = 12.dp)
+            .glass(hazeState, RoundedCornerShape(50), shadow = 12.dp) // 膠囊形
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(meta.artworkUri?.toString(), coverModifier.size(44.dp), corner = 18.dp)
+        CoverArt(meta.artworkUri?.toString(), coverModifier.size(44.dp), corner = 22.dp) // 外框半徑 28 − 內距 6 = 22：同心圓
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (state.error != null) {

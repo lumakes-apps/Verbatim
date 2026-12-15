@@ -645,7 +645,7 @@
                   "stroke": "$glass-rim",
                   "strokeWidth": 1,
                   "fill": "$glass-tint",
-                  "cornerRadius": 24,
+                  "cornerRadius": 999,
                   "layout": "vertical",
                   "clip": true,
                   "children": [
@@ -665,7 +665,7 @@
                           "name": "Mini Cover",
                           "width": 44,
                           "height": 44,
-                          "cornerRadius": 18
+                          "cornerRadius": 22
                         },
                         {
                           "type": "frame",
