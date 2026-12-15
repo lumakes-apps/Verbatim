@@ -12,22 +12,27 @@ import androidx.compose.ui.text.font.Typeface as ComposeTypeface
 import android.graphics.fonts.FontFamily as PlatformFontFamily
 
 /**
- * 字型（照設計稿）：內文 Noto Sans TC（含拉丁字母），數字規格用 Roboto Mono，圖示用 Material Symbols Rounded。
+ * 字型（照設計稿）：內文 Noto Sans TC（含拉丁字母），數字規格用 Roboto Mono，圖示用 Phosphor（Light／Regular／Fill 三個子集）。
  * 都是可變字型：每個字型檔只讀一次，各字重用 Font.Builder(Font) 共用同一份緩衝區。
  */
 object AppFonts {
     private lateinit var notoTc: Font
     private lateinit var robotoMono: Font
-    private lateinit var symbols: Font
+    private lateinit var symbols: Map<String, Typeface>
     private val cache = HashMap<Int, FontFamily>()
-    private val symbolCache = HashMap<Pair<Int, Boolean>, Typeface>()
     private var monoFamily: FontFamily? = null
 
     fun init(context: Context) {
         if (::notoTc.isInitialized) return
         notoTc = Font.Builder(context.resources, R.font.noto_sans_tc).build()
         robotoMono = Font.Builder(context.resources, R.font.roboto_mono).build()
-        symbols = Font.Builder(context.resources, R.font.material_symbols_rounded).build()
+        symbols = mapOf(
+            "light" to R.font.phosphor_light,
+            "regular" to R.font.phosphor_regular,
+            "fill" to R.font.phosphor_fill,
+        ).mapValues { (_, res) ->
+            Typeface.CustomFallbackBuilder(PlatformFontFamily.Builder(Font.Builder(context.resources, res).build()).build()).build()
+        }
     }
 
     fun family(weight: Int): FontFamily = synchronized(cache) {
@@ -48,14 +53,9 @@ object AppFonts {
         FontFamily(ComposeTypeface(Typeface.CustomFallbackBuilder(variant).setSystemFallback("sans-serif").build())).also { monoFamily = it }
     }
 
-    /** 圖示字型：weight 是線條粗細（設計稿多用 300），filled 是實心版本。直接用 Canvas 畫，不走文字排版。 */
-    fun symbols(weight: Int, filled: Boolean): Typeface = synchronized(symbolCache) {
-        symbolCache.getOrPut(weight to filled) {
-            val font = Font.Builder(symbols).setWeight(weight)
-                .setFontVariationSettings("'wght' $weight, 'FILL' ${if (filled) 1 else 0}").build()
-            Typeface.CustomFallbackBuilder(PlatformFontFamily.Builder(font).build()).build()
-        }
-    }
+    /** 圖示字型（Phosphor）：filled 用 Fill；weight 400 以上用 Regular，其餘用 Light。直接用 Canvas 畫，不走文字排版。 */
+    fun symbols(weight: Int, filled: Boolean): Typeface =
+        symbols.getValue(if (filled) "fill" else if (weight >= 400) "regular" else "light")
 }
 
 /**

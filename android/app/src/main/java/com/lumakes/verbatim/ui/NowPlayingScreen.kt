@@ -234,7 +234,7 @@ fun NowPlayingScreen(
                 panel = if (panel == NowPlayingPanel.LYRICS) NowPlayingPanel.COVER else NowPlayingPanel.LYRICS
             }
             BottomButton(Sym.route, "訊號路徑", showRoute) { showRoute = true }
-            BottomButton(Sym.queueMusic, "播放佇列", panel == NowPlayingPanel.QUEUE) {
+            BottomButton(Sym.queue, "播放佇列", panel == NowPlayingPanel.QUEUE) {
                 panel = if (panel == NowPlayingPanel.QUEUE) NowPlayingPanel.COVER else NowPlayingPanel.QUEUE
             }
         }

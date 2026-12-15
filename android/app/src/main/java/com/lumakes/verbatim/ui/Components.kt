@@ -207,7 +207,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     val tint = if (selected) c.accent else c.textPrimary
-                    Symbol(tab.icon, 24.dp, tint = tint, weight = if (selected) 400 else 300, contentDescription = tab.label)
+                    Symbol(tab.icon, 24.dp, tint = tint, filled = selected, contentDescription = tab.label)
                     Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
                 }
             }
@@ -240,7 +240,7 @@ fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchS
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     val tint = if (selected) c.accent else c.textPrimary
-                    Symbol(tab.icon, 24.dp, tint = tint, weight = if (selected) 400 else 300, contentDescription = tab.label)
+                    Symbol(tab.icon, 24.dp, tint = tint, filled = selected, contentDescription = tab.label)
                     Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
                 }
             }

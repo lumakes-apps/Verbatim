@@ -93,7 +93,7 @@ private val TABS = listOf(
     TabItem("home", "首頁", Sym.home),
     TabItem("albums", "專輯", Sym.album),
     TabItem("artists", "藝人", Sym.artist),
-    TabItem("playlists", "播放清單", Sym.queueMusic),
+    TabItem("playlists", "播放清單", Sym.playlist),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
