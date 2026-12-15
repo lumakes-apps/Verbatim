@@ -224,7 +224,10 @@ object DownloadStore {
                     refresh()
                 }
                 override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) = refresh()
-                override fun onInitialized(downloadManager: DownloadManager) = refresh()
+                override fun onInitialized(downloadManager: DownloadManager) {
+                    refresh()
+                    resumeUnfinished(downloadManager)
+                }
             })
         }
         cache = c
@@ -448,6 +451,20 @@ object DownloadStore {
             refreshing.set(false)
             if (refreshAgain.getAndSet(false)) refresh()
         }
+    }
+
+    /**
+     * DownloadManager 建立時是暫停的，要等 DownloadService 啟動才會恢復。
+     * App 被關掉（系統回收、更新安裝、強制停止）後重開，還沒下載完的歌會一直停在「等待中」：這裡把它們接著下載。
+     */
+    private fun resumeUnfinished(m: DownloadManager) {
+        val pending = m.currentDownloads.count { it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_RESTARTING }
+        if (pending == 0) return
+        Log.i(TAG, "接續上次沒下載完的 $pending 首")
+        // 前景服務：通知列顯示進度、App 關掉也繼續。App 在背景被叫起來（小工具、耳機鍵）時系統不准啟動前景服務，
+        // 那就先在 App 裡直接下載，下次開 App 再交給服務
+        runCatching { DownloadService.start(app, VerbatimDownloadService::class.java) }
+            .onFailure { Log.w(TAG, "無法啟動下載服務，先在 App 內繼續下載", it); m.resumeDownloads() }
     }
 
     private fun registerMediaReceiver() {
