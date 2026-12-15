@@ -3,6 +3,8 @@ package com.lumakes.verbatim.playback
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.session.MediaSession
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import com.lumakes.verbatim.ui.MainActivity
 import androidx.media3.session.MediaSessionService
 
@@ -17,7 +19,28 @@ class PlaybackService : MediaSessionService() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, PlayerHolder.sessionPlayer(this)).setSessionActivity(openApp).build()
+        session = MediaSession.Builder(this, PlayerHolder.sessionPlayer(this))
+            .setSessionActivity(openApp)
+            .setCallback(ResumptionCallback())
+            .build()
+    }
+
+    /** 藍牙耳機／系統媒體控制在佇列是空的時候按播放：接上次保存的佇列（見 QueueStore）。 */
+    private inner class ResumptionCallback : MediaSession.Callback {
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val player = mediaSession.player
+            if (player.mediaItemCount > 0) {
+                val items = (0 until player.mediaItemCount).map(player::getMediaItemAt)
+                return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items, player.currentMediaItemIndex, player.currentPosition))
+            }
+            val saved = QueueStore.readForResumption(this@PlaybackService)
+                ?: return Futures.immediateFailedFuture(UnsupportedOperationException("沒有保存的佇列"))
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(saved.first, saved.second, saved.third))
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session

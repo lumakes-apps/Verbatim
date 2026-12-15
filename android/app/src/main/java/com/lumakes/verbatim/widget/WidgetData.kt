@@ -64,8 +64,31 @@ object WidgetData {
     /** App 啟動時呼叫：讓小工具反映目前狀態（process 重開後佇列是空的 → 顯示「沒有在播放」）。 */
     fun init(context: Context) {
         app = context.applicationContext
-        scope.launch { refreshWidgets() }
+        scope.launch {
+            // 播放器還沒建立（App 剛被系統叫起來）：先用保存的佇列顯示上次那首，按播放時才建立播放器、接著播
+            if (player == null) {
+                val saved = withContext(Dispatchers.IO) { com.lumakes.verbatim.playback.QueueStore.readForResumption(app) }
+                if (saved != null && player == null) {
+                    val item = saved.first[saved.second]
+                    val meta = item.mediaMetadata
+                    val format = meta.extras?.getString(Queue.EXTRA_FORMAT)
+                    loadArt(meta.artworkUri?.toString())
+                    _state.value = NowPlaying(
+                        title = meta.title?.toString().orEmpty(),
+                        artist = meta.artist?.toString().orEmpty(),
+                        quality = format?.substringAfter(' ', "")?.takeIf { it.contains('/') } ?: format,
+                        qualityColor = signalTier(format, null, null, null).color,
+                        art = null, playing = false, shuffle = false, repeatMode = Player.REPEAT_MODE_OFF, progress = null,
+                    )
+                    savedPreview = true
+                }
+            }
+            refreshWidgets()
+        }
     }
+
+    /** 目前顯示的是保存的佇列（播放器還沒建立），封面載入後要更新進去。 */
+    private var savedPreview = false
 
     /** PlayerHolder 建立播放器時接上（主執行緒）。 */
     @OptIn(FlowPreview::class)
@@ -153,6 +176,10 @@ object WidgetData {
             }
             if (artUri == uri) {
                 art = bitmap
+                if (player == null && savedPreview) {
+                    _state.value = _state.value?.copy(art = bitmap)
+                    refreshWidgets()
+                }
                 bump()
             }
         }

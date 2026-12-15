@@ -82,6 +82,7 @@ object PlayerHolder {
         player.addListener(ReplayGainController(player))
         inspector.attach(player)
         com.lumakes.verbatim.widget.WidgetData.attach(player) // 桌面小工具
+        QueueStore.attach(context, player) // 保存佇列，App 被關掉後還能繼續播
         // DAC 實測速度不對：重開輸出（放掉 AudioTrack），下一次建立時改用系統轉換的格式，播放位置不變
         val reopen = {
             val pos = player.currentPosition

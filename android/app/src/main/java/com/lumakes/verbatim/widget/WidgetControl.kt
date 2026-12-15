@@ -21,6 +21,8 @@ object WidgetControl {
 
     suspend fun run(context: Context, cmd: String) = withContext(Dispatchers.Main) {
         val player = PlayerHolder.get(context)
+        // App 剛被叫起來：等保存的佇列讀回來
+        kotlinx.coroutines.withTimeoutOrNull(3_000) { com.lumakes.verbatim.playback.QueueStore.restored.await() }
         if (player.mediaItemCount == 0) {
             // process 重開過：佇列是空的，小工具改回「沒有在播放」，點一下就能打開 App
             Log.i(TAG, "佇列是空的，忽略 $cmd")
