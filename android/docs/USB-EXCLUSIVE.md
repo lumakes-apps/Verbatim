@@ -1,0 +1,112 @@
+# USB 獨占模式（自帶 USB 驅動）技術評估
+
+> 2026-12-15。對象：Verbatim Android 版。結論先講：**可行，但是一個獨立的大功能**；建議先做「只支援 UAC2 + 非同步回饋、只測 RZ500S」的 MVP，驗證可行後再決定要不要擴大。
+
+## 1. 為什麼需要
+
+現在的做法（`playback/UsbDac.kt`）是用 Android 14 的 `setPreferredMixerAttributes` 請系統照歌曲格式開 DAC，再實測播放速度，不對就退回系統轉換。在 Pixel 7 + ROSE RZ500S 上實測（2026-12-15）：
+
+| 格式 | 48 / 96 / 192 kHz | 44.1 kHz | 88.2 / 176.4 kHz |
+|---|---|---|---|
+| 24 / 32-bit | ✅ ×1.000 | ❌ ×1.089（DAC 實際以 48k 在跑） | ❌ ×0.49 |
+| 16-bit | ❌ ×1.5 | ❌ | ❌ |
+
+- 重插 DAC 後第一首就播 44.1k 也一樣錯，不是「切不回低取樣率」的問題。
+- 同一台 DAC 接 Mac 正常；**Symfonium 15.1 的 USB Exclusive 模式在同一支手機播 44.1k 音高正確**，播放時 `dumpsys media.audio_flinger` 沒有任何輸出在跑——完全繞過 Android。
+
+所以：硬體沒問題，問題在 Android 的 USB 音訊 HAL／混音器那層，App 透過 Android API 修不了。CD 音源（44.1k）是音樂庫的大宗，這是 Bit-perfect 模式目前最大的缺口。
+
+## 2. 別人怎麼做
+
+| App | 做法 | 備註 |
+|---|---|---|
+| USB Audio Player Pro | 自帶 USB 驅動，完全繞過 Android | 付費，最常被當成標準答案 |
+| Symfonium 15.x | 兩種模式：USB Exclusive（自帶驅動 `libsfndrv.so`）、Android direct USB（Android 14 API） | 開發者：「不是 USB 獨占就不在 App 控制範圍內」；15.x 測試版修了一長串各家 DAC 的問題 |
+| Neutron、HiBy、FiiO Music、Onkyo HF | 自帶驅動 | 多半付費或 DAC 廠商出資 |
+| Poweramp | 不切換取樣率，固定一個最高值由 App 升頻 | 避免換歌爆音、跟 crossfade 衝突 |
+| 開源：Flick（Rust，UAC2）、BitPerfect（C++ + libusb）、tsrossa、sh.hnet.music | 自帶驅動或 Android 14 API | 還沒細讀原始碼，實作前要先看授權與品質 |
+
+## 3. 技術路線
+
+### 3.1 拿到 DAC
+
+1. `UsbManager` 偵測 DAC（`USB_DEVICE_ATTACHED` intent filter 或 `getDeviceList()`），`requestPermission()` 取得權限（使用者會看到一次系統對話框，可勾「預設使用」）。
+2. `openDevice()` 取得 `UsbDeviceConnection`，`claimInterface(audioStreamingInterface, force = true)` —— `force` 會把核心的 `snd-usb-audio` 從這個介面卸下，系統從此看不到這台 DAC 的輸出。
+3. Java 的 USB API **不支援等時（isochronous）傳輸**，音訊一定要走原生層：把 `connection.fileDescriptor` 交給 NDK。
+
+### 3.2 原生層：libusb 或直接 usbdevfs
+
+| 選項 | 優點 | 缺點 |
+|---|---|---|
+| **libusb**（`LIBUSB_OPTION_NO_DEVICE_DISCOVERY` + `libusb_wrap_sys_device(fd)`） | 免 root 的官方用法；等時傳輸、描述元解析都有現成 API；LGPL-2.1，動態連結即可與 GPL-3.0 共存 | 多一個 C 依賴，要自己用 CMake 建 arm64 版 |
+| 直接 `ioctl(USBDEVFS_SUBMITURB)` | 沒有額外依賴 | 等於重寫 libusb 的一部分，除錯成本高 |
+
+**建議 libusb。**
+
+### 3.3 要自己實作的 USB Audio 部分
+
+| 項目 | 內容 | 難度 |
+|---|---|---|
+| 描述元解析 | 找 AudioStreaming 介面、每個 alt setting 的格式（subslot size、bit resolution）、等時 OUT endpoint、回饋 endpoint、Clock Source | 中 |
+| 設定取樣率 | UAC2：對 Clock Source 送 `SET_CUR SAM_FREQ`，再讀回確認；UAC1：對 endpoint 送 `SET_CUR` | 中（各家 DAC 怪癖在這裡） |
+| 選格式 | 依來源位元深度挑 alt setting；16-bit 來源補 0 成 24/32-bit 送 | 低 |
+| 等時傳輸 | high-speed 每 microframe（125 µs）一個封包，44.1k 時每封包 5 或 6 個取樣交替；常駐 4–8 個 URB 輪流送 | **高** |
+| 非同步回饋 | 讀 DAC 的回饋 endpoint（16.16 格式），照它調整每個封包的取樣數，讓送的速度跟 DAC 時脈一致 | **高**（做錯就是爆音或漂移） |
+| 隱式回饋 | 少數 DAC 用輸入 endpoint 的節奏代替回饋 endpoint | 中（MVP 可先不做） |
+| 音量 | 優先用 DAC 的 Feature Unit 硬體音量；沒有就只能固定 100%（不做數位音量才是 bit-perfect） | 中 |
+| 斷線、休眠 | DAC 拔掉、螢幕關閉、`ACTION_USB_DEVICE_DETACHED` 時乾淨收尾 | 中 |
+
+**本身就能驗證：** 回饋 endpoint 回報的就是 DAC 實際消耗速度，等於免費得到現在 `UsbDac.watch` 的實測速度。
+
+### 3.4 接上 Media3
+
+- 自訂一個 `AudioSink`（`UsbExclusiveAudioSink`），在 `PlayerHolder.buildAudioSink` 依模式選它或現在的 `DefaultAudioSink`。
+- 要實作的介面：`configure`（換格式＝必要時切 alt setting 與取樣率）、`handleBuffer`（PCM 寫進環形緩衝區，USB 執行緒從裡面取）、`getCurrentPositionUs`（用已被 DAC 消耗的取樣數換算）、`play / pause / flush / reset`、`setVolume`（只接受 1.0，不然就不是 bit-perfect）。
+- **待確認：** 解碼器給 sink 的格式。目前 16-bit FLAC 經 float 輸出路徑到 AudioTrack 是 FLOAT；自訂 sink 收到的是解碼器原始輸出，24-bit 來源若是 float 也能精確轉回 int24（float 的 24-bit 尾數剛好裝得下）。
+- **無縫播放：** 同格式直接接續；換取樣率一定要停下 USB 串流、重設時脈、再開始，會有幾十到幾百毫秒空白（UAPP、Symfonium 也一樣）。
+
+### 3.5 產品面
+
+- **獨占的代價：** 播放時鬧鐘、通知、通話、其他 App 都沒有聲音（DAC 被 App 抓走）。要在設定裡講清楚，暫停一段時間後放開 DAC。
+- 模式選擇建議：「一般」／「Bit-perfect（系統）」／「USB 獨占」三選一；獨占模式只在偵測到 USB DAC 時出現。
+- 訊號路徑面板直接顯示 DAC 回報的格式與回饋速度，燈號可以真正標 Bit-perfect。
+- ReplayGain 在獨占模式不能套（會改數值），跟現在 Bit-perfect 模式一致。
+
+## 4. 風險
+
+| 風險 | 說明 | 降低方式 |
+|---|---|---|
+| DAC 相容性 | 各家 DAC 描述元與時脈設定有怪癖；Symfonium 15.x 修了很多版 | MVP 只承諾 RZ500S；其他 DAC 標「實驗性」並保留退回系統模式 |
+| 只有一台測試 DAC | 沒辦法驗 UAC1、隱式回饋、其他晶片 | 開放測試版收集回報（附 `adb logcat` 指令） |
+| 爆音／斷音 | 等時傳輸要準時送；GC、執行緒排程都可能造成斷音 | USB 執行緒全在原生層、提高優先權、緩衝 ≥ 50 ms |
+| 耗電 | USB 常駐傳輸 | 暫停時停止串流、閒置放開介面 |
+| Android 版本差異 | 強制卸下核心驅動的行為、權限對話框各版本不同 | 先只支援 Android 14+（跟現在 Bit-perfect 模式一致） |
+
+## 5. 工作量估計（以 Claude 寫、你在手機上驗收為準）
+
+| 階段 | 內容 | 估計 | 驗收 |
+|---|---|---|---|
+| 0. 探測 | 權限、claim、列出 RZ500S 描述元（alt settings、時脈、回饋 endpoint），診斷工具顯示 | 0.5–1 天 | 診斷頁列出正確格式 |
+| 1. 送靜音 | libusb 建置、設定 44.1k、等時串流 + 回饋，送靜音 30 秒 | 2–3 天 | 回饋速度穩定在 44100 ±0.1%，無錯誤 |
+| 2. 播放 | `UsbExclusiveAudioSink` 接 Media3，播一首 44.1k 與一首 96k | 2–3 天 | 音高正確、進度條準、暫停／跳轉正常 |
+| 3. 完整 | 換格式、無縫、拔插、音量、設定頁與訊號路徑 | 3–5 天 | 播一張專輯不爆音，拔掉 DAC 不當機 |
+| 4. 擴大 | UAC1、隱式回饋、其他 DAC | 不定 | 看回報 |
+
+MVP（0–2）約 **1 週**，到可日常使用（0–3）約 **2 週**。第 1 階段是最大的不確定點：如果送靜音就卡住（例如時脈設定不生效），要回頭評估。
+
+## 6. 建議的下一步
+
+1. 先讀 Flick（Rust UAC2 引擎）與 BitPerfect（C++ libusb）的原始碼與授權，確認能不能參考或直接用。
+2. 做第 0 階段的探測：只讀描述元、不送聲音，風險最低，也能確認 RZ500S 是 UAC2 + 非同步回饋。
+3. 第 1 階段過關再決定要不要做到底。
+
+## 參考
+
+- [AOSP：USB digital audio](https://source.android.com/docs/core/audio/usb)
+- [AOSP：Preferred mixer attributes on USB devices](https://source.android.com/docs/core/audio/preferred-mixer-attr)
+- [libusb Android README（unrooted 用法）](https://android.googlesource.com/platform/external/libusb/+/refs/heads/android14-release/android/README)
+- [UsbIso：用 usbfs 做等時傳輸](https://www.source-code.biz/snippets/java/UsbIso/)
+- [Gramophone 作者：The Android audio stack from a music player's perspective](https://nift4.org/2025/08/09/android-audio-stack-music-player/)
+- [Symfonium 論壇：Snowsky Retro Nano（兩種 USB 模式的行為）](https://support.symfonium.app/t/usb-dac-issue-snowsky-retro-nano/15038)
+- [nori issue #4：Own USB audio driver](https://github.com/filipton/nori/issues/4)
+- [Flick（Rust，UAC2）](https://github.com/moss-apps/Flick)、[BitPerfect（C++ + libusb）](https://steve-keep.github.io/BitPerfect/philosophy)、[tsrossa](https://github.com/yukaatsu/tsrossa/releases)、[sh.hnet.music（F-Droid）](https://f-droid.org/packages/sh.hnet.music/)
