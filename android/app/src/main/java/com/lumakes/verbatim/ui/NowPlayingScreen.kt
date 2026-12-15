@@ -653,7 +653,7 @@ private fun localNodes(meta: androidx.media3.common.MediaMetadata?, snapshot: Ou
         PathNode("處理", if (reasons.isEmpty()) listOf("沒有處理（音量 1.0）") else reasons, emptyList(), hex),
         out?.let {
             PathNode("Android 音訊", listOf("交給系統：" + outputLabel(it.encoding, it.sampleRate)),
-                if (dac == null) listOf("系統之後的路徑要用 dumpsys media.audio_flinger 確認") else emptyList(), hex)
+                (if (dac == null) listOf("系統之後的路徑要用 dumpsys media.audio_flinger 確認") else emptyList()), hex)
         },
         dac?.let { d -> PathNode("USB DAC", listOf(d.name) + dacLines(d), dacNotes(d), hex) },
     )
@@ -664,7 +664,10 @@ private fun dacLines(d: UsbDac.Status): List<String> {
     return when {
         d.unsupported -> listOf("由系統決定格式（Android 14 以上才能指定）")
         a == null -> listOf("由系統決定格式")
-        a.matched -> listOf("以 ${a.bitDepth}-bit · ${khz(a.sampleRate)} kHz 開啟（跟來源相同，不重新取樣）")
+        a.matched -> listOf("以 ${a.bitDepth}-bit · ${khz(a.sampleRate)} kHz 開啟（跟來源相同，不重新取樣）") +
+            listOfNotNull(a.measured?.let { "實測播放速度 ×%.3f（正常）".format(it) })
+        a.clockFault -> listOf("這台 DAC 在 ${khz(a.sampleRate)} kHz 播放速度不對，改由系統轉換取樣率") +
+            listOfNotNull(a.measured?.let { "實測播放速度 ×%.3f".format(it) })
         else -> listOf("DAC 不支援 ${khz(a.sampleRate)} kHz，由系統轉換")
     }
 }

@@ -86,6 +86,12 @@ fun ProbeScreen(onBack: () -> Unit) {
                 }) { Text("混音器取樣率") }
             }
         }
+        item {
+            OutlinedButton(enabled = !usbBusy, onClick = {
+                com.lumakes.verbatim.playback.UsbDac.forgetFaults()
+                usbDac = listOf("已清除：下次播放會重新實測每個取樣率")
+            }) { Text("重新實測 DAC 速度") }
+        }
         usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }

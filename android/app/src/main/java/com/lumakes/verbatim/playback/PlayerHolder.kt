@@ -71,6 +71,15 @@ object PlayerHolder {
         player.addListener(PlaybackRecovery(player))
         player.addListener(ReplayGainController(player))
         inspector.attach(player)
+        // DAC 實測速度不對：重開輸出（放掉 AudioTrack），下一次建立時改用系統轉換的格式，播放位置不變
+        UsbDac.reopenOutput = {
+            val pos = player.currentPosition
+            val play = player.playWhenReady
+            player.stop()
+            player.prepare()
+            player.seekTo(pos)
+            player.playWhenReady = play
+        }
         return player
     }
 }
@@ -84,7 +93,8 @@ private object UsbDacTrackProvider : DefaultAudioSink.AudioTrackProvider {
     override fun getAudioTrack(
         config: AudioSink.AudioTrackConfig, audioAttributes: androidx.media3.common.AudioAttributes, audioSessionId: Int, context: Context?,
     ): android.media.AudioTrack {
-        if (!config.offload && !config.tunneling) UsbDac.prepare(config.encoding, config.sampleRate)
-        return delegate.getAudioTrack(config, audioAttributes, audioSessionId, context)
+        val watched = !config.offload && !config.tunneling
+        if (watched) UsbDac.prepare(config.encoding, config.sampleRate)
+        return delegate.getAudioTrack(config, audioAttributes, audioSessionId, context).also { if (watched) UsbDac.watch(it) }
     }
 }

@@ -121,7 +121,7 @@ object UsbDacProbe {
             if (set) {
                 // AudioTrack 用 FLOAT、同取樣率，模擬 ExoPlayer 的輸出
                 val trackFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(f.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()
-                line += "；" + runCatching { playSilence(dac, trackFmt, 5.0) }.getOrElse { "AudioTrack 錯誤：${it.message}" }
+                line += "；" + runCatching { playSilence(dac, trackFmt, 6.0) }.getOrElse { "AudioTrack 錯誤：${it.message}" }
             }
             runCatching { am.clearPreferredMixerAttributes(musicAttrs, dac) }
             Log.i(TAG, "END $line")
@@ -146,15 +146,26 @@ object UsbDacProbe {
             val total = (f.sampleRate * seconds).toLong() * frameBytes
             var written = 0L
             var routed: AudioDeviceInfo? = null
+            // 用 AudioTrack 時間戳量 DAC 實際消耗的速度（時脈不對 → 速度與音高偏差）
+            val ts = android.media.AudioTimestamp()
+            var first: Pair<Long, Long>? = null
+            var last: Pair<Long, Long>? = null
+            val warmup = f.sampleRate.toLong() * 3 / 2 * frameBytes
             while (written < total) {
                 chunk.clear(); chunk.limit(minOf(chunk.capacity().toLong(), total - written).toInt())
                 val n = track.write(chunk, chunk.remaining(), AudioTrack.WRITE_BLOCKING)
                 if (n <= 0) { Log.w(TAG, "write → $n"); break }
                 written += n
                 if (routed == null) routed = track.routedDevice
+                if (written > warmup && track.getTimestamp(ts)) {
+                    if (first == null) first = ts.framePosition to ts.nanoTime else last = ts.framePosition to ts.nanoTime
+                }
             }
             routed = track.routedDevice ?: routed
-            return "實際取樣率 ${track.sampleRate}、走 ${routed?.productName ?: "?"}"
+            val rate = if (first != null && last != null && last.second > first.second)
+                (last.first - first.first) * 1e9 / (last.second - first.second) / f.sampleRate else null
+            val rateText = rate?.let { "；實測速度 ×%.4f".format(it) } ?: ""
+            return "實際取樣率 ${track.sampleRate}、走 ${routed?.productName ?: "?"}$rateText"
         } finally {
             runCatching { track.stop() }
             track.release()
