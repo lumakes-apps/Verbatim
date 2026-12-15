@@ -101,6 +101,14 @@ def main():
             sub = subset.Subsetter(opts)
             sub.populate(unicodes=unicodes)
             sub.subset(font)
+            # 原始字型的 hmtx 左側距（lsb）全是 0，但輪廓其實從 x≈100 開始；子集化會重算 xMin，
+            # Android 依 lsb 擺放字形，圖示就整個往左偏。這裡把 lsb 改成實際的 xMin。
+            glyf, hmtx = font["glyf"], font["hmtx"]
+            for name in font.getGlyphOrder():
+                g = glyf[name]
+                g.recalcBounds(glyf)
+                adv, _ = hmtx[name]
+                hmtx[name] = (adv, getattr(g, "xMin", 0))
             cmap = font.getBestCmap()
             lost = [ph for _, ph in icons if int(codes[ph], 16) not in cmap]
             if lost:
