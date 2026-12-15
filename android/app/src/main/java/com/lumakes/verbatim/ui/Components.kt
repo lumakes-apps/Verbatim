@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -114,21 +116,21 @@ fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = 10.dp): Mod
         .border(1.dp, c.glassRim, shape)
 }
 
-/** 品質燈號（設計稿 Quality Badge）：圓點＋等級名稱＋格式，field 底色膠囊。 */
+/** 品質燈號（設計稿 Quality Badge）：只用圓點顏色表示等級、不寫名稱，後面接格式；名稱留給讀屏。 */
 @Composable
 fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier, background: Color = VerbatimTheme.colors.field) {
     val c = VerbatimTheme.colors
     Row(
-        modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.semantics { contentDescription = quality.title }
+            .clip(RoundedCornerShape(50)).background(background).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(quality.color))
-        Text(quality.title, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary)
         format?.let { Text(it, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary) }
     }
 }
 
-/** 迷你播放列（設計稿 Mini Player）：左右各留 16，玻璃卡片圓角 24、內距 6。 */
+/** 迷你播放列（設計稿 Mini Player）：左右各留 16，膠囊形玻璃卡片、內距 6。 */
 @Composable
 fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, coverModifier: Modifier = Modifier, onOpen: () -> Unit) {
     val item = state.item ?: return

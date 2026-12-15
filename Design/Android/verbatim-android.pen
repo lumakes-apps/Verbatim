@@ -591,7 +591,10 @@
                 {
                   "type": "text",
                   "id": "tYS4X",
+                  "x": 28,
+                  "y": 6,
                   "name": "Tier Label",
+                  "enabled": false,
                   "fill": "$text",
                   "fontFamily": "$font",
                   "fontSize": 13,
@@ -18211,7 +18214,8 @@
                           "fill": "$q-high"
                         },
                         "tYS4X": {
-                          "content": "High quality"
+                          "content": "High quality",
+                          "enabled": false
                         },
                         "kdHmZ": {
                           "content": "重新取樣 → 48 kHz"
@@ -34240,7 +34244,8 @@
                           "fill": "$q-high"
                         },
                         "tYS4X": {
-                          "content": "High quality"
+                          "content": "High quality",
+                          "enabled": false
                         },
                         "kdHmZ": {
                           "content": "重新取樣 → 48 kHz"
