@@ -367,7 +367,11 @@ fun PlayButton(label: String, icon: String, modifier: Modifier, primary: Boolean
             .then(if (primary) Modifier.background(c.primaryFill) else Modifier.border(1.dp, c.separator, shape)),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Symbol(icon, if (primary) 24.dp else 22.dp, tint = fg, weight = if (primary && height < 48.dp) 400 else 300)
+        // 圖示跟 15sp 的字一樣高：實心播放鍵 18dp（三角形約 15dp 高），線條圖示 20dp。
+        // Phosphor 的播放三角形在框裡偏右（為了放在圓鈕裡看起來置中），這裡往左拉回，跟文字的間距才會一致。
+        val play = icon == Sym.playArrow
+        val size = if (play) 18.dp else 20.dp
+        Symbol(icon, size, tint = fg, filled = play, modifier = Modifier.offset(x = if (play) -size * 24f / 256f else 0.dp))
         Text(label, style = VerbatimTheme.type.headline.weight(if (primary) 700 else 600), color = fg)
     }
 }
