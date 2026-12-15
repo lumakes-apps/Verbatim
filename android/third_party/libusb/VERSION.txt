@@ -1,0 +1,3 @@
+libusb 1.0.27（https://github.com/libusb/libusb/releases/tag/v1.0.27）
+sha256(libusb-1.0.27.tar.bz2) = ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
+只複製 Android（linux usbfs）需要的檔案。LGPL-2.1，以共享函式庫 libusb1.0.so 動態連結。

@@ -99,6 +99,14 @@ fun ProbeScreen(onBack: () -> Unit) {
                 UsbExclusiveProbe.run(context) { usbDac = it; usbBusy = false }
             }) { Text("USB 獨占：讀取 DAC 描述元") }
         }
+        item {
+            OutlinedButton(enabled = !usbBusy, onClick = {
+                PlayerHolder.get(context).pause()
+                usbBusy = true
+                usbDac = listOf("測試中…（接管 DAC 約 30 秒，只送靜音；期間其他 App 沒聲音）")
+                UsbExclusiveProbe.silenceTest(context, rate = 44100, bits = 24, seconds = 30) { usbDac = it; usbBusy = false }
+            }) { Text("USB 獨占：44.1k 送靜音 30 秒") }
+        }
         usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }
         item { OutputPanel(snapshot) }

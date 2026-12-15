@@ -1,0 +1,69 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "verbatim_usb",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "usb1.0::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-usb1.0-Debug-2d462b80179fc1daa54f.json",
+					"name" : "usb1.0",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "verbatim_usb::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-verbatim_usb-Debug-e0d1a257293f24ce52a5.json",
+					"name" : "verbatim_usb",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/meowlu/Documents/github/APP-MacLosslessPlayer/android/app/.cxx/Debug/c2i26411/x86_64",
+		"source" : "/Users/meowlu/Documents/github/APP-MacLosslessPlayer/android/app/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

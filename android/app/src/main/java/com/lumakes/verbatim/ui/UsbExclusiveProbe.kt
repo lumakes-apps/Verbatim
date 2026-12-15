@@ -41,6 +41,51 @@ object UsbExclusiveProbe {
         um.requestPermission(dev, PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_MUTABLE))
     }
 
+    /**
+     * 第 1 階段：接管 DAC，以 [rate] Hz、[bits]-bit 送 [seconds] 秒靜音，量 DAC 實際消耗速度，結束後交還給系統。
+     * 期間系統看不到這台 DAC（其他 App 沒聲音）。
+     */
+    fun silenceTest(context: Context, rate: Int, bits: Int, seconds: Int, onResult: (List<String>) -> Unit) {
+        val um = context.getSystemService(UsbManager::class.java)
+        val dev = um.deviceList.values.firstOrNull(::isAudio)
+            ?: return onResult(listOf("沒有偵測到 USB 音訊裝置"))
+        if (!um.hasPermission(dev)) return onResult(listOf("還沒有 USB 權限：先按一次「讀取 DAC 描述元」"))
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread {
+            val lines = runCatching { silence(um, dev, rate, bits, seconds) }.getOrElse { listOf("錯誤：${it.message}") }
+            lines.forEach { Log.i(TAG, it) }
+            main.post { onResult(lines) }
+        }.start()
+    }
+
+    private fun silence(um: UsbManager, dev: UsbDevice, rate: Int, bits: Int, seconds: Int): List<String> {
+        val conn = um.openDevice(dev) ?: return listOf("無法開啟 USB 裝置")
+        try {
+            val d = UacDescriptors.parse(conn.rawDescriptors ?: return listOf("讀不到描述元"))
+            if (!d.uac2) return listOf("目前只支援 UAC2 DAC")
+            val alt = d.playback.firstOrNull { it.pcm && it.bitResolution == bits }
+                ?: return listOf("DAC 沒有 $bits-bit PCM 格式")
+            val ep = alt.dataEndpoint!!
+            val clock = d.clockFor(alt) ?: d.clockSources.firstOrNull()?.id ?: return listOf("找不到時脈")
+            val head = "測試：$rate Hz、$bits-bit、alt ${alt.alternate}、$seconds 秒靜音"
+            Log.i(TAG, head)
+            // 用 Android 自己的 API 卸下系統驅動並 claim（force = true）；原生層在同一個 fd 上接手
+            val ctrl = dev.getInterface((0 until dev.interfaceCount).first { dev.getInterface(it).id == d.controlInterface && dev.getInterface(it).alternateSetting == 0 })
+            val stream = dev.getInterface((0 until dev.interfaceCount).first { dev.getInterface(it).id == alt.interfaceNumber && dev.getInterface(it).alternateSetting == 0 })
+            if (!conn.claimInterface(ctrl, true)) return listOf(head, "接管控制介面 #${ctrl.id} 失敗")
+            if (!conn.claimInterface(stream, true)) return listOf(head, "接管串流介面 #${stream.id} 失敗")
+            Log.i(TAG, "已用 claimInterface(force) 接管介面 #${ctrl.id}、#${stream.id}")
+            val r = com.lumakes.verbatim.playback.usb.UsbAudioNative.silenceTest(
+                conn.fileDescriptor, d.controlInterface ?: 0, alt.interfaceNumber, alt.alternate,
+                ep.address, alt.feedbackEndpoint?.address ?: 0, clock,
+                rate, alt.subslotBytes ?: 4, alt.channels ?: 2, ep.maxPacketBytes, seconds,
+            )
+            return listOf(head) + r.lines()
+        } finally {
+            conn.close()
+        }
+    }
+
     private fun isAudio(d: UsbDevice) = (0 until d.interfaceCount).any { d.getInterface(it).interfaceClass == UsbConstants.USB_CLASS_AUDIO }
 
     private fun read(um: UsbManager, dev: UsbDevice): List<String> {

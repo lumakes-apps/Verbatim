@@ -16,6 +16,15 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // USB 獨占模式的原生驅動（libusb）只編手機與模擬器常用的 64-bit ABI
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+    }
+    ndkVersion = "28.2.13676358"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     compileOptions {
