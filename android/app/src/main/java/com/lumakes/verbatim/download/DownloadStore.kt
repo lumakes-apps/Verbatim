@@ -62,6 +62,8 @@ data class TrackDownload(val meta: DownloadMeta, val state: Int, val percent: Fl
  */
 @OptIn(UnstableApi::class, ExperimentalCoroutinesApi::class)
 object DownloadStore {
+    const val DEFAULT_PARALLEL = 2
+    const val MAX_PARALLEL = 6
     private const val TAG = "LosslessDownload"
     private lateinit var app: Context
     private val prefs by lazy { app.getSharedPreferences("downloads", Context.MODE_PRIVATE) }
@@ -99,9 +101,21 @@ object DownloadStore {
     private val _playlists = MutableStateFlow<Map<String, DownloadedPlaylist>>(emptyMap())
     val playlists: StateFlow<Map<String, DownloadedPlaylist>> = _playlists.asStateFlow()
 
+    /** 同時下載幾首（每首一條連線）。 */
+    private val _parallel = MutableStateFlow(DEFAULT_PARALLEL)
+    val parallel: StateFlow<Int> = _parallel.asStateFlow()
+
+    fun setParallel(n: Int) {
+        val v = n.coerceIn(1, MAX_PARALLEL)
+        _parallel.value = v
+        prefs.edit().putInt("parallel", v).apply()
+        manager?.maxParallelDownloads = v // 立刻生效：多出來的名額馬上開始下一首，減少的等手上的下載完
+    }
+
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
+        _parallel.value = prefs.getInt("parallel", DEFAULT_PARALLEL).coerceIn(1, MAX_PARALLEL)
         val saved = prefs.getString("location", null)?.let { runCatching { StorageLocation.valueOf(it) }.getOrNull() }
         _location.value = saved ?: if (sdCardDir() != null) StorageLocation.SD_CARD else StorageLocation.INTERNAL
         open()
@@ -143,7 +157,7 @@ object DownloadStore {
             DefaultDownloadIndex(MediaStorage.database, _location.value.name),
             DefaultDownloaderFactory(writer, Executors.newFixedThreadPool(2)),
         ).apply {
-            maxParallelDownloads = 2
+            maxParallelDownloads = _parallel.value
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
                     finalException?.let { Log.w(TAG, "download ${download.request.id} failed", it) }

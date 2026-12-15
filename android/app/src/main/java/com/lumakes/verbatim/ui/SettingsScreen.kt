@@ -111,6 +111,7 @@ fun SettingsScreen(
     val rgMode by PlaybackSettings.replayGain.collectAsStateWithLifecycle()
     val location by DownloadStore.location.collectAsStateWithLifecycle()
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
+    val parallel by DownloadStore.parallel.collectAsStateWithLifecycle()
     val folders by LibraryFilter.folders.collectAsStateWithLifecycle()
     val disabled by LibraryFilter.disabled.collectAsStateWithLifecycle()
     val hasSd = remember { DownloadStore.sdCardDir() != null }
@@ -165,6 +166,11 @@ fun SettingsScreen(
                         listOfNotNull(StorageLocation.SD_CARD.takeIf { hasSd }?.let { it to "SD 卡" }, StorageLocation.INTERNAL to "內部空間"), location,
                         enabled = downloads.isEmpty(),
                     ) { DownloadStore.setLocation(it) }
+                    RowDivider()
+                    MenuRow(
+                        Sym.download, Tile.SKY, "同時下載",
+                        listOf(1, 2, 3, 4, 6).map { it to "$it 首" }, parallel,
+                    ) { DownloadStore.setParallel(it) }
                     RowDivider()
                     val bytes = downloads.values.filter { it.completed }.sumOf { it.bytes }
                     SettingRow(Sym.downloadDone, Tile.SKY, "已下載", value = if (bytes > 0) formatBytes(bytes) else "無", chevron = true, last = true, onClick = onDownloads)
