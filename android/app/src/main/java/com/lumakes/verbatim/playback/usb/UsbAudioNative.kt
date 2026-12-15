@@ -14,4 +14,23 @@ object UsbAudioNative {
         fd: Int, ctrlIf: Int, streamIf: Int, alt: Int, epOut: Int, epFb: Int, clock: Int,
         rate: Int, subslot: Int, channels: Int, maxPacket: Int, seconds: Int,
     ): String
+
+    // ---- 常駐引擎（usb_engine.cpp）----
+
+    /** 在已 claim（force）的連線上接手；回傳 0 表示失敗。 */
+    external fun open(fd: Int, ctrlIf: Int, streamIf: Int, clock: Int): Long
+
+    /** 設定時脈與 alt setting 並開始等時串流（暫停狀態，送 0）。 */
+    external fun start(handle: Long, alt: Int, epOut: Int, maxPacket: Int, epFb: Int, fbPacket: Int, rate: Int, channels: Int, subslot: Int, bits: Int): Boolean
+
+    /** [buffer] 必須是 direct；回傳吃掉的位元組數（整數個 frame），-1 表示不是 direct buffer。 */
+    external fun write(handle: Long, buffer: java.nio.ByteBuffer, offset: Int, length: Int, isFloat: Boolean): Int
+    /** 測試用：照常消耗資料但送 0（自動化測試時不出聲）。 */
+    external fun setTestMute(mute: Boolean)
+    external fun setPaused(handle: Long, paused: Boolean)
+    external fun playedFrames(handle: Long): Long
+    external fun queuedFrames(handle: Long): Long
+    external fun flush(handle: Long)
+    external fun stop(handle: Long)
+    external fun close(handle: Long)
 }

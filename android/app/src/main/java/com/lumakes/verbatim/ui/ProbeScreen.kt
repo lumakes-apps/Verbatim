@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,6 +107,17 @@ fun ProbeScreen(onBack: () -> Unit) {
                 usbDac = listOf("測試中…（接管 DAC 約 30 秒，只送靜音；期間其他 App 沒聲音）")
                 UsbExclusiveProbe.silenceTest(context, rate = 44100, bits = 24, seconds = 30) { usbDac = it; usbBusy = false }
             }) { Text("USB 獨占：44.1k 送靜音 30 秒") }
+        }
+        item {
+            val engine by com.lumakes.verbatim.data.PlaybackSettings.engine.collectAsState()
+            val custom = engine == com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM
+            OutlinedButton(enabled = !usbBusy, onClick = {
+                val next = if (custom) com.lumakes.verbatim.playback.PlaybackEngine.OFFICIAL else com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM
+                if (next == com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM) com.lumakes.verbatim.playback.usb.UsbExclusive.requestPermission(context)
+                com.lumakes.verbatim.data.PlaybackSettings.setEngine(next)
+                com.lumakes.verbatim.playback.UsbDac.reopenOutput?.invoke() // 重開輸出，馬上換核心
+                usbDac = listOf("播放核心：" + if (next == com.lumakes.verbatim.playback.PlaybackEngine.CUSTOM) "自定義（Verbatim USB，測試中）" else "官方（Android 音訊）")
+            }) { Text(if (custom) "播放核心：自定義（測試）→ 改回官方" else "播放核心：官方 → 改用自定義（測試）") }
         }
         usbDac?.let { lines -> item { Column { lines.forEach { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) } } } }
         item { Text("輸出鏈路", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary) }

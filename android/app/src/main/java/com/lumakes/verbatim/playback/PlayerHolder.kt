@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.lumakes.verbatim.playback.usb.UsbExclusiveAudioSink
 
 /** 全 APP 共用一個播放器，存活到 process 結束；PlaybackService 和 UI 都從這裡拿，不要另外釋放。 */
 @OptIn(UnstableApi::class)
@@ -37,6 +38,7 @@ object PlayerHolder {
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                     .setAudioTrackProvider(UsbDacTrackProvider)
                     .build()
+                    .let(::UsbExclusiveAudioSink) // 自定義核心：USB DAC 直接交給 Verbatim USB 驅動
                     .let(::StereoDownmixAudioSink)
         }.setEnableAudioFloatOutput(true)
 

@@ -19,7 +19,7 @@ target_compile_options(usb1.0 PRIVATE -fvisibility=hidden -pthread -Wno-everythi
 target_link_libraries(usb1.0 log)
 
 # Verbatim 的 USB 音訊驅動（JNI）
-add_library(verbatim_usb SHARED usb_audio.cpp)
+add_library(verbatim_usb SHARED usb_audio.cpp usb_engine.cpp)
 target_include_directories(verbatim_usb PRIVATE ${LIBUSB}/libusb)
 target_compile_options(verbatim_usb PRIVATE -Wall -O2)
 target_link_libraries(verbatim_usb usb1.0 log)

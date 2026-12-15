@@ -18,6 +18,7 @@ class VerbatimApplication : Application() {
         LibraryFilter.init(this)
         MediaStorage.init(this)
         com.lumakes.verbatim.playback.UsbDac.init(this)
+        com.lumakes.verbatim.playback.usb.UsbExclusive.init(this)
         DownloadStore.init(this)
     }
 }

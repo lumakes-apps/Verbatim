@@ -6,6 +6,9 @@ import kotlin.math.pow
 
 enum class OutputMode { BIT_EXACT, NORMAL }
 
+/** 播放核心：OFFICIAL = Android 音訊；CUSTOM = Verbatim USB 驅動（USB 獨占）。 */
+enum class PlaybackEngine { OFFICIAL, CUSTOM }
+
 enum class ReplayGainMode { OFF, TRACK, ALBUM }
 
 object ReplayGain {
