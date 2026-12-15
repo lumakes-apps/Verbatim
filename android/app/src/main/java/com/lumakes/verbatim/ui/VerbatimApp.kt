@@ -244,7 +244,7 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
                 ServersScreen(session, config, mac, lib, bottomInset, onAdd = { nav.navigate("settings/add") }, onBack = { nav.popBackStack() })
             }
             composable("settings/add") { AddServerScreen(session, onDone = { nav.popBackStack() }, onCancel = { nav.popBackStack() }) }
-            composable("diagnostics") { ProbeScreen(onBack = { nav.popBackStack() }) }
+            composable("diagnostics") { ProbeScreen(bottomInset, onBack = { nav.popBackStack() }) }
         }
 
         if (wide) {

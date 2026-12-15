@@ -36,8 +36,7 @@ class MainActivity : ComponentActivity() {
     private fun handleViewIntent(intent: Intent?) {
         val uri = intent?.data ?: return
         if (intent.action != Intent.ACTION_VIEW) return
-        // 測試用：帶 ab=true 時載入 A/B 實驗播放器，方便用 adb 驗證
-        if (intent.getBooleanExtra("ab", false)) AbExperimentPlayer.select(uri) else playLocal(this, uri)
+        playLocal(this, uri)
     }
 
     override fun onStart() {

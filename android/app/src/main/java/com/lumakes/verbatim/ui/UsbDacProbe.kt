@@ -73,65 +73,87 @@ object UsbDacProbe {
     }
 
     /**
-     * 對每個 bit-perfect 組合：設定偏好 → 開一條同格式的 AudioTrack 送 0.8 秒數位靜音 → 看系統是否接受 → 清除偏好。
+     * 對每個 bit-perfect 組合：設定偏好 → 開一條同格式的 AudioTrack 送 3 秒數位靜音、量實際速度 → 清除偏好。
      * 會阻塞，請在背景執行緒呼叫。
      */
-    fun tryBitPerfect(context: Context): List<String> {
-        if (Build.VERSION.SDK_INT < 34) return listOf("需要 Android 14 以上").onEach { Log.i(TAG, it) }
+    fun tryBitPerfect(context: Context): ProbeReport {
+        val title = "試開 Bit-perfect"
+        if (Build.VERSION.SDK_INT < 34) return ProbeReport.plain(title, listOf("需要 Android 14 以上"))
         val am = context.getSystemService(AudioManager::class.java)
-        val dac = usbOutputs(am).firstOrNull() ?: return listOf("沒有偵測到 USB DAC").onEach { Log.i(TAG, it) }
-        val out = mutableListOf("試開 bit-perfect：${dac.productName}")
+        val dac = usbOutputs(am).firstOrNull() ?: return ProbeReport.plain(title, listOf("沒有偵測到 USB DAC"))
         val candidates = am.getSupportedMixerAttributes(dac)
             .filter { it.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT }
-            .sortedWith(compareBy({ it.format.encoding }, { it.format.sampleRate }))
-        if (candidates.isEmpty()) out += "這個 DAC 沒有回報任何 bit-perfect 組合"
-        candidates.forEach { mixer ->
+            .sortedWith(compareBy({ it.format.sampleRate }, { it.format.encoding }))
+        if (candidates.isEmpty()) return ProbeReport.plain(title, listOf("${dac.productName} 沒有回報任何 bit-perfect 組合"), "這台 DAC 在 Android 原生核心下無法直通，建議改用「USB 獨占」核心（設定 → 播放）。")
+        val lines = candidates.map { mixer ->
             val f = mixer.format
-            val label = "${encodingName(f.encoding)} ${f.sampleRate / 1000.0}k"
-            val set = runCatching { am.setPreferredMixerAttributes(musicAttrs, dac, mixer) }.getOrElse { Log.w(TAG, "set $label", it); false }
-            var line = "$label → 設定${if (set) "成功" else "失敗"}"
-            if (set) {
-                val result = runCatching { playSilence(dac, f) }.getOrElse { "AudioTrack 錯誤：${it.message}" }
-                val preferred = am.getPreferredMixerAttributes(musicAttrs, dac)
-                line += "；$result；偏好仍在：${preferred?.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT}"
-            }
+            val set = runCatching { am.setPreferredMixerAttributes(musicAttrs, dac, mixer) }.getOrElse { Log.w(TAG, "set", it); false }
+            val result = if (set) runCatching { playSilence(dac, f, 3.0) } else null
             runCatching { am.clearPreferredMixerAttributes(musicAttrs, dac) }
-            out += line
-            Log.i(TAG, line)
+            judge(f, set, result, "直通").also { Log.i(TAG, "${it.label} → ${it.result}") }
         }
-        return out
+        return ProbeReport(title, lines, adviceFor(lines))
     }
 
-    /**
-     * 一般混音器（DEFAULT）組合：逐一設成偏好、送 3 秒靜音，期間可用 dumpsys media.audio_flinger 看輸出執行緒的實際格式。
-     */
-    fun tryMixerRates(context: Context): List<String> {
-        if (Build.VERSION.SDK_INT < 34) return listOf("需要 Android 14 以上")
+    /** 一般混音器（DEFAULT）組合：逐一設成偏好、用 Float 送 6 秒靜音，量實際速度。 */
+    fun tryMixerRates(context: Context): ProbeReport {
+        val title = "混音器取樣率"
+        if (Build.VERSION.SDK_INT < 34) return ProbeReport.plain(title, listOf("需要 Android 14 以上"))
         val am = context.getSystemService(AudioManager::class.java)
-        val dac = usbOutputs(am).firstOrNull() ?: return listOf("沒有偵測到 USB DAC").onEach { Log.i(TAG, it) }
-        val out = mutableListOf("混音器取樣率測試：${dac.productName}")
+        val dac = usbOutputs(am).firstOrNull() ?: return ProbeReport.plain(title, listOf("沒有偵測到 USB DAC"))
         val mixers = am.getSupportedMixerAttributes(dac).filter { it.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_DEFAULT }
-            .sortedWith(compareBy({ it.format.encoding }, { it.format.sampleRate }))
-        mixers.forEach { mixer ->
+            .sortedWith(compareBy({ it.format.sampleRate }, { it.format.encoding }))
+        val lines = mixers.map { mixer ->
             val f = mixer.format
-            val label = "${encodingName(f.encoding)} ${f.sampleRate}"
-            Log.i(TAG, "BEGIN $label")
-            val set = runCatching { am.setPreferredMixerAttributes(musicAttrs, dac, mixer) }.getOrElse { Log.w(TAG, "set $label", it); false }
-            var line = "$label → 設定${if (set) "成功" else "失敗"}"
-            if (set) {
-                // AudioTrack 用 FLOAT、同取樣率，模擬 ExoPlayer 的輸出
-                val trackFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(f.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()
-                line += "；" + runCatching { playSilence(dac, trackFmt, 6.0) }.getOrElse { "AudioTrack 錯誤：${it.message}" }
-            }
+            val set = runCatching { am.setPreferredMixerAttributes(musicAttrs, dac, mixer) }.getOrElse { Log.w(TAG, "set", it); false }
+            val trackFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(f.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()
+            val result = if (set) runCatching { playSilence(dac, trackFmt, 6.0) } else null
             runCatching { am.clearPreferredMixerAttributes(musicAttrs, dac) }
-            Log.i(TAG, "END $line")
-            out += line
             Thread.sleep(700)
+            judge(f, set, result, "正常").also { Log.i(TAG, "${it.label} → ${it.result}") }
         }
-        return out
+        return ProbeReport(title, lines, adviceFor(lines))
     }
 
-    private fun playSilence(dac: AudioDeviceInfo, f: AudioFormat, seconds: Double = 0.8): String {
+    /** 一個格式的結果：設定、路由、取樣率、實測速度依序檢查。 */
+    private fun judge(f: AudioFormat, set: Boolean, result: Result<Silence>?, pass: String): ProbeLine {
+        val label = "${khzLabel(f.sampleRate)} kHz · ${bitsLabel(f.encoding)}"
+        if (!set) return ProbeLine(label, "✗ 無法設定", false)
+        val s = result?.getOrNull() ?: return ProbeLine(label, "✗ 開不起來", false)
+        if (!s.toDac) return ProbeLine(label, "✗ 沒有送到 DAC", false)
+        if (s.sampleRate != f.sampleRate) return ProbeLine(label, "✗ 變成 ${khzLabel(s.sampleRate)} kHz", false)
+        val speed = s.speed ?: return ProbeLine(label, "? 沒量到速度", null)
+        val off = (speed - 1) * 100
+        if (kotlin.math.abs(off) > 0.2) return ProbeLine(label, "✗ 時脈錯（${if (off > 0) "快" else "慢"} %.1f%%）".format(kotlin.math.abs(off)), false, clock = true)
+        return ProbeLine(label, "✓ $pass", true)
+    }
+
+    private fun adviceFor(lines: List<ProbeLine>): String? {
+        if (lines.isEmpty()) return null
+        val bad = lines.filter { it.ok == false }
+        val clock = bad.filter { it.clock }
+        return when {
+            bad.isEmpty() && lines.all { it.ok == true } -> "全部格式都正常。"
+            clock.isNotEmpty() && clock.all { it.label.startsWith("44.1") || it.label.startsWith("88.2") || it.label.startsWith("176.4") } ->
+                "這台 DAC 在 Android 原生核心下 44.1k 系列會變調，建議改用「USB 獨占」核心（設定 → 播放）。"
+            clock.isNotEmpty() -> "有 ${clock.size} 種格式時脈不對（音高會偏），建議改用「USB 獨占」核心（設定 → 播放）。"
+            bad.isNotEmpty() -> "有 ${bad.size} 種格式不能直通，播放這些格式時會交給系統轉換。"
+            else -> "有些格式沒量到速度，可以再跑一次。"
+        }
+    }
+
+    private fun khzLabel(rate: Int): String = if (rate % 1000 == 0) "${rate / 1000}" else "%.1f".format(rate / 1000.0)
+    private fun bitsLabel(enc: Int) = when (enc) {
+        AudioFormat.ENCODING_PCM_16BIT -> "16-bit"
+        AudioFormat.ENCODING_PCM_24BIT_PACKED -> "24-bit"
+        AudioFormat.ENCODING_PCM_32BIT -> "32-bit"
+        AudioFormat.ENCODING_PCM_FLOAT -> "Float"
+        else -> encodingName(enc)
+    }
+
+    private class Silence(val sampleRate: Int, val toDac: Boolean, val speed: Double?)
+
+    private fun playSilence(dac: AudioDeviceInfo, f: AudioFormat, seconds: Double): Silence {
         val channelMask = if (f.channelMask != 0 && f.channelMask != AudioFormat.CHANNEL_INVALID) f.channelMask else AudioFormat.CHANNEL_OUT_STEREO
         val fmt = AudioFormat.Builder().setEncoding(f.encoding).setSampleRate(f.sampleRate).setChannelMask(channelMask).build()
         val minBuf = AudioTrack.getMinBufferSize(f.sampleRate, channelMask, f.encoding).coerceAtLeast(4096)
@@ -164,11 +186,26 @@ object UsbDacProbe {
             routed = track.routedDevice ?: routed
             val rate = if (first != null && last != null && last.second > first.second)
                 (last.first - first.first) * 1e9 / (last.second - first.second) / f.sampleRate else null
-            val rateText = rate?.let { "；實測速度 ×%.4f".format(it) } ?: ""
-            return "實際取樣率 ${track.sampleRate}、走 ${routed?.productName ?: "?"}$rateText"
+            return Silence(track.sampleRate, routed?.id == dac.id || routed?.type in USB_TYPES, rate)
         } finally {
             runCatching { track.stop() }
             track.release()
         }
+    }
+}
+
+/** 診斷結果的一行：格式＋結果；ok = null 表示只是資訊。 */
+data class ProbeLine(val label: String, val result: String = "", val ok: Boolean? = null, val clock: Boolean = false)
+
+/** 一次診斷的結果，畫在「上次結果」卡上，也能整段複製。 */
+data class ProbeReport(val title: String, val lines: List<ProbeLine>, val hint: String? = null, val at: Long = System.currentTimeMillis(), val tookMs: Long = 0) {
+    fun text(): String = buildString {
+        appendLine("■ $title")
+        lines.forEach { appendLine(if (it.result.isEmpty()) it.label else "${it.label}  ${it.result}") }
+        hint?.let { appendLine("建議：$it") }
+    }.trimEnd()
+
+    companion object {
+        fun plain(title: String, lines: List<String>, hint: String? = null) = ProbeReport(title, lines.map { ProbeLine(it) }, hint)
     }
 }

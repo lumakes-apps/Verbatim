@@ -32,40 +32,6 @@ import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
 
 @Composable
-fun PlaybackSettingsSection() {
-    val c = VerbatimTheme.colors
-    val context = LocalContext.current
-    val outputMode by PlaybackSettings.outputMode.collectAsStateWithLifecycle()
-    val rgMode by PlaybackSettings.replayGain.collectAsStateWithLifecycle()
-    val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
-
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        val peq = remember { readPeqOpen(context) }
-        val wired = remember { wiredOutputOnly(context) }
-        CheckItem("輸出模式為 Bit-exact", outputMode == OutputMode.BIT_EXACT)
-        CheckItem("播放器音量 1.0（沒有 ReplayGain）", snapshot.volume >= 1f)
-        CheckItem("N7 系統 PEQ 關閉", peq?.not(), unknownHint = "讀不到系統設定，請到 N7 設定確認")
-        val dac by com.lumakes.verbatim.playback.UsbDac.status.collectAsStateWithLifecycle()
-        CheckItem("輸出到有線耳機 / Line Out / USB DAC（不是藍牙）", wired || dac != null)
-        dac?.let { d ->
-            CheckItem("USB DAC（${d.name}）以來源格式開啟", if (d.unsupported) false else d.applied?.matched,
-                unknownHint = if (d.unsupported) null else "播放一首歌後再看")
-            CheckItem("手機音量開到最大（改用 DAC 調音量）", d.volumeAtMax)
-        }
-        CheckItem(
-            "目前播放的歌 APP 端判定 Bit-exact",
-            when (snapshot.result?.verdict) {
-                BitExactEvaluator.Verdict.BIT_EXACT -> true
-                BitExactEvaluator.Verdict.DEGRADED -> false
-                else -> null
-            },
-            unknownHint = "播放一首歌後再看",
-        )
-        Text("系統端（DTA / HAL）仍需用 adb shell dumpsys media.audio_flinger 確認。", style = VerbatimTheme.type.caption, color = c.textTertiary)
-    }
-}
-
-@Composable
 private fun SettingRow(label: String, enabled: Boolean = true, content: @Composable () -> Unit) {
     Row(Modifier.alpha(if (enabled) 1f else 0.45f), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = VerbatimTheme.type.body, color = VerbatimTheme.colors.textPrimary, modifier = Modifier.width(110.dp))
@@ -91,36 +57,6 @@ private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, enabled: 
             )
         }
     }
-}
-
-@Composable
-private fun CheckItem(label: String, ok: Boolean?, unknownHint: String? = null) {
-    val c = VerbatimTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            when (ok) { true -> "✓"; false -> "✗"; null -> "?" },
-            style = VerbatimTheme.type.headline,
-            color = when (ok) { true -> c.ok; false -> androidx.compose.material3.MaterialTheme.colorScheme.error; null -> c.textTertiary },
-            modifier = Modifier.width(18.dp),
-        )
-        Column {
-            Text(label, style = VerbatimTheme.type.body, color = c.textPrimary)
-            if (ok == null && unknownHint != null) Text(unknownHint, style = VerbatimTheme.type.caption, color = c.textTertiary)
-        }
-    }
-}
-
-/** N7（HiBy 系統）的系統 PEQ 開關存在 Settings.System 的 peq_is_open；讀不到就回傳 null。 */
-private fun readPeqOpen(context: Context): Boolean? = runCatching {
-    Settings.System.getString(context.contentResolver, "peq_is_open")?.let { it == "1" }
-}.getOrNull()
-
-/** 有接有線耳機 / Line Out，且沒有連著藍牙 A2DP。 */
-private fun wiredOutputOnly(context: Context): Boolean {
-    val devices = context.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-    val wired = devices.any { it.type in setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_LINE_ANALOG) }
-    val bt = devices.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-    return wired && !bt
 }
 
 @Composable
