@@ -38581,7 +38581,7 @@
             "mode": "light"
           },
           "width": 412,
-          "height": 1777,
+          "height": 1940,
           "fill": "$bg",
           "layout": "vertical",
           "clip": true,
@@ -39267,9 +39267,6 @@
                           "width": "fill_container",
                           "height": 52,
                           "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
                           "gap": 12,
                           "padding": [
                             0,
@@ -39321,77 +39318,6 @@
                               "fill": "$text-3"
                             }
                           ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "pFJmt",
-                          "name": "Row 避免削波",
-                          "opacity": 0.4,
-                          "width": "fill_container",
-                          "height": 52,
-                          "stroke": "$line",
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "XI8lg",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "gTJlg",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "避免削波"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Axmlp",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "gbkKp",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
                         }
                       ]
                     },
@@ -39405,7 +39331,7 @@
                       "fontSize": 12,
                       "fontWeight": "normal",
                       "lineHeight": 1.45,
-                      "content": "ReplayGain 和避免削波只在一般模式生效，訊號路徑會標示為 Enhanced。",
+                      "content": "ReplayGain 只在一般模式生效，訊號路徑會標示為 Enhanced。",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -39448,8 +39374,8 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "WxXkX",
-                          "name": "Row 行動網路串流",
+                          "id": "gbsMb",
+                          "name": "Row 下載位置",
                           "width": "fill_container",
                           "height": 52,
                           "stroke": "$line",
@@ -39467,7 +39393,7 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "R9WOY",
+                              "id": "F1gFe",
                               "name": "Tile",
                               "width": 30,
                               "height": 30,
@@ -39478,12 +39404,12 @@
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "pIm3b",
+                                  "id": "fdXhb",
                                   "name": "Tile Icon",
                                   "width": 18,
                                   "height": 18,
                                   "library": "Material Symbols Rounded",
-                                  "icon": "signal_cellular_alt",
+                                  "icon": "folder_open",
                                   "weight": 400,
                                   "fill": "#3A1424"
                                 }
@@ -39491,7 +39417,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "ZmD4C",
+                              "id": "DfKmZ",
                               "name": "Row Text",
                               "width": "fill_container",
                               "layout": "vertical",
@@ -39499,35 +39425,121 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "qZdzI",
+                                  "id": "jYKwz",
                                   "name": "Row Label",
                                   "fill": "$text",
                                   "fontFamily": "$font",
                                   "fontSize": 16,
                                   "fontWeight": "400",
-                                  "content": "行動網路串流"
+                                  "content": "下載位置"
                                 }
                               ]
                             },
                             {
                               "type": "text",
-                              "id": "QKg55",
+                              "id": "U3P0fQ",
                               "name": "Row Value",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "normal",
-                              "content": "原始檔案"
+                              "content": "內部空間"
                             },
                             {
                               "type": "icon",
-                              "id": "n7qPw",
-                              "name": "Chevron",
-                              "width": 20,
-                              "height": 20,
+                              "id": "C0OLEO",
+                              "name": "Updown",
+                              "width": 18,
+                              "height": 18,
                               "library": "Material Symbols Rounded",
-                              "icon": "chevron_right",
-                              "weight": 300,
+                              "icon": "unfold_more",
+                              "weight": 400,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Zd6Hz",
+                          "name": "Row 同時下載",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "F0mpF",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#D6E8FD",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "F2lexz",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZCSPB",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "V1I0rI",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "同時下載"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "D4aHT",
+                              "name": "Row Value",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "6 首"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "JX5rc",
+                              "name": "Updown",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "unfold_more",
+                              "weight": 400,
                               "fill": "$text-3"
                             }
                           ]
@@ -39631,116 +39643,6 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ESoP7",
-                          "name": "Row 預先載入下一首",
-                          "width": "fill_container",
-                          "height": 68,
-                          "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "HGkEj",
-                              "name": "Tile",
-                              "width": 30,
-                              "height": 30,
-                              "fill": "#D6E8FD",
-                              "cornerRadius": 8,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "J5iDx",
-                                  "name": "Tile Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "fast_forward",
-                                  "weight": 400,
-                                  "fill": "#3A1424"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "MEgLO",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "JyCAX",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "預先載入下一首"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "P8vEJ",
-                                  "name": "Row Sub",
-                                  "width": "fill_container",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.35,
-                                  "content": "Gapless 需要；同取樣率的歌無縫銜接",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "bpCmM",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "ITEZ2",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
                           "id": "jW7st",
                           "name": "Row 已下載",
                           "width": "fill_container",
@@ -39823,6 +39725,19 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qak3s",
+                      "name": "Group Foot",
+                      "width": "fill_container",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "下載的檔案放在 APP 專屬資料夾，解除安裝 APP 時會一起刪除。已有下載內容時不能換位置。",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -39951,6 +39866,250 @@
                 },
                 {
                   "type": "frame",
+                  "id": "uHtfg",
+                  "name": "Group 媒體庫",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zvALS",
+                      "name": "Group Title",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "letterSpacing": 0.2,
+                      "content": "媒體庫"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zgy10",
+                      "name": "Group List",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BHznq",
+                          "name": "Row B 人聲",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "v0icdi",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#FCEBC2",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "fSh7a",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "folder_open",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cP2x2",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qbOBM",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "B 人聲"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jPuag",
+                              "name": "Toggle",
+                              "width": 51,
+                              "height": 31,
+                              "fill": "$accent",
+                              "cornerRadius": 16,
+                              "padding": 2,
+                              "justifyContent": "end",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "j2jlL",
+                                  "name": "Knob",
+                                  "width": 27,
+                                  "height": 27,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000002E",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 2
+                                    },
+                                    "blur": 4
+                                  },
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oendl",
+                          "name": "Row A 純音樂",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VUpJi",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#FCEBC2",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "RlnRR",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "folder_open",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "K7GhV9",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "NNiR4",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "A 純音樂"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C8rCfG",
+                              "name": "Toggle",
+                              "width": 51,
+                              "height": 31,
+                              "fill": "$accent",
+                              "cornerRadius": 16,
+                              "padding": 2,
+                              "justifyContent": "end",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "YsjqW",
+                                  "name": "Knob",
+                                  "width": 27,
+                                  "height": 27,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000002E",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 2
+                                    },
+                                    "blur": 4
+                                  },
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "VxjTH",
+                      "name": "Group Foot",
+                      "width": "fill_container",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "關掉的媒體庫不會出現在專輯、藝人與搜尋裡；已下載的內容不受影響。",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "JhRRt",
                   "name": "Group 一般",
                   "width": "fill_container",
@@ -39985,103 +40144,6 @@
                         16
                       ],
                       "children": [
-                        {
-                          "type": "frame",
-                          "id": "ZJ25Z",
-                          "name": "Row 通知列與鎖定畫面控制",
-                          "width": "fill_container",
-                          "height": 52,
-                          "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "VjNGs",
-                              "name": "Tile",
-                              "width": 30,
-                              "height": 30,
-                              "fill": "#CFF3E4",
-                              "cornerRadius": 8,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "U6Eap",
-                                  "name": "Tile Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "notifications",
-                                  "weight": 400,
-                                  "fill": "#3A1424"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "IJ05C",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "pLTH0",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "通知列與鎖定畫面控制"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "UcGqj",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "j4tJDu",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
-                        },
                         {
                           "type": "frame",
                           "id": "sF4au",
@@ -40283,6 +40345,132 @@
                                   "fill": "#FFFFFF"
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ramm4",
+                  "name": "Group 進階",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "o8y8NP",
+                      "name": "Group Title",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "letterSpacing": 0.2,
+                      "content": "進階"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ax4Sf",
+                      "name": "Group List",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "quIeq",
+                          "name": "Row 診斷工具",
+                          "width": "fill_container",
+                          "height": 68,
+                          "stroke": "$line",
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "KqOYO",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#CFF3E4",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "p5yzI",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "troubleshoot",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IVekT",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "j8uHU",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "診斷工具"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "X2jxc1",
+                                  "name": "Row Sub",
+                                  "width": "fill_container",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.35,
+                                  "content": "Bit-perfect 檢查、輸出鏈路、解碼器",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "zAh93",
+                              "name": "Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "chevron_right",
+                              "weight": 300,
+                              "fill": "$text-3"
                             }
                           ]
                         }
@@ -40521,7 +40709,7 @@
               "name": "Mini Player",
               "layoutPosition": "absolute",
               "x": 0,
-              "y": 1621
+              "y": 1784
             },
             {
               "id": "J6tYm",
@@ -40530,7 +40718,7 @@
               "name": "Navigation Bar",
               "layoutPosition": "absolute",
               "x": 0,
-              "y": 1663,
+              "y": 1826,
               "descendants": {
                 "S0B95": {
                   "variant": {
@@ -42430,7 +42618,7 @@
             "mode": "dark"
           },
           "width": 412,
-          "height": 1777,
+          "height": 1940,
           "fill": "$bg",
           "layout": "vertical",
           "clip": true,
@@ -43116,9 +43304,6 @@
                           "width": "fill_container",
                           "height": 52,
                           "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
                           "gap": 12,
                           "padding": [
                             0,
@@ -43170,77 +43355,6 @@
                               "fill": "$text-3"
                             }
                           ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "p4I4h0",
-                          "name": "Row 避免削波",
-                          "opacity": 0.4,
-                          "width": "fill_container",
-                          "height": 52,
-                          "stroke": "$line",
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "XT6yT",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "CbX1M",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "避免削波"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "JcTMp",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "Fkgve",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
                         }
                       ]
                     },
@@ -43254,7 +43368,7 @@
                       "fontSize": 12,
                       "fontWeight": "normal",
                       "lineHeight": 1.45,
-                      "content": "ReplayGain 和避免削波只在一般模式生效，訊號路徑會標示為 Enhanced。",
+                      "content": "ReplayGain 只在一般模式生效，訊號路徑會標示為 Enhanced。",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -43297,8 +43411,8 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "mg6eF",
-                          "name": "Row 行動網路串流",
+                          "id": "s76hnI",
+                          "name": "Row 下載位置",
                           "width": "fill_container",
                           "height": 52,
                           "stroke": "$line",
@@ -43316,7 +43430,7 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "XQVLK",
+                              "id": "TjXMr",
                               "name": "Tile",
                               "width": 30,
                               "height": 30,
@@ -43327,12 +43441,12 @@
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "XfCzz",
+                                  "id": "soCaJ",
                                   "name": "Tile Icon",
                                   "width": 18,
                                   "height": 18,
                                   "library": "Material Symbols Rounded",
-                                  "icon": "signal_cellular_alt",
+                                  "icon": "folder_open",
                                   "weight": 400,
                                   "fill": "#3A1424"
                                 }
@@ -43340,7 +43454,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "OQrkg",
+                              "id": "OOPfz",
                               "name": "Row Text",
                               "width": "fill_container",
                               "layout": "vertical",
@@ -43348,35 +43462,121 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "vjCJQ",
+                                  "id": "Q6fwCt",
                                   "name": "Row Label",
                                   "fill": "$text",
                                   "fontFamily": "$font",
                                   "fontSize": 16,
                                   "fontWeight": "400",
-                                  "content": "行動網路串流"
+                                  "content": "下載位置"
                                 }
                               ]
                             },
                             {
                               "type": "text",
-                              "id": "klI7B",
+                              "id": "oBmE7",
                               "name": "Row Value",
                               "fill": "$text-2",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "normal",
-                              "content": "原始檔案"
+                              "content": "內部空間"
                             },
                             {
                               "type": "icon",
-                              "id": "VvVjZ",
-                              "name": "Chevron",
-                              "width": 20,
-                              "height": 20,
+                              "id": "ncGUg",
+                              "name": "Updown",
+                              "width": 18,
+                              "height": 18,
                               "library": "Material Symbols Rounded",
-                              "icon": "chevron_right",
-                              "weight": 300,
+                              "icon": "unfold_more",
+                              "weight": 400,
+                              "fill": "$text-3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t4ukTp",
+                          "name": "Row 同時下載",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iKWyr",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#D6E8FD",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "FY1HS",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "download",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "uJAbj",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AGK1e",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "同時下載"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "IGsHz",
+                              "name": "Row Value",
+                              "fill": "$text-2",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "6 首"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "A21dwe",
+                              "name": "Updown",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "unfold_more",
+                              "weight": 400,
                               "fill": "$text-3"
                             }
                           ]
@@ -43480,116 +43680,6 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ZfmHg",
-                          "name": "Row 預先載入下一首",
-                          "width": "fill_container",
-                          "height": 68,
-                          "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "bY4QV",
-                              "name": "Tile",
-                              "width": 30,
-                              "height": 30,
-                              "fill": "#D6E8FD",
-                              "cornerRadius": 8,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "B427T",
-                                  "name": "Tile Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "fast_forward",
-                                  "weight": 400,
-                                  "fill": "#3A1424"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "mVLaT",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "fJ5FX",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "預先載入下一首"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "PI8Va",
-                                  "name": "Row Sub",
-                                  "width": "fill_container",
-                                  "fill": "$text-2",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.35,
-                                  "content": "Gapless 需要；同取樣率的歌無縫銜接",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "c12Lxs",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "g99Sfz",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
                           "id": "wpelH",
                           "name": "Row 已下載",
                           "width": "fill_container",
@@ -43672,6 +43762,19 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "jABwa",
+                      "name": "Group Foot",
+                      "width": "fill_container",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "下載的檔案放在 APP 專屬資料夾，解除安裝 APP 時會一起刪除。已有下載內容時不能換位置。",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -43800,6 +43903,250 @@
                 },
                 {
                   "type": "frame",
+                  "id": "EdNSu",
+                  "name": "Group 媒體庫",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PFtxp",
+                      "name": "Group Title",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "letterSpacing": 0.2,
+                      "content": "媒體庫"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x6jxfw",
+                      "name": "Group List",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xvAE6",
+                          "name": "Row B 人聲",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "m7CjD",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#FCEBC2",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "J4GCLe",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "folder_open",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rGoLc",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PWTFT",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "B 人聲"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Yb62Z",
+                              "name": "Toggle",
+                              "width": 51,
+                              "height": 31,
+                              "fill": "$accent",
+                              "cornerRadius": 16,
+                              "padding": 2,
+                              "justifyContent": "end",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "MeLMJ",
+                                  "name": "Knob",
+                                  "width": 27,
+                                  "height": 27,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000002E",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 2
+                                    },
+                                    "blur": 4
+                                  },
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xWeTF",
+                          "name": "Row A 純音樂",
+                          "width": "fill_container",
+                          "height": 52,
+                          "stroke": "$line",
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "i8ASzw",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#FCEBC2",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "i8u9x",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "folder_open",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fl0Zn",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "H3Vq96",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "A 純音樂"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SF9Ct",
+                              "name": "Toggle",
+                              "width": 51,
+                              "height": 31,
+                              "fill": "$accent",
+                              "cornerRadius": 16,
+                              "padding": 2,
+                              "justifyContent": "end",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "DhZfW",
+                                  "name": "Knob",
+                                  "width": 27,
+                                  "height": 27,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000002E",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 2
+                                    },
+                                    "blur": 4
+                                  },
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "deO1e",
+                      "name": "Group Foot",
+                      "width": "fill_container",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "關掉的媒體庫不會出現在專輯、藝人與搜尋裡；已下載的內容不受影響。",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "qLdzx",
                   "name": "Group 一般",
                   "width": "fill_container",
@@ -43834,103 +44181,6 @@
                         16
                       ],
                       "children": [
-                        {
-                          "type": "frame",
-                          "id": "WFs0X",
-                          "name": "Row 通知列與鎖定畫面控制",
-                          "width": "fill_container",
-                          "height": 52,
-                          "stroke": "$line",
-                          "strokeWidth": {
-                            "bottom": 1
-                          },
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            16,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "aDFSx",
-                              "name": "Tile",
-                              "width": 30,
-                              "height": 30,
-                              "fill": "#CFF3E4",
-                              "cornerRadius": 8,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "N0q8hH",
-                                  "name": "Tile Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "library": "Material Symbols Rounded",
-                                  "icon": "notifications",
-                                  "weight": 400,
-                                  "fill": "#3A1424"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "f45kq",
-                              "name": "Row Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "q9UMhD",
-                                  "name": "Row Label",
-                                  "fill": "$text",
-                                  "fontFamily": "$font",
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "content": "通知列與鎖定畫面控制"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "obawo",
-                              "name": "Toggle",
-                              "width": 51,
-                              "height": 31,
-                              "fill": "$accent",
-                              "cornerRadius": 16,
-                              "padding": 2,
-                              "justifyContent": "end",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "ijFN1",
-                                  "name": "Knob",
-                                  "width": 27,
-                                  "height": 27,
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#0000002E",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 2
-                                    },
-                                    "blur": 4
-                                  },
-                                  "fill": "#FFFFFF"
-                                }
-                              ]
-                            }
-                          ]
-                        },
                         {
                           "type": "frame",
                           "id": "LH0Cu",
@@ -44132,6 +44382,132 @@
                                   "fill": "#FFFFFF"
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m6rPek",
+                  "name": "Group 進階",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JuNF9",
+                      "name": "Group Title",
+                      "fill": "$text-3",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "letterSpacing": 0.2,
+                      "content": "進階"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TSjiR",
+                      "name": "Group List",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qWxBd",
+                          "name": "Row 診斷工具",
+                          "width": "fill_container",
+                          "height": 68,
+                          "stroke": "$line",
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TLCN9",
+                              "name": "Tile",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "#CFF3E4",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "UggrM",
+                                  "name": "Tile Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "Material Symbols Rounded",
+                                  "icon": "troubleshoot",
+                                  "weight": 400,
+                                  "fill": "#3A1424"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZHiD5",
+                              "name": "Row Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "SeQrn",
+                                  "name": "Row Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "content": "診斷工具"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "zNUBz",
+                                  "name": "Row Sub",
+                                  "width": "fill_container",
+                                  "fill": "$text-2",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.35,
+                                  "content": "Bit-perfect 檢查、輸出鏈路、解碼器",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LG8L1",
+                              "name": "Chevron",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "chevron_right",
+                              "weight": 300,
+                              "fill": "$text-3"
                             }
                           ]
                         }
@@ -44369,7 +44745,7 @@
               "ref": "w8TITR",
               "name": "Mini Player",
               "x": 0,
-              "y": 1621,
+              "y": 1784,
               "layoutPosition": "absolute"
             },
             {
@@ -44378,7 +44754,7 @@
               "ref": "NlZF7",
               "name": "Navigation Bar",
               "x": 0,
-              "y": 1663,
+              "y": 1826,
               "layoutPosition": "absolute",
               "descendants": {
                 "S0B95": {
