@@ -5786,7 +5786,7 @@
                           "type": "frame",
                           "id": "xskxI",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -5795,8 +5795,8 @@
                               "type": "ref",
                               "ref": "CMW47",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -5825,7 +5825,7 @@
                           "type": "frame",
                           "id": "sbm8C",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -5834,8 +5834,8 @@
                               "type": "ref",
                               "ref": "wGQUs",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -5864,7 +5864,7 @@
                           "type": "frame",
                           "id": "iOjHX",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -5873,8 +5873,8 @@
                               "type": "ref",
                               "ref": "agYvR",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -5903,7 +5903,7 @@
                           "type": "frame",
                           "id": "mjJzG",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -5912,8 +5912,8 @@
                               "type": "ref",
                               "ref": "OGqOL",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -23676,7 +23676,7 @@
                           "type": "frame",
                           "id": "jBsxQ",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -23685,8 +23685,8 @@
                               "type": "ref",
                               "ref": "CMW47",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -23715,7 +23715,7 @@
                           "type": "frame",
                           "id": "PFiKU",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -23724,8 +23724,8 @@
                               "type": "ref",
                               "ref": "wGQUs",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -23754,7 +23754,7 @@
                           "type": "frame",
                           "id": "HwUuB",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -23763,8 +23763,8 @@
                               "type": "ref",
                               "ref": "agYvR",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -23793,7 +23793,7 @@
                           "type": "frame",
                           "id": "zOnU6",
                           "name": "Playlist Card",
-                          "width": 120,
+                          "width": 150,
                           "layout": "vertical",
                           "gap": 6,
                           "children": [
@@ -23802,8 +23802,8 @@
                               "type": "ref",
                               "ref": "OGqOL",
                               "name": "Playlist Cover",
-                              "width": 120,
-                              "height": 120,
+                              "width": 150,
+                              "height": 150,
                               "cornerRadius": 12
                             },
                             {
@@ -56083,7 +56083,7 @@
                               "type": "frame",
                               "id": "J7Hueg",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56092,8 +56092,8 @@
                                   "type": "ref",
                                   "ref": "CMW47",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56122,7 +56122,7 @@
                               "type": "frame",
                               "id": "V4sCi",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56131,8 +56131,8 @@
                                   "type": "ref",
                                   "ref": "wGQUs",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56161,7 +56161,7 @@
                               "type": "frame",
                               "id": "nQHVM",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56170,8 +56170,8 @@
                                   "type": "ref",
                                   "ref": "agYvR",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56200,7 +56200,7 @@
                               "type": "frame",
                               "id": "SBMEo",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56209,8 +56209,8 @@
                                   "type": "ref",
                                   "ref": "OGqOL",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56239,7 +56239,7 @@
                               "type": "frame",
                               "id": "uERnU",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56248,8 +56248,8 @@
                                   "type": "ref",
                                   "ref": "CMW47",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56278,7 +56278,7 @@
                               "type": "frame",
                               "id": "vM0Lv",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56287,8 +56287,8 @@
                                   "type": "ref",
                                   "ref": "wGQUs",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -56317,7 +56317,7 @@
                               "type": "frame",
                               "id": "W0t4rg",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -56326,8 +56326,8 @@
                                   "type": "ref",
                                   "ref": "agYvR",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61472,7 +61472,7 @@
                               "type": "frame",
                               "id": "yoPmq",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61481,8 +61481,8 @@
                                   "type": "ref",
                                   "ref": "CMW47",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61511,7 +61511,7 @@
                               "type": "frame",
                               "id": "etkYK",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61520,8 +61520,8 @@
                                   "type": "ref",
                                   "ref": "wGQUs",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61550,7 +61550,7 @@
                               "type": "frame",
                               "id": "v9Ral",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61559,8 +61559,8 @@
                                   "type": "ref",
                                   "ref": "agYvR",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61589,7 +61589,7 @@
                               "type": "frame",
                               "id": "Q1jSe",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61598,8 +61598,8 @@
                                   "type": "ref",
                                   "ref": "OGqOL",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61628,7 +61628,7 @@
                               "type": "frame",
                               "id": "r1difV",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61637,8 +61637,8 @@
                                   "type": "ref",
                                   "ref": "CMW47",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61667,7 +61667,7 @@
                               "type": "frame",
                               "id": "eKACI",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61676,8 +61676,8 @@
                                   "type": "ref",
                                   "ref": "wGQUs",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
@@ -61706,7 +61706,7 @@
                               "type": "frame",
                               "id": "w7EDb",
                               "name": "Playlist Card",
-                              "width": 120,
+                              "width": 150,
                               "layout": "vertical",
                               "gap": 6,
                               "children": [
@@ -61715,8 +61715,8 @@
                                   "type": "ref",
                                   "ref": "agYvR",
                                   "name": "Playlist Cover",
-                                  "width": 120,
-                                  "height": 120,
+                                  "width": 150,
+                                  "height": 150,
                                   "cornerRadius": 12
                                 },
                                 {
