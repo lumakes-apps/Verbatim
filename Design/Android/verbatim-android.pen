@@ -51096,12 +51096,8 @@
                       "id": "Gpg8z",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 44,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
@@ -51110,6 +51106,7 @@
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -51133,6 +51130,7 @@
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -51156,6 +51154,7 @@
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -51738,98 +51737,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "kswDU",
-                      "name": "Progress",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "dd471",
-                          "name": "Progress Track",
-                          "width": "fill_container",
-                          "height": 16,
-                          "layout": "none",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "I7lgYH",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Base",
-                              "width": 260,
-                              "height": 4,
-                              "fill": "#5A1A331F",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "Le7NY",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Buffered",
-                              "width": 218,
-                              "height": 4,
-                              "fill": "#5A1A332E",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "KIrZt",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Played",
-                              "width": 104,
-                              "height": 4,
-                              "fill": "$text",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "j216x",
-                              "x": 96,
-                              "y": 0,
-                              "name": "Track Thumb",
-                              "width": 16,
-                              "height": 16,
-                              "fill": "$text"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "XL1RH",
-                          "name": "Time Row",
-                          "width": "fill_container",
-                          "justifyContent": "space_between",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "kWJZ7",
-                              "name": "Elapsed",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "1:43"
-                            },
-                            {
-                              "type": "text",
-                              "id": "wWSzS",
-                              "name": "Remaining",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "-2:35"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "xcLXn",
                       "name": "Spacer",
                       "width": "fill_container",
@@ -52233,98 +52140,6 @@
                           "icon": "favorite",
                           "weight": 300,
                           "fill": "$accent"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "eIyLe",
-                      "name": "Progress",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "c8vI2",
-                          "name": "Progress Track",
-                          "width": "fill_container",
-                          "height": 16,
-                          "layout": "none",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "EO3pT",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Base",
-                              "width": 260,
-                              "height": 4,
-                              "fill": "#5A1A331F",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "gl81u",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Buffered",
-                              "width": 218,
-                              "height": 4,
-                              "fill": "#5A1A332E",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "p34oU",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Played",
-                              "width": 104,
-                              "height": 4,
-                              "fill": "$text",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "K6UDRb",
-                              "x": 96,
-                              "y": 0,
-                              "name": "Track Thumb",
-                              "width": 16,
-                              "height": 16,
-                              "fill": "$text"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "R2AB2c",
-                          "name": "Time Row",
-                          "width": "fill_container",
-                          "justifyContent": "space_between",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "YSPDq",
-                              "name": "Elapsed",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "1:43"
-                            },
-                            {
-                              "type": "text",
-                              "id": "xE0Gf",
-                              "name": "Remaining",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "-2:35"
-                            }
-                          ]
                         }
                       ]
                     },
@@ -56497,12 +56312,8 @@
                       "id": "Gaurb",
                       "name": "Player Bottom Row",
                       "width": "fill_container",
-                      "height": 44,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "justifyContent": "space_between",
+                      "height": 40,
+                      "gap": 8,
                       "alignItems": "center",
                       "children": [
                         {
@@ -56511,6 +56322,7 @@
                           "name": "Bottom Btn lyrics",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -56534,6 +56346,7 @@
                           "name": "Bottom Btn route",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -56557,6 +56370,7 @@
                           "name": "Bottom Btn queue_music",
                           "width": 48,
                           "height": 40,
+                          "fill": "#00000000",
                           "cornerRadius": 14,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -57139,98 +56953,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Nt27g",
-                      "name": "Progress",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "K40cC",
-                          "name": "Progress Track",
-                          "width": "fill_container",
-                          "height": 16,
-                          "layout": "none",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "FDBMt",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Base",
-                              "width": 260,
-                              "height": 4,
-                              "fill": "#FFFFFF1F",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "H2E0T0",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Buffered",
-                              "width": 218,
-                              "height": 4,
-                              "fill": "#FFFFFF33",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "J7tzw",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Played",
-                              "width": 104,
-                              "height": 4,
-                              "fill": "$text",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "fUTpF",
-                              "x": 96,
-                              "y": 0,
-                              "name": "Track Thumb",
-                              "width": 16,
-                              "height": 16,
-                              "fill": "$text"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "zh9w3",
-                          "name": "Time Row",
-                          "width": "fill_container",
-                          "justifyContent": "space_between",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "jHAxU",
-                              "name": "Elapsed",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "1:43"
-                            },
-                            {
-                              "type": "text",
-                              "id": "VfXWr",
-                              "name": "Remaining",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "-2:35"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "GwWpG",
                       "name": "Spacer",
                       "width": "fill_container",
@@ -57634,98 +57356,6 @@
                           "icon": "favorite",
                           "weight": 300,
                           "fill": "$accent"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "IRTFv",
-                      "name": "Progress",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "woOM1",
-                          "name": "Progress Track",
-                          "width": "fill_container",
-                          "height": 16,
-                          "layout": "none",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "aqdDy",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Base",
-                              "width": 260,
-                              "height": 4,
-                              "fill": "#FFFFFF1F",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "rLcx5",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Buffered",
-                              "width": 218,
-                              "height": 4,
-                              "fill": "#FFFFFF33",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "rectangle",
-                              "id": "y8RPHK",
-                              "x": 0,
-                              "y": 6,
-                              "name": "Track Played",
-                              "width": 104,
-                              "height": 4,
-                              "fill": "$text",
-                              "cornerRadius": 2
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "yvYfe",
-                              "x": 96,
-                              "y": 0,
-                              "name": "Track Thumb",
-                              "width": 16,
-                              "height": 16,
-                              "fill": "$text"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "BqB4U",
-                          "name": "Time Row",
-                          "width": "fill_container",
-                          "justifyContent": "space_between",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "tJxh8",
-                              "name": "Elapsed",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "1:43"
-                            },
-                            {
-                              "type": "text",
-                              "id": "zfbuS",
-                              "name": "Remaining",
-                              "fill": "$text-2",
-                              "fontFamily": "$mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "-2:35"
-                            }
-                          ]
                         }
                       ]
                     },
