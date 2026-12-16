@@ -136,7 +136,8 @@ struct Sidebar: View {
         List(selection: $selection) {
             Section("資料庫") {
                 ForEach(SidebarItem.library) { item in
-                    Label(item.title, ph: item.symbol).tag(SidebarSelection.library(item))
+                    Label { Text(item.title) } icon: { Image(sidebar: item.symbol) }
+                        .tag(SidebarSelection.library(item))
                 }
             }
             Section(isExpanded: $playlistsExpanded) {
@@ -196,7 +197,7 @@ struct PlaylistThumbnail: View {
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(.primary.opacity(0.08)))
         } placeholder: {
-            Image(ph: .playlist)
+            Image(sidebar: .playlist)
         }
     }
 }
