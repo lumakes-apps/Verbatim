@@ -61,6 +61,28 @@ enum QualityPalette {
     static let lowQualityHex = "#F87171"
 }
 
+/// 字級（Mac 的大小／字重／行高）。用法：Text(…).verbatimFont(.headline)
+enum TypeRole {
+    /// 頁面標題（首頁、專輯、藝人）
+    static let largeTitle = TypeStyle(size: 28, weight: .heavy, lineHeight: 34)
+    /// 內頁標題（專輯名、藝人名）
+    static let title = TypeStyle(size: 44, weight: .heavy, lineHeight: 53)
+    /// 區塊標題
+    static let section = TypeStyle(size: 20, weight: .bold, lineHeight: 24)
+    /// 列表標題、卡片標題
+    static let headline = TypeStyle(size: 14, weight: .semibold, lineHeight: 20)
+    /// 內文
+    static let body = TypeStyle(size: 13, weight: .regular, lineHeight: 19)
+    /// 補充說明（專輯資訊列、設定說明）
+    static let callout = TypeStyle(size: 12, weight: .regular, lineHeight: 17)
+    /// 次要文字（列表副標、時間）
+    static let caption = TypeStyle(size: 11, weight: .regular, lineHeight: 16)
+    /// 小標籤、眉標
+    static let tag = TypeStyle(size: 11, weight: .semibold, lineHeight: 16)
+    /// 數字、格式、取樣率（等寬）
+    static let mono = TypeStyle(size: 11, weight: .regular, lineHeight: 16, design: .monospaced)
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

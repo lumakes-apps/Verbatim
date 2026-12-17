@@ -23,6 +23,8 @@ data = json.loads(SRC.read_text())
 ramp = {k: v for k, v in data["ramp"].items() if not k.startswith("_")}
 colors = data["colors"]
 quality = {k: v for k, v in data["quality"].items() if not k.startswith("_")}
+type_roles = {k: v for k, v in data["type"].items() if not k.startswith("_")}
+SWIFT_WEIGHT = {400: ".regular", 500: ".medium", 600: ".semibold", 700: ".bold", 800: ".heavy"}
 
 
 def resolve(value: str) -> tuple[str, float]:
@@ -60,6 +62,17 @@ for name, hexv in quality.items():
 lines += [
     "}",
     "",
+    "/// 字級（Mac 的大小／字重／行高）。用法：Text(…).verbatimFont(.headline)",
+    "enum TypeRole {",
+]
+for name, v in type_roles.items():
+    size, weight, lh = v["mac"]
+    design = ", design: .monospaced" if v.get("mono") else ""
+    lines.append(f"    /// {v.get('_', '')}")
+    lines.append(f"    static let {name} = TypeStyle(size: {size}, weight: {SWIFT_WEIGHT[weight]}, lineHeight: {lh}{design})")
+lines += [
+    "}",
+    "",
     "private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {",
     "    NSColor(",
     "        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
@@ -85,7 +98,12 @@ for mode, idx in (("Light", 1), ("Dark", 2)):
 k.append("    object Quality {")
 for name, hexv in quality.items():
     k.append(f"        const val {name} = {argb(hexv[1:].upper(), 1)}")
-k += ["    }", "}", ""]
+k += ["    }", "    /** 字級（手機）：大小 sp、字重、行高 sp。 */", "    object Type {"]
+for name, v in type_roles.items():
+    size, weight, lh = v["phone"]
+    k.append(f"        /** {v.get('_', '')} */")
+    k.append(f"        val {name} = TypeToken({size}, {weight}, {lh}{', mono = true' if v.get('mono') else ''})")
+k += ["    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
 KOTLIN.write_text("\n".join(k))
 
 # ---------- CSS ----------
@@ -111,6 +129,7 @@ def block(idx: int, indent: str) -> str:
     items = [f"{css_name(t[0])}: {css_color(*t[idx])};" for t in tokens()]
     if idx == 1:
         items += [f"--q-{kebab(n)}: {v.lower()};" for n, v in quality.items()]
+        items += [f"--fs-{kebab(n)}: {v['phone'][0]}px; --fw-{kebab(n)}: {v['phone'][1]};" for n, v in type_roles.items()]
     rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]
     return "\n".join(indent + r for r in rows)
 
@@ -125,5 +144,5 @@ if not pattern.search(css):
     sys.exit("remote.css 找不到 /* <tokens> */ … /* </tokens> */ 標記")
 CSS.write_text(pattern.sub(lambda _: generated, css))
 
-print(f"{len(colors) - sum(k.startswith('_') for k in colors)} 個顏色、{len(quality)} 個品質色 → "
+print(f"{len(colors)} 個顏色、{len(quality)} 個品質色、{len(type_roles)} 個字級 → "
       f"{SWIFT.relative_to(ROOT)}、{KOTLIN.relative_to(ROOT)}、{CSS.relative_to(ROOT)}")

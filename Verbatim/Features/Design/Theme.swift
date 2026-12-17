@@ -6,6 +6,17 @@ import SwiftUI
 /// 由 Design/System/gen_tokens.py 產生到 Tokens.swift；每個顏色都會跟著系統深淺色自動切換。
 enum Sakura {}
 
+/// 字級：大小、字重、行高。各角色的值在 tokens.json，產生到 Tokens.swift 的 `TypeRole`。
+/// 用法：`Text("…").font(TypeRole.headline.font)`
+struct TypeStyle {
+    let size: CGFloat
+    let weight: Font.Weight
+    let lineHeight: CGFloat
+    var design: Font.Design = .default
+
+    var font: Font { .system(size: size, weight: weight, design: design) }
+}
+
 extension Color {
     init(light: NSColor, dark: NSColor) {
         self.init(

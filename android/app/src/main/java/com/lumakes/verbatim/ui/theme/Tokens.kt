@@ -66,4 +66,27 @@ object Tokens {
         const val highQuality = 0xFFFBBF24L
         const val lowQuality = 0xFFF87171L
     }
+    /** 字級（手機）：大小 sp、字重、行高 sp。 */
+    object Type {
+        /** 頁面標題（首頁、專輯、藝人） */
+        val largeTitle = TypeToken(34, 800, 41)
+        /** 內頁標題（專輯名、藝人名） */
+        val title = TypeToken(26, 800, 31)
+        /** 區塊標題 */
+        val section = TypeToken(20, 800, 24)
+        /** 列表標題、卡片標題 */
+        val headline = TypeToken(15, 600, 22)
+        /** 內文 */
+        val body = TypeToken(15, 400, 22)
+        /** 補充說明（專輯資訊列、設定說明） */
+        val callout = TypeToken(13, 400, 19)
+        /** 次要文字（列表副標、時間） */
+        val caption = TypeToken(12, 400, 17)
+        /** 小標籤、眉標 */
+        val tag = TypeToken(11, 700, 16)
+        /** 數字、格式、取樣率（等寬） */
+        val mono = TypeToken(11, 400, 16, mono = true)
+    }
 }
+
+data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

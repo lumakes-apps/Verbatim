@@ -132,6 +132,8 @@ data class VerbatimType(
     /** 列表主文字 15 / 600 */
     val headline: TextStyle,
     val body: TextStyle,
+    /** 補充說明 13 */
+    val callout: TextStyle,
     /** 次要文字 12 */
     val caption: TextStyle,
     val tag: TextStyle,
@@ -140,15 +142,19 @@ data class VerbatimType(
 private val Type by lazy {
     val base = TextStyle()
     VerbatimType(
-        largeTitle = base.weight(800).copy(fontSize = 34.sp, letterSpacing = (-0.6).sp),
-        sectionTitle = base.weight(800).copy(fontSize = 20.sp),
-        title = base.weight(800).copy(fontSize = 26.sp, letterSpacing = (-0.4).sp),
-        headline = base.weight(600).copy(fontSize = 15.sp),
-        body = base.weight(400).copy(fontSize = 15.sp),
-        caption = base.weight(400).copy(fontSize = 12.sp),
-        tag = base.weight(700).copy(fontSize = 11.sp),
+        // 大小與字重來自 tokens.json（Tokens.Type）；行高先不套，避免改到已調好的中文垂直置中
+        largeTitle = base.of(Tokens.Type.largeTitle).copy(letterSpacing = (-0.6).sp),
+        sectionTitle = base.of(Tokens.Type.section),
+        title = base.of(Tokens.Type.title).copy(letterSpacing = (-0.4).sp),
+        headline = base.of(Tokens.Type.headline),
+        body = base.of(Tokens.Type.body),
+        callout = base.of(Tokens.Type.callout),
+        caption = base.of(Tokens.Type.caption),
+        tag = base.of(Tokens.Type.tag),
     )
 }
+
+private fun TextStyle.of(t: TypeToken) = weight(t.weight).copy(fontSize = t.size.sp)
 
 private val LocalColors = staticCompositionLocalOf { Light }
 
@@ -156,7 +162,7 @@ object VerbatimTheme {
     val colors: VerbatimColors @Composable get() = LocalColors.current
     val type: VerbatimType get() = Type
     /** 格式、取樣率、時間等數字（Roboto Mono 11） */
-    val mono: TextStyle get() = TextStyle(fontFamily = AppFonts.mono(), fontSize = 11.sp)
+    val mono: TextStyle get() = TextStyle(fontFamily = AppFonts.mono(), fontSize = Tokens.Type.mono.size.sp)
 }
 
 @Composable
