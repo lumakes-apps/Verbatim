@@ -2,31 +2,9 @@ import AppKit
 import AudioCore
 import SwiftUI
 
-/// 櫻粉色票（設計稿「櫻粉色票」）。每個顏色都會跟著系統深淺色自動切換。
-enum Sakura {
-    /// 強調色：深色是粉中帶白的淺櫻粉；淺色用深玫瑰才讀得清楚。
-    static let accent = Color(light: rgb(0xA8405F), dark: rgb(0xF5BDCB))
-    /// 主要按鈕（播放）的底色與上面的字。
-    static let primaryFill = Color(light: rgb(0xF7CBD6), dark: rgb(0xF5BDCB))
-    static let onPrimary = Color(light: rgb(0x5A1A33), dark: rgb(0x3A1424))
-    /// 視窗底色：淺色是近乎白的櫻粉，深色帶一點梅色的暖。
-    static let background = Color(light: rgb(0xFFF8F9), dark: rgb(0x110E11))
-    /// 播放中／選取的列。
-    static let rowActive = Color(light: rgb(0xC95A7A, 0.10), dark: rgb(0xF5BDCB, 0.12))
-    static let rowSelected = Color(light: rgb(0xC95A7A, 0.16), dark: rgb(0xF5BDCB, 0.18))
-    static let rowHover = Color(light: rgb(0xC95A7A, 0.05), dark: rgb(0xFFD6E2, 0.05))
-    /// 淺色填色（標籤、卡片）。
-    static let field = Color(light: rgb(0xC95A7A, 0.07), dark: rgb(0xFFD6E2, 0.08))
-    static let line = Color(light: rgb(0x782846, 0.14), dark: rgb(0xFFE6EE, 0.16))
-    /// 玻璃帶一點點粉。
-    static let glassTint = Color(light: rgb(0xF7CBD6, 0.10), dark: rgb(0xF5BDCB, 0.06))
-
-    private static func rgb(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
-        NSColor(
-            srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
-    }
-}
+/// 櫻粉色票（方案 B：單一玫瑰色階）。顏色定義在 Design/System/tokens.json，
+/// 由 Design/System/gen_tokens.py 產生到 Tokens.swift；每個顏色都會跟著系統深淺色自動切換。
+enum Sakura {}
 
 extension Color {
     init(light: NSColor, dark: NSColor) {
@@ -41,11 +19,11 @@ extension SignalQuality {
     /// 訊號路徑燈號顏色：有語意，不跟品牌色混用。
     var color: Color {
         switch self {
-        case .bitPerfect: Color(red: 0.655, green: 0.545, blue: 0.980)
-        case .lossless: Color(red: 0.204, green: 0.827, blue: 0.600)
-        case .enhanced: Color(red: 0.376, green: 0.647, blue: 0.980)
-        case .highQuality: Color(red: 0.984, green: 0.749, blue: 0.141)
-        case .lowQuality: Color(red: 0.973, green: 0.443, blue: 0.443)
+        case .bitPerfect: QualityPalette.bitPerfect
+        case .lossless: QualityPalette.lossless
+        case .enhanced: QualityPalette.enhanced
+        case .highQuality: QualityPalette.highQuality
+        case .lowQuality: QualityPalette.lowQuality
         }
     }
 

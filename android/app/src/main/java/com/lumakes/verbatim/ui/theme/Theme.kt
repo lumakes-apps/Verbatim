@@ -14,8 +14,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 
 /**
- * 色票：數值照設計稿 Design/verbatim.pen 的變數（櫻粉色票，與 Mac 版 Theme.swift 一致）。
- * 名稱沿用舊的欄位，新增的欄位對應設計稿的 primary-fill、on-primary、glass-rim 等。
+ * 色票：數值在 Design/System/tokens.json，由 gen_tokens.py 產生到 Tokens.kt（與 Mac、遙控網頁同一份）。
+ * 名稱沿用舊的欄位：separator = line、textPrimary = text 等。
  */
 @Immutable
 data class VerbatimColors(
@@ -28,11 +28,13 @@ data class VerbatimColors(
     /** 設計稿 line */
     val separator: Color,
     val accent: Color,
-    val accentSoft: Color,
     /** 設計稿 glass-tint */
     val glass: Color,
     val glassRim: Color,
-    val ok: Color,
+    /** 狀態色：錯誤／刪除、成功／已連線、警告 */
+    val danger: Color,
+    val success: Color,
+    val warning: Color,
     val onAccent: Color,
     /** 主要按鈕（播放）的底色與上面的字 */
     val primaryFill: Color,
@@ -50,54 +52,56 @@ data class VerbatimColors(
 )
 
 private val Light = VerbatimColors(
-    bg = Color(0xFFFFF8F9),
-    surface = Color(0xFFFFFFFF),
-    surfaceRaised = Color(0xFFFFFFFF),
-    textPrimary = Color(0xFF1F1418),
-    textSecondary = Color(0xFF6E5A62),
-    textTertiary = Color(0xFF9C8990),
-    separator = Color(0x24782846),
-    accent = Color(0xFFA8405F),
-    accentSoft = Color(0x1AC95A7A),
-    glass = Color(0xE0FFF8F9),
-    glassRim = Color(0xCCFFFFFF),
-    ok = Color(0xFF0F8A5F),
-    onAccent = Color(0xFFFFFFFF),
-    primaryFill = Color(0xFFF7CBD6),
-    onPrimary = Color(0xFF5A1A33),
-    rowActive = Color(0x1AC95A7A),
-    field = Color(0x12C95A7A),
-    playerTop = Color(0xFFE9D3DD),
-    playerMid = Color(0xFFF6E7EC),
-    playerBottom = Color(0xFFFFF8F9),
-    overlay = Color(0x145A1A33),
-    overlayStrong = Color(0x1F5A1A33),
+    bg = Color(Tokens.Light.bg),
+    surface = Color(Tokens.Light.surface),
+    surfaceRaised = Color(Tokens.Light.surfaceRaised),
+    textPrimary = Color(Tokens.Light.text),
+    textSecondary = Color(Tokens.Light.text2),
+    textTertiary = Color(Tokens.Light.text3),
+    separator = Color(Tokens.Light.line),
+    accent = Color(Tokens.Light.accent),
+    glass = Color(Tokens.Light.glass),
+    glassRim = Color(Tokens.Light.glassRim),
+    danger = Color(Tokens.Light.danger),
+    success = Color(Tokens.Light.success),
+    warning = Color(Tokens.Light.warning),
+    onAccent = Color(Tokens.Light.onAccent),
+    primaryFill = Color(Tokens.Light.primaryFill),
+    onPrimary = Color(Tokens.Light.onPrimary),
+    rowActive = Color(Tokens.Light.rowActive),
+    field = Color(Tokens.Light.field),
+    playerTop = Color(Tokens.Light.playerTop),
+    playerMid = Color(Tokens.Light.playerMid),
+    playerBottom = Color(Tokens.Light.playerBottom),
+    overlay = Color(Tokens.Light.overlay),
+    overlayStrong = Color(Tokens.Light.overlayStrong),
     dark = false,
 )
 
 private val Dark = VerbatimColors(
-    bg = Color(0xFF110E11),
-    surface = Color(0xFF1D171B),
-    surfaceRaised = Color(0xFF2A2027),
-    textPrimary = Color(0xFFF6EDF0),
-    textSecondary = Color(0xFFB9A8AF),
-    textTertiary = Color(0xFF7F6F76),
-    separator = Color(0x29FFE6EE),
-    accent = Color(0xFFF5BDCB),
-    accentSoft = Color(0x1FF5BDCB),
-    glass = Color(0xE62A2027),
-    glassRim = Color(0x24FFFFFF),
-    ok = Color(0xFF34D399),
-    onAccent = Color(0xFF3A1424),
-    primaryFill = Color(0xFFF5BDCB),
-    onPrimary = Color(0xFF3A1424),
-    rowActive = Color(0x1FF5BDCB),
-    field = Color(0x14FFD6E2),
-    playerTop = Color(0xFF3A2430),
-    playerMid = Color(0xFF1E1519),
-    playerBottom = Color(0xFF110E11),
-    overlay = Color(0x1AFFFFFF),
-    overlayStrong = Color(0x1FFFFFFF),
+    bg = Color(Tokens.Dark.bg),
+    surface = Color(Tokens.Dark.surface),
+    surfaceRaised = Color(Tokens.Dark.surfaceRaised),
+    textPrimary = Color(Tokens.Dark.text),
+    textSecondary = Color(Tokens.Dark.text2),
+    textTertiary = Color(Tokens.Dark.text3),
+    separator = Color(Tokens.Dark.line),
+    accent = Color(Tokens.Dark.accent),
+    glass = Color(Tokens.Dark.glass),
+    glassRim = Color(Tokens.Dark.glassRim),
+    danger = Color(Tokens.Dark.danger),
+    success = Color(Tokens.Dark.success),
+    warning = Color(Tokens.Dark.warning),
+    onAccent = Color(Tokens.Dark.onAccent),
+    primaryFill = Color(Tokens.Dark.primaryFill),
+    onPrimary = Color(Tokens.Dark.onPrimary),
+    rowActive = Color(Tokens.Dark.rowActive),
+    field = Color(Tokens.Dark.field),
+    playerTop = Color(Tokens.Dark.playerTop),
+    playerMid = Color(Tokens.Dark.playerMid),
+    playerBottom = Color(Tokens.Dark.playerBottom),
+    overlay = Color(Tokens.Dark.overlay),
+    overlayStrong = Color(Tokens.Dark.overlayStrong),
     dark = true,
 )
 
@@ -106,16 +110,15 @@ object OnArt {
     val primary: Color @Composable get() = LocalColors.current.textPrimary
     val dim: Color @Composable get() = LocalColors.current.textSecondary
     val faint: Color @Composable get() = LocalColors.current.textTertiary
-    val okTint: Color @Composable get() = LocalColors.current.ok
 }
 
 /** 訊號路徑品質燈號（語意色，不跟品牌色混用），名稱與說明同 Mac 版 SignalQuality。 */
 enum class SignalQuality(val title: String, val color: Color, val explanation: String) {
-    BIT_PERFECT("Bit-perfect", Color(0xFFA78BFA), "從伺服器上的檔案到輸出，資料完全沒有被改動。"),
-    LOSSLESS("Lossless", Color(0xFF34D399), "資料表示方式有改變，但可以完整還原。"),
-    ENHANCED("Enhanced", Color(0xFF60A5FA), "套用了你開啟的處理（ReplayGain、音量），樣本值會改變。"),
-    HIGH_QUALITY("High quality", Color(0xFFFBBF24), "路徑中有不可逆的處理（重新取樣、截斷或混音）。"),
-    LOW_QUALITY("Low quality", Color(0xFFF87171), "路徑中有有損的環節。"),
+    BIT_PERFECT("Bit-perfect", Color(Tokens.Quality.bitPerfect), "從伺服器上的檔案到輸出，資料完全沒有被改動。"),
+    LOSSLESS("Lossless", Color(Tokens.Quality.lossless), "資料表示方式有改變，但可以完整還原。"),
+    ENHANCED("Enhanced", Color(Tokens.Quality.enhanced), "套用了你開啟的處理（ReplayGain、音量），樣本值會改變。"),
+    HIGH_QUALITY("High quality", Color(Tokens.Quality.highQuality), "路徑中有不可逆的處理（重新取樣、截斷或混音）。"),
+    LOW_QUALITY("Low quality", Color(Tokens.Quality.lowQuality), "路徑中有有損的環節。"),
 }
 
 @Immutable
@@ -171,7 +174,7 @@ fun VerbatimTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
         onSurface = colors.textPrimary,
         onSurfaceVariant = colors.textSecondary,
         outline = colors.separator,
-        error = Color(0xFFE5484D),
+        error = colors.danger,
     )
     val t = Typography()
     val family = AppFonts.family(400)

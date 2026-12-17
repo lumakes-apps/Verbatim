@@ -99,13 +99,13 @@ fun CoverArt(url: String?, modifier: Modifier = Modifier, corner: Dp = 12.dp, el
 
 
 /**
- * 設計稿的玻璃：glass-tint 底色＋背景模糊、glass-rim 細邊、#1F14181F 陰影。
+ * 設計稿的玻璃：glass-tint 底色＋背景模糊、glass-rim 細邊、#1F201417 陰影（text 色 12%）。
  * hazeState 為 null 時（沒有可模糊的背景）只畫底色。
  */
 @Composable
 fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = 10.dp): Modifier {
     val c = VerbatimTheme.colors
-    val shadowColor = if (c.dark) Color(0x66000000) else Color(0x1F14181F)
+    val shadowColor = if (c.dark) Color(0x66000000) else Color(0x1F201417)
     return this
         .shadow(shadow, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
         .clip(shape)

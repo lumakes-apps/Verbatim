@@ -31,7 +31,7 @@ struct LoginView: View {
                 .font(.caption).foregroundStyle(.secondary)
             if let errorMessage {
                 Label(errorMessage, ph: .warningFill)
-                    .foregroundStyle(.red).font(.callout)
+                    .foregroundStyle(Sakura.danger).font(.callout)
             }
             HStack {
                 if isConnecting { ProgressView().controlSize(.small) }

@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.widget
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
@@ -181,14 +182,16 @@ private fun Preview(kind: WidgetKind, s: WidgetSettings) {
     }
 }
 
-private class PreviewColors(dark: Boolean) {
-    val bg = if (dark) Color(0xFF1D171B) else Color.White
-    val text = if (dark) Color(0xFFF6EDF0) else Color(0xFF1F1418)
-    val text2 = if (dark) Color(0xFFB9A8AF) else Color(0xFF6E5A62)
-    val accent = if (dark) Color(0xFFF5BDCB) else Color(0xFFA8405F)
-    val track = if (dark) Color(0x29FFE6EE) else Color(0x24782846)
-    val playIcon = if (dark) Color(0xFF110E11) else Color(0xFFFFF8F9)
-    val placeholder = if (dark) Color(0x14FFD6E2) else Color(0x12C95A7A)
+/** 跟小工具同一份色票（Tokens）。 */
+private class PreviewColors(private val dark: Boolean) {
+    private fun t(light: Long, night: Long) = Color(if (dark) night else light)
+    val bg = t(Tokens.Light.surface, Tokens.Dark.surface)
+    val text = t(Tokens.Light.text, Tokens.Dark.text)
+    val text2 = t(Tokens.Light.text2, Tokens.Dark.text2)
+    val accent = t(Tokens.Light.accent, Tokens.Dark.accent)
+    val track = t(Tokens.Light.line, Tokens.Dark.line)
+    val playIcon = t(Tokens.Light.bg, Tokens.Dark.bg)
+    val placeholder = t(Tokens.Light.field, Tokens.Dark.field)
 }
 
 @Composable
@@ -256,7 +259,7 @@ private fun PInfo(np: NowPlaying?, text: Color, text2: Color) {
     Text(np?.title ?: "雨夜電車", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(np?.artist ?: "夜行列車", color = text2, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(7.dp).clip(CircleShape).background(np?.qualityColor ?: Color(0xFFA78BFA)))
+        Box(Modifier.size(7.dp).clip(CircleShape).background(np?.qualityColor ?: Color(Tokens.Quality.bitPerfect)))
         Spacer(Modifier.width(5.dp))
         Text(np?.quality ?: "24/96", color = text2, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
     }

@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""依 Design/System/tokens.json 產生三個平台的顏色：
+
+- Mac：Verbatim/Features/Design/Tokens.swift（Sakura 的顏色、QualityPalette）
+- 手機：android/app/src/main/java/com/lumakes/verbatim/ui/theme/Tokens.kt（App 與小工具共用）
+- 遙控網頁：Verbatim/Remote/remote.css 裡 /* <tokens> */ 與 /* </tokens> */ 之間
+
+只用標準函式庫。執行：python3 Design/System/gen_tokens.py
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "Design/System/tokens.json"
+SWIFT = ROOT / "Verbatim/Features/Design/Tokens.swift"
+KOTLIN = ROOT / "android/app/src/main/java/com/lumakes/verbatim/ui/theme/Tokens.kt"
+CSS = ROOT / "Verbatim/Remote/remote.css"
+HEADER = "由 Design/System/gen_tokens.py 依 tokens.json 產生，不要手改。"
+
+data = json.loads(SRC.read_text())
+ramp = {k: v for k, v in data["ramp"].items() if not k.startswith("_")}
+colors = data["colors"]
+quality = {k: v for k, v in data["quality"].items() if not k.startswith("_")}
+
+
+def resolve(value: str) -> tuple[str, float]:
+    """'rose-600@0.1' / '#FFFFFF@0.8' / '#A64061' → ('A64061', alpha)"""
+    base, _, alpha = value.partition("@")
+    hexv = ramp.get(base, base)
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", hexv):
+        sys.exit(f"tokens.json：看不懂的顏色 {value!r}")
+    return hexv[1:].upper(), float(alpha) if alpha else 1.0
+
+
+def alpha_byte(a: float) -> int:
+    return round(a * 255)
+
+
+def tokens():
+    for name, v in colors.items():
+        yield name, resolve(v["light"]), resolve(v["dark"]), v.get("_")
+
+
+# ---------- Swift ----------
+SWIFT_NAMES = {"bg": "background"}  # Mac 版沿用的名稱
+lines = [f"// {HEADER}", "import AppKit", "import SwiftUI", "", "extension Sakura {"]
+for name, (lh, la), (dh, da), note in tokens():
+    if note:
+        lines.append(f"    /// {note}")
+    lines.append(
+        f"    static let {SWIFT_NAMES.get(name, name)} = Color(light: rgb(0x{lh}, {la:g}), dark: rgb(0x{dh}, {da:g}))")
+lines += ["}", "", "/// 訊號品質燈號（深淺色相同）。hex 給遙控網頁用。", "enum QualityPalette {"]
+for name, hexv in quality.items():
+    h = hexv[1:].upper()
+    lines.append(f"    static let {name} = Color(nsColor: rgb(0x{h}, 1))")
+for name, hexv in quality.items():
+    lines.append(f"    static let {name}Hex = \"{hexv.upper()}\"")
+lines += [
+    "}",
+    "",
+    "private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {",
+    "    NSColor(",
+    "        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
+    "        blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)",
+    "}",
+    "",
+]
+SWIFT.write_text("\n".join(lines))
+
+# ---------- Kotlin ----------
+def argb(h: str, a: float) -> str:
+    return f"0x{alpha_byte(a):02X}{h}L"
+
+
+k = [f"// {HEADER}", "package com.lumakes.verbatim.ui.theme", "",
+     "/** 色票（ARGB）。App 的 VerbatimColors 與桌面小工具都從這裡取值。 */", "object Tokens {"]
+for mode, idx in (("Light", 1), ("Dark", 2)):
+    k.append(f"    object {mode} {{")
+    for t in tokens():
+        h, a = t[idx]
+        k.append(f"        const val {t[0]} = {argb(h, a)}")
+    k.append("    }")
+k.append("    object Quality {")
+for name, hexv in quality.items():
+    k.append(f"        const val {name} = {argb(hexv[1:].upper(), 1)}")
+k += ["    }", "}", ""]
+KOTLIN.write_text("\n".join(k))
+
+# ---------- CSS ----------
+CSS_NAMES = {"text": "fg", "text2": "muted"}  # 網頁沿用的名稱
+
+
+def kebab(n: str) -> str:
+    return re.sub(r"(?<!^)([A-Z])", r"-\1", n).lower()
+
+
+def css_name(n: str) -> str:
+    return "--" + kebab(CSS_NAMES.get(n, n))
+
+
+def css_color(h: str, a: float) -> str:
+    if a >= 1:
+        return "#" + h.lower()
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r},{g},{b},{a:g})"
+
+
+def block(idx: int, indent: str) -> str:
+    items = [f"{css_name(t[0])}: {css_color(*t[idx])};" for t in tokens()]
+    if idx == 1:
+        items += [f"--q-{kebab(n)}: {v.lower()};" for n, v in quality.items()]
+    rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]
+    return "\n".join(indent + r for r in rows)
+
+
+css = CSS.read_text()
+generated = (
+    f"/* <tokens> {HEADER} */\n:root {{\n{block(1, '  ')}\n}}\n"
+    f"@media (prefers-color-scheme: dark) {{\n  :root {{\n{block(2, '    ')}\n  }}\n}}\n/* </tokens> */"
+)
+pattern = re.compile(r"/\* <tokens>.*?/\* </tokens> \*/", re.S)
+if not pattern.search(css):
+    sys.exit("remote.css 找不到 /* <tokens> */ … /* </tokens> */ 標記")
+CSS.write_text(pattern.sub(lambda _: generated, css))
+
+print(f"{len(colors) - sum(k.startswith('_') for k in colors)} 個顏色、{len(quality)} 個品質色 → "
+      f"{SWIFT.relative_to(ROOT)}、{KOTLIN.relative_to(ROOT)}、{CSS.relative_to(ROOT)}")

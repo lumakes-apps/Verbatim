@@ -220,7 +220,7 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val p = ping
-                Box(Modifier.size(7.dp).clip(CircleShape).background(when { p == null -> c.textTertiary; p.ok -> SignalQualityColors.ok; else -> Color(0xFFE5484D) }))
+                Box(Modifier.size(7.dp).clip(CircleShape).background(when { p == null -> c.textTertiary; p.ok -> c.success; else -> c.danger }))
                 Text(
                     when { p == null -> "連線中…"; p.ok -> "已連線 · ${p.ms} ms"; else -> "連不上" },
                     style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textTertiary,
@@ -231,7 +231,6 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
     }
 }
 
-private object SignalQualityColors { val ok = com.lumakes.verbatim.ui.theme.SignalQuality.LOSSLESS.color }
 
 private class PingResult(val ok: Boolean, val ms: Long, val version: String?, val api: String?)
 
@@ -328,9 +327,9 @@ fun ServersScreen(
                         }
                     })
                     RowDivider()
-                    SettingRow(Sym.logout, Tile.RED, "登出並移除這台伺服器", titleColor = Color(0xFFE5484D), last = true) { confirmLogout = true }
+                    SettingRow(Sym.logout, Tile.RED, "登出並移除這台伺服器", titleColor = c.danger, last = true) { confirmLogout = true }
                 } else if (activeMac != null) {
-                    SettingRow(Sym.logout, Tile.RED, "移除這台 Mac", titleColor = Color(0xFFE5484D), last = true) { removing = activeMac }
+                    SettingRow(Sym.logout, Tile.RED, "移除這台 Mac", titleColor = c.danger, last = true) { removing = activeMac }
                 }
             }
         }
@@ -519,7 +518,7 @@ private fun NavidromeForm(onLogin: (ServerConfig) -> Unit) {
         Field("伺服器網址", baseUrl, { baseUrl = it }, keyboard = KeyboardType.Uri)
         Field("帳號", user, { user = it })
         Field("密碼", password, { password = it }, keyboard = KeyboardType.Password, password = true)
-        error?.let { Text(it, style = VerbatimTheme.type.caption, color = Color(0xFFE5484D)) }
+        error?.let { Text(it, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger) }
         PrimaryButton(if (busy) "連線中…" else "登入", enabled = !busy && user.isNotBlank() && password.isNotEmpty()) {
             val salt = SubsonicAuth.newSalt()
             val config = ServerConfig(baseUrl.trim(), user.trim(), SubsonicAuth.token(password, salt), salt)
@@ -581,7 +580,7 @@ private fun MacPairingForm(onPaired: (name: String, address: String, token: Stri
             CodeBoxes(code) { code = it.filter(Char::isDigit).take(6) }
             Text("數字 2 分鐘內有效、只能用一次，錯 5 次就作廢。", style = VerbatimTheme.type.caption, color = c.textTertiary)
         }
-        error?.let { Text(it, style = VerbatimTheme.type.caption, color = Color(0xFFE5484D)) }
+        error?.let { Text(it, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger) }
         PrimaryButton(if (busy) "連線中…" else "連線", enabled = !busy && address.isNotBlank() && code.length == 6) {
             val addr = MacClient.normalizeAddress(address)
             busy = true

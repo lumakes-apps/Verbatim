@@ -274,7 +274,7 @@ fun CacheScreen(bottomInset: Dp, onBack: () -> Unit) {
 private fun ClearButton(onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Text(
-        "清除", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = Color(0xFFE5484D),
+        "清除", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = VerbatimTheme.colors.danger,
         modifier = Modifier.clip(RoundedCornerShape(50)).quietClickable(onClick).background(c.field).padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }

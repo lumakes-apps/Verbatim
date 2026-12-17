@@ -1,0 +1,68 @@
+// 由 Design/System/gen_tokens.py 依 tokens.json 產生，不要手改。
+import AppKit
+import SwiftUI
+
+extension Sakura {
+    /// 視窗／頁面底色
+    static let background = Color(light: rgb(0xFFF8F9, 1), dark: rgb(0x130C0E, 1))
+    /// 卡片
+    static let surface = Color(light: rgb(0xFFFFFF, 1), dark: rgb(0x201619, 1))
+    /// 卡片上再疊一層（選中的分段、對話框）
+    static let surfaceRaised = Color(light: rgb(0xFFFFFF, 1), dark: rgb(0x2B1F22, 1))
+    static let text = Color(light: rgb(0x201417, 1), dark: rgb(0xF5ECEE, 1))
+    /// 次要文字
+    static let text2 = Color(light: rgb(0x705A5F, 1), dark: rgb(0xC0ABAF, 1))
+    /// 第三層文字、提示
+    static let text3 = Color(light: rgb(0x988387, 1), dark: rgb(0x8E7A7F, 1))
+    /// 分隔線、外框
+    static let line = Color(light: rgb(0x793148, 0.14), dark: rgb(0xFFE6EC, 0.16))
+    /// 強調色：連結、選中、開啟狀態
+    static let accent = Color(light: rgb(0xA64061, 1), dark: rgb(0xFDC9D5, 1))
+    static let onAccent = Color(light: rgb(0xFFFFFF, 1), dark: rgb(0x2B191E, 1))
+    /// 主要按鈕（播放）底色；深色模式跟強調色分開
+    static let primaryFill = Color(light: rgb(0xFDC9D5, 1), dark: rgb(0xE27E9A, 1))
+    static let onPrimary = Color(light: rgb(0x512532, 1), dark: rgb(0x18070C, 1))
+    /// 輸入欄、標籤底
+    static let field = Color(light: rgb(0xD25A80, 0.07), dark: rgb(0xFDC9D5, 0.08))
+    static let rowHover = Color(light: rgb(0xD25A80, 0.05), dark: rgb(0xFDC9D5, 0.05))
+    /// 播放中的列
+    static let rowActive = Color(light: rgb(0xD25A80, 0.1), dark: rgb(0xFDC9D5, 0.12))
+    static let rowSelected = Color(light: rgb(0xD25A80, 0.16), dark: rgb(0xFDC9D5, 0.18))
+    /// 手機玻璃卡片的底
+    static let glass = Color(light: rgb(0xFFF8F9, 0.88), dark: rgb(0x2B1F22, 0.9))
+    /// Mac Liquid Glass 的染色
+    static let glassTint = Color(light: rgb(0xFDC9D5, 0.1), dark: rgb(0xFDC9D5, 0.06))
+    static let glassRim = Color(light: rgb(0xFFFFFF, 0.8), dark: rgb(0xFFFFFF, 0.14))
+    /// 播放頁上的半透明按鈕
+    static let overlay = Color(light: rgb(0x512532, 0.08), dark: rgb(0xFFFFFF, 0.1))
+    static let overlayStrong = Color(light: rgb(0x512532, 0.12), dark: rgb(0xFFFFFF, 0.12))
+    /// 手機正在播放的漸層：上
+    static let playerTop = Color(light: rgb(0xEED0D7, 1), dark: rgb(0x3F252C, 1))
+    static let playerMid = Color(light: rgb(0xF6E6EA, 1), dark: rgb(0x1F1316, 1))
+    static let playerBottom = Color(light: rgb(0xFFF8F9, 1), dark: rgb(0x130C0E, 1))
+    /// 錯誤、刪除、連不上
+    static let danger = Color(light: rgb(0xC92F33, 1), dark: rgb(0xF68482, 1))
+    /// 成功、已連線
+    static let success = Color(light: rgb(0x177C52, 1), dark: rgb(0x61D19A, 1))
+    static let warning = Color(light: rgb(0xA06604, 1), dark: rgb(0xF1BF4E, 1))
+}
+
+/// 訊號品質燈號（深淺色相同）。hex 給遙控網頁用。
+enum QualityPalette {
+    static let bitPerfect = Color(nsColor: rgb(0xA78BFA, 1))
+    static let lossless = Color(nsColor: rgb(0x34D399, 1))
+    static let enhanced = Color(nsColor: rgb(0x60A5FA, 1))
+    static let highQuality = Color(nsColor: rgb(0xFBBF24, 1))
+    static let lowQuality = Color(nsColor: rgb(0xF87171, 1))
+    static let bitPerfectHex = "#A78BFA"
+    static let losslessHex = "#34D399"
+    static let enhancedHex = "#60A5FA"
+    static let highQualityHex = "#FBBF24"
+    static let lowQualityHex = "#F87171"
+}
+
+private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
+    NSColor(
+        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+        blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
+}

@@ -38,9 +38,9 @@ struct MiniPlayerView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             if case .failed(let message) = player.status {
-                Text(message).font(.caption).foregroundStyle(.red)
+                Text(message).font(.caption).foregroundStyle(Sakura.danger)
             } else if case .deviceLost(let message) = player.status {
-                Text(message).font(.caption).foregroundStyle(.red)
+                Text(message).font(.caption).foregroundStyle(Sakura.danger)
             }
         }
         .padding(14)

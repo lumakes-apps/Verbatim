@@ -86,8 +86,6 @@ private object Diagnostics {
     }
 }
 
-private val RED = Color(0xFFE5484D)
-private val GREEN = Color(0xFF1F9D6B)
 private val USB_TYPES = setOf(AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY)
 
 /** 診斷工具（設計稿 15g）：目前訊號、USB DAC 檢查、上次結果、解碼與輸出。 */
@@ -355,7 +353,7 @@ private fun ResultCard(r: ProbeReport?, busy: String?) {
                     Text(line.label, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, modifier = Modifier.weight(1f))
                     Text(
                         line.result, style = VerbatimTheme.mono.copy(fontSize = 12.sp), textAlign = TextAlign.End,
-                        color = when (line.ok) { true -> GREEN; false -> RED; null -> c.textTertiary },
+                        color = when (line.ok) { true -> c.success; false -> c.danger; null -> c.textTertiary },
                     )
                 }
             }

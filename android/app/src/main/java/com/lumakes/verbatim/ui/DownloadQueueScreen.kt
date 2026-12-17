@@ -42,7 +42,6 @@ import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
 
-private val Danger = Color(0xFFE5484D)
 private const val WAITING_PREVIEW = 20
 
 /** 設計稿 16b 下載中：每首歌的進度、速度，等待中的順序，失敗的原因與重試。 */
@@ -182,7 +181,7 @@ private fun FailedRow(urls: SubsonicUrls, t: TrackDownload, reason: String, onRe
         CoverArt(coverOf(urls, t), Modifier.size(44.dp).alpha(0.5f), corner = 8.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(song.title, style = VerbatimTheme.type.body.weight(500), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(reason, style = VerbatimTheme.type.caption, color = Danger, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(reason, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(
             Modifier.size(36.dp).quietClickable(onRetry).clip(CircleShape).background(c.surface).border(1.dp, c.separator, CircleShape),

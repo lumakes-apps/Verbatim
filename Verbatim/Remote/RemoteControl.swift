@@ -321,11 +321,11 @@ final class RemoteControl {
 
     static func hex(_ quality: SignalQuality) -> String {
         switch quality {
-        case .bitPerfect: "#A78BFA"
-        case .lossless: "#34D399"
-        case .enhanced: "#60A5FA"
-        case .highQuality: "#FBBF24"
-        case .lowQuality: "#F87171"
+        case .bitPerfect: QualityPalette.bitPerfectHex
+        case .lossless: QualityPalette.losslessHex
+        case .enhanced: QualityPalette.enhancedHex
+        case .highQuality: QualityPalette.highQualityHex
+        case .lowQuality: QualityPalette.lowQualityHex
         }
     }
 

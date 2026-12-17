@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.widget
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -99,7 +100,7 @@ class ControlAction : ActionCallback {
 
 private fun cmd(name: String): Action = actionRunCallback<ControlAction>(actionParametersOf(ControlAction.CMD to name))
 
-/** 配色（與 APP 同一套櫻粉色）。背景依不透明度調整，文字與按鈕不變。 */
+/** 配色（與 APP 同一份色票 Tokens）。背景依不透明度調整，文字與按鈕不變。 */
 private class Palette(private val theme: WidgetTheme, opacity: Int) {
     private fun c(day: Long, night: Long, alpha: Float = 1f): ColorProvider {
         val d = Color(day).let { it.copy(alpha = it.alpha * alpha) }
@@ -111,14 +112,14 @@ private class Palette(private val theme: WidgetTheme, opacity: Int) {
         }
     }
 
-    val bg = c(0xFFFFFFFF, 0xFF1D171B, opacity / 100f)
-    val placeholder = c(0x12C95A7A, 0x14FFD6E2)
-    val text = c(0xFF1F1418, 0xFFF6EDF0)
-    val text2 = c(0xFF6E5A62, 0xFFB9A8AF)
-    val accent = c(0xFFA8405F, 0xFFF5BDCB)
-    val track = c(0x24782846, 0x29FFE6EE)
+    val bg = c(Tokens.Light.surface, Tokens.Dark.surface, opacity / 100f)
+    val placeholder = c(Tokens.Light.field, Tokens.Dark.field)
+    val text = c(Tokens.Light.text, Tokens.Dark.text)
+    val text2 = c(Tokens.Light.text2, Tokens.Dark.text2)
+    val accent = c(Tokens.Light.accent, Tokens.Dark.accent)
+    val track = c(Tokens.Light.line, Tokens.Dark.line)
     val playBg = text
-    val playIcon = c(0xFFFFF8F9, 0xFF110E11)
+    val playIcon = c(Tokens.Light.bg, Tokens.Dark.bg)
 }
 
 /** 封面背景樣式：一律白字。 */

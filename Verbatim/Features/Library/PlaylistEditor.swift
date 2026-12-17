@@ -25,7 +25,7 @@ struct PlaylistEditor: View {
                 if let delete {
                     DeletePlaylistButton(name: name, delete: delete, error: $error, disabled: saving)
                 }
-                if let error { Text(error).foregroundStyle(.red).font(.callout).lineLimit(3) }
+                if let error { Text(error).foregroundStyle(Sakura.danger).font(.callout).lineLimit(3) }
                 Spacer()
                 Button("取消", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button(saving ? "儲存中…" : "儲存") {
@@ -59,7 +59,7 @@ struct DeletePlaylistButton: View {
 
     var body: some View {
         Button(deleting ? "刪除中…" : "刪除播放清單…", role: .destructive) { confirming = true }
-            .foregroundStyle(.red)
+            .foregroundStyle(Sakura.danger)
             .disabled(disabled || deleting)
             .confirmationDialog("刪除「\(name)」？", isPresented: $confirming) {
                 Button("刪除播放清單", role: .destructive) {

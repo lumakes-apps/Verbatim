@@ -38,7 +38,7 @@ struct SmartPlaylistEditor: View {
                 if let delete {
                     DeletePlaylistButton(name: name, delete: delete, error: $error, disabled: saving)
                 }
-                if let error { Text(error).foregroundStyle(.red).font(.callout).lineLimit(2) }
+                if let error { Text(error).foregroundStyle(Sakura.danger).font(.callout).lineLimit(2) }
                 Spacer()
                 Button("取消", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button(saving ? (isNew ? "建立中…" : "儲存中…") : (isNew ? "建立" : "儲存")) {

@@ -62,7 +62,7 @@ struct FloatingPlayerBar: View {
         case .loading(let p):
             Text(p.map { "下載中 \(Int($0 * 100))%" } ?? "載入中…").font(.system(size: 12)).foregroundStyle(.secondary)
         case .failed(let message), .deviceLost(let message):
-            Text(message).font(.system(size: 12)).foregroundStyle(.red).lineLimit(1).help(message)
+            Text(message).font(.system(size: 12)).foregroundStyle(Sakura.danger).lineLimit(1).help(message)
         default:
             Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
                 .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
@@ -429,7 +429,7 @@ struct SignalPathPanel: View {
                         Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
                             .font(.system(size: 20, weight: .bold))
                         Text(player.outputRateWarning ?? quality.explanation).font(.callout)
-                            .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+                            .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.danger))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

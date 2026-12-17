@@ -32,7 +32,7 @@ struct RemoteSettingsSection: View {
     @ViewBuilder private var status: some View {
         switch remote.status {
         case .failed(let message):
-            LabeledContent("狀態") { Text("無法啟動：\(message)").foregroundStyle(.red) }
+            LabeledContent("狀態") { Text("無法啟動：\(message)").foregroundStyle(Sakura.danger) }
         default:
             LabeledContent("狀態") { ProgressView().controlSize(.small) }
         }

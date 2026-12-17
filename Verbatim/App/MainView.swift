@@ -287,9 +287,9 @@ struct ServerMenu: View {
 
     private var statusColor: Color {
         switch model.connection {
-        case .connected: .green
-        case .connecting: .yellow
-        case .failed: .red
+        case .connected: Sakura.success
+        case .connecting: Sakura.warning
+        case .failed: Sakura.danger
         case .noServer: .gray
         }
     }

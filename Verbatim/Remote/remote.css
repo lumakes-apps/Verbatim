@@ -1,15 +1,34 @@
+/* <tokens> 由 Design/System/gen_tokens.py 依 tokens.json 產生，不要手改。 */
 :root {
-  --bg: #fff8f9; --fg: #2a1520; --muted: rgba(42,21,32,.58); --line: rgba(42,21,32,.12);
-  --field: rgba(42,21,32,.06); --accent: #a8405f; --btn: #2a1520; --btn-fg: #fff8f9;
-  --bar: rgba(255,248,249,.86); --seg-on: #ffffff;
-  --tabbar-h: calc(56px + env(safe-area-inset-bottom));
+  --bg: #fff8f9; --surface: #ffffff; --surface-raised: #ffffff; --fg: #201417;
+  --muted: #705a5f; --text3: #988387; --line: rgba(121,49,72,0.14); --accent: #a64061;
+  --on-accent: #ffffff; --primary-fill: #fdc9d5; --on-primary: #512532; --field: rgba(210,90,128,0.07);
+  --row-hover: rgba(210,90,128,0.05); --row-active: rgba(210,90,128,0.1); --row-selected: rgba(210,90,128,0.16); --glass: rgba(255,248,249,0.88);
+  --glass-tint: rgba(253,201,213,0.1); --glass-rim: rgba(255,255,255,0.8); --overlay: rgba(81,37,50,0.08); --overlay-strong: rgba(81,37,50,0.12);
+  --player-top: #eed0d7; --player-mid: #f6e6ea; --player-bottom: #fff8f9; --danger: #c92f33;
+  --success: #177c52; --warning: #a06604; --q-bit-perfect: #a78bfa; --q-lossless: #34d399;
+  --q-enhanced: #60a5fa; --q-high-quality: #fbbf24; --q-low-quality: #f87171;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #110e11; --fg: #f5e9ee; --muted: rgba(245,233,238,.6); --line: rgba(245,233,238,.14);
-    --field: rgba(245,233,238,.08); --accent: #f5bdcb; --btn: #f5e9ee; --btn-fg: #110e11;
-    --bar: rgba(17,14,17,.86); --seg-on: rgba(245,233,238,.2);
+    --bg: #130c0e; --surface: #201619; --surface-raised: #2b1f22; --fg: #f5ecee;
+    --muted: #c0abaf; --text3: #8e7a7f; --line: rgba(255,230,236,0.16); --accent: #fdc9d5;
+    --on-accent: #2b191e; --primary-fill: #e27e9a; --on-primary: #18070c; --field: rgba(253,201,213,0.08);
+    --row-hover: rgba(253,201,213,0.05); --row-active: rgba(253,201,213,0.12); --row-selected: rgba(253,201,213,0.18); --glass: rgba(43,31,34,0.9);
+    --glass-tint: rgba(253,201,213,0.06); --glass-rim: rgba(255,255,255,0.14); --overlay: rgba(255,255,255,0.1); --overlay-strong: rgba(255,255,255,0.12);
+    --player-top: #3f252c; --player-mid: #1f1316; --player-bottom: #130c0e; --danger: #f68482;
+    --success: #61d19a; --warning: #f1bf4e;
   }
+}
+/* </tokens> */
+/* 網頁自己的顏色，從上面的色票推出來 */
+:root {
+  --btn: var(--fg); --btn-fg: var(--bg);
+  --bar: color-mix(in srgb, var(--bg) 86%, transparent); --seg-on: var(--surface);
+  --tabbar-h: calc(56px + env(safe-area-inset-bottom));
+}
+@media (prefers-color-scheme: dark) {
+  :root { --seg-on: rgba(245,236,238,.2); }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 /* 背景色只放在 html：body 有底色會蓋住後面的模糊封面 */
@@ -33,8 +52,8 @@ body.browsing #backdrop { opacity: 0; }
 
 /* ---------- 正在播放 ---------- */
 .topbar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-height: 22px; }
-.topbar .live { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex: none; }
-.topbar.offline .live { background: #f87171; }
+.topbar .live { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex: none; }
+.topbar.offline .live { background: var(--danger); }
 .topbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .cover { margin: 16px auto 0; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
@@ -281,7 +300,7 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
 .sheet-body .sh { padding: 8px 4px 10px; font-size: 14px; color: var(--muted); text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet-body .opt { display: block; width: 100%; padding: 15px 6px; font-size: 17px; border-top: 1px solid var(--line); }
-.sheet-body .opt.danger { color: #e5484d; }
+.sheet-body .opt.danger { color: var(--danger); }
 .sheet-body .opt.cancel { font-weight: 700; text-align: center; }
 
 .out-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin: 8px 0 2px; }
@@ -407,6 +426,6 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
   text-align: center; font-size: 32px; font-weight: 700; letter-spacing: 6px; font-variant-numeric: tabular-nums;
   font-family: ui-monospace, "SF Mono", Menlo, monospace; outline: none; }
 .pair-input:focus { box-shadow: 0 0 0 2px var(--accent); }
-.pair-error { min-height: 22px; margin-top: 10px; font-size: 14px; color: #e5484d; }
+.pair-error { min-height: 22px; margin-top: 10px; font-size: 14px; color: var(--danger); }
 .pair-btn { width: 100%; height: 48px; margin-top: 6px; border-radius: 24px; background: var(--btn); color: var(--btn-fg);
   font-size: 17px; font-weight: 700; text-align: center; }

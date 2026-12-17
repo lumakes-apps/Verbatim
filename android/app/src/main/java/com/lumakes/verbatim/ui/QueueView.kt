@@ -330,7 +330,7 @@ private fun RemovableRow(enabled: Boolean, onRemove: () -> Unit, content: @Compo
             Box(Modifier.fillMaxSize()) {
                 Box(
                     Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(revealed)
-                        .clip(RoundedCornerShape(8.dp)).background(Color(0xFFE5484D)),
+                        .clip(RoundedCornerShape(8.dp)).background(VerbatimTheme.colors.danger),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (revealed > 40.dp) Symbol(Sym.delete, 22.dp, tint = Color.White, contentDescription = "移除")
