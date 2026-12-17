@@ -89,24 +89,24 @@ fun AlbumScreen(
                     }
                 }, contentAlignment = Alignment.Center) {
                     when {
-                        allDone -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
+                        allDone -> Symbol(Sym.downloadDone, IconSize.row, tint = c.accent, contentDescription = "已下載")
                         active -> CircularProgressIndicator(
                             progress = { (tracks.sumOf { it.percent.toDouble() } / detail.songs.size / 100).toFloat() },
                             modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator,
                         )
-                        else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
+                        else -> Symbol(Sym.download, IconSize.row, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載專輯")
                     }
                 }
             }
             Box {
                 Box(Modifier.size(44.dp).clip(CircleShape).quietClickable { menu = true }, contentAlignment = Alignment.Center) {
-                    Symbol(Sym.moreHoriz, 22.dp, contentDescription = "更多")
+                    Symbol(Sym.moreHoriz, IconSize.row, contentDescription = "更多")
                 }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
                     detail.album.artistId?.let { id ->
-                        DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, 20.dp) }, onClick = { menu = false; nav.artist(id) })
+                        DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, IconSize.row) }, onClick = { menu = false; nav.artist(id) })
                     }
-                    DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, 20.dp) }, onClick = {
+                    DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, IconSize.row) }, onClick = {
                         menu = false
                         if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
                     })
@@ -153,7 +153,7 @@ fun AlbumScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Box(Modifier.width(18.dp), contentAlignment = Alignment.CenterStart) {
-                        if (isCurrent) Symbol(Sym.graphicEq, 18.dp, tint = c.accent)
+                        if (isCurrent) Symbol(Sym.graphicEq, IconSize.inline, tint = c.accent)
                         else Text("${song.track ?: index + 1}", style = VerbatimTheme.type.callout, color = c.textTertiary)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -166,7 +166,7 @@ fun AlbumScreen(
                     song.formatLabel?.takeIf { it != detail.dominantFormat }?.let { FormatStack(it) }
                     downloads[song.id]?.let { d ->
                         when {
-                            d.completed -> Symbol(Sym.downloadDone, 16.dp, tint = c.textTertiary, contentDescription = "已下載")
+                            d.completed -> Symbol(Sym.downloadDone, IconSize.inline, tint = c.textTertiary, contentDescription = "已下載")
                             d.inProgress -> CircularProgressIndicator(progress = { d.percent / 100f }, modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp, color = c.accent)
                         }
                     }
@@ -243,7 +243,7 @@ fun WideTitleBar(title: String, onBack: () -> Unit, actions: @Composable () -> U
         Modifier.fillMaxWidth().padding(top = statusBarTop() + 4.dp, bottom = 8.dp).heightIn(min = 52.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+        GlassIconButton(Sym.arrowBackIosNew, "返回", size = IconSize.toolbar, onClick = onBack)
         Text(title, style = VerbatimTheme.type.title, color = VerbatimTheme.colors.textPrimary,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }

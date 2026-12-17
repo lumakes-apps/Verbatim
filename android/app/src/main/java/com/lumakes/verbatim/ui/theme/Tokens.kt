@@ -87,6 +87,19 @@ object Tokens {
         /** 數字、格式、取樣率（等寬） */
         val mono = TypeToken(11, 400, 16, mono = true)
     }
+    /** 圖示大小（手機，dp）。 */
+    object Icon {
+        /** 行內小圖：列表右側箭頭、勾選、狀態 */
+        const val inline = 14
+        /** 列表動作：愛心、下載、更多、隨機、循環 */
+        const val row = 20
+        /** 工具與導覽：頁首按鈕、分頁列、側欄、搜尋 */
+        const val toolbar = 24
+        /** 播放控制：上一首、下一首 */
+        const val transport = 28
+        /** 主播放鍵：圓形播放鈕裡的三角形 */
+        const val hero = 32
+    }
 }
 
 data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

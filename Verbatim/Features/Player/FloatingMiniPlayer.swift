@@ -90,7 +90,7 @@ struct FloatingMiniPlayer: View {
                 if expanded {
                     Button(action: player.togglePlayPause) {
                         Image(ph: player.isPlaying ? .pauseFill : .playFill)
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: IconSize.transport))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -107,7 +107,7 @@ struct FloatingMiniPlayer: View {
     private func cornerButton(_ symbol: PhosphorName, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(ph: symbol)
-                .font(.system(size: 8, weight: .bold))
+                .font(.system(size: 8))
                 .foregroundStyle(.primary)
                 .frame(width: 16, height: 16)
                 .background(.regularMaterial, in: Circle())

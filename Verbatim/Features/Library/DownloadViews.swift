@@ -111,7 +111,7 @@ private struct DownloadCollectionRow: View {
         let songs = store.songs(in: info)
         HStack(spacing: 14) {
             Image(ph: .caretRight)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: IconSize.inline))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: 20)
@@ -144,7 +144,7 @@ private struct DownloadCollectionRow: View {
                 .help("移除下載")
             }
             .buttonStyle(.borderless)
-            .font(.system(size: 14))
+            .font(.system(size: IconSize.row))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

@@ -28,7 +28,7 @@ struct OutputRatePicker: View {
                 HStack {
                     Text(current.map { "固定 \(formatRate($0))" } ?? "跟隨歌曲（Bit-perfect）").lineLimit(1)
                     Spacer(minLength: 8)
-                    Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
+                    Image(ph: .caretUpDownBold).font(.system(size: IconSize.inline))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 10)

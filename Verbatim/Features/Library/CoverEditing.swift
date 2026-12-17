@@ -29,7 +29,7 @@ struct CoverEditOverlay: View {
                     ProgressView().controlSize(.large).tint(.white)
                 } else {
                     VStack(spacing: 8) {
-                        Image(ph: .imageLight).font(.system(size: 30, weight: .medium))
+                        Image(ph: .imageLight).font(.system(size: 30))
                         Text(dropTargeted ? "放開以更換封面" : "更換封面").font(TypeRole.headline.font)
                     }
                     .foregroundStyle(.white)

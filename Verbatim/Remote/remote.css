@@ -7,9 +7,11 @@
   --glass-tint: rgba(253,201,213,0.1); --glass-rim: rgba(255,255,255,0.8); --overlay: rgba(81,37,50,0.08); --overlay-strong: rgba(81,37,50,0.12);
   --player-top: #eed0d7; --player-mid: #f6e6ea; --player-bottom: #fff8f9; --danger: #c92f33;
   --success: #177c52; --warning: #a06604; --q-bit-perfect: #a78bfa; --q-lossless: #34d399;
-  --q-enhanced: #60a5fa; --q-high-quality: #fbbf24; --q-low-quality: #f87171; --fs-large-title: 34px; --fw-large-title: 800;
-  --fs-title: 26px; --fw-title: 800; --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600; --fs-body: 15px; --fw-body: 400;
-  --fs-callout: 13px; --fw-callout: 400; --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700; --fs-mono: 11px; --fw-mono: 400;
+  --q-enhanced: #60a5fa; --q-high-quality: #fbbf24; --q-low-quality: #f87171; --ic-inline: 14px;
+  --ic-row: 20px; --ic-toolbar: 24px; --ic-transport: 28px; --ic-hero: 32px;
+  --fs-large-title: 34px; --fw-large-title: 800; --fs-title: 26px; --fw-title: 800; --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600;
+  --fs-body: 15px; --fw-body: 400; --fs-callout: 13px; --fw-callout: 400; --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700;
+  --fs-mono: 11px; --fw-mono: 400;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -331,6 +333,9 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
 /* ======================================================================
    平板直向（≥ 768px）：內容變寬、正在播放分左右兩欄、格狀自動排欄
    ====================================================================== */
+/* 迷你播放器空間小：播放、下一首用「工具與導覽」大小（換圖示時也維持） */
+#miniToggle svg, #miniNext svg { width: var(--ic-toolbar); height: var(--ic-toolbar); }
+
 @media (min-width: 768px) {
   .tab { max-width: 1100px; padding-left: 32px; padding-right: 32px; }
 
@@ -353,7 +358,7 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
   .np-toggles .toggle { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
     background: var(--field); color: var(--fg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
   .np-toggles .toggle.on { background: var(--btn); color: var(--btn-fg); }
-  .np-toggles .toggle svg { width: 20px; height: 20px; }
+  .np-toggles .toggle svg { width: var(--ic-row); height: var(--ic-row); }
   .modebar #modeLyrics, .modebar #modeQueue { display: none; }
   .modebar { justify-content: center; }
   .np-pane { margin-top: 44px; }
@@ -405,7 +410,7 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 22p
   .sb-brand { font-size: 22px; font-weight: 800; padding: 4px 10px 14px; }
   .sb-head { font-size: 12px; font-weight: 700; color: var(--muted); padding: 16px 10px 6px; }
   .sidebar button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 10px; font-size: 15px; }
-  .sidebar button .ti { color: var(--accent); display: grid; place-items: center; width: 22px; }
+  .sidebar button .ti { color: var(--accent); display: grid; place-items: center; width: var(--ic-toolbar); }
   .sidebar button.on { background: var(--accent); color: var(--btn-fg); }
   .sidebar button.on .ti { color: inherit; }
   body { padding-left: var(--sidebar-w); }

@@ -83,6 +83,20 @@ enum TypeRole {
     static let mono = TypeStyle(size: 11, weight: .regular, lineHeight: 16, design: .monospaced)
 }
 
+/// 圖示大小（Mac，pt）。用法：Image(ph: .heart).font(.system(size: IconSize.row))
+enum IconSize {
+    /// 行內小圖：列表右側箭頭、勾選、狀態
+    static let inline: CGFloat = 12
+    /// 列表動作：愛心、下載、更多、隨機、循環
+    static let row: CGFloat = 14
+    /// 工具與導覽：頁首按鈕、分頁列、側欄、搜尋
+    static let toolbar: CGFloat = 16
+    /// 播放控制：上一首、下一首
+    static let transport: CGFloat = 20
+    /// 主播放鍵：圓形播放鈕裡的三角形
+    static let hero: CGFloat = 24
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

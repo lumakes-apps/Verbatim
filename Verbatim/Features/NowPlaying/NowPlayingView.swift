@@ -52,7 +52,7 @@ struct NowPlayingView: View {
                     Button {
                         ui.closeNowPlaying()
                     } label: {
-                        Image(ph: .caretDown).font(.system(size: 13, weight: .semibold))
+                        Image(ph: .caretDown).font(.system(size: IconSize.toolbar))
                             .frame(width: 36, height: 36)  // 與右邊分頁同高
                             .contentShape(Circle())  // .plain 按鈕預設只有箭頭本身可點；整個圓都要能點
                     }
@@ -69,7 +69,7 @@ struct NowPlayingView: View {
                                 ui.toggleNowPlayingTab(tab)
                             } label: {
                                 Image(ph: on ? tab.symbol.filled : tab.symbol)
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.system(size: IconSize.toolbar))
                                     .foregroundStyle(on ? AnyShapeStyle(Sakura.background) : AnyShapeStyle(.primary))
                                     .frame(width: 36, height: 36)
                                     .background { if on { Circle().fill(.primary) } }
@@ -110,7 +110,7 @@ struct NowPlayingView: View {
     private var moreButton: some View {
         SongActionsMenu(song: player.current) {
             // 「⋯」的右緣貼齊封面右緣，和左邊的燈對稱
-            Image(ph: .dotsThree).font(.system(size: 18, weight: .semibold))
+            Image(ph: .dotsThree).font(.system(size: IconSize.toolbar))
                 .frame(width: 32, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -138,7 +138,7 @@ struct NowPlayingView: View {
                         model.setStarred(!starred, songs: [song])
                     } label: {
                         Image(ph: starred ? .heartFill : .heart)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.system(size: IconSize.toolbar))
                             .foregroundStyle(starred ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
                     }
                     .buttonStyle(IconButtonStyle(minSize: 36))
@@ -207,7 +207,7 @@ struct QueuePanel: View {
             }
             // 三個都用圖示（同播放列），文字放在滑鼠提示
             .buttonStyle(IconButtonStyle(minSize: 28))
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: IconSize.row))
             .foregroundStyle(.secondary)
 
             if upcoming.isEmpty {

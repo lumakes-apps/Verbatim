@@ -113,7 +113,7 @@ fun ProbeScreen(bottomInset: Dp, onBack: () -> Unit) {
     ) {
         item {
             SubpageTitle("診斷工具", onBack) {
-                GlassIconButton(Sym.copy, "複製診斷報告", size = 20.dp) {
+                GlassIconButton(Sym.copy, "複製診斷報告", size = IconSize.toolbar) {
                     val text = listOfNotNull(signal.text(), usbDevice?.let { dacSummary(it) }, last?.text()).joinToString("\n\n")
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Verbatim 診斷", text))
                 }
@@ -222,7 +222,7 @@ private fun SignalCard(s: Signal) {
         }
         if (s.steps.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             s.steps.forEachIndexed { i, (label, value) ->
-                if (i > 0) Symbol(Sym.arrowForward, 16.dp, tint = c.textTertiary)
+                if (i > 0) Symbol(Sym.arrowForward, IconSize.inline, tint = c.textTertiary)
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(c.surface).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -273,7 +273,7 @@ private fun DacInfo(d: AudioDeviceInfo, vol: UsbExclusive.Volume?) {
     Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 14.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Tile.LAVENDER.bg), contentAlignment = Alignment.Center) {
-                Symbol(Sym.usb, 18.dp, tint = Color(0xFF3A1424))
+                Symbol(Sym.usb, IconSize.inline, tint = Color(0xFF3A1424))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(d.productName.toString(), style = VerbatimTheme.type.body.weight(600), color = c.textPrimary)
@@ -335,7 +335,7 @@ private fun ResultCard(r: ProbeReport?, busy: String?) {
                 )
                 Box(Modifier.size(28.dp).clip(CircleShape).quietClickable {
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Verbatim 診斷", r.text()))
-                }, contentAlignment = Alignment.Center) { Symbol(Sym.copy, 18.dp, tint = c.textSecondary) }
+                }, contentAlignment = Alignment.Center) { Symbol(Sym.copy, IconSize.row, tint = c.textSecondary) }
             }
         }
         if (busy != null) {
@@ -375,21 +375,21 @@ private fun DecodeGroup(onPickFile: () -> Unit) {
         SettingRow(Sym.audioFile, Tile.SKY, "播放本機檔案", sub = "不經伺服器，直接檢查解碼與輸出", chevron = true, onClick = onPickFile)
         RowDivider()
         SettingRow(Sym.developerBoard, Tile.SKY, "無損解碼器", value = "${decoders.size} 個", trailing = {
-            Symbol(if (showDecoders) Sym.keyboardArrowUp else Sym.keyboardArrowDown, 20.dp, tint = c.textTertiary)
+            Symbol(if (showDecoders) Sym.keyboardArrowUp else Sym.keyboardArrowDown, IconSize.row, tint = c.textTertiary)
         }, onClick = { showDecoders = !showDecoders })
         if (showDecoders) MonoLines(decoders.map { d ->
             "${d.name}  ${d.mimeTypes.joinToString { it.substringAfter('/') }}  ≤ ${d.maxSampleRate?.let { khz(it) } ?: "?"} kHz${if (d.hardware) "  HW" else ""}"
         }.ifEmpty { listOf("（找不到）") })
         RowDivider()
         SettingRow(Sym.bolt, Tile.SKY, "PCM Offload", value = if (offloadOk) "支援" else "不支援", trailing = {
-            Symbol(if (showOffload) Sym.keyboardArrowUp else Sym.keyboardArrowDown, 20.dp, tint = c.textTertiary)
+            Symbol(if (showOffload) Sym.keyboardArrowUp else Sym.keyboardArrowDown, IconSize.row, tint = c.textTertiary)
         }, onClick = { showOffload = !showOffload })
         if (showOffload) MonoLines(offload)
         RowDivider()
         Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 14.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Tile.SKY.bg), contentAlignment = Alignment.Center) {
-                    Symbol(Sym.graphicEq, 18.dp, tint = Color(0xFF3A1424))
+                    Symbol(Sym.graphicEq, IconSize.inline, tint = Color(0xFF3A1424))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("測試音", style = VerbatimTheme.type.body, color = c.textPrimary)

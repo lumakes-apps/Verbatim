@@ -116,7 +116,7 @@ struct BlurredArtwork: View {
 struct PlayingBars: View {
     var body: some View {
         Image(ph: .chartBarFill)
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: IconSize.inline))
             .foregroundStyle(Sakura.accent)
             .accessibilityLabel("播放中")
     }

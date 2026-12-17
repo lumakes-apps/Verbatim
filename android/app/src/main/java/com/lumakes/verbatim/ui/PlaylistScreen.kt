@@ -91,10 +91,10 @@ fun PlaylistScreen(
                         }
                     }, contentAlignment = Alignment.Center) {
                         when {
-                            pinned && done == detail.songs.size -> Symbol(Sym.downloadDone, 22.dp, tint = c.accent, contentDescription = "已下載")
+                            pinned && done == detail.songs.size -> Symbol(Sym.downloadDone, IconSize.row, tint = c.accent, contentDescription = "已下載")
                             pinned && active -> CircularProgressIndicator(progress = { done.toFloat() / detail.songs.size.coerceAtLeast(1) },
                                 modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.separator)
-                            else -> Symbol(Sym.download, 22.dp, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載播放清單")
+                            else -> Symbol(Sym.download, IconSize.row, tint = if (storageReady && !offline) c.textPrimary else c.textTertiary, contentDescription = "下載播放清單")
                         }
                     }
                 }

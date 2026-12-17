@@ -101,7 +101,7 @@ struct FloatingPlayerBar: View {
             VolumeControl()
         }
         .buttonStyle(IconButtonStyle())
-        .font(.system(size: 16))
+        .font(.system(size: IconSize.toolbar))
     }
 
     private var moreMenu: some View {
@@ -201,22 +201,22 @@ struct TransportControls: View {
     private var bar: some View {
         HStack(spacing: 4) {  // 每個按鈕本身至少 32pt 寬，間距改小，視覺上和原本差不多
             Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
-                .font(.system(size: 13)).foregroundStyle(.secondary)
+                .font(.system(size: IconSize.row)).foregroundStyle(.secondary)
                 .help("隨機排序接下來的歌")
             Button(action: player.previous) { Image(ph: .skipBackFill) }
-                .font(.system(size: 17))
+                .font(.system(size: IconSize.transport))
             Button(action: player.togglePlayPause) {
                 Image(ph: player.isPlaying ? .pauseFill : .playFill)
-                    .font(.system(size: 22))
+                    .font(.system(size: IconSize.hero))
                     .frame(width: 24)
             }
             .help(player.isPlaying ? "暫停" : "播放")
             Button(action: player.next) { Image(ph: .skipForwardFill) }
-                .font(.system(size: 17))
+                .font(.system(size: IconSize.transport))
             Button { player.cycleRepeat() } label: {
                 Image(ph: player.repeatMode == .one ? .repeatOnceFill : player.repeatMode == .all ? .repeatFill : .repeat)
             }
-            .font(.system(size: 13))
+            .font(.system(size: IconSize.row))
             .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
             .help(player.repeatMode == .off ? "重複：關閉" : player.repeatMode == .all ? "重複：全部" : "重複：單曲")
         }
@@ -233,11 +233,11 @@ struct TransportControls: View {
                 Spacer(minLength: 8)
             }
             Button(action: player.previous) { Image(ph: .skipBackFill) }
-                .font(.system(size: size == .compact ? 16 : 26))
+                .font(.system(size: size == .compact ? IconSize.toolbar : 26))
             if size == .regular { Spacer(minLength: 8) }
             Button(action: player.togglePlayPause) {
                 Image(ph: player.isPlaying ? .pauseFill : .playFill)
-                    .font(.system(size: size == .compact ? 13 : 24, weight: .bold))
+                    .font(.system(size: size == .compact ? IconSize.row : IconSize.hero))
                     .frame(width: size == .compact ? 34 : 68, height: size == .compact ? 34 : 68)
                     // 正在播放的背景是封面顏色、每首都不同：用中性色（淺色模式深底白字、深色模式白底深字）才不會跟封面打架。
                     // 選單列迷你播放器的背景固定，維持櫻粉
@@ -248,7 +248,7 @@ struct TransportControls: View {
             }
             if size == .regular { Spacer(minLength: 8) }
             Button(action: player.next) { Image(ph: .skipForwardFill) }
-                .font(.system(size: size == .compact ? 16 : 26))
+                .font(.system(size: size == .compact ? IconSize.toolbar : 26))
             if size == .regular, let trailing {
                 Spacer(minLength: 8)
                 trailing.frame(width: 44, height: 44, alignment: .trailing)
@@ -373,7 +373,7 @@ struct VolumeControl: View {
                 Image(ph: .speakerHigh)
                     .overlay(alignment: .bottomTrailing) {
                         Image(ph: .lockFill)
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.system(size: 8))
                             .padding(2)
                             .background(Circle().fill(.background))
                             .offset(x: 5, y: 4)
@@ -510,7 +510,7 @@ struct OutputQuickControls: View {
                     HStack {
                         Text(deviceName(output.deviceUID)).lineLimit(1)
                         Spacer(minLength: 8)
-                        Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
+                        Image(ph: .caretUpDownBold).font(.system(size: IconSize.inline))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 10)

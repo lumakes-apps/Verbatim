@@ -1,28 +1,29 @@
 # 遙控網頁（Verbatim/Remote/remote.js）的圖示：JS 名稱  Phosphor 圖示名稱-樣式  大小（px）
 # 規則同 App：一般 Light，16px 以下 Regular，播放控制與已開啟的狀態 Fill。
-play        play-fill               30
-pause       pause-fill              30
-prev        skip-back-fill          30
-next        skip-forward-fill       30
+# 大小照 tokens.json 的圖示角色（手機值）：行內 14、列表動作 20、工具與導覽 24、播放控制 28、主播放鍵 32。
+play        play-fill               32
+pause       pause-fill              32
+prev        skip-back-fill          28
+next        skip-forward-fill       28
 heart       heart-light             24
 heartFill   heart-fill              24
-repeat      repeat-light            22
-repeatOne   repeat-once-light       22
+repeat      repeat-light            20
+repeatOne   repeat-once-light       20
 shuffle     shuffle-light           20
 trash       trash-light             20
-more        dots-three-bold         22
-back        caret-left              22
-chev        caret-right             16
-volLow      speaker-none            18
+more        dots-three-bold         20
+back        caret-left              24
+chev        caret-right             14
+volLow      speaker-none            20
 volHigh     speaker-high            20
 now         music-note-light        24
 lyrics      quotes-light            24
 queue       queue-light             24
 library     vinyl-record-light      24
 search      magnifying-glass-light  24
-recent      clock-light             20
-playlist    playlist-light          20
-starred     heart-light             20
-album       disc-light              20
-artist      microphone-stage-light  20
-song        music-note-light        20
+recent      clock-light             24
+playlist    playlist-light          24
+starred     heart-light             24
+album       disc-light              24
+artist      microphone-stage-light  24
+song        music-note-light        24

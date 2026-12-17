@@ -183,10 +183,10 @@ fun NowPlayingScreen(
                 RoundButton(Sym.moreHoriz, "更多", 24.dp) { menu = true }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
                     albumId?.let { id ->
-                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, 20.dp) }, onClick = { menu = false; onClose(); nav.album(id) })
+                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
                     }
-                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, 20.dp) }, onClick = { menu = false; showRoute = true })
-                    DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, 20.dp, filled = starred) }, onClick = { menu = false; toggleStar() })
+                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, IconSize.row) }, onClick = { menu = false; showRoute = true })
+                    DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, IconSize.row, filled = starred) }, onClick = { menu = false; toggleStar() })
                 }
             }
         }
@@ -202,7 +202,7 @@ fun NowPlayingScreen(
                 }
             }
             Box(Modifier.quietClickable(toggleStar)) {
-                Symbol(Sym.favorite, 28.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+                Symbol(Sym.favorite, IconSize.toolbar, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -214,7 +214,7 @@ fun NowPlayingScreen(
             Box(Modifier.quietClickable {
                 if (player is RemoteMacPlayer) player.shuffleModeEnabled = true
                 else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
-            }) { Symbol(Sym.shuffle, 26.dp, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
+            }) { Symbol(Sym.shuffle, IconSize.row, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
             Transport(state, player, big = true)
             Box(Modifier.quietClickable {
                 player.repeatMode = when (state.repeatMode) {
@@ -223,7 +223,7 @@ fun NowPlayingScreen(
                     else -> Player.REPEAT_MODE_OFF
                 }
             }) {
-                Symbol(if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat, 26.dp,
+                Symbol(if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat, IconSize.row,
                     tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) c.accent else c.textSecondary,
                     filled = state.repeatMode != Player.REPEAT_MODE_OFF, contentDescription = "重複")
             }
@@ -286,15 +286,15 @@ fun NowPlayingScreen(
                         Row(Modifier.then(fadeIn), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 愛心不加圓形外框，只留圖示
                             Box(Modifier.size(36.dp).quietClickable(toggleStar), contentAlignment = Alignment.Center) {
-                                Symbol(Sym.favorite, 24.dp, tint = if (starred) c.accent else c.textPrimary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+                                Symbol(Sym.favorite, IconSize.toolbar, tint = if (starred) c.accent else c.textPrimary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
                             }
                             Box {
                                 SmallRoundButton(Sym.moreHoriz, "更多") { menu = true }
                                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
                                     albumId?.let { id ->
-                                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, 20.dp) }, onClick = { menu = false; onClose(); nav.album(id) })
+                                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
                                     }
-                                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, 20.dp) }, onClick = { menu = false; showRoute = true })
+                                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, IconSize.row) }, onClick = { menu = false; showRoute = true })
                                 }
                             }
                         }
@@ -347,7 +347,7 @@ fun NowPlayingScreen(
                                 Text(subtitle, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Box(Modifier.quietClickable(toggleStar)) {
-                                Symbol(Sym.favorite, 24.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
+                                Symbol(Sym.favorite, IconSize.toolbar, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
                             }
                         }
                     }
@@ -436,7 +436,7 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, corne
                 Modifier.align(Alignment.Center).size(flashSize).graphicsLayer { alpha = flash.value; scaleX = 0.85f + 0.15f * flash.value; scaleY = scaleX }
                     .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
                 contentAlignment = Alignment.Center,
-            ) { Symbol(flashIcon, flashSize * 0.53f, tint = Color.White, filled = true, weight = 500) }
+            ) { Symbol(flashIcon, flashSize * 0.53f, tint = Color.White, filled = true) }
         }
         androidx.compose.animation.AnimatedVisibility(showHint, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
             enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
@@ -450,7 +450,7 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, corne
 @Composable
 private fun Transport(state: PlayerUiState, player: Player, big: Boolean) {
     val c = VerbatimTheme.colors
-    val skip = if (big) 32.dp else 28.dp
+    val skip = IconSize.transport
     Box(Modifier.size(skip + 16.dp).clip(CircleShape).clickable { player.seekToPrevious() }, contentAlignment = Alignment.Center) {
         Symbol(Sym.skipPrevious, skip, filled = true, contentDescription = "上一首")
     }
@@ -458,7 +458,7 @@ private fun Transport(state: PlayerUiState, player: Player, big: Boolean) {
     Box(
         Modifier.size(if (big) 68.dp else 60.dp).quietClickable { Util.handlePlayPauseButtonAction(player) }.clip(CircleShape).background(c.textPrimary),
         contentAlignment = Alignment.Center,
-    ) { Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, if (big) 30.dp else 26.dp, tint = c.bg, weight = 500, filled = true, contentDescription = "播放/暫停") }
+    ) { Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, if (big) IconSize.hero else 26.dp, tint = c.bg, filled = true, contentDescription = "播放/暫停") }
     Box(Modifier.size(skip + 16.dp).clip(CircleShape).clickable { player.seekToNext() }, contentAlignment = Alignment.Center) {
         Symbol(Sym.skipNext, skip, filled = true, contentDescription = "下一首")
     }
@@ -479,7 +479,7 @@ private fun SmallRoundButton(icon: String, label: String, filled: Boolean = fals
     Box(
         Modifier.size(36.dp).quietClickable(onClick).clip(CircleShape).background(c.overlay).border(1.dp, c.glassRim, CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Symbol(icon, 22.dp, tint = tint, filled = filled, contentDescription = label) }
+    ) { Symbol(icon, IconSize.row, tint = tint, filled = filled, contentDescription = label) }
 }
 
 /** 底部的切換鈕（44 圓形），選中時有淡淡的底色。 */
@@ -489,7 +489,7 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
     Box(
         Modifier.size(44.dp).quietClickable(onClick).clip(CircleShape).background(if (active) c.overlayStrong else Color.Transparent),
         contentAlignment = Alignment.Center,
-    ) { Symbol(icon, 24.dp, tint = if (active) c.textPrimary else c.textSecondary, filled = active, contentDescription = label) }
+    ) { Symbol(icon, IconSize.toolbar, tint = if (active) c.textPrimary else c.textSecondary, filled = active, contentDescription = label) }
 }
 
 /** 輸出晶片：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
@@ -512,7 +512,7 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
         Modifier.quietClickable(onClick).clip(RoundedCornerShape(50)).background(c.overlay).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Symbol(when { remoteName != null -> Sym.laptopMac; dac != null || x != null -> Sym.usb; else -> Sym.speaker }, 16.dp, tint = c.textSecondary)
+        Symbol(when { remoteName != null -> Sym.laptopMac; dac != null || x != null -> Sym.usb; else -> Sym.speaker }, IconSize.inline, tint = c.textSecondary)
         Text(label, style = VerbatimTheme.type.callout.weight(600), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -575,12 +575,12 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                         if (o != null) Box {
                             Row(Modifier.quietClickable { devices = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(o.devices.firstOrNull { it.first == o.deviceUid }?.second ?: "—", style = VerbatimTheme.type.headline.weight(700), color = c.accent, maxLines = 1)
-                                Symbol(Sym.unfoldMore, 18.dp, tint = c.accent)
+                                Symbol(Sym.unfoldMore, IconSize.inline, tint = c.accent)
                             }
                             DropdownMenu(devices, onDismissRequest = { devices = false }) {
                                 o.devices.forEach { (uid, name) ->
                                     DropdownMenuItem(text = { Text(name) }, onClick = { devices = false; send("device") { put("id", uid) } },
-                                        trailingIcon = { if (uid == o.deviceUid) Symbol(Sym.check, 18.dp, tint = c.accent) })
+                                        trailingIcon = { if (uid == o.deviceUid) Symbol(Sym.check, IconSize.inline, tint = c.accent) })
                                 }
                             }
                         } else Text(exclusive?.takeIf { remote == null }?.deviceName ?: snapshot.output?.let { outputLabel(it.encoding, it.sampleRate) } ?: "—", maxLines = 1, style = VerbatimTheme.type.headline.weight(700), color = c.accent)

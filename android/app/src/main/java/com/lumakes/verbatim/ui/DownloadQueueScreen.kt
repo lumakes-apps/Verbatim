@@ -186,7 +186,7 @@ private fun FailedRow(urls: SubsonicUrls, t: TrackDownload, reason: String, onRe
         Box(
             Modifier.size(36.dp).quietClickable(onRetry).clip(CircleShape).background(c.surface).border(1.dp, c.separator, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Symbol(Sym.refresh, 20.dp, tint = c.textPrimary, contentDescription = "重試") }
+        ) { Symbol(Sym.refresh, IconSize.row, tint = c.textPrimary, contentDescription = "重試") }
     }
 }
 

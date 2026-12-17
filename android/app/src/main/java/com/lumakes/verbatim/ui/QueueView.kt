@@ -286,7 +286,7 @@ private fun ModeToggle(icon: String, label: String, active: Boolean, modifier: M
         modifier.height(40.dp).quietClickable(onClick).clip(RoundedCornerShape(20.dp)).background(if (active) c.accent else c.overlay),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        Symbol(icon, 18.dp, tint = fg, filled = active)
+        Symbol(icon, IconSize.inline, tint = fg, filled = active)
         Text(label, style = VerbatimTheme.type.callout.weight(700), color = fg)
     }
 }
@@ -333,7 +333,7 @@ private fun RemovableRow(enabled: Boolean, onRemove: () -> Unit, content: @Compo
                         .clip(RoundedCornerShape(8.dp)).background(VerbatimTheme.colors.danger),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (revealed > 40.dp) Symbol(Sym.delete, 22.dp, tint = Color.White, contentDescription = "移除")
+                    if (revealed > 40.dp) Symbol(Sym.delete, IconSize.row, tint = Color.White, contentDescription = "移除")
                 }
             }
         },
@@ -362,7 +362,7 @@ private fun QueueRow(entry: QueueEntry, downloaded: Boolean, dragging: Boolean =
         if (handle != null) {
             // 把手放大觸控區，拖曳手勢在這裡吃掉，不會觸發列表捲動或關閉 Now Playing
             Box(handle.size(44.dp), contentAlignment = Alignment.CenterEnd) {
-                Symbol(Sym.dragHandle, 22.dp, tint = OnArt.faint, contentDescription = "拖曳排序")
+                Symbol(Sym.dragHandle, IconSize.row, tint = OnArt.faint, contentDescription = "拖曳排序")
             }
         }
     }

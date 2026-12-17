@@ -180,7 +180,7 @@ struct TrackList: View {
                             RoundedRectangle(cornerRadius: 5, style: .continuous).fill(.black.opacity(0.45))
                             Image(ph: model.player.isPlaying ? .waveform : .speakerNoneFill)
                                 .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: IconSize.inline))
                                 .foregroundStyle(.white)
                         }
                     }

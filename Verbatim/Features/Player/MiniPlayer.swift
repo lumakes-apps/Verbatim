@@ -26,7 +26,7 @@ struct MiniPlayerView: View {
                 HStack(spacing: 14) {
                     Button(action: player.previous) { Image(ph: .skipBackFill) }
                     Button(action: player.togglePlayPause) {
-                        Image(ph: player.isPlaying ? .pauseFill : .playFill).font(.title2)
+                        Image(ph: player.isPlaying ? .pauseFill : .playFill).font(.system(size: IconSize.transport))
                     }
                     Button(action: player.next) { Image(ph: .skipForwardFill) }
                 }

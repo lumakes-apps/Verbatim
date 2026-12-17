@@ -24,7 +24,7 @@ extension Image {
     /// NSImage 不會跟著字級縮放，直接給 16pt：跟系統側邊欄（中等大小）的圖示一樣大。
     init(sidebar name: PhosphorName) {
         let base = NSImage(named: name.asset) ?? NSImage()
-        self.init(nsImage: base.withSymbolConfiguration(.init(pointSize: 16, weight: .regular)) ?? base)
+        self.init(nsImage: base.withSymbolConfiguration(.init(pointSize: IconSize.toolbar, weight: .regular)) ?? base)
     }
 }
 

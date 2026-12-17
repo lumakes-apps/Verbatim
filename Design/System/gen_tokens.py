@@ -24,6 +24,7 @@ ramp = {k: v for k, v in data["ramp"].items() if not k.startswith("_")}
 colors = data["colors"]
 quality = {k: v for k, v in data["quality"].items() if not k.startswith("_")}
 type_roles = {k: v for k, v in data["type"].items() if not k.startswith("_")}
+icon_roles = {k: v for k, v in data["icon"].items() if not k.startswith("_")}
 SWIFT_WEIGHT = {400: ".regular", 500: ".medium", 600: ".semibold", 700: ".bold", 800: ".heavy"}
 
 
@@ -70,6 +71,10 @@ for name, v in type_roles.items():
     design = ", design: .monospaced" if v.get("mono") else ""
     lines.append(f"    /// {v.get('_', '')}")
     lines.append(f"    static let {name} = TypeStyle(size: {size}, weight: {SWIFT_WEIGHT[weight]}, lineHeight: {lh}{design})")
+lines += ["}", "", "/// 圖示大小（Mac，pt）。用法：Image(ph: .heart).font(.system(size: IconSize.row))", "enum IconSize {"]
+for name, v in icon_roles.items():
+    lines.append(f"    /// {v.get('_', '')}")
+    lines.append(f"    static let {name}: CGFloat = {v['mac']}")
 lines += [
     "}",
     "",
@@ -103,6 +108,10 @@ for name, v in type_roles.items():
     size, weight, lh = v["phone"]
     k.append(f"        /** {v.get('_', '')} */")
     k.append(f"        val {name} = TypeToken({size}, {weight}, {lh}{', mono = true' if v.get('mono') else ''})")
+k += ["    }", "    /** 圖示大小（手機，dp）。 */", "    object Icon {"]
+for name, v in icon_roles.items():
+    k.append(f"        /** {v.get('_', '')} */")
+    k.append(f"        const val {name} = {v['phone']}")
 k += ["    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
 KOTLIN.write_text("\n".join(k))
 
@@ -129,6 +138,7 @@ def block(idx: int, indent: str) -> str:
     items = [f"{css_name(t[0])}: {css_color(*t[idx])};" for t in tokens()]
     if idx == 1:
         items += [f"--q-{kebab(n)}: {v.lower()};" for n, v in quality.items()]
+        items += [f"--ic-{kebab(n)}: {v['phone']}px;" for n, v in icon_roles.items()]
         items += [f"--fs-{kebab(n)}: {v['phone'][0]}px; --fw-{kebab(n)}: {v['phone'][1]};" for n, v in type_roles.items()]
     rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]
     return "\n".join(indent + r for r in rows)
@@ -144,5 +154,5 @@ if not pattern.search(css):
     sys.exit("remote.css 找不到 /* <tokens> */ … /* </tokens> */ 標記")
 CSS.write_text(pattern.sub(lambda _: generated, css))
 
-print(f"{len(colors)} 個顏色、{len(quality)} 個品質色、{len(type_roles)} 個字級 → "
+print(f"{len(colors)} 個顏色、{len(quality)} 個品質色、{len(type_roles)} 個字級、{len(icon_roles)} 個圖示大小 → "
       f"{SWIFT.relative_to(ROOT)}、{KOTLIN.relative_to(ROOT)}、{CSS.relative_to(ROOT)}")

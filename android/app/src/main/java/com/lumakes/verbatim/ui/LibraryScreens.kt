@@ -282,7 +282,7 @@ fun AlbumsScreen(lib: Library, bottomInset: Dp) {
                                 listOf(AlbumSort.ALPHABETICAL to "依名稱", AlbumSort.ARTIST to "依藝人", AlbumSort.NEWEST to "最近加入").forEach { (s, label) ->
                                     DropdownMenuItem(
                                         text = { Text(label) }, onClick = { sort = s; sortMenu = false },
-                                        trailingIcon = { if (sort == s) Symbol(Sym.check, 18.dp, tint = c.accent) },
+                                        trailingIcon = { if (sort == s) Symbol(Sym.check, IconSize.inline, tint = c.accent) },
                                     )
                                 }
                             }
@@ -392,7 +392,7 @@ fun ArtistsScreen(lib: Library, bottomInset: Dp) {
                         DropdownMenu(sortMenu, onDismissRequest = { sortMenu = false }) {
                             listOf(false to "依名稱", true to "依專輯數").forEach { (v, label) ->
                                 DropdownMenuItem(text = { Text(label) }, onClick = { byCount = v; sortMenu = false },
-                                    trailingIcon = { if (byCount == v) Symbol(Sym.check, 18.dp, tint = c.accent) })
+                                    trailingIcon = { if (byCount == v) Symbol(Sym.check, IconSize.inline, tint = c.accent) })
                             }
                         }
                     }
@@ -420,7 +420,7 @@ fun ArtistsScreen(lib: Library, bottomInset: Dp) {
                                     Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     a.albumCount?.let { Text("$it 張專輯", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                 }
-                                Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
+                                Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
                             }
                             if (i < group.lastIndex) Divider(Modifier.padding(start = 62.dp))
                         }
@@ -445,13 +445,13 @@ fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, 
         modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp)).background(c.field).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Symbol(Sym.search, 20.dp, tint = c.textTertiary)
+        Symbol(Sym.search, IconSize.row, tint = c.textTertiary)
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(placeholder, style = VerbatimTheme.type.body, color = c.textTertiary, maxLines = 1)
             BasicTextField(value, onChange, singleLine = true, textStyle = VerbatimTheme.type.body.copy(color = c.textPrimary),
                 cursorBrush = SolidColor(c.accent), modifier = Modifier.fillMaxWidth())
         }
-        if (value.isNotEmpty()) Box(Modifier.quietClickable { onChange("") }) { Symbol(Sym.cancel, 18.dp, tint = c.textTertiary, filled = true) }
+        if (value.isNotEmpty()) Box(Modifier.quietClickable { onChange("") }) { Symbol(Sym.cancel, IconSize.inline, tint = c.textTertiary, filled = true) }
     }
 }
 
@@ -603,7 +603,7 @@ fun PlaylistsScreen(lib: Library, bottomInset: Dp) {
     ) {
         item {
             LargeTitle("播放清單") {
-                if (lib.canCreatePlaylist) GlassIconButton(Sym.add, "新增播放清單", size = 24.dp) { creating = true }
+                if (lib.canCreatePlaylist) GlassIconButton(Sym.add, "新增播放清單", size = IconSize.toolbar) { creating = true }
             }
         }
         item {
@@ -637,7 +637,7 @@ fun PlaylistsScreen(lib: Library, bottomInset: Dp) {
                                     style = VerbatimTheme.type.caption, color = c.textSecondary,
                                 )
                             }
-                            Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
+                            Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
                         }
                     }
                 }
@@ -669,7 +669,7 @@ private fun PinnedCard(icon: String, title: String, meta: String, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(c.primaryFill), contentAlignment = Alignment.Center) {
-            Symbol(icon, 22.dp, tint = c.onPrimary)
+            Symbol(icon, IconSize.row, tint = c.onPrimary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary)
@@ -723,7 +723,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                         .border(1.5.dp, c.accent, RoundedCornerShape(22.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Symbol(Sym.search, 20.dp, tint = c.textSecondary)
+                    Symbol(Sym.search, IconSize.row, tint = c.textSecondary)
                     Box(Modifier.weight(1f)) {
                         if (query.isEmpty()) Text("歌曲、專輯、藝人", style = VerbatimTheme.type.body, color = c.textTertiary)
                         BasicTextField(
@@ -733,7 +733,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focusManager.clearFocus(force = true) }),
                         )
                     }
-                    if (query.isNotEmpty()) Box(Modifier.quietClickable { query = "" }) { Symbol(Sym.cancel, 18.dp, tint = c.textTertiary, filled = true) }
+                    if (query.isNotEmpty()) Box(Modifier.quietClickable { query = "" }) { Symbol(Sym.cancel, IconSize.inline, tint = c.textTertiary, filled = true) }
                 }
                 Text("取消", style = VerbatimTheme.type.headline, color = c.accent, modifier = Modifier.quietClickable {
                     query = ""; keyboard?.hide(); focusManager.clearFocus(force = true); onCancel()
@@ -768,7 +768,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                         Text(listOfNotNull(best.artist, best.album).joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Box(Modifier.size(44.dp).quietClickable { lib.play(context, r.songs, 0, source = "search:${query.trim()}") }.clip(CircleShape).background(c.primaryFill), contentAlignment = Alignment.Center) {
-                        Symbol(Sym.playArrow, 24.dp, tint = c.onPrimary, weight = 400, filled = true)
+                        Symbol(Sym.playArrow, IconSize.toolbar, tint = c.onPrimary, filled = true)
                     }
                 }
             }
@@ -810,7 +810,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                         ) {
                             CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(44.dp), corner = 22.dp)
                             Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
+                            Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
                         }
                     }
                 }
@@ -861,9 +861,9 @@ fun SongRow(
         }
         song.formatLabel?.let { FormatStack(it) }
         if (trailing && song.albumId != null) Box {
-            Box(Modifier.quietClickable { menu = true }) { Symbol(Sym.moreHoriz, 20.dp, tint = c.textTertiary, contentDescription = "更多") }
+            Box(Modifier.quietClickable { menu = true }) { Symbol(Sym.moreHoriz, IconSize.row, tint = c.textTertiary, contentDescription = "更多") }
             DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, 20.dp) }, onClick = { menu = false; nav.album(song.albumId) })
+                DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; nav.album(song.albumId) })
             }
         }
     }

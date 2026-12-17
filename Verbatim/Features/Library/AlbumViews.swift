@@ -151,7 +151,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
 struct CircleIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16))
+            .font(.system(size: IconSize.toolbar))
             .frame(width: 40, height: 40)
             .overlay(Circle().strokeBorder(Sakura.line))
             .contentShape(Circle())

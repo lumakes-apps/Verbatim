@@ -173,10 +173,10 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
         // 下一首是 44 圓、圓心對準右端半圓的圓心，跟左邊封面對稱。
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).clickable { Util.handlePlayPauseButtonAction(player) }, contentAlignment = Alignment.Center) {
-                Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, 24.dp, filled = true, contentDescription = "播放/暫停")
+                Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, IconSize.toolbar, filled = true, contentDescription = "播放/暫停")
             }
             Box(Modifier.size(44.dp).clip(CircleShape).clickable { player.seekToNext() }, contentAlignment = Alignment.Center) {
-                Symbol(Sym.skipNext, 22.dp, filled = true, contentDescription = "下一首")
+                Symbol(Sym.skipNext, IconSize.row, filled = true, contentDescription = "下一首")
             }
         }
     }
@@ -211,7 +211,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     val tint = if (selected) c.accent else c.textPrimary
-                    Symbol(tab.icon, 24.dp, tint = tint, filled = selected, contentDescription = tab.label)
+                    Symbol(tab.icon, IconSize.toolbar, tint = tint, filled = selected, contentDescription = tab.label)
                     Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
                 }
             }
@@ -222,7 +222,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                 else Modifier.glass(hazeState, CircleShape),
             ),
             contentAlignment = Alignment.Center,
-        ) { Symbol(Sym.search, 26.dp, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
+        ) { Symbol(Sym.search, IconSize.toolbar, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
     }
 }
 
@@ -244,7 +244,7 @@ fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchS
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     val tint = if (selected) c.accent else c.textPrimary
-                    Symbol(tab.icon, 24.dp, tint = tint, filled = selected, contentDescription = tab.label)
+                    Symbol(tab.icon, IconSize.toolbar, tint = tint, filled = selected, contentDescription = tab.label)
                     Text(tab.label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 10.sp, lineHeight = 13.sp), color = tint, maxLines = 1)
                 }
             }
@@ -255,13 +255,13 @@ fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchS
                 else Modifier.glass(hazeState, CircleShape),
             ),
             contentAlignment = Alignment.Center,
-        ) { Symbol(Sym.search, 24.dp, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
+        ) { Symbol(Sym.search, IconSize.toolbar, tint = if (searchSelected) c.onPrimary else c.textPrimary, contentDescription = "搜尋") }
     }
 }
 
-/** 頁首的玻璃圓鈕（44，圖示 22）。 */
+/** 頁首的玻璃圓鈕（44，圖示 toolbar）。 */
 @Composable
-fun GlassIconButton(icon: String, label: String, tint: Color = VerbatimTheme.colors.textPrimary, size: Dp = 22.dp, onClick: () -> Unit) {
+fun GlassIconButton(icon: String, label: String, tint: Color = VerbatimTheme.colors.textPrimary, size: Dp = IconSize.toolbar, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).quietClickable(onClick).glass(null, CircleShape),
         contentAlignment = Alignment.Center,
@@ -278,7 +278,7 @@ fun GlassActions(actions: List<Triple<String, String, () -> Unit>>, content: @Co
         content()
         actions.forEach { (icon, label, onClick) ->
             Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-                Symbol(icon, 22.dp, contentDescription = label)
+                Symbol(icon, IconSize.toolbar, contentDescription = label)
             }
         }
     }
@@ -306,7 +306,7 @@ fun LargeTitle(title: String, modifier: Modifier = Modifier, actions: @Composabl
 @Composable
 fun SubpageBar(onBack: () -> Unit, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
     Row(modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+        GlassIconButton(Sym.arrowBackIosNew, "返回", size = IconSize.toolbar, onClick = onBack)
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }
@@ -317,7 +317,7 @@ fun SubpageBar(onBack: () -> Unit, modifier: Modifier = Modifier, actions: @Comp
 fun SubpageTitle(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
+            GlassIconButton(Sym.arrowBackIosNew, "返回", size = IconSize.toolbar, onClick = onBack)
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
         }
@@ -336,7 +336,7 @@ fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (selected) Symbol(Sym.check, 16.dp, tint = c.onPrimary)
+        if (selected) Symbol(Sym.check, IconSize.inline, tint = c.onPrimary)
         Text(label, style = VerbatimTheme.type.callout.weight(if (selected) 700 else 500), color = if (selected) c.onPrimary else c.textSecondary)
     }
 }
@@ -351,7 +351,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, meta: String? = 
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(title, style = VerbatimTheme.type.sectionTitle.copy(fontSize = size.sp), color = c.textPrimary)
-            if (onClick != null) Symbol(Sym.chevronRight, 22.dp, tint = c.textTertiary)
+            if (onClick != null) Symbol(Sym.chevronRight, IconSize.row, tint = c.textTertiary)
         }
         Spacer(Modifier.weight(1f))
         meta?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textTertiary) }

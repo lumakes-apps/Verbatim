@@ -227,7 +227,7 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
                 )
             }
         }
-        Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
+        Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
     }
 }
 
@@ -284,13 +284,13 @@ fun ServersScreen(
             Group("已加入的伺服器", "Mac 上的 Verbatim 也是一台伺服器：選它之後瀏覽的是 Mac 的媒體庫，聲音從 Mac 接的 DAC 播出。長按 Mac 可以移除。") {
                 if (config != null) {
                     SettingRow(Sym.dns, Tile.PINK, hostOf(config.baseUrl), sub = "Navidrome · ${config.user}", height = 64.dp,
-                        trailing = { if (activeMac == null) Symbol(Sym.check, 22.dp, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary) }) { session.useMac(null) }
+                        trailing = { if (activeMac == null) Symbol(Sym.check, IconSize.inline, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary) }) { session.useMac(null) }
                     RowDivider()
                 }
                 macs.forEach { mac ->
                     Box(Modifier.combinedClickable(onClick = { session.useMac(mac.id) }, onLongClick = { removing = mac })) {
                         SettingRow(Sym.settingsRemote, Tile.LAVENDER, mac.name, sub = "Mac 上的 Verbatim · ${mac.address.substringBefore(':')}", height = 64.dp,
-                            trailing = { if (activeMac?.id == mac.id) Symbol(Sym.check, 22.dp, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary) }, onClick = null)
+                            trailing = { if (activeMac?.id == mac.id) Symbol(Sym.check, IconSize.inline, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary) }, onClick = null)
                     }
                     RowDivider()
                 }
@@ -391,7 +391,7 @@ fun SettingRow(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null && tile != null) Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(tile.bg), contentAlignment = Alignment.Center) {
-            Symbol(icon, 18.dp, tint = Color(0xFF3A1424))
+            Symbol(icon, IconSize.inline, tint = Color(0xFF3A1424))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = VerbatimTheme.type.body, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -399,7 +399,7 @@ fun SettingRow(
         }
         value?.let { Text(it, style = VerbatimTheme.type.body, color = c.textSecondary, maxLines = 1) }
         trailing()
-        if (chevron) Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
+        if (chevron) Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
     }
 }
 
@@ -422,11 +422,11 @@ internal fun <T> MenuRow(
     var open by remember { mutableStateOf(false) }
     Box(Modifier.graphicsAlpha(if (enabled) 1f else 0.45f)) {
         SettingRow(icon, tile, title, value = options.firstOrNull { it.first == selected }?.second, last = last,
-            trailing = { Symbol(Sym.unfoldMore, 18.dp, tint = c.textTertiary) }, onClick = if (enabled) ({ open = true }) else null)
+            trailing = { Symbol(Sym.unfoldMore, IconSize.inline, tint = c.textTertiary) }, onClick = if (enabled) ({ open = true }) else null)
         DropdownMenu(open, onDismissRequest = { open = false }) {
             options.forEach { (v, label) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onSelect(v) },
-                    trailingIcon = { if (v == selected) Symbol(Sym.check, 18.dp, tint = c.accent) })
+                    trailingIcon = { if (v == selected) Symbol(Sym.check, IconSize.inline, tint = c.accent) })
             }
         }
     }
@@ -496,7 +496,7 @@ private fun TypeCard(icon: String, tile: Tile, title: String, subtitle: String, 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tile.bg), contentAlignment = Alignment.Center) {
-            Symbol(icon, 22.dp, tint = Color(0xFF3A1424))
+            Symbol(icon, IconSize.row, tint = Color(0xFF3A1424))
         }
         Column {
             Text(title, style = VerbatimTheme.type.body.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -642,7 +642,7 @@ private fun Field(
                 .border(1.dp, c.separator, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            leading?.let { Symbol(it, 20.dp, tint = c.textTertiary) }
+            leading?.let { Symbol(it, IconSize.row, tint = c.textTertiary) }
             Box(Modifier.weight(1f)) {
                 if (value.isEmpty() && placeholder != null) Text(placeholder, style = style.copy(color = c.textTertiary), maxLines = 1)
                 BasicTextField(
@@ -666,7 +666,7 @@ private fun PrimaryButton(label: String, enabled: Boolean, icon: String? = null,
             .clip(RoundedCornerShape(25.dp)).background(if (enabled) c.accent else c.field),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon?.let { Symbol(it, 22.dp, tint = fg); Spacer(Modifier.size(8.dp)) }
+        icon?.let { Symbol(it, IconSize.row, tint = fg); Spacer(Modifier.size(8.dp)) }
         Text(label, style = VerbatimTheme.type.body.weight(700), color = fg)
     }
 }

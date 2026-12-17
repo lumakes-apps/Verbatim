@@ -161,7 +161,7 @@ struct Sidebar: View {
                         Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                     } label: {
                         Image(ph: .plusBold)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: IconSize.inline))
                             .frame(width: 20, height: 20)
                             .contentShape(Rectangle())
                     }
@@ -238,7 +238,7 @@ struct ServerMenu: View {
                     if model.isSyncing {
                         ProgressView().controlSize(.mini)
                     }
-                    Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
+                    Image(ph: .caretUpDownBold).font(.system(size: IconSize.inline))
                         .foregroundStyle(.tertiary)
                 }
                 Text(model.isSyncing ? "同步中…" : statusText).font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
