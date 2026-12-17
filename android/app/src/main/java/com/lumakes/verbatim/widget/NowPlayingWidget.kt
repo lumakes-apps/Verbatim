@@ -262,7 +262,7 @@ private fun Controls(np: NowPlaying?, c: Colors, full: Boolean) {
             return@Row
         }
         if (full) {
-            SmallButton(R.drawable.wg_shuffle, "隨機播放", "shuffle", if (np.shuffle) c.accent else c.text2, 20.dp)
+            SmallButton(if (np.shuffle) R.drawable.wg_shuffle_on else R.drawable.wg_shuffle, "隨機播放", "shuffle", if (np.shuffle) c.accent else c.text2, 20.dp)
             Gap()
         } else Gap()
         SmallButton(R.drawable.wg_prev, "上一首", "prev", c.text, 24.dp)
@@ -273,7 +273,12 @@ private fun Controls(np: NowPlaying?, c: Colors, full: Boolean) {
         if (full) {
             Gap()
             SmallButton(
-                if (np.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.wg_repeat_one else R.drawable.wg_repeat, "重複播放", "repeat",
+                when (np.repeatMode) {
+                    Player.REPEAT_MODE_ONE -> R.drawable.wg_repeat_one_on
+                    Player.REPEAT_MODE_ALL -> R.drawable.wg_repeat_on
+                    else -> R.drawable.wg_repeat
+                },
+                "重複播放", "repeat",
                 if (np.repeatMode == Player.REPEAT_MODE_OFF) c.text2 else c.accent, 20.dp,
             )
         } else Gap()

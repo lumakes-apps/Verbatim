@@ -214,7 +214,7 @@ fun NowPlayingScreen(
             Box(Modifier.quietClickable {
                 if (player is RemoteMacPlayer) player.shuffleModeEnabled = true
                 else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
-            }) { Symbol(Sym.shuffle, 26.dp, tint = if (state.shuffle) c.accent else c.textSecondary, contentDescription = "隨機播放") }
+            }) { Symbol(Sym.shuffle, 26.dp, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
             Transport(state, player, big = true)
             Box(Modifier.quietClickable {
                 player.repeatMode = when (state.repeatMode) {
@@ -224,7 +224,8 @@ fun NowPlayingScreen(
                 }
             }) {
                 Symbol(if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat, 26.dp,
-                    tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) c.accent else c.textSecondary, contentDescription = "重複")
+                    tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) c.accent else c.textSecondary,
+                    filled = state.repeatMode != Player.REPEAT_MODE_OFF, contentDescription = "重複")
             }
         }
     }
@@ -488,7 +489,7 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
     Box(
         Modifier.size(44.dp).quietClickable(onClick).clip(CircleShape).background(if (active) c.overlayStrong else Color.Transparent),
         contentAlignment = Alignment.Center,
-    ) { Symbol(icon, 24.dp, tint = if (active) c.textPrimary else c.textSecondary, contentDescription = label) }
+    ) { Symbol(icon, 24.dp, tint = if (active) c.textPrimary else c.textSecondary, filled = active, contentDescription = label) }
 }
 
 /** 輸出晶片：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */

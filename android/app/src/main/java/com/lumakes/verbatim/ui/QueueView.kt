@@ -286,7 +286,7 @@ private fun ModeToggle(icon: String, label: String, active: Boolean, modifier: M
         modifier.height(40.dp).quietClickable(onClick).clip(RoundedCornerShape(20.dp)).background(if (active) c.accent else c.overlay),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        Symbol(icon, 18.dp, tint = fg)
+        Symbol(icon, 18.dp, tint = fg, filled = active)
         Text(label, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = fg)
     }
 }
