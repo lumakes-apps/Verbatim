@@ -7,7 +7,7 @@
 - Mac：`Verbatim/Features/Design/Theme.swift`（Sakura）與各畫面
 - 手機：`android/app/src/main/java/com/lumakes/verbatim/ui/theme/Theme.kt`、`Fonts.kt`、`ui/Components.kt`、`widget/`
 - 遙控網頁：`Verbatim/Remote/remote.css`、`remote.js`、`RemoteControl.swift`
-- 設計稿：`Design/Android/verbatim-android.pen`（22 個變數、15 個元件）
+- 設計稿：`Design/verbatim.pen`（22 個變數、15 個元件）
 - App 圖示：`Design/AppIcon/make_icon.py`、`layers/*.svg`
 
 ---

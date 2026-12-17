@@ -14,7 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 
 /**
- * 色票：數值照設計稿 Design/Android/verbatim-android.pen 的變數（櫻粉色票，與 Mac 版 Theme.swift 一致）。
+ * 色票：數值照設計稿 Design/verbatim.pen 的變數（櫻粉色票，與 Mac 版 Theme.swift 一致）。
  * 名稱沿用舊的欄位，新增的欄位對應設計稿的 primary-fill、on-primary、glass-rim 等。
  */
 @Immutable
