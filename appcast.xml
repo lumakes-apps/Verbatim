@@ -3,26 +3,38 @@
     <channel>
         <title>Verbatim</title>
         <item>
-            <title>1.0.3</title>
-            <pubDate>Wed, 09 Dec 2026 14:19:28 +0800</pubDate>
+            <title>1.1.0</title>
+            <pubDate>Thu, 17 Dec 2026 23:14:41 +0800</pubDate>
             <link>https://github.com/lumakes-apps/Verbatim</link>
             <sparkle:fullReleaseNotesLink>https://github.com/lumakes-apps/Verbatim/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>38</sparkle:version>
-            <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
+            <sparkle:version>133</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.0.3：修正播放速度與音高偏差。
+            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.1.0：全新的圖示與整理過的外觀。
 
 > ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了舊版的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
 
+## 這一版有什麼
+
+- **全新圖示**：整個 App 和遙控網頁改用同一套圖示（[Phosphor](https://phosphoricons.com)），大小依用途統一：列表、工具列、播放控制各有固定的大小
+- **開啟狀態看得出來**：側邊欄選中的項目、歌詞與佇列開著時、重複播放開啟時、迷你播放器開著時，按鈕會變成實心。播放清單、佇列、迷你播放器這三個圖示是 Verbatim 自己畫的實心版：形狀不變，只把音符、箭頭、小視窗塗滿
+- **整理過的外觀**：
+  - 字級統一：頁面標題、專輯名、列表、說明文字各有固定的大小
+  - 顏色統一成一組玫瑰色
+  - 間距與圓角統一：專輯頁、藝人頁、搜尋頁的左右留白一致了
+  - 封面的圓角依大小自動調整，大小封面看起來一樣圓潤
+- **同一個意思用同一個圖示**：播放中一律用波形，快取改用資料庫圖示，跟手機版一致
+
 ## 修正
 
-- **播放速度與音高偏快／偏慢**：在不同取樣率的歌之間切換（例如 44.1 kHz 換到 48 kHz）或暫停後繼續播放時，macOS 的輸出單元有時沒有察覺裝置取樣率已經改變，仍照舊的比例轉換，造成歌曲快約 8.8%、音高偏高（訊號路徑會顯示「播放速度異常」）。現在播放前會先比對並修正；播放中測到速率不對也會自動修正一次，修不好才顯示警告
+- 側邊欄的資料庫圖示有時候不見
+- 圓形播放鈕裡的播放三角形看起來偏左
 
 ---
 
-**English** — Verbatim 1.0.3 fixes playback running about 8.8% fast (or slow) with shifted pitch after switching between tracks of different sample rates or resuming from pause, caused by the output unit not noticing the device's sample rate change. Verbatim now checks and rebuilds the output unit before playback, and automatically repairs it once if the measured output rate is wrong.
+**English** — Verbatim 1.1.0 brings a new look: the app and the remote web page now use one icon set (Phosphor) with consistent sizes, selected and active buttons (sidebar, lyrics, queue, repeat, mini player) switch to filled icons — with custom filled versions of the playlist, queue and mini-player icons that keep their shape — and type sizes, colors, spacing and corner radii are unified across pages. Cover corners now scale with cover size. Also fixes sidebar library icons occasionally missing and the play triangle looking off-center in the round play button.
 ]]></description>
-            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.0.3/Verbatim-1.0.3.dmg" length="8298621" type="application/octet-stream" sparkle:edSignature="vatcBOZECtimDSuNZwmoqGgbpN9hXuKeVUuOMtKPX+VIxbwYjIkyNKv1ISrWYrveHXh7bTY4xefKnTGpB0OTAw=="/>
+            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.1.0/Verbatim-1.1.0.dmg" length="8452477" type="application/octet-stream" sparkle:edSignature="lXFWupo3alExJbu1R766nTvCTgi7XNrql+9zD2Ou/czyAlbgEdf2gQSnQ8lfH7+a/T29yP6S6bLeYj/zbfIOAw=="/>
         </item>
     </channel>
 </rss>
