@@ -1322,11 +1322,11 @@
                       "type": "text",
                       "id": "EiZ7a",
                       "name": "方案 B",
-                      "fill": "#201417",
+                      "fill": "#A64061",
                       "fontFamily": "$font",
                       "fontSize": 20,
                       "fontWeight": "800",
-                      "content": "方案 B"
+                      "content": "方案 B（已選定）"
                     },
                     {
                       "type": "text",
@@ -85233,7 +85233,7 @@
           }
         },
         {
-          "value": "#110E11",
+          "value": "#130C0E",
           "theme": {
             "mode": "dark"
           }
@@ -85250,7 +85250,7 @@
           }
         },
         {
-          "value": "#1D171B",
+          "value": "#201619",
           "theme": {
             "mode": "dark"
           }
@@ -85261,13 +85261,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#C95A7A12",
+          "value": "#D25A8012",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#FFD6E214",
+          "value": "#FDC9D514",
           "theme": {
             "mode": "dark"
           }
@@ -85278,13 +85278,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#A8405F",
+          "value": "#A64061",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#F5BDCB",
+          "value": "#FDC9D5",
           "theme": {
             "mode": "dark"
           }
@@ -85295,13 +85295,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#F7CBD6",
+          "value": "#FDC9D5",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#F5BDCB",
+          "value": "#E27E9A",
           "theme": {
             "mode": "dark"
           }
@@ -85312,13 +85312,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#5A1A33",
+          "value": "#512532",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#3A1424",
+          "value": "#18070C",
           "theme": {
             "mode": "dark"
           }
@@ -85329,13 +85329,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#C95A7A1A",
+          "value": "#D25A801A",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#F5BDCB1F",
+          "value": "#FDC9D51F",
           "theme": {
             "mode": "dark"
           }
@@ -85346,13 +85346,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#78284624",
+          "value": "#79314824",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#FFE6EE29",
+          "value": "#FFE6EC29",
           "theme": {
             "mode": "dark"
           }
@@ -85363,13 +85363,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#1F1418",
+          "value": "#201417",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#F6EDF0",
+          "value": "#F5ECEE",
           "theme": {
             "mode": "dark"
           }
@@ -85380,13 +85380,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#6E5A62",
+          "value": "#705A5F",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#B9A8AF",
+          "value": "#C0ABAF",
           "theme": {
             "mode": "dark"
           }
@@ -85397,13 +85397,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#9C8990",
+          "value": "#988387",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#7F6F76",
+          "value": "#8E7A7F",
           "theme": {
             "mode": "dark"
           }
@@ -85448,7 +85448,7 @@
           }
         },
         {
-          "value": "#3A1424",
+          "value": "#2B191E",
           "theme": {
             "mode": "dark"
           }
@@ -85459,13 +85459,13 @@
       "type": "color",
       "value": [
         {
-          "value": "#0F8A5F",
+          "value": "#177C52",
           "theme": {
             "mode": "light"
           }
         },
         {
-          "value": "#34D399",
+          "value": "#61D19A",
           "theme": {
             "mode": "dark"
           }
@@ -85516,12 +85516,107 @@
           }
         },
         {
-          "value": "#110E1100",
+          "value": "#130C0E00",
           "theme": {
             "mode": "dark"
           }
         }
       ]
+    },
+    "success": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#177C52",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#61D19A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C92F33",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F68482",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "warning": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#A06604",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F1BF4E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "rose-50": {
+      "type": "color",
+      "value": "#FFEFF5"
+    },
+    "rose-100": {
+      "type": "color",
+      "value": "#FFE6EC"
+    },
+    "rose-200": {
+      "type": "color",
+      "value": "#FDC9D5"
+    },
+    "rose-300": {
+      "type": "color",
+      "value": "#F3A8BB"
+    },
+    "rose-400": {
+      "type": "color",
+      "value": "#E27E9A"
+    },
+    "rose-500": {
+      "type": "color",
+      "value": "#D25A80"
+    },
+    "rose-600": {
+      "type": "color",
+      "value": "#A64061"
+    },
+    "rose-700": {
+      "type": "color",
+      "value": "#793148"
+    },
+    "rose-800": {
+      "type": "color",
+      "value": "#512532"
+    },
+    "rose-900": {
+      "type": "color",
+      "value": "#2B191E"
+    },
+    "rose-950": {
+      "type": "color",
+      "value": "#18070C"
     }
   },
   "fileToken": "09ba67db-644e-4caa-90ce-b3cbc62d286e"
