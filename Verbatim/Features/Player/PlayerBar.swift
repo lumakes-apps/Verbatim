@@ -95,7 +95,7 @@ struct FloatingPlayerBar: View {
             Button { ui.openNowPlaying(.queue) } label: { Image(ph: .queue) }
                 .help("佇列")
             Button { FloatingMiniPlayer.toggle(open: openWindow, dismiss: dismissWindow) } label: {
-                Image(ph: .pictureInPicture)
+                Image(ph: MiniPlayerPresence.shared.isOpen ? .pictureInPictureFill : .pictureInPicture)
             }
             .help("開啟／關閉迷你播放器（⇧⌘M）")
             VolumeControl()

@@ -1,5 +1,5 @@
 // 由 scripts/icons/gen_mac_symbols.py 依 scripts/icons/mac_icons.txt 產生，不要手改。
-// mac_icons.txt: e6fa65159b58b59c  Phosphor 2.1.1
+// mac_icons.txt: ed7a519d8efe63ec  Phosphor 2.1.1
 
 /// Assets.xcassets/Phosphor 裡有的圖示。Image(ph:) 只收這裡的名稱，打錯字或清單漏列就編譯失敗。
 enum PhosphorName: String {
@@ -38,6 +38,7 @@ enum PhosphorName: String {
     case pauseFill = "pause-fill"
     case pencilSimple = "pencil-simple"
     case pictureInPicture = "picture-in-picture"
+    case pictureInPictureFill = "picture-in-picture-fill"
     case playFill = "play-fill"
     case playlist = "playlist"
     case playlistFill = "playlist-fill"

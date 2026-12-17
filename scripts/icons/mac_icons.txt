@@ -35,6 +35,7 @@ music-note-light
 pause-fill
 pencil-simple
 picture-in-picture
+picture-in-picture-fill
 play-fill
 playlist
 playlist-fill

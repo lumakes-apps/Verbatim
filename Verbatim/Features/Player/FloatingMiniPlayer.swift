@@ -49,6 +49,8 @@ struct FloatingMiniPlayer: View {
         }
         .padding(8)
         .frame(width: Self.size.width, height: Self.size.height)
+        .onAppear { MiniPlayerPresence.shared.isOpen = true }
+        .onDisappear { MiniPlayerPresence.shared.isOpen = false }
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
         // 跟系統子母畫面一樣：Hover 時左上角關閉、右上角回到主視窗
@@ -187,6 +189,14 @@ struct FloatingMiniPlayer: View {
             openWindow(id: VerbatimApp.mainWindowID)
         }
     }
+}
+
+/// 迷你播放器現在開著沒，給播放列的開關按鈕顯示狀態（開著用實心圖示）。
+/// 由迷你播放器自己出現／消失時更新；`FloatingMiniPlayer.isOpen` 是直接查視窗，不會觸發畫面更新。
+@MainActor @Observable
+final class MiniPlayerPresence {
+    static let shared = MiniPlayerPresence()
+    var isOpen = false
 }
 
 /// 迷你播放器的進度條：線細、可點範圍高；拖動中只回報目標時間，放開才呼叫 onCommit。
