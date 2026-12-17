@@ -15,7 +15,7 @@ struct SongListView: View {
             if isLoading {
                 VStack(spacing: 10) {
                     ProgressView()
-                    Text(loaded > 0 ? "已載入 \(loaded) 首歌…" : "載入中…").font(.callout).foregroundStyle(.secondary)
+                    Text(loaded > 0 ? "已載入 \(loaded) 首歌…" : "載入中…").font(TypeRole.callout.font).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -98,14 +98,14 @@ struct SearchResultsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let artists = r.artist, !artists.isEmpty {
-                        Text("藝人").font(.title3.weight(.semibold))
+                        Text("藝人").font(TypeRole.section.font)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 16) {
                                 ForEach(artists) { artist in
                                     NavigationLink(value: artist) {
                                         VStack {
                                             CoverArtView(coverID: artist.coverArt, size: 90, cornerRadius: 45)
-                                            Text(artist.name).font(.caption).lineLimit(1)
+                                            Text(artist.name).font(TypeRole.caption.font).lineLimit(1)
                                         }
                                         .frame(width: 100)
                                     }
@@ -115,7 +115,7 @@ struct SearchResultsView: View {
                         }
                     }
                     if let albums = r.album, !albums.isEmpty {
-                        Text("專輯").font(.title3.weight(.semibold))
+                        Text("專輯").font(TypeRole.section.font)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 20) {
                                 ForEach(albums) { album in
@@ -126,7 +126,7 @@ struct SearchResultsView: View {
                     }
                     // 藝人、專輯、歌曲放在同一個捲動區：以前上半部是固定高度的另一個捲動區，專輯卡片會被切掉
                     if let songs = r.song, !songs.isEmpty {
-                        Text("歌曲").font(.title3.weight(.semibold)).padding(.top, 4)
+                        Text("歌曲").font(TypeRole.section.font).padding(.top, 4)
                         TrackList(songs: songs, showsAlbum: true, showsCover: true)
                     }
                 }
@@ -159,7 +159,7 @@ struct RecentSongsView: View {
             ScrollView {
                 // LazyVStack：底部的「載入更多」只有捲到附近才會出現在畫面上
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    Text("最近加入").font(.system(size: 34, weight: .bold))
+                    Text("最近加入").font(TypeRole.largeTitle.font)
                         .padding(.horizontal, 44).padding(.top, 24).padding(.bottom, 12)
                     TrackList(songs: songs, showsAlbum: true, showsCover: true)
                         .padding(.horizontal, 32)

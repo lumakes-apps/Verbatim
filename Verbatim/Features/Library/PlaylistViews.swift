@@ -248,7 +248,7 @@ struct PlaylistGridView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("\(lists.count) 個播放清單").font(.callout).foregroundStyle(.secondary)
+                        Text("\(lists.count) 個播放清單").font(TypeRole.callout.font).foregroundStyle(.secondary)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
                             ForEach(lists) { list in
                                 NavigationLink(value: list) { PlaylistCard(playlist: list) }
@@ -306,12 +306,12 @@ struct PlaylistCard: View {
         VStack(alignment: .leading, spacing: 4) {
             CoverArtView(coverID: playlist.coverArt, size: 170, cornerRadius: 8)
                 .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
-            Text(playlist.name).font(.callout.weight(.medium)).lineLimit(1)
+            Text(playlist.name).font(TypeRole.body.font.weight(.medium)).lineLimit(1)
             Text(
                 ["\(playlist.songCount ?? 0) 首", playlist.duration.map { "\($0 / 60) 分鐘" }].compactMap { $0 }
                     .joined(separator: " · ")
             )
-            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            .font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(width: 170)
     }

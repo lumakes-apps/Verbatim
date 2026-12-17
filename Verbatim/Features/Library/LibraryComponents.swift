@@ -72,8 +72,8 @@ struct AlbumCard: View {
                         }
                     }
                 }
-            Text(album.name).font(.callout.weight(.medium)).lineLimit(1)
-            Text(album.artist ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(album.name).font(TypeRole.body.font.weight(.medium)).lineLimit(1)
+            Text(album.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(width: 170)
     }
@@ -195,17 +195,17 @@ struct TrackList: View {
                             .foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
-                .font(.system(size: 13))
+                .font(TypeRole.body.font.monospacedDigit())
                 .frame(width: 28, alignment: .leading)
             }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(song.title)
-                    .font(.system(size: 15, weight: playing ? .semibold : .medium))
+                    .font(TypeRole.headline.font)
                     .foregroundStyle(playing ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.primary))
                     .lineLimit(1)
                 if let subtitle = subtitle(song) {
-                    Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(subtitle).font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,10 +226,10 @@ struct TrackList: View {
                 .font(.system(size: 10)).foregroundStyle(.secondary)
                 .frame(width: 52, alignment: .leading)
             Text(song.formatLabel)
-                .font(.system(size: 11).monospaced()).foregroundStyle(.secondary)
+                .font(TypeRole.mono.font).foregroundStyle(.secondary)
                 .frame(width: 92, alignment: .leading)
             Text(formatDuration(song.duration))
-                .font(.system(size: 13).monospacedDigit()).foregroundStyle(.secondary)
+                .font(TypeRole.body.font.monospacedDigit()).foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .trailing)
         }
         .padding(.horizontal, 12)

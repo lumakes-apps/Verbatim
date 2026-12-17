@@ -30,7 +30,7 @@ struct CoverEditOverlay: View {
                 } else {
                     VStack(spacing: 8) {
                         Image(ph: .imageLight).font(.system(size: 30, weight: .medium))
-                        Text(dropTargeted ? "放開以更換封面" : "更換封面").font(.system(size: 14, weight: .semibold))
+                        Text(dropTargeted ? "放開以更換封面" : "更換封面").font(TypeRole.headline.font)
                     }
                     .foregroundStyle(.white)
                 }

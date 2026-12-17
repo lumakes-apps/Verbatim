@@ -43,7 +43,7 @@ struct FloatingPlayerBar: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(player.current?.title ?? "沒有播放中的歌曲")
-                            .font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            .font(TypeRole.headline.font).lineLimit(1)
                         subtitle
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,12 +60,12 @@ struct FloatingPlayerBar: View {
     @ViewBuilder private var subtitle: some View {
         switch player.status {
         case .loading(let p):
-            Text(p.map { "下載中 \(Int($0 * 100))%" } ?? "載入中…").font(.system(size: 12)).foregroundStyle(.secondary)
+            Text(p.map { "下載中 \(Int($0 * 100))%" } ?? "載入中…").font(TypeRole.caption.font).foregroundStyle(.secondary)
         case .failed(let message), .deviceLost(let message):
-            Text(message).font(.system(size: 12)).foregroundStyle(Sakura.danger).lineLimit(1).help(message)
+            Text(message).font(TypeRole.caption.font).foregroundStyle(Sakura.danger).lineLimit(1).help(message)
         default:
             Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
-                .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                .font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 
@@ -280,7 +280,7 @@ struct ScrubBar: View {
                 track(value: value, total: total, height: 3)
                 Text(formatTime(player.duration)).frame(width: 34, alignment: .trailing)
             }
-            .font(.system(size: 10).monospacedDigit())
+            .font(TypeRole.mono.font)
             .foregroundStyle(.secondary)
         } else {
             VStack(spacing: 6) {
@@ -290,7 +290,7 @@ struct ScrubBar: View {
                     Spacer()
                     Text("−" + formatTime(max(0, player.duration - value)))
                 }
-                .font(.caption.monospacedDigit())
+                .font(TypeRole.mono.font)
                 .foregroundStyle(.secondary)
             }
         }
@@ -344,7 +344,7 @@ struct FormatBadge: View {
                 Text("\(Int(p * 100))%").foregroundStyle(.secondary).help("邊下載邊播放中")
             }
         }
-        .font(.system(size: 11, weight: .semibold).monospaced())
+        .font(TypeRole.mono.font.weight(.semibold))
         .foregroundStyle(.primary)
         .padding(.horizontal, 10)
         .frame(height: 26)
@@ -381,9 +381,9 @@ struct VolumeControl: View {
             }
             .popover(isPresented: $showsSlider, arrowEdge: .top) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("音量已鎖定", ph: .lock).font(.headline)
+                    Label("音量已鎖定", ph: .lock).font(TypeRole.headline.font)
                     Text("Bit-perfect 模式下，APP 不調整音量，資料原樣送到 DAC。請用 DAC 本機的旋鈕調整音量。")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(TypeRole.callout.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("切換到一般模式") {
                         output.mode = .normal
@@ -427,8 +427,8 @@ struct SignalPathPanel: View {
                     VStack(alignment: .leading, spacing: 3) {
                         // 實測輸出速率不符是「播放錯誤」而不是音質等級，標題與說明改成直接講問題
                         Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
-                            .font(.system(size: 20, weight: .bold))
-                        Text(player.outputRateWarning ?? quality.explanation).font(.callout)
+                            .font(TypeRole.section.font)
+                        Text(player.outputRateWarning ?? quality.explanation).font(TypeRole.callout.font)
                             .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.danger))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -467,22 +467,22 @@ private struct NodeRow: View {
             .frame(width: 14)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(node.title).font(.system(size: 13, weight: .semibold))
+                    Text(node.title).font(TypeRole.headline.font)
                     if !node.verified {
-                        Text("未驗證").font(.caption2).padding(.horizontal, 5)
+                        Text("未驗證").font(TypeRole.tag.font).padding(.horizontal, 5)
                             .background(Capsule().fill(Sakura.field))
                             .help("這一步無法從系統讀回實際值")
                     }
                 }
                 ForEach(Array(node.lines.enumerated()), id: \.offset) { i, line in
                     Text(line)
-                        .font(i == 0 ? .system(size: 12) : .system(size: 11).monospaced())
+                        .font(i == 0 ? TypeRole.callout.font : TypeRole.mono.font)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
                 ForEach(node.notes, id: \.self) { note in
                     Label(note, ph: .warningFill)
-                        .font(.caption).foregroundStyle(node.quality.color)
+                        .font(TypeRole.caption.font).foregroundStyle(node.quality.color)
                 }
             }
             .padding(.bottom, 12)
@@ -575,7 +575,7 @@ struct OutputQuickControls: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .font(.callout)
+        .font(TypeRole.callout.font)
         .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
     }
 

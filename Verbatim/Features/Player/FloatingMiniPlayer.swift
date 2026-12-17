@@ -27,7 +27,7 @@ struct FloatingMiniPlayer: View {
             VStack(alignment: .leading, spacing: 3) {
                 if !expanded {
                     Text(titleLine)
-                        .font(.system(size: 11))
+                        .font(TypeRole.caption.font)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .transition(.opacity)
@@ -158,7 +158,7 @@ struct FloatingMiniPlayer: View {
     private func lyricLine(at time: TimeInterval) -> some View {
         let lyricText = lyricText(at: time)
         return Text(lyricText)
-            .font(.system(size: 14, weight: .semibold))
+            .font(TypeRole.headline.font)
             .lineLimit(1)
             .minimumScaleFactor(0.85)
             .id(lyricText)
@@ -240,7 +240,7 @@ private struct MiniScrubber: View {
             .frame(height: 12)
             Text("-" + formatTime(max(total - shown, 0)))
         }
-        .font(.system(size: 10).monospacedDigit())
+        .font(TypeRole.mono.font)
         .foregroundStyle(.secondary)
     }
 }

@@ -232,7 +232,7 @@ struct ServerMenu: View {
             // 設計稿：伺服器名稱＋右側狀態燈，下一行是連線狀態；整塊是一張圓角卡片
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(model.servers.current?.name ?? "未登入").font(.system(size: 13, weight: .semibold))
+                    Text(model.servers.current?.name ?? "未登入").font(TypeRole.body.font.weight(.semibold))
                     Circle().fill(statusColor).frame(width: 7, height: 7)
                     Spacer(minLength: 0)
                     if model.isSyncing {
@@ -241,7 +241,7 @@ struct ServerMenu: View {
                     Image(ph: .caretUpDownBold).font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.tertiary)
                 }
-                Text(model.isSyncing ? "同步中…" : statusText).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                Text(model.isSyncing ? "同步中…" : statusText).font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)

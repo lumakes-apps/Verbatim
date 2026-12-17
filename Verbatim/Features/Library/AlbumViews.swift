@@ -18,7 +18,7 @@ struct AlbumDetailView: View {
                         ) {
                             if let artistID = detail.artistId, let name = detail.artist {
                                 NavigationLink(value: Artist(id: artistID, name: name, albumCount: nil, coverArt: nil, album: nil)) {
-                                    Text(name).font(.system(size: 20, weight: .semibold)).foregroundStyle(Sakura.accent)
+                                    Text(name).font(TypeRole.section.font).foregroundStyle(Sakura.accent)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -95,14 +95,14 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                 }
                 .shadow(color: .black.opacity(0.3), radius: 30, y: 18)
             VStack(alignment: .leading, spacing: 10) {
-                Text(kind).font(.system(size: 12, weight: .semibold)).kerning(1).foregroundStyle(.secondary)
-                Text(title).font(.system(size: 48, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
+                Text(kind).font(TypeRole.tag.font).kerning(1).foregroundStyle(.secondary)
+                Text(title).font(TypeRole.title.font).lineLimit(2).minimumScaleFactor(0.6)
                 subtitle()
-                Text(meta).font(.system(size: 14)).foregroundStyle(.secondary)
+                Text(meta).font(TypeRole.callout.font).foregroundStyle(.secondary)
                 if !formats.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(formats.prefix(4), id: \.self) { f in
-                            Text(f).font(.system(size: 12, weight: .semibold).monospaced()).foregroundStyle(.secondary)
+                            Text(f).font(TypeRole.mono.font.weight(.semibold)).foregroundStyle(.secondary)
                                 .padding(.horizontal, 9).padding(.vertical, 4)
                                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Sakura.line))
                         }
@@ -112,7 +112,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     Button {
                         model.player.play(songs)
                     } label: {
-                        Label("播放", ph: .playFill).font(.system(size: 15, weight: .semibold))
+                        Label("播放", ph: .playFill).font(TypeRole.headline.font)
                             .padding(.horizontal, 22).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
@@ -122,7 +122,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     Button {
                         model.player.play(songs.shuffled())
                     } label: {
-                        Label("隨機", ph: .shuffle).font(.system(size: 15, weight: .semibold))
+                        Label("隨機", ph: .shuffle).font(TypeRole.headline.font)
                             .padding(.horizontal, 18).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
@@ -172,7 +172,7 @@ struct AlphabeticalAlbumsView: View {
             if isLoading {
                 VStack(spacing: 10) {
                     ProgressView()
-                    Text(loaded > 0 ? "已載入 \(loaded) 張專輯…" : "載入中…").font(.callout).foregroundStyle(.secondary)
+                    Text(loaded > 0 ? "已載入 \(loaded) 張專輯…" : "載入中…").font(TypeRole.callout.font).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -249,6 +249,6 @@ struct SectionLetter: View {
     init(_ letter: String) { self.letter = letter }
 
     var body: some View {
-        Text(letter).font(.system(size: 28, weight: .bold)).foregroundStyle(Sakura.accent)
+        Text(letter).font(TypeRole.largeTitle.font).foregroundStyle(Sakura.accent)
     }
 }

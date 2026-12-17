@@ -65,9 +65,9 @@ struct ArtistCard: View {
         VStack(spacing: 8) {
             CoverArtView(coverID: artist.coverArt, size: 150, cornerRadius: 75)
                 .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-            Text(artist.name).font(.callout.weight(.semibold)).lineLimit(1)
+            Text(artist.name).font(TypeRole.body.font.weight(.semibold)).lineLimit(1)
             if let count = artist.albumCount {
-                Text("\(count) 張專輯").font(.caption).foregroundStyle(.secondary)
+                Text("\(count) 張專輯").font(TypeRole.caption.font).foregroundStyle(.secondary)
             }
         }
         .frame(width: 150)
@@ -188,14 +188,14 @@ struct ArtistDetailView: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("藝人").font(.system(size: 12, weight: .semibold)).kerning(1).foregroundStyle(.secondary)
-                Text(artist.name).font(.system(size: 52, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
-                Text(summary).font(.system(size: 14)).foregroundStyle(.secondary)
+                Text("藝人").font(TypeRole.tag.font).kerning(1).foregroundStyle(.secondary)
+                Text(artist.name).font(TypeRole.title.font).lineLimit(2).minimumScaleFactor(0.6)
+                Text(summary).font(TypeRole.callout.font).foregroundStyle(.secondary)
                 HStack(spacing: 10) {
                     Button {
                         Task { await playAll(shuffled: false) }
                     } label: {
-                        Label("播放", ph: .playFill).font(.system(size: 15, weight: .semibold))
+                        Label("播放", ph: .playFill).font(TypeRole.headline.font)
                             .padding(.horizontal, 22).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
@@ -204,7 +204,7 @@ struct ArtistDetailView: View {
                     Button {
                         Task { await playAll(shuffled: true) }
                     } label: {
-                        Label("隨機播放", ph: .shuffle).font(.system(size: 15, weight: .semibold))
+                        Label("隨機播放", ph: .shuffle).font(TypeRole.headline.font)
                             .padding(.horizontal, 18).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
@@ -223,7 +223,7 @@ struct ArtistDetailView: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title).font(.system(size: 22, weight: .bold))
+        Text(title).font(TypeRole.section.font)
             .padding(.horizontal, 56).padding(.top, 8).padding(.bottom, 16)
     }
 

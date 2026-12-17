@@ -127,9 +127,9 @@ struct NowPlayingView: View {
             // 標題靠左、愛心在右（同 Apple Music）；歌名最多兩行，歌手 — 專輯一行
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(player.current?.title ?? "").font(.system(size: 28, weight: .bold)).lineLimit(2)
+                    Text(player.current?.title ?? "").font(TypeRole.largeTitle.font).lineLimit(2)
                     Text([player.current?.artist, player.current?.album].compactMap { $0 }.joined(separator: " — "))
-                        .font(.title3).foregroundStyle(.secondary).lineLimit(1)
+                        .font(TypeRole.headline.font.weight(.regular)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let song = player.current {
@@ -165,13 +165,13 @@ struct QueuePanel: View {
         VStack(alignment: .leading, spacing: 18) {
             if let song = player.current {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("正在播放").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+                    Text("正在播放").font(TypeRole.tag.font).foregroundStyle(.secondary)
                     HStack(spacing: 14) {
                         CoverArtView(coverID: song.coverArt, size: 52, cornerRadius: 8)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(song.title).font(.system(size: 16, weight: .bold)).lineLimit(1)
+                            Text(song.title).font(TypeRole.headline.font).lineLimit(1)
                             Text([song.artist, song.album].compactMap { $0 }.joined(separator: " — "))
-                                .font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                                .font(TypeRole.callout.font).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer()
                         if let track = player.track {
@@ -179,7 +179,7 @@ struct QueuePanel: View {
                                 QualityDot(quality: player.quality, size: 7)
                                 Text(FormatBadge(track: track, quality: nil).label)
                             }
-                            .font(.system(size: 11, weight: .semibold).monospaced())
+                            .font(TypeRole.mono.font.weight(.semibold))
                             .foregroundStyle(.secondary)
                         }
                     }
@@ -190,7 +190,7 @@ struct QueuePanel: View {
             HStack(alignment: .firstTextBaseline) {
                 let total = upcoming.reduce(0) { $0 + ($1.duration ?? 0) }
                 Text("接下來 · \(upcoming.count) 首 · \(total / 60) 分鐘")
-                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+                    .font(TypeRole.tag.font).foregroundStyle(.secondary)
                 Spacer()
                 Button { player.cycleRepeat() } label: {
                     Image(ph: player.repeatMode == .one ? .repeatOnceFill : player.repeatMode == .all ? .repeatFill : .repeat)
@@ -244,13 +244,13 @@ private struct QueueRow: View {
         HStack(spacing: 12) {
             CoverArtView(coverID: song.coverArt, size: 40, cornerRadius: 6)
             VStack(alignment: .leading, spacing: 1) {
-                Text(song.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                Text(song.artist ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(song.title).font(TypeRole.headline.font).lineLimit(1)
+                Text(song.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            Text(song.formatLabel).font(.system(size: 11).monospaced()).foregroundStyle(.secondary)
+            Text(song.formatLabel).font(TypeRole.mono.font).foregroundStyle(.secondary)
                 .frame(width: 84, alignment: .leading)
-            Text(formatDuration(song.duration)).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+            Text(formatDuration(song.duration)).font(TypeRole.callout.font.monospacedDigit()).foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .trailing)
         }
         .frame(height: 50)

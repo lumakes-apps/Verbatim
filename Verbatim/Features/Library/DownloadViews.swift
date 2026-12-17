@@ -73,7 +73,7 @@ struct DownloadsView: View {
                     LazyVStack(alignment: .leading, spacing: 4) {
                         // 總容量只是資訊，放在內容裡用一般文字（放工具列會被系統畫成玻璃按鈕，看起來像可以點）
                         Text("\(items.count) 組下載 · 共 \(ByteCountFormatter.string(fromByteCount: store.totalSize, countStyle: .file))")
-                            .font(.callout).foregroundStyle(.secondary)
+                            .font(TypeRole.callout.font).foregroundStyle(.secondary)
                             .padding(.horizontal, 12).padding(.bottom, 8)
                         ForEach(items) { info in
                             DownloadCollectionRow(info: info, isExpanded: expanded.contains(info.id)) {
@@ -117,12 +117,12 @@ private struct DownloadCollectionRow: View {
                 .frame(width: 20)
             CoverArtView(coverID: info.coverArt, size: 48, cornerRadius: 6)
             VStack(alignment: .leading, spacing: 3) {
-                Text(info.name).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                Text(info.name).font(TypeRole.headline.font).lineLimit(1)
                 Text(
                     "\(info.isPlaylist ? "播放清單" : "專輯") · \(songs.count)/\(info.songIDs.count) 首 · "
                         + ByteCountFormatter.string(fromByteCount: store.size(of: info), countStyle: .file)
                 )
-                .font(.system(size: 12)).foregroundStyle(.secondary)
+                .font(TypeRole.caption.font).foregroundStyle(.secondary)
             }
             Spacer()
             if let p = store.progress[info.key] {

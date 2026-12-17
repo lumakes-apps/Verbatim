@@ -10,8 +10,8 @@ struct MiniPlayerView: View {
             HStack(spacing: 10) {
                 CoverArtView(coverID: player.current?.coverArt, size: 56, cornerRadius: 6)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(player.current?.title ?? "沒有播放中的歌曲").font(.callout.weight(.semibold)).lineLimit(1)
-                    Text(player.current?.artist ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(player.current?.title ?? "沒有播放中的歌曲").font(TypeRole.headline.font).lineLimit(1)
+                    Text(player.current?.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
                     if let track = player.track {
                         FormatBadge(track: track, quality: player.quality)
                     }
@@ -35,12 +35,12 @@ struct MiniPlayerView: View {
                 Spacer()
                 Text(formatTime(player.duration)).monospacedDigit()
             }
-            .font(.caption)
+            .font(TypeRole.caption.font)
             .foregroundStyle(.secondary)
             if case .failed(let message) = player.status {
-                Text(message).font(.caption).foregroundStyle(Sakura.danger)
+                Text(message).font(TypeRole.caption.font).foregroundStyle(Sakura.danger)
             } else if case .deviceLost(let message) = player.status {
-                Text(message).font(.caption).foregroundStyle(Sakura.danger)
+                Text(message).font(TypeRole.caption.font).foregroundStyle(Sakura.danger)
             }
         }
         .padding(14)
