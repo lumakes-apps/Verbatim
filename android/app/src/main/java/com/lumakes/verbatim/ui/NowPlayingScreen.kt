@@ -175,8 +175,8 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Sym.keyboardArrowDown, "收合", 26.dp, onClick = onClose)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(if (remoteName != null) "正在遙控" else "正在播放", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary)
-                Text(remoteName ?: meta?.albumTitle?.toString().orEmpty(), style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 14.sp),
+                Text(if (remoteName != null) "正在遙控" else "正在播放", style = VerbatimTheme.type.caption, color = c.textSecondary)
+                Text(remoteName ?: meta?.albumTitle?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700),
                     color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box {
@@ -280,8 +280,8 @@ fun NowPlayingScreen(
                         val slot = Modifier.size(60.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
                         GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 10.dp, elevation = 0.dp)
                         Column(Modifier.weight(1f).then(fadeIn), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(fontSize = 17.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(subtitle, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(800), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(subtitle, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Row(Modifier.then(fadeIn), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 愛心不加圓形外框，只留圖示
@@ -343,8 +343,8 @@ fun NowPlayingScreen(
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.title.copy(fontSize = 20.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(subtitle, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(subtitle, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Box(Modifier.quietClickable(toggleStar)) {
                                 Symbol(Sym.favorite, 24.dp, tint = if (starred) c.accent else c.textSecondary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
@@ -513,7 +513,7 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Symbol(when { remoteName != null -> Sym.laptopMac; dac != null || x != null -> Sym.usb; else -> Sym.speaker }, 16.dp, tint = c.textSecondary)
-        Text(label, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = VerbatimTheme.type.callout.weight(600), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -562,9 +562,9 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(14.dp).clip(CircleShape).background(tierColor))
-                        Text(tierTitle, style = VerbatimTheme.type.title.copy(fontSize = 24.sp, letterSpacing = 0.sp), color = c.textPrimary)
+                        Text(tierTitle, style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary)
                     }
-                    explanation?.let { Text(it, style = VerbatimTheme.type.body.copy(fontSize = 14.sp), color = c.textSecondary) }
+                    explanation?.let { Text(it, style = VerbatimTheme.type.body, color = c.textSecondary) }
                 }
             }
             item {
@@ -574,7 +574,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                         val o = output
                         if (o != null) Box {
                             Row(Modifier.quietClickable { devices = true }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(o.devices.firstOrNull { it.first == o.deviceUid }?.second ?: "—", style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent, maxLines = 1)
+                                Text(o.devices.firstOrNull { it.first == o.deviceUid }?.second ?: "—", style = VerbatimTheme.type.headline.weight(700), color = c.accent, maxLines = 1)
                                 Symbol(Sym.unfoldMore, 18.dp, tint = c.accent)
                             }
                             DropdownMenu(devices, onDismissRequest = { devices = false }) {
@@ -583,7 +583,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                                         trailingIcon = { if (uid == o.deviceUid) Symbol(Sym.check, 18.dp, tint = c.accent) })
                                 }
                             }
-                        } else Text(exclusive?.takeIf { remote == null }?.deviceName ?: snapshot.output?.let { outputLabel(it.encoding, it.sampleRate) } ?: "—", maxLines = 1, style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent)
+                        } else Text(exclusive?.takeIf { remote == null }?.deviceName ?: snapshot.output?.let { outputLabel(it.encoding, it.sampleRate) } ?: "—", maxLines = 1, style = VerbatimTheme.type.headline.weight(700), color = c.accent)
                     }
                     if (remote == null && (dac != null || exclusive != null)) ControlRow("獨占 USB") {
                         Toggle(engine == PlaybackEngine.CUSTOM) { on -> chooseEngine(context, if (on) PlaybackEngine.CUSTOM else PlaybackEngine.OFFICIAL) }
@@ -593,7 +593,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 VolumeStep("−", "調小聲") { UsbExclusive.adjustVolume(-1) }
                                 Text(if (v.index == 0) "最小" else "%.0f dB".format(v.db),
-                                    style = VerbatimTheme.type.body.weight(700).copy(fontSize = 14.sp), color = c.accent,
+                                    style = VerbatimTheme.type.headline.weight(700), color = c.accent,
                                     modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 VolumeStep("+", "調大聲") { UsbExclusive.adjustVolume(1) }
                             }
@@ -604,7 +604,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                         Row(Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             listOf(true to "Bit-perfect", false to "一般").forEach { (v, label) ->
                                 val on = v == bitPerfect
-                                Text(label, style = VerbatimTheme.type.caption.weight(if (on) 700 else 500).copy(fontSize = 13.sp),
+                                Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500),
                                     color = if (on) c.onAccent else c.textSecondary,
                                     modifier = Modifier.quietClickable {
                                         if (remote != null) send("mode") { put("id", if (v) "bitPerfect" else "normal") }
@@ -672,7 +672,7 @@ private fun VolumeStep(label: String, description: String, onClick: () -> Unit) 
 @Composable
 private fun ControlRow(label: String, content: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = VerbatimTheme.type.body.copy(fontSize = 14.sp), color = VerbatimTheme.colors.textSecondary, modifier = Modifier.weight(1f))
+        Text(label, style = VerbatimTheme.type.body, color = VerbatimTheme.colors.textSecondary, modifier = Modifier.weight(1f))
         content()
     }
 }

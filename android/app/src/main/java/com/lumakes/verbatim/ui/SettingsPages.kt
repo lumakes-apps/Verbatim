@@ -189,7 +189,7 @@ private fun StorageCard(done: List<TrackDownload>, free: Long?) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Text(if (total > 0) formatBytes(total) else "還沒有下載", style = VerbatimTheme.type.title.copy(fontSize = 26.sp, letterSpacing = 0.sp), color = c.textPrimary, modifier = Modifier.weight(1f))
+            Text(if (total > 0) formatBytes(total) else "還沒有下載", style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary, modifier = Modifier.weight(1f))
             free?.let { Text("手機剩餘 ${formatBytes(it)}", style = VerbatimTheme.type.caption, color = c.textSecondary) }
         }
         BoxWithConstraints(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(c.overlayStrong)) {
@@ -202,7 +202,7 @@ private fun StorageCard(done: List<TrackDownload>, free: Long?) {
             parts.filter { it.third > 0 }.forEach { (label, color, bytes) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))
-                    Text("$label ${formatBytes(bytes)}", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary)
+                    Text("$label ${formatBytes(bytes)}", style = VerbatimTheme.type.caption, color = c.textSecondary)
                 }
             }
         }
@@ -241,7 +241,7 @@ fun CacheScreen(bottomInset: Dp, onBack: () -> Unit) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.field).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(formatBytes(stream + images), style = VerbatimTheme.type.title.copy(fontSize = 26.sp, letterSpacing = 0.sp), color = c.textPrimary)
+                Text(formatBytes(stream + images), style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary)
                 Text(if (downloaded > 0) "不含已下載的 ${formatBytes(downloaded)}" else "不含已下載的歌", style = VerbatimTheme.type.caption, color = c.textSecondary)
             }
         }
@@ -274,7 +274,7 @@ fun CacheScreen(bottomInset: Dp, onBack: () -> Unit) {
 private fun ClearButton(onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Text(
-        "清除", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = VerbatimTheme.colors.danger,
+        "清除", style = VerbatimTheme.type.callout, color = VerbatimTheme.colors.danger,
         modifier = Modifier.clip(RoundedCornerShape(50)).quietClickable(onClick).background(c.field).padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }

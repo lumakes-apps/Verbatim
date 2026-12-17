@@ -109,13 +109,13 @@ private fun SummaryCard(active: List<TrackDownload>, waiting: List<TrackDownload
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     if (active.isNotEmpty()) "${active.size} 首同時下載" else if (waiting.isNotEmpty()) "準備下載" else "沒有下載中的歌",
-                    style = VerbatimTheme.type.title.copy(fontSize = 22.sp, letterSpacing = 0.sp), color = c.textPrimary,
+                    style = VerbatimTheme.type.sectionTitle, color = c.textPrimary,
                 )
                 val sub = listOfNotNull(
                     waiting.size.takeIf { it > 0 }?.let { "還有 $it 首等待" },
                     failed.takeIf { it > 0 }?.let { "$it 首失敗" },
                 ).joinToString(" · ")
-                if (sub.isNotEmpty()) Text(sub, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                if (sub.isNotEmpty()) Text(sub, style = VerbatimTheme.type.callout, color = c.textSecondary)
             }
             if (pending.isNotEmpty()) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (speed > 0) Text(formatSpeed(speed), style = VerbatimTheme.mono, color = c.accent)
@@ -123,7 +123,7 @@ private fun SummaryCard(active: List<TrackDownload>, waiting: List<TrackDownload
             }
         }
         if (total > 0) Bar(done.toFloat() / total, 6.dp, c.accent)
-        Text("同時下載 $parallel 首，可在 設定 → 串流與下載 調整", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textTertiary)
+        Text("同時下載 $parallel 首，可在 設定 → 串流與下載 調整", style = VerbatimTheme.type.caption, color = c.textTertiary)
     }
 }
 
@@ -132,7 +132,7 @@ private fun SectionHead(title: String, modifier: Modifier = Modifier, action: St
     val c = VerbatimTheme.colors
     Row(modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, modifier = Modifier.weight(1f))
-        action?.let { Text(it, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.accent, modifier = Modifier.quietClickable(onAction)) }
+        action?.let { Text(it, style = VerbatimTheme.type.callout.weight(600), color = c.accent, modifier = Modifier.quietClickable(onAction)) }
     }
 }
 

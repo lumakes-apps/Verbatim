@@ -132,7 +132,7 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
         item {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Symbol(Sym.sync, 14.dp, tint = OnArt.faint)
-                Text((if (lyrics.synced) "同步歌詞" else "歌詞") + " · 來自 $source", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = OnArt.faint)
+                Text((if (lyrics.synced) "同步歌詞" else "歌詞") + " · 來自 $source", style = VerbatimTheme.type.caption, color = OnArt.faint)
             }
         }
     }

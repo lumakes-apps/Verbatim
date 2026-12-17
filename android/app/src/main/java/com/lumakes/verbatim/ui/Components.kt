@@ -137,7 +137,7 @@ fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(quality.color))
-        format?.let { Text(it, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary) }
+        format?.let { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) }
     }
 }
 
@@ -290,7 +290,7 @@ fun LargeTitle(title: String, modifier: Modifier = Modifier, actions: @Composabl
     // 橫向：高度很珍貴，標題縮成 26 跟工具放同一行（設計稿 L5、L6）
     if (LocalWide.current) {
         Row(modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = VerbatimTheme.type.largeTitle.copy(fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.4).sp),
+            Text(title, style = VerbatimTheme.type.title.copy(lineHeight = 32.sp),
                 color = VerbatimTheme.colors.textPrimary, modifier = Modifier.weight(1f))
             actions()
         }
@@ -337,7 +337,7 @@ fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (selected) Symbol(Sym.check, 16.dp, tint = c.onPrimary)
-        Text(label, style = VerbatimTheme.type.caption.weight(if (selected) 700 else 500).copy(fontSize = 13.sp), color = if (selected) c.onPrimary else c.textSecondary)
+        Text(label, style = VerbatimTheme.type.callout.weight(if (selected) 700 else 500), color = if (selected) c.onPrimary else c.textSecondary)
     }
 }
 

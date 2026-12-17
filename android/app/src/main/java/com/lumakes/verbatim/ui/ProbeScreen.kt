@@ -216,8 +216,8 @@ private fun SignalCard(s: Signal) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(12.dp).clip(CircleShape).background(s.tier?.color ?: c.textTertiary))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(s.tier?.title ?: "沒有播放", style = VerbatimTheme.type.title.copy(fontSize = 22.sp), color = c.textPrimary)
-                Text(s.tier?.explanation ?: "播放一首歌後，這裡會顯示訊號從來源到輸出的路徑。", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                Text(s.tier?.title ?: "沒有播放", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary)
+                Text(s.tier?.explanation ?: "播放一首歌後，這裡會顯示訊號從來源到輸出的路徑。", style = VerbatimTheme.type.callout, color = c.textSecondary)
             }
         }
         if (s.steps.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -227,12 +227,12 @@ private fun SignalCard(s: Signal) {
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(c.surface).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(label, style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textTertiary, maxLines = 1)
-                    Text(value, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textPrimary, maxLines = 1)
+                    Text(label, style = VerbatimTheme.type.caption, color = c.textTertiary, maxLines = 1)
+                    Text(value, style = VerbatimTheme.mono, color = c.textPrimary, maxLines = 1)
                 }
             }
         }
-        s.note?.let { Text(it, style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textTertiary, maxLines = 2) }
+        s.note?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textTertiary, maxLines = 2) }
     }
 }
 
@@ -276,7 +276,7 @@ private fun DacInfo(d: AudioDeviceInfo, vol: UsbExclusive.Volume?) {
                 Symbol(Sym.usb, 18.dp, tint = Color(0xFF3A1424))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(d.productName.toString(), style = VerbatimTheme.type.body.copy(fontSize = 16.sp).weight(600), color = c.textPrimary)
+                Text(d.productName.toString(), style = VerbatimTheme.type.body.weight(600), color = c.textPrimary)
                 dacMeta(vol).takeIf { it.isNotEmpty() }?.let { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) }
             }
         }
@@ -311,7 +311,7 @@ private fun TestRow(icon: String, title: String, sub: String, busy: String?, til
     SettingRow(icon, tile, title, sub = sub, onClick = if (enabled) onRun else null, trailing = {
         Text(
             if (running) "執行中…" else "執行",
-            style = VerbatimTheme.type.caption.copy(fontSize = 13.sp).weight(600),
+            style = VerbatimTheme.type.callout.weight(600),
             color = if (enabled || running) c.accent else c.textTertiary,
             modifier = Modifier.clip(RoundedCornerShape(50)).background(c.field).padding(horizontal = 12.dp, vertical = 5.dp),
         )
@@ -348,11 +348,11 @@ private fun ResultCard(r: ProbeReport?, busy: String?) {
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             r.lines.forEach { line ->
-                if (line.result.isEmpty()) Text(line.label, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary)
+                if (line.result.isEmpty()) Text(line.label, style = VerbatimTheme.mono, color = c.textSecondary)
                 else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(line.label, style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, modifier = Modifier.weight(1f))
+                    Text(line.label, style = VerbatimTheme.mono, color = c.textSecondary, modifier = Modifier.weight(1f))
                     Text(
-                        line.result, style = VerbatimTheme.mono.copy(fontSize = 12.sp), textAlign = TextAlign.End,
+                        line.result, style = VerbatimTheme.mono, textAlign = TextAlign.End,
                         color = when (line.ok) { true -> c.success; false -> c.danger; null -> c.textTertiary },
                     )
                 }
@@ -392,7 +392,7 @@ private fun DecodeGroup(onPickFile: () -> Unit) {
                     Symbol(Sym.graphicEq, 18.dp, tint = Color(0xFF3A1424))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("測試音", style = VerbatimTheme.type.body.copy(fontSize = 16.sp), color = c.textPrimary)
+                    Text("測試音", style = VerbatimTheme.type.body, color = c.textPrimary)
                     Text("440 Hz 小音量正弦波（96 kHz、6 秒），用指定格式直接送給系統", style = VerbatimTheme.type.caption, color = c.textSecondary)
                 }
             }
@@ -417,7 +417,7 @@ private fun MonoLines(lines: List<String>) {
     Column(
         Modifier.fillMaxWidth().padding(end = 16.dp, bottom = 12.dp).clip(RoundedCornerShape(10.dp)).background(c.field).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) { lines.forEach { Text(it, style = VerbatimTheme.mono.copy(fontSize = 11.sp), color = c.textSecondary) } }
+    ) { lines.forEach { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) } }
 }
 
 internal fun playLocal(context: Context, uri: Uri) {

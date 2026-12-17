@@ -213,17 +213,17 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
             Symbol(if (mac != null) Sym.settingsRemote else Sym.dns, 28.dp, tint = Color(0xFF3A1424), weight = 400)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(mac?.name ?: config?.let { hostOf(it.baseUrl) }.orEmpty(), style = VerbatimTheme.type.title.copy(fontSize = 19.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(mac?.name ?: config?.let { hostOf(it.baseUrl) }.orEmpty(), style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (mac != null) "Mac 上的 Verbatim · 遙控播放" else listOfNotNull(config?.user, ping?.version?.let { "Navidrome $it" } ?: "Navidrome").joinToString(" · "),
-                style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val p = ping
                 Box(Modifier.size(7.dp).clip(CircleShape).background(when { p == null -> c.textTertiary; p.ok -> c.success; else -> c.danger }))
                 Text(
                     when { p == null -> "連線中…"; p.ok -> "已連線 · ${p.ms} ms"; else -> "連不上" },
-                    style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textTertiary,
+                    style = VerbatimTheme.type.caption, color = c.textTertiary,
                 )
             }
         }
@@ -365,7 +365,7 @@ enum class Tile(val bg: Color) {
 fun Group(title: String?, footer: String?, content: @Composable ColumnScope.() -> Unit) {
     val c = VerbatimTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        title?.let { Text(it, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp, letterSpacing = 0.2.sp), color = c.textTertiary) }
+        title?.let { Text(it, style = VerbatimTheme.type.callout.weight(600).copy(letterSpacing = 0.2.sp), color = c.textTertiary) }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.separator, RoundedCornerShape(16.dp)).padding(start = 16.dp),
             content = content,
@@ -394,7 +394,7 @@ fun SettingRow(
             Symbol(icon, 18.dp, tint = Color(0xFF3A1424))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = VerbatimTheme.type.body.copy(fontSize = 16.sp), color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = VerbatimTheme.type.body, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             sub?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         value?.let { Text(it, style = VerbatimTheme.type.body, color = c.textSecondary, maxLines = 1) }
@@ -407,7 +407,7 @@ fun SettingRow(
 private fun MonoRow(title: String, value: String) {
     val c = VerbatimTheme.colors
     Row(Modifier.fillMaxWidth().height(52.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, style = VerbatimTheme.type.body.copy(fontSize = 16.sp), color = c.textPrimary, modifier = Modifier.weight(1f))
+        Text(title, style = VerbatimTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f))
         Text(value, style = VerbatimTheme.mono.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -445,7 +445,7 @@ internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier
                 Modifier.weight(1f).height(32.dp).quietClickable { onSelect(value) }.clip(RoundedCornerShape(8.dp))
                     .background(if (on) c.surfaceRaised else Color.Transparent),
                 contentAlignment = Alignment.Center,
-            ) { Text(label, style = VerbatimTheme.type.body.weight(if (on) 700 else 500).copy(fontSize = 14.sp), color = if (on) c.textPrimary else c.textSecondary) }
+            ) { Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), color = if (on) c.textPrimary else c.textSecondary) }
         }
     }
 }
@@ -576,7 +576,7 @@ private fun MacPairingForm(onPaired: (name: String, address: String, token: Stri
         }
         Field("Mac 的位址", address, { address = it }, placeholder = "192.168.1.20 或 macbook-pro.local", keyboard = KeyboardType.Uri, leading = Sym.laptopMac, mono = true)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("配對數字", style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.textSecondary)
+            Text("配對數字", style = VerbatimTheme.type.callout.weight(600), color = c.textSecondary)
             CodeBoxes(code) { code = it.filter(Char::isDigit).take(6) }
             Text("數字 2 分鐘內有效、只能用一次，錯 5 次就作廢。", style = VerbatimTheme.type.caption, color = c.textTertiary)
         }
@@ -599,9 +599,9 @@ private fun Step(number: String, text: String) {
     val c = VerbatimTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(20.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
-            Text(number, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 11.sp), color = c.onAccent)
+            Text(number, style = VerbatimTheme.type.tag, color = c.onAccent)
         }
-        Text(text, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp, lineHeight = 19.sp), color = c.textPrimary)
+        Text(text, style = VerbatimTheme.type.callout.copy(lineHeight = 19.sp), color = c.textPrimary)
     }
 }
 
@@ -636,7 +636,7 @@ private fun Field(
     val c = VerbatimTheme.colors
     val style: TextStyle = if (mono) VerbatimTheme.mono.copy(fontSize = 14.sp, color = c.textPrimary) else VerbatimTheme.type.body.copy(color = c.textPrimary)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 13.sp), color = c.textSecondary)
+        Text(label, style = VerbatimTheme.type.callout.weight(600), color = c.textSecondary)
         Row(
             Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(14.dp)).background(c.field)
                 .border(1.dp, c.separator, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),

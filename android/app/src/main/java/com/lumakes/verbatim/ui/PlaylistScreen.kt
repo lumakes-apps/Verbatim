@@ -180,7 +180,7 @@ private fun SongListPage(
                 if (loading) Loading() else {
                     art(WIDE_COVER)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stats, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                        Text(stats, style = VerbatimTheme.type.callout, color = c.textSecondary)
                         note?.let { Text(it, style = VerbatimTheme.type.caption, color = c.accent) }
                     }
                     buttons(Modifier)
@@ -218,7 +218,7 @@ private fun SongListPage(
                     Column(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         art(176.dp)
                         Text(title, style = VerbatimTheme.type.title, color = c.textPrimary, textAlign = TextAlign.Center)
-                        Text(stats, style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                        Text(stats, style = VerbatimTheme.type.callout, color = c.textSecondary)
                         note?.let { Text(it, style = VerbatimTheme.type.caption, color = c.accent) }
                     }
                 }

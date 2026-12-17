@@ -160,7 +160,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                             Column(Modifier.width(150.dp).quietClickable { nav.album(album.id) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.size(150.dp), corner = 12.dp)
                                 Column {
-                                    Text(album.name, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 14.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(album.name, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(album.artist.orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
@@ -179,7 +179,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                             Column(Modifier.width(150.dp).quietClickable { nav.playlist(pl.id) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 CoverArt(lib.coverUrl(pl.coverArt, 400), Modifier.size(150.dp), corner = 12.dp)
                                 Column {
-                                    Text(pl.name, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 14.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(pl.name, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     pl.songCount?.let { Text("$it 首", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                 }
                             }
@@ -201,8 +201,8 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                                 ) {
                                     CoverArt(lib.coverUrl(album.coverArt, 200), Modifier.size(52.dp), corner = 9.dp)
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(album.name, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        album.playCount?.let { Text("$it 次", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary) }
+                                        Text(album.name, style = VerbatimTheme.type.callout.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        album.playCount?.let { Text("$it 次", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                     }
                                 }
                             }
@@ -348,7 +348,7 @@ fun AlbumCell(album: Album, lib: Library, modifier: Modifier, onClick: () -> Uni
         CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.fillMaxWidth().aspectRatio(1f), corner = 12.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(album.name, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(album.artist.orEmpty(), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(album.artist.orEmpty(), style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -406,7 +406,7 @@ fun ArtistsScreen(lib: Library, bottomInset: Dp) {
                 artists == null -> item { LoadError(result?.exceptionOrNull()?.message) { reload++ } }
                 else -> sections.forEach { (letter, group) ->
                     item(key = "h-$letter") {
-                        if (letter.isNotEmpty()) Text(letter, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textTertiary,
+                        if (letter.isNotEmpty()) Text(letter, style = VerbatimTheme.type.callout.weight(700), color = c.textTertiary,
                             modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
                     }
                     itemsIndexed(group, key = { _, a -> a.id }) { i, a ->
@@ -417,7 +417,7 @@ fun ArtistsScreen(lib: Library, bottomInset: Dp) {
                             ) {
                                 CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(48.dp), corner = 24.dp)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(a.name, style = VerbatimTheme.type.headline.copy(fontSize = 16.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     a.albumCount?.let { Text("$it 張專輯", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                 }
                                 Symbol(Sym.chevronRight, 20.dp, tint = c.textTertiary)
@@ -483,7 +483,7 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                 detail?.let { d ->
                     val songs = d.albums.sumOf { it.songCount ?: 0 }
                     Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })
-                        .joinToString(" · "), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                        .joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { playAll(false) }
                         PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) { playAll(true) }
@@ -513,8 +513,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                                     items(detail.albums.sortedByDescending { it.year ?: 0 }, key = { it.id }) { album ->
                                         Column(Modifier.width(140.dp).quietClickable { nav.album(album.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.size(140.dp), corner = 12.dp)
-                                            Text(album.name, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary) }
+                                            Text(album.name, style = VerbatimTheme.type.callout.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                         }
                                     }
                                 }
@@ -537,10 +537,10 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                 }
                 detail?.let { d ->
                     Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(d.artist.name, style = VerbatimTheme.type.largeTitle.copy(fontSize = 36.sp, lineHeight = 44.sp), color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(d.artist.name, style = VerbatimTheme.type.largeTitle.copy(lineHeight = 41.sp), color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val songs = d.albums.sumOf { it.songCount ?: 0 }
                         Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })
-                            .joinToString(" · "), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
+                            .joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary)
                     }
                 }
             }
@@ -572,8 +572,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                             items(detail.albums.sortedByDescending { it.year ?: 0 }, key = { it.id }) { album ->
                                 Column(Modifier.width(140.dp).quietClickable { nav.album(album.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     CoverArt(lib.coverUrl(album.coverArt, 400), Modifier.size(140.dp), corner = 12.dp)
-                                    Text(album.name, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary) }
+                                    Text(album.name, style = VerbatimTheme.type.callout.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    album.year?.takeIf { it > 0 }?.let { Text("$it", style = VerbatimTheme.type.caption, color = c.textSecondary) }
                                 }
                             }
                         }
@@ -631,7 +631,7 @@ fun PlaylistsScreen(lib: Library, bottomInset: Dp) {
                         ) {
                             CoverArt(lib.coverUrl(p.coverArt, 200), Modifier.size(56.dp), corner = 10.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(p.name, style = VerbatimTheme.type.headline.copy(fontSize = 16.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(p.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     listOfNotNull(p.songCount?.let { "$it 首" }, p.durationSec?.let { formatLongDuration(it) }).joinToString(" · "),
                                     style = VerbatimTheme.type.caption, color = c.textSecondary,
@@ -672,7 +672,7 @@ private fun PinnedCard(icon: String, title: String, meta: String, modifier: Modi
             Symbol(icon, 22.dp, tint = c.onPrimary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = VerbatimTheme.type.headline.weight(700).copy(fontSize = 16.sp), color = c.textPrimary)
+            Text(title, style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary)
             Text(meta, style = VerbatimTheme.type.caption, color = c.textSecondary)
         }
     }
@@ -725,9 +725,9 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                 ) {
                     Symbol(Sym.search, 20.dp, tint = c.textSecondary)
                     Box(Modifier.weight(1f)) {
-                        if (query.isEmpty()) Text("歌曲、專輯、藝人", style = VerbatimTheme.type.body.copy(fontSize = 16.sp), color = c.textTertiary)
+                        if (query.isEmpty()) Text("歌曲、專輯、藝人", style = VerbatimTheme.type.body, color = c.textTertiary)
                         BasicTextField(
-                            query, { query = it }, singleLine = true, textStyle = VerbatimTheme.type.body.copy(fontSize = 16.sp, color = c.textPrimary),
+                            query, { query = it }, singleLine = true, textStyle = VerbatimTheme.type.body.copy(color = c.textPrimary),
                             cursorBrush = SolidColor(c.accent), modifier = Modifier.fillMaxWidth().focusRequester(focus),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focusManager.clearFocus(force = true) }),
@@ -748,7 +748,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                         Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(8.dp)).background(if (on) c.surface else Color.Transparent)
                             .quietClickable { scope = s },
                         contentAlignment = Alignment.Center,
-                    ) { Text(s.label, style = VerbatimTheme.type.caption.weight(if (on) 700 else 500).copy(fontSize = 13.sp), color = if (on) c.textPrimary else c.textSecondary, maxLines = 1) }
+                    ) { Text(s.label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), color = if (on) c.textPrimary else c.textSecondary, maxLines = 1) }
                 }
             }
         }
@@ -763,9 +763,9 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                 ) {
                     CoverArt(lib.coverUrl(best.coverArt, 300), Modifier.size(72.dp), corner = 12.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("最佳結果 · 歌曲", style = VerbatimTheme.type.caption.weight(600).copy(fontSize = 11.sp), color = c.textTertiary)
-                        Text(best.title, style = VerbatimTheme.type.title.copy(fontSize = 19.sp, letterSpacing = 0.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(listOfNotNull(best.artist, best.album).joinToString(" · "), style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("最佳結果 · 歌曲", style = VerbatimTheme.type.tag, color = c.textTertiary)
+                        Text(best.title, style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(listOfNotNull(best.artist, best.album).joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Box(Modifier.size(44.dp).quietClickable { lib.play(context, r.songs, 0, source = "search:${query.trim()}") }.clip(CircleShape).background(c.primaryFill), contentAlignment = Alignment.Center) {
                         Symbol(Sym.playArrow, 24.dp, tint = c.onPrimary, weight = 400, filled = true)
@@ -775,7 +775,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
             val songs = if (scope == Scope.ALL) r.songs.drop(1).take(5) else r.songs
             if ((scope == Scope.ALL || scope == Scope.SONGS) && songs.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader("歌曲", size = 18)
+                    SectionHeader("歌曲")
                     songs.forEach { song ->
                         SongRow(song, lib.coverUrl(song.coverArt, 200), height = 58.dp) {
                             lib.play(context, r.songs, r.songs.indexOf(song), source = "search:${query.trim()}")
@@ -785,14 +785,14 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
             }
             if ((scope == Scope.ALL || scope == Scope.ALBUMS) && r.albums.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader("專輯", size = 18)
+                    SectionHeader("專輯")
                     (if (scope == Scope.ALL) r.albums.take(3) else r.albums).chunked(3).forEach { row ->
                         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { a ->
                                 Column(Modifier.weight(1f).quietClickable { nav.album(a.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     CoverArt(lib.coverUrl(a.coverArt, 300), Modifier.fillMaxWidth().aspectRatio(1f), corner = 10.dp)
-                                    Text(a.name, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(a.artist.orEmpty(), style = VerbatimTheme.type.caption.copy(fontSize = 11.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(a.name, style = VerbatimTheme.type.callout.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(a.artist.orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -802,7 +802,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
             }
             if ((scope == Scope.ALL || scope == Scope.ARTISTS) && r.artists.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader("藝人", size = 18)
+                    SectionHeader("藝人")
                     (if (scope == Scope.ALL) r.artists.take(3) else r.artists).forEach { a ->
                         Row(
                             Modifier.fillMaxWidth().height(58.dp).quietClickable { nav.artist(a.id) },
@@ -817,7 +817,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
             }
             if ((scope == Scope.ALL || scope == Scope.PLAYLISTS) && playlists.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader("播放清單", size = 18)
+                    SectionHeader("播放清單")
                     playlists.forEach { p ->
                         Row(
                             Modifier.fillMaxWidth().height(58.dp).quietClickable { nav.playlist(p.id) },

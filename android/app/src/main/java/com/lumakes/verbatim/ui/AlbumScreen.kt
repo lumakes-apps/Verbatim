@@ -128,7 +128,7 @@ fun AlbumScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(listOfNotNull("${detail.songs.size} 首", total.takeIf { it > 0 }?.let { formatLongDuration(it) }).joinToString(" · "),
                         style = VerbatimTheme.type.caption, color = c.textSecondary)
-                    detail.dominantFormat?.let { Text(" · $it", style = VerbatimTheme.mono.copy(fontSize = 12.sp), color = c.textSecondary, maxLines = 1) }
+                    detail.dominantFormat?.let { Text(" · $it", style = VerbatimTheme.mono, color = c.textSecondary, maxLines = 1) }
                 }
             }
         }
@@ -154,7 +154,7 @@ fun AlbumScreen(
                 ) {
                     Box(Modifier.width(18.dp), contentAlignment = Alignment.CenterStart) {
                         if (isCurrent) Symbol(Sym.graphicEq, 18.dp, tint = c.accent)
-                        else Text("${song.track ?: index + 1}", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textTertiary)
+                        else Text("${song.track ?: index + 1}", style = VerbatimTheme.type.callout, color = c.textTertiary)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -244,7 +244,7 @@ fun WideTitleBar(title: String, onBack: () -> Unit, actions: @Composable () -> U
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         GlassIconButton(Sym.arrowBackIosNew, "返回", size = 20.dp, onClick = onBack)
-        Text(title, style = VerbatimTheme.type.title.copy(fontSize = 24.sp, lineHeight = 29.sp), color = VerbatimTheme.colors.textPrimary,
+        Text(title, style = VerbatimTheme.type.title, color = VerbatimTheme.colors.textPrimary,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
     }

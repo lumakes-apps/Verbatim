@@ -209,10 +209,10 @@ fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifie
     }
     Row(verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text("接下來播放", style = VerbatimTheme.type.sectionTitle.copy(fontSize = 18.sp), color = OnArt.primary)
+            Text("接下來播放", style = VerbatimTheme.type.sectionTitle, color = OnArt.primary)
             Text("$upcomingCount 首", style = VerbatimTheme.type.caption, color = OnArt.dim)
         }
-        if (upcomingCount > 0) Text("清除", style = VerbatimTheme.type.headline.copy(fontSize = 14.sp), color = VerbatimTheme.colors.accent,
+        if (upcomingCount > 0) Text("清除", style = VerbatimTheme.type.headline, color = VerbatimTheme.colors.accent,
             modifier = Modifier.quietClickable {
                 if (remote != null) remote.clearUpcoming()
                 else {
@@ -287,7 +287,7 @@ private fun ModeToggle(icon: String, label: String, active: Boolean, modifier: M
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         Symbol(icon, 18.dp, tint = fg, filled = active)
-        Text(label, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 13.sp), color = fg)
+        Text(label, style = VerbatimTheme.type.callout.weight(700), color = fg)
     }
 }
 
