@@ -14229,6 +14229,1898 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Wa1pu",
+          "x": 0,
+          "y": 4649,
+          "name": "元件比較",
+          "fill": "#F4F1F2",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "fgPEF",
+              "name": "元件比較：分段選擇器",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 28,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "元件比較：分段選擇器、主要按鈕"
+            },
+            {
+              "type": "text",
+              "id": "p88Z5",
+              "name": "現況：手機的分段選擇",
+              "width": 1200,
+              "fill": "#5B4A50",
+              "fontFamily": "$font",
+              "fontSize": 14,
+              "fontWeight": "400",
+              "lineHeight": 1.45,
+              "content": "現況：手機的分段選擇器有 4 種（底色、選中色、高度、字重都不同），Mac 用系統原生加一個自繪的粉色版，網頁又是另一種。主要按鈕手機有淺粉（播放）和深粉（設定）兩種，網頁是黑白色。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "text",
+              "id": "eJ2rp",
+              "name": "1. 分段選擇器",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 20,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "1. 分段選擇器"
+            },
+            {
+              "type": "frame",
+              "id": "d0LXU",
+              "name": "1. 分段選擇器",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Gb2Jz",
+                  "name": "現在（手機 4 種）",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gnNdo",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qePab",
+                          "name": "現在（手機 4 種）",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "現在（手機 4 種）"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ddQbl",
+                          "name": "設定頁：field ",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "設定頁：field 底＋白色選中、32 高、粗體；播放設定：surface 底、依文字寬；搜尋：30 高、無間隔；正在播放「模式」：選中是深粉實心。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jdahz",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iSIF8",
+                          "name": "現況四種",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MKUTe",
+                              "name": "分段",
+                              "width": 240,
+                              "fill": "#D25A8012",
+                              "cornerRadius": 12,
+                              "gap": 2,
+                              "padding": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "WbtpL",
+                                  "name": "內部儲存",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "fill": "#FFFFFF",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "a9rzqT",
+                                      "name": "內部儲存",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "內部儲存"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vxMZU",
+                                  "name": "SD 卡",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "h9EUA",
+                                      "name": "SD 卡",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "SD 卡"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "x6Cwl",
+                              "name": "分段",
+                              "width": 160,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 12,
+                              "gap": 2,
+                              "padding": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "rBGFr",
+                                  "name": "跟隨",
+                                  "width": "fill_container",
+                                  "height": 28,
+                                  "fill": "#FFF3F6",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ty6EH",
+                                      "name": "跟隨",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "跟隨"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "FZfDS",
+                                  "name": "固定",
+                                  "width": "fill_container",
+                                  "height": 28,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FWVmq",
+                                      "name": "固定",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "固定"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NWABV",
+                              "name": "分段",
+                              "width": 300,
+                              "fill": "#D25A8012",
+                              "cornerRadius": 12,
+                              "gap": 2,
+                              "padding": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "T90Lql",
+                                  "name": "全部",
+                                  "width": "fill_container",
+                                  "height": 30,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yWbAV",
+                                      "name": "全部",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "全部"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HAPui",
+                                  "name": "歌曲",
+                                  "width": "fill_container",
+                                  "height": 30,
+                                  "fill": "#FFFFFF",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bdfap",
+                                      "name": "歌曲",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "歌曲"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VWV15",
+                                  "name": "專輯",
+                                  "width": "fill_container",
+                                  "height": 30,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "sQHbR",
+                                      "name": "專輯",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "專輯"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "EJtF1",
+                                  "name": "藝人",
+                                  "width": "fill_container",
+                                  "height": 30,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Fc99b",
+                                      "name": "藝人",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "藝人"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SQwS1",
+                              "name": "分段",
+                              "width": 220,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 12,
+                              "gap": 2,
+                              "padding": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "LDVkZ",
+                                  "name": "Bit-perfect",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "fill": "#A64061",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "f0xpON",
+                                      "name": "Bit-perfec",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "Bit-perfect"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wfLoW",
+                                  "name": "一般",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 8,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "d5L48X",
+                                      "name": "一般",
+                                      "fill": "#705A5F",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500",
+                                      "lineHeight": 1.45,
+                                      "content": "一般"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JN0En",
+                  "name": "方案 A｜中性",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "xtjHp",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FHOLr",
+                          "name": "方案 A｜中性（建議",
+                          "fill": "#A64061",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 A｜中性（建議）"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oye0p",
+                          "name": "淺粉底（field）",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "淺粉底（field）、選中是白色凸起＋細陰影、文字粗體。跟系統分段控制的感覺一致，不跟主要按鈕搶顏色。三平台共用：手機／網頁 32 高、Mac 24 高。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "amSl0",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wH8V3",
+                          "name": "分段",
+                          "width": 300,
+                          "fill": "#D25A8012",
+                          "cornerRadius": 12,
+                          "gap": 2,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "eN5uM",
+                              "name": "全部",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "U2KL6u",
+                                  "name": "全部",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "全部"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "eQFD2",
+                              "name": "歌曲",
+                              "width": "fill_container",
+                              "height": 32,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#0000001F",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 3
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "K0feu",
+                                  "name": "歌曲",
+                                  "fill": "#201417",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "歌曲"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iFjLm",
+                              "name": "專輯",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "aDggT",
+                                  "name": "專輯",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "專輯"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LL5gS",
+                              "name": "藝人",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "O53Wo",
+                                  "name": "藝人",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "藝人"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O6c6GX",
+                          "name": "分段",
+                          "width": 220,
+                          "fill": "#D25A8012",
+                          "cornerRadius": 12,
+                          "gap": 2,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Fp81f",
+                              "name": "Bit-perfect",
+                              "width": "fill_container",
+                              "height": 32,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#0000001F",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 3
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "sylPY",
+                                  "name": "Bit-perfec",
+                                  "fill": "#201417",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "Bit-perfect"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pBBcl",
+                              "name": "一般",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BGMJJ",
+                                  "name": "一般",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "一般"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lrVbs",
+                  "name": "方案 B｜品牌色",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oiAlL",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Xkkz1",
+                          "name": "方案 B｜品牌色",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 B｜品牌色"
+                        },
+                        {
+                          "type": "text",
+                          "id": "J5H3t4",
+                          "name": "選中用淺粉實心（pr",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "選中用淺粉實心（primaryFill）＋深粉字。比較搶眼，跟播放按鈕同色；但頁面上有播放按鈕時，兩個粉色會互相搶。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k4YY2x",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "IiKNp",
+                          "name": "分段",
+                          "width": 300,
+                          "fill": "#D25A8012",
+                          "cornerRadius": 12,
+                          "gap": 2,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "aWNKF",
+                              "name": "全部",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ox7rR",
+                                  "name": "全部",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "全部"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dGu6H",
+                              "name": "歌曲",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#FDC9D5",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "S1O7l",
+                                  "name": "歌曲",
+                                  "fill": "#512532",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "歌曲"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e1WD30",
+                              "name": "專輯",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ery6F",
+                                  "name": "專輯",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "專輯"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "KUIZC",
+                              "name": "藝人",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ix0BR",
+                                  "name": "藝人",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "藝人"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XAjSZ",
+                          "name": "分段",
+                          "width": 220,
+                          "fill": "#D25A8012",
+                          "cornerRadius": 12,
+                          "gap": 2,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "HuAci",
+                              "name": "Bit-perfect",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#FDC9D5",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ufkxT",
+                                  "name": "Bit-perfec",
+                                  "fill": "#512532",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "Bit-perfect"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JawMy",
+                              "name": "一般",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "iR1uG",
+                                  "name": "一般",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "一般"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BbGFY",
+                  "name": "方案 C｜膠囊",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "szxaf",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dZhmK",
+                          "name": "方案 C｜膠囊",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 C｜膠囊"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tNxl6",
+                          "name": "整個是膠囊形，選中是",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "整個是膠囊形，選中是深粉實心＋白字。最醒目，適合少量選項；四個以上的選項會顯得很重。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "supRx",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jSkLm",
+                          "name": "膠囊",
+                          "width": 300,
+                          "fill": "#D25A8012",
+                          "cornerRadius": 999,
+                          "gap": 2,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZeySy",
+                              "name": "全部",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 999,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OWxYZ",
+                                  "name": "全部",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "全部"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rN79q",
+                              "name": "歌曲",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#A64061",
+                              "cornerRadius": 999,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jvwM0",
+                                  "name": "歌曲",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "歌曲"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ktI4v",
+                              "name": "專輯",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 999,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Nt6RP",
+                                  "name": "專輯",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "專輯"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vaBF9",
+                              "name": "藝人",
+                              "width": "fill_container",
+                              "height": 32,
+                              "fill": "#00000000",
+                              "cornerRadius": 999,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wgPh8",
+                                  "name": "藝人",
+                                  "fill": "#705A5F",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.45,
+                                  "content": "藝人"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "IB6jX",
+              "name": "2. 主要按鈕",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 20,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "2. 主要按鈕"
+            },
+            {
+              "type": "frame",
+              "id": "v5Bb9J",
+              "name": "2. 主要按鈕",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "v1nJ6",
+                  "name": "現在",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DeVph",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r8WHc",
+                          "name": "現在",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "現在"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r6gEL",
+                          "name": "手機播放鈕：淺粉實心",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "手機播放鈕：淺粉實心 46／48 高；設定頁「連線」：深粉實心 50 高；小工具設定：淺粉 52 高。Mac：淺粉 40 高。網頁：黑色實心（深色模式白色）44 高，次要是淺底而不是外框。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DKRyl",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NJ3Ve",
+                          "name": "現況",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "E8X0Kr",
+                              "name": "手機",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "U9HyV",
+                                  "name": "播放",
+                                  "width": 150,
+                                  "height": 48,
+                                  "fill": "#FDC9D5",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "FUpfr",
+                                      "name": "play-fill",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "play-fill",
+                                      "fill": "#512532"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "a4Xv17",
+                                      "name": "播放",
+                                      "fill": "#512532",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JxGYN",
+                                  "name": "隨機",
+                                  "width": 150,
+                                  "height": 48,
+                                  "stroke": "#79314824",
+                                  "strokeWidth": 1,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "o4PAtc",
+                                      "name": "shuffle",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "shuffle",
+                                      "fill": "#201417"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "aLkkO",
+                                      "name": "隨機",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "隨機"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dL1gw",
+                              "name": "設定",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "dD3OW",
+                                  "name": "連線",
+                                  "width": 310,
+                                  "height": 50,
+                                  "fill": "#A64061",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "QF36R",
+                                      "name": "plug",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "plug",
+                                      "fill": "#FFFFFF"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "o3Pso8",
+                                      "name": "連線",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "連線"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wYLk4",
+                              "name": "網頁",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "skAmL",
+                                  "name": "播放",
+                                  "width": 150,
+                                  "height": 44,
+                                  "fill": "#201417",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "yEc0Y",
+                                      "name": "play-fill",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "play-fill",
+                                      "fill": "#FFFFFF"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ogHmW",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LKtNA",
+                                  "name": "隨機",
+                                  "width": 150,
+                                  "height": 44,
+                                  "fill": "#D25A8012",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "bIRkl",
+                                      "name": "shuffle",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "shuffle",
+                                      "fill": "#201417"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "fFVsW",
+                                      "name": "隨機",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "隨機"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bxcNk",
+                  "name": "方案 A｜淺粉實心＋細框",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mOMMg",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nS9al",
+                          "name": "方案 A｜淺粉實心＋",
+                          "fill": "#A64061",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 A｜淺粉實心＋細框（建議）"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WzJ1k",
+                          "name": "主要：淺粉實心（pr",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "主要：淺粉實心（primaryFill）＋深粉字；次要：細框。現在播放鈕的樣子，用得最多。高度：手機／網頁 48、Mac 40。停用：淺底＋淡字。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fu9Cf",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Usn76",
+                          "name": "A",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "khweJ",
+                              "name": "列",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "eq5xI",
+                                  "name": "播放",
+                                  "width": 150,
+                                  "height": 48,
+                                  "fill": "#FDC9D5",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "jUwL6",
+                                      "name": "play-fill",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "play-fill",
+                                      "fill": "#512532"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZlFaK",
+                                      "name": "播放",
+                                      "fill": "#512532",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rhLOh",
+                                  "name": "隨機",
+                                  "width": 150,
+                                  "height": 48,
+                                  "stroke": "#79314824",
+                                  "strokeWidth": 1,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "HO8Fc",
+                                      "name": "shuffle",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "shuffle",
+                                      "fill": "#201417"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kMSgE",
+                                      "name": "隨機",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "隨機"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RNLZi",
+                              "name": "連線",
+                              "width": 310,
+                              "height": 48,
+                              "fill": "#FDC9D5",
+                              "cornerRadius": 999,
+                              "gap": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "G8DCeI",
+                                  "name": "plug",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "plug",
+                                  "fill": "#512532"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Qj30N",
+                                  "name": "連線",
+                                  "fill": "#512532",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "連線"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VezbF",
+                  "name": "方案 B｜深粉實心＋淺底",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "B4v9nZ",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bLzn9",
+                          "name": "方案 B｜深粉實心＋",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 B｜深粉實心＋淺底"
+                        },
+                        {
+                          "type": "text",
+                          "id": "n0Irr",
+                          "name": "主要：深粉（acce",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "主要：深粉（accent）＋白字，最醒目；次要：淺粉底。跟連結、選中狀態同一個顏色。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wVUYh",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FAUsN",
+                          "name": "B",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bPMIH",
+                              "name": "列",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "YlBPN",
+                                  "name": "播放",
+                                  "width": 150,
+                                  "height": 48,
+                                  "fill": "#A64061",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "W1T4P",
+                                      "name": "play-fill",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "play-fill",
+                                      "fill": "#FFFFFF"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "gtvqj",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OZnjS",
+                                  "name": "隨機",
+                                  "width": 150,
+                                  "height": 48,
+                                  "fill": "#D25A8012",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "ODMg3",
+                                      "name": "shuffle",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "shuffle",
+                                      "fill": "#A64061"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IdWnE",
+                                      "name": "隨機",
+                                      "fill": "#A64061",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "隨機"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rj2yV",
+                              "name": "連線",
+                              "width": 310,
+                              "height": 48,
+                              "fill": "#A64061",
+                              "cornerRadius": 999,
+                              "gap": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "LMKWu",
+                                  "name": "plug",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "plug",
+                                  "fill": "#FFFFFF"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "U6sXH",
+                                  "name": "連線",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "連線"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XCGk0",
+                  "name": "方案 C｜依情境",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "S6b4C",
+                      "name": "說明",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PFjrI",
+                          "name": "方案 C｜依情境",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 C｜依情境"
+                        },
+                        {
+                          "type": "text",
+                          "id": "e3jsi",
+                          "name": "播放、隨機用方案 A",
+                          "width": 380,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "播放、隨機用方案 A（內容頁不想太搶封面）；表單送出（連線、加入伺服器、完成）用深粉實心，代表「確定這個動作」。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yu4Kf",
+                      "name": "示範",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dO14q",
+                          "name": "C",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MsQdj",
+                              "name": "列",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "WI45M",
+                                  "name": "播放",
+                                  "width": 150,
+                                  "height": 48,
+                                  "fill": "#FDC9D5",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "a2ZIS",
+                                      "name": "play-fill",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "play-fill",
+                                      "fill": "#512532"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "X3TVN",
+                                      "name": "播放",
+                                      "fill": "#512532",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "tEOiE",
+                                  "name": "隨機",
+                                  "width": 150,
+                                  "height": 48,
+                                  "stroke": "#79314824",
+                                  "strokeWidth": 1,
+                                  "fill": "#00000000",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "YWUCz",
+                                      "name": "shuffle",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "phosphor",
+                                      "icon": "shuffle",
+                                      "fill": "#201417"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "wQM3G",
+                                      "name": "隨機",
+                                      "fill": "#201417",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "隨機"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "q0Ydb4",
+                              "name": "連線",
+                              "width": 310,
+                              "height": 48,
+                              "fill": "#A64061",
+                              "cornerRadius": 999,
+                              "gap": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "v3RtW",
+                                  "name": "plug",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "phosphor",
+                                  "icon": "plug",
+                                  "fill": "#FFFFFF"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "H8Mq5",
+                                  "name": "連線",
+                                  "fill": "#FFFFFF",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.45,
+                                  "content": "連線"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
