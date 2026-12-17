@@ -169,11 +169,15 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
                 meta.extras?.getString(Queue.EXTRA_FORMAT)?.let { Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1) }
             }
         }
-        Box(Modifier.size(40.dp).clip(CircleShape).clickable { Util.handlePlayPauseButtonAction(player) }, contentAlignment = Alignment.Center) {
-            Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, 24.dp, filled = true, contentDescription = "播放/暫停")
-        }
-        Box(Modifier.size(40.dp, 44.dp).clip(CircleShape).clickable { player.seekToNext() }, contentAlignment = Alignment.Center) {
-            Symbol(Sym.skipNext, 22.dp, filled = true, contentDescription = "下一首")
+        // 播放、下一首當成一組，中間不留間距：圖示之間約 27、下一首到右緣約 21，兩者接近才不會覺得下一首貼邊。
+        // 下一首是 44 圓、圓心對準右端半圓的圓心，跟左邊封面對稱。
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).clickable { Util.handlePlayPauseButtonAction(player) }, contentAlignment = Alignment.Center) {
+                Symbol(if (state.isPlaying) Sym.pause else Sym.playArrow, 24.dp, filled = true, contentDescription = "播放/暫停")
+            }
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable { player.seekToNext() }, contentAlignment = Alignment.Center) {
+                Symbol(Sym.skipNext, 22.dp, filled = true, contentDescription = "下一首")
+            }
         }
     }
 }

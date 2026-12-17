@@ -733,47 +733,56 @@
                         },
                         {
                           "type": "frame",
-                          "id": "WNRe4",
-                          "name": "Mini Play Button",
-                          "width": 40,
-                          "height": 40,
-                          "fill": "#00000000",
-                          "cornerRadius": 22,
-                          "justifyContent": "center",
+                          "id": "Kc1Zz",
+                          "name": "Mini Controls",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "TFT4v",
-                              "name": "Pause Icon",
-                              "width": 24,
-                              "height": 24,
-                              "library": "phosphor",
-                              "icon": "pause-fill",
-                              "weight": 300,
-                              "fill": "$text"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "LyyHa",
-                          "name": "Mini Next Button",
-                          "width": 40,
-                          "height": 44,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
+                              "type": "frame",
+                              "id": "WNRe4",
+                              "name": "Mini Play Button",
+                              "width": 40,
+                              "height": 40,
+                              "fill": "#00000000",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "TFT4v",
+                                  "name": "Pause Icon",
+                                  "width": 24,
+                                  "height": 24,
+                                  "library": "phosphor",
+                                  "icon": "pause-fill",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
                             {
-                              "type": "icon",
-                              "id": "Y7Xfw",
-                              "name": "Next Icon",
-                              "width": 22,
-                              "height": 22,
-                              "library": "phosphor",
-                              "icon": "skip-forward-fill",
-                              "weight": 300,
-                              "fill": "$text"
+                              "type": "frame",
+                              "id": "LyyHa",
+                              "name": "Mini Next Button",
+                              "width": 44,
+                              "height": 44,
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Y7Xfw",
+                                  "name": "Next Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "phosphor",
+                                  "icon": "skip-forward-fill",
+                                  "weight": 300,
+                                  "fill": "$text"
+                                }
+                              ]
                             }
                           ]
                         }
