@@ -163,8 +163,8 @@ private fun SongListPage(
     val context = LocalContext.current
     val buttons: @Composable (Modifier) -> Unit = { modifier ->
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { if (songs.isNotEmpty()) lib.play(context, songs, 0, source = source) }
-            PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) {
+            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { if (songs.isNotEmpty()) lib.play(context, songs, 0, source = source) }
+            PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) {
                 if (songs.isNotEmpty()) lib.play(context, songs, songs.indices.random(), shuffle = true, source = source)
             }
         }

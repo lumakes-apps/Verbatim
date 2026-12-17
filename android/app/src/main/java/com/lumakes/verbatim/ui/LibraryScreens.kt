@@ -486,8 +486,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                     Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })
                         .joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { playAll(false) }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) { playAll(true) }
+                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(false) }
+                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(true) }
                     }
                 }
             }
@@ -552,8 +552,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
             else -> {
                 item {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true, height = 46.dp) { playAll(false) }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f), height = 46.dp) { playAll(true) }
+                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(false) }
+                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(true) }
                     }
                 }
                 if (top.isNotEmpty()) item {
@@ -742,16 +742,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
             }
         }
         item {
-            Row(Modifier.fillMaxWidth().clip(Corner.control).background(c.field).padding(4.dp)) {
-                Scope.entries.forEach { s ->
-                    val on = s == scope
-                    Box(
-                        Modifier.weight(1f).height(30.dp).clip(Corner.segment).background(if (on) c.surface else Color.Transparent)
-                            .quietClickable { scope = s },
-                        contentAlignment = Alignment.Center,
-                    ) { Text(s.label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), color = if (on) c.textPrimary else c.textSecondary, maxLines = 1) }
-                }
-            }
+            Segmented(Scope.entries.map { it to it.label }, scope, Modifier.fillMaxWidth()) { scope = it }
         }
         message?.let { item { Text(it, style = VerbatimTheme.type.caption, color = c.textSecondary) } }
         if (r != null && r.isEmpty && playlists.isEmpty()) item { Text("找不到「${query.trim()}」", style = VerbatimTheme.type.body, color = c.textSecondary) }

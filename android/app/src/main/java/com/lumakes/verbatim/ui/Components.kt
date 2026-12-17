@@ -380,23 +380,61 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, meta: String? = 
 
 fun formatDuration(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
-/** 播放／隨機按鈕：primary 是 primary-fill 實心，另一種是 line 細框。 */
+/**
+ * 主要／次要按鈕（設計系統方案 B）：主要是 accent 實心＋onAccent 字，次要是 field 底＋accent 字；膠囊形，高度 ControlHeight.button。
+ * 停用時是 field 底＋淡字。
+ */
 @Composable
-fun PlayButton(label: String, icon: String, modifier: Modifier, primary: Boolean = false, height: Dp = 48.dp, onClick: () -> Unit) {
+fun VerbatimButton(label: String, modifier: Modifier = Modifier, icon: String? = null, primary: Boolean = true, enabled: Boolean = true, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
-    val fg = if (primary) c.onPrimary else c.textPrimary
-    val shape = RoundedCornerShape(height / 2)
+    val bg = if (!enabled) c.field else if (primary) c.accent else c.field
+    val fg = if (!enabled) c.textTertiary else if (primary) c.onAccent else c.accent
     Row(
-        modifier.height(height).quietClickable(onClick).clip(shape)
-            .then(if (primary) Modifier.background(c.primaryFill) else Modifier.border(1.dp, c.separator, shape)),
+        modifier.height(Tokens.ControlHeight.button.dp).clip(CircleShape).background(bg)
+            .then(if (enabled) Modifier.quietClickable(onClick) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 圖示跟 15sp 的字一樣高：實心播放鍵 18dp（三角形約 15dp 高），線條圖示 20dp。
-        // Phosphor 的播放三角形在框裡偏右（為了放在圓鈕裡看起來置中），這裡往左拉回，跟文字的間距才會一致。
-        val play = icon == Sym.playArrow
-        val size = if (play) 18.dp else 20.dp
-        Symbol(icon, size, tint = fg, filled = play, modifier = Modifier.offset(x = if (play) -size * 24f / 256f else 0.dp))
-        Text(label, style = VerbatimTheme.type.headline.weight(if (primary) 700 else 600), color = fg)
+        if (icon != null) {
+            // 圖示跟 15sp 的字一樣高：實心播放鍵 18dp（三角形約 15dp 高），線條圖示 20dp。
+            // Phosphor 的播放三角形在框裡偏右（為了放在圓鈕裡看起來置中），這裡往左拉回，跟文字的間距才會一致。
+            val play = icon == Sym.playArrow
+            val size = if (play) 18.dp else 20.dp
+            Symbol(icon, size, tint = fg, filled = play, modifier = Modifier.offset(x = if (play) -size * 24f / 256f else 0.dp))
+        }
+        Text(label, style = VerbatimTheme.type.headline.weight(700), color = fg)
+    }
+}
+
+/** 播放／隨機：播放是主要按鈕，隨機是次要按鈕。 */
+@Composable
+fun PlayButton(label: String, icon: String, modifier: Modifier, primary: Boolean = false, onClick: () -> Unit) =
+    VerbatimButton(label, modifier, icon = icon, primary = primary, onClick = onClick)
+
+/** 分段選擇器（設計系統方案 A）：field 底，選中的是 surfaceRaised＋細陰影、粗體；fill 時各選項等寬撐滿，否則依文字寬。 */
+@Composable
+fun <T> Segmented(
+    options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier,
+    enabled: Boolean = true, fill: Boolean = true, onSelect: (T) -> Unit,
+) {
+    val c = VerbatimTheme.colors
+    Row(modifier.clip(Corner.control).background(c.field).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                (if (fill) Modifier.weight(1f) else Modifier).height(Tokens.ControlHeight.segment.dp)
+                    .then(if (on) Modifier.shadow(1.dp, Corner.segment) else Modifier)
+                    .clip(Corner.segment)
+                    .background(if (on) c.surfaceRaised else Color.Transparent)
+                    .then(if (enabled) Modifier.quietClickable { onSelect(value) } else Modifier)
+                    .then(if (fill) Modifier else Modifier.padding(horizontal = 12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), maxLines = 1,
+                    color = if (!enabled) c.textTertiary else if (on) c.textPrimary else c.textSecondary,
+                )
+            }
+        }
     }
 }
 

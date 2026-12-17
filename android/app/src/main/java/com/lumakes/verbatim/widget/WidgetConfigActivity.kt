@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.lumakes.verbatim.R
 import com.lumakes.verbatim.ui.Segmented
+import com.lumakes.verbatim.ui.VerbatimButton
 import com.lumakes.verbatim.ui.Toggle
 import com.lumakes.verbatim.ui.quietClickable
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
@@ -140,10 +141,7 @@ private fun ConfigScreen(kind: WidgetKind, initial: WidgetSettings, onDone: (Wid
             }
             Spacer(Modifier.height(8.dp))
         }
-        Box(
-            Modifier.padding(vertical = 16.dp).fillMaxWidth().height(52.dp).clip(CircleShape).background(c.primaryFill).quietClickable { onDone(s) },
-            contentAlignment = Alignment.Center,
-        ) { Text("完成", style = VerbatimTheme.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = c.onPrimary) }
+        VerbatimButton("完成", Modifier.padding(vertical = 16.dp).fillMaxWidth()) { onDone(s) }
     }
 }
 

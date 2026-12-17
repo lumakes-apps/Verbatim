@@ -434,22 +434,6 @@ internal fun <T> MenuRow(
 
 private fun Modifier.graphicsAlpha(a: Float) = this.then(Modifier.alpha(a))
 
-/** 分段選擇（field 底、選中的是 surface 底）。 */
-@Composable
-internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
-    val c = VerbatimTheme.colors
-    Row(modifier.clip(Corner.control).background(c.field).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            Box(
-                Modifier.weight(1f).height(32.dp).quietClickable { onSelect(value) }.clip(Corner.segment)
-                    .background(if (on) c.surfaceRaised else Color.Transparent),
-                contentAlignment = Alignment.Center,
-            ) { Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), color = if (on) c.textPrimary else c.textSecondary) }
-        }
-    }
-}
-
 // MARK: 加入伺服器（第一次打開時也是這一頁）
 
 private enum class ServerType { NAVIDROME, MAC }
@@ -658,15 +642,5 @@ private fun Field(
 }
 
 @Composable
-private fun PrimaryButton(label: String, enabled: Boolean, icon: String? = null, onClick: () -> Unit) {
-    val c = VerbatimTheme.colors
-    val fg = if (enabled) c.onAccent else c.textTertiary
-    Row(
-        Modifier.fillMaxWidth().height(50.dp).then(if (enabled) Modifier.quietClickable(onClick) else Modifier)
-            .clip(CircleShape).background(if (enabled) c.accent else c.field),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-    ) {
-        icon?.let { Symbol(it, IconSize.row, tint = fg); Spacer(Modifier.size(8.dp)) }
-        Text(label, style = VerbatimTheme.type.body.weight(700), color = fg)
-    }
-}
+private fun PrimaryButton(label: String, enabled: Boolean, icon: String? = null, onClick: () -> Unit) =
+    VerbatimButton(label, Modifier.fillMaxWidth(), icon = icon, enabled = enabled, onClick = onClick)

@@ -10,10 +10,11 @@
   --q-enhanced: #60a5fa; --q-high-quality: #fbbf24; --q-low-quality: #f87171; --ic-inline: 14px;
   --ic-row: 20px; --ic-toolbar: 24px; --ic-transport: 28px; --ic-hero: 32px;
   --sp-page: 20px; --sp-section: 24px; --sp-cards: 12px; --sp-row: 14px;
-  --sp-inline: 10px; --sp-tight: 2px; --r-tag: 4px; --r-control: 12px;
-  --r-card: 16px; --r-sheet: 24px; --fs-large-title: 34px; --fw-large-title: 800; --fs-title: 26px; --fw-title: 800;
-  --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600; --fs-body: 15px; --fw-body: 400; --fs-callout: 13px; --fw-callout: 400;
-  --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700; --fs-mono: 11px; --fw-mono: 400;
+  --sp-inline: 10px; --sp-tight: 2px; --h-segment: 32px; --h-button: 48px;
+  --r-tag: 4px; --r-control: 12px; --r-card: 16px; --r-sheet: 24px;
+  --fs-large-title: 34px; --fw-large-title: 800; --fs-title: 26px; --fw-title: 800; --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600;
+  --fs-body: 15px; --fw-body: 400; --fs-callout: 13px; --fw-callout: 400; --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700;
+  --fs-mono: 11px; --fw-mono: 400;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -30,11 +31,8 @@
 /* 網頁自己的顏色，從上面的色票推出來 */
 :root {
   --btn: var(--fg); --btn-fg: var(--bg);
-  --bar: color-mix(in srgb, var(--bg) 86%, transparent); --seg-on: var(--surface);
+  --bar: color-mix(in srgb, var(--bg) 86%, transparent);
   --tabbar-h: calc(56px + env(safe-area-inset-bottom));
-}
-@media (prefers-color-scheme: dark) {
-  :root { --seg-on: rgba(245,236,238,.2); }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 /* 背景色只放在 html：body 有底色會蓋住後面的模糊封面 */
@@ -110,8 +108,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 .locked { margin-top: 20px; font-size: 13px; color: var(--muted); text-align: center; }
 
 .segmented { display: flex; gap: 2px; padding: 4px; border-radius: var(--r-control); background: var(--field); }
-.segmented button { flex: 1; height: 32px; border-radius: calc(var(--r-control) - 4px); text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); }
-.segmented button.on { background: var(--seg-on); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.segmented button { flex: 1; height: var(--h-segment); border-radius: calc(var(--r-control) - 4px); text-align: center; font-size: var(--fs-callout); font-weight: 500; color: var(--muted); }
+.segmented button.on { background: var(--surface-raised); color: var(--fg); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
 .queue-head { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .queue-head .grow { flex: 1; }
@@ -261,9 +259,9 @@ h3.letter { font-size: 20px; font-weight: 800; color: var(--accent); margin: 24p
 .hero .ha { font-size: 16px; color: var(--accent); }
 .hero .hm { font-size: 13px; color: var(--muted); }
 .actions { display: flex; gap: 10px; margin: 16px 0 6px; }
-.actions button { flex: 1; height: 44px; border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.actions .primary { background: var(--btn); color: var(--btn-fg); }
-.actions .secondary { background: var(--field); }
+.actions button { flex: 1; height: var(--h-button); border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.actions .primary { background: var(--accent); color: var(--on-accent); }
+.actions .secondary { background: var(--field); color: var(--accent); }
 
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .letters button { min-width: 36px; height: 32px; padding: 0 8px; border-radius: 8px; background: var(--field); font-weight: 700; font-size: 14px; text-align: center; }

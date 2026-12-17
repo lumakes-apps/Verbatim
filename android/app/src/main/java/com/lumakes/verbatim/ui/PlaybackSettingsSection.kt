@@ -39,26 +39,6 @@ private fun SettingRow(label: String, enabled: Boolean = true, content: @Composa
 }
 
 @Composable
-private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, enabled: Boolean = true, onSelect: (T) -> Unit) {
-    val c = VerbatimTheme.colors
-    Row(Modifier.clip(Corner.control).background(c.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            Text(
-                label,
-                style = VerbatimTheme.type.caption.weight(if (on) 600 else 500),
-                color = if (on) c.textPrimary else c.textSecondary,
-                modifier = Modifier
-                    .then(if (enabled) Modifier.quietClickable { onSelect(value) } else Modifier)
-                    .clip(Corner.segment)
-                    .background(if (on) c.surfaceRaised else androidx.compose.ui.graphics.Color.Transparent)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            )
-        }
-    }
-}
-
-@Composable
 fun DownloadLocationSection() {
     val c = VerbatimTheme.colors
     val location by com.lumakes.verbatim.download.DownloadStore.location.collectAsStateWithLifecycle()
@@ -69,7 +49,7 @@ fun DownloadLocationSection() {
         SettingRow("下載位置", enabled = !locked) {
             Segmented(
                 listOf(com.lumakes.verbatim.download.StorageLocation.SD_CARD to "SD 卡", com.lumakes.verbatim.download.StorageLocation.INTERNAL to "內部空間"),
-                location, enabled = !locked,
+                location, enabled = !locked, fill = false,
             ) { if (it != com.lumakes.verbatim.download.StorageLocation.SD_CARD || hasSd) com.lumakes.verbatim.download.DownloadStore.setLocation(it) }
         }
         Text(

@@ -83,6 +83,56 @@ struct IconButtonStyle: ButtonStyle {
     }
 }
 
+/// 主要／次要按鈕（設計系統方案 B）：主要是 accent 實心＋onAccent 字，次要是 field 底＋accent 字；
+/// 膠囊形、高 ControlHeight.button，停用時是 field 底＋淡字。用法：.buttonStyle(PillButtonStyle(primary: true))
+struct PillButtonStyle: ButtonStyle {
+    var primary = true
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(TypeRole.headline.font.weight(.bold))
+            .padding(.horizontal, 20)
+            .frame(height: ControlHeight.button)
+            .foregroundStyle(!isEnabled ? Sakura.text3 : primary ? Sakura.onAccent : Sakura.accent)
+            .background(Capsule().fill(!isEnabled ? Sakura.field : primary ? Sakura.accent : Sakura.field))
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.55 : 1)
+    }
+}
+
+/// 分段選擇器（設計系統方案 A）：field 底，選中的是 surfaceRaised＋細陰影、粗體；各選項等寬撐滿。
+/// 系統設定視窗裡的表單照舊用原生的 .pickerStyle(.segmented)。
+struct SegmentedControl<Value: Hashable>: View {
+    let options: [(Value, String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.0) { value, label in
+                let on = value == selection
+                Button { selection = value } label: {
+                    Text(label)
+                        .fontWeight(on ? .bold : .medium)
+                        .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        .frame(maxWidth: .infinity, minHeight: ControlHeight.segment)
+                        .background {
+                            if on {
+                                RoundedRectangle(cornerRadius: Radius.control - 2, style: .continuous)
+                                    .fill(Sakura.surfaceRaised)
+                                    .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
+                            }
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: Radius.control - 2))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(Sakura.field))
+    }
+}
+
 /// 「正在播放」用的圖片尺寸；換歌時 AppModel 會先用同樣的尺寸抓好。
 enum NowPlayingArtwork {
     static let coverPixels = 1200

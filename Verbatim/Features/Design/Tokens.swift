@@ -129,6 +129,14 @@ enum Radius {
     }
 }
 
+/// 元件高度（Mac，pt）。
+enum ControlHeight {
+    /// 分段選擇器裡每個選項的高度（外框再加內距 4／2）
+    static let segment: CGFloat = 24
+    /// 主要／次要按鈕（播放、隨機、連線、完成）
+    static let button: CGFloat = 40
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

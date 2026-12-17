@@ -128,6 +128,13 @@ object Tokens {
         /** 封面：邊長 / 6，四捨五入，夾在 4–16 */
         fun cover(size: Float): Float = Math.round(size / 6f).toFloat().coerceIn(4f, 16f)
     }
+    /** 元件高度（手機，dp）。 */
+    object ControlHeight {
+        /** 分段選擇器裡每個選項的高度（外框再加內距 4／2） */
+        const val segment = 32
+        /** 主要／次要按鈕（播放、隨機、連線、完成） */
+        const val button = 48
+    }
 }
 
 data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

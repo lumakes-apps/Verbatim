@@ -112,22 +112,16 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     Button {
                         model.player.play(songs)
                     } label: {
-                        Label("播放", ph: .playFill).font(TypeRole.headline.font)
-                            .padding(.horizontal, 20).frame(height: 40)
-                            .background(Capsule().fill(Sakura.primaryFill))
-                            .foregroundStyle(Sakura.onPrimary)
+                        Label("播放", ph: .playFill)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PillButtonStyle())
                     .disabled(songs.isEmpty)
                     Button {
                         model.player.play(songs.shuffled())
                     } label: {
-                        Label("隨機", ph: .shuffle).font(TypeRole.headline.font)
-                            .padding(.horizontal, 16).frame(height: 40)
-                            .overlay(Capsule().strokeBorder(Sakura.line))
-                            .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
+                        Label("隨機", ph: .shuffle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PillButtonStyle(primary: false))
                     .disabled(songs.isEmpty)
                     actions()
                 }

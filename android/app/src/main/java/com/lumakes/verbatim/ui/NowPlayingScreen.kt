@@ -601,16 +601,9 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                     }
                     if (remote != null || exclusive == null) ControlRow("模式") {
                         val bitPerfect = if (remote != null) output?.bitPerfect ?: true else localMode == OutputMode.BIT_EXACT
-                        Row(Modifier.clip(Corner.control).background(c.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            listOf(true to "Bit-perfect", false to "一般").forEach { (v, label) ->
-                                val on = v == bitPerfect
-                                Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500),
-                                    color = if (on) c.onAccent else c.textSecondary,
-                                    modifier = Modifier.quietClickable {
-                                        if (remote != null) send("mode") { put("id", if (v) "bitPerfect" else "normal") }
-                                        else PlaybackSettings.setOutputMode(if (v) OutputMode.BIT_EXACT else OutputMode.NORMAL)
-                                    }.clip(Corner.segment).background(if (on) c.accent else Color.Transparent).padding(horizontal = 12.dp, vertical = 6.dp))
-                            }
+                        Segmented(listOf(true to "Bit-perfect", false to "一般"), bitPerfect, fill = false) { v ->
+                            if (remote != null) send("mode") { put("id", if (v) "bitPerfect" else "normal") }
+                            else PlaybackSettings.setOutputMode(if (v) OutputMode.BIT_EXACT else OutputMode.NORMAL)
                         }
                     }
                     if (remote != null) ControlRow("獨占 USB") {

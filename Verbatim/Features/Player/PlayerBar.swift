@@ -529,25 +529,7 @@ struct OutputQuickControls: View {
             }
             GridRow(alignment: .center) {
                 Text("模式").foregroundStyle(.secondary)
-                HStack(spacing: 2) {
-                    ForEach(OutputMode.allCases) { mode in
-                        let on = output.mode == mode
-                        Button {
-                            output.mode = mode
-                        } label: {
-                            Text(mode.title)
-                                .foregroundStyle(on ? AnyShapeStyle(Sakura.onPrimary) : AnyShapeStyle(.primary))
-                                .frame(maxWidth: .infinity, minHeight: 24)
-                                .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                                    .fill(on ? AnyShapeStyle(Sakura.primaryFill) : AnyShapeStyle(.clear)))
-                                .contentShape(RoundedRectangle(cornerRadius: Radius.control))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(2)
-                .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.08)))
+                SegmentedControl(options: OutputMode.allCases.map { ($0, $0.title) }, selection: $output.mode)
             }
             GridRow(alignment: .center) {
                 Text("音量").foregroundStyle(.secondary)

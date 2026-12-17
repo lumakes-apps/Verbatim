@@ -30,6 +30,7 @@ space_roles = {k: v for k, v in space.items() if not k.startswith("_") and k != 
 radius = data["radius"]
 radius_roles = {k: v for k, v in radius.items() if not k.startswith("_") and k not in ("scale", "cover")}
 cover = radius["cover"]
+control_roles = {k: v for k, v in data["control"].items() if not k.startswith("_")}
 SWIFT_WEIGHT = {400: ".regular", 500: ".medium", 600: ".semibold", 700: ".bold", 800: ".heavy"}
 
 
@@ -95,6 +96,11 @@ lines += [
     "    }",
     "}",
     "",
+    "/// 元件高度（Mac，pt）。",
+    "enum ControlHeight {",
+] + [x for name, v in control_roles.items() for x in (f"    /// {v.get('_', '')}", f"    static let {name}: CGFloat = {v['mac']}")] + [
+    "}",
+    "",
     "private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {",
     "    NSColor(",
     "        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
@@ -139,7 +145,11 @@ for name, v in radius_roles.items():
     k.append(f"        const val {name} = {v['phone']}")
 k += [f"        /** {cover['_']} */",
       f"        fun cover(size: Float): Float = Math.round(size / {cover['ratio']}f).toFloat().coerceIn({cover['min']}f, {cover['max']}f)",
-      "    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
+      "    }", "    /** 元件高度（手機，dp）。 */", "    object ControlHeight {"]
+for name, v in control_roles.items():
+    k.append(f"        /** {v.get('_', '')} */")
+    k.append(f"        const val {name} = {v['phone']}")
+k += ["    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
 KOTLIN.write_text("\n".join(k))
 
 # ---------- CSS ----------
@@ -167,6 +177,7 @@ def block(idx: int, indent: str) -> str:
         items += [f"--q-{kebab(n)}: {v.lower()};" for n, v in quality.items()]
         items += [f"--ic-{kebab(n)}: {v['phone']}px;" for n, v in icon_roles.items()]
         items += [f"--sp-{kebab(n)}: {v['phone']}px;" for n, v in space_roles.items()]
+        items += [f"--h-{kebab(n)}: {v['phone']}px;" for n, v in control_roles.items()]
         items += [f"--r-{kebab(n)}: {v['phone']}px;" for n, v in radius_roles.items()]
         items += [f"--fs-{kebab(n)}: {v['phone'][0]}px; --fw-{kebab(n)}: {v['phone'][1]};" for n, v in type_roles.items()]
     rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]

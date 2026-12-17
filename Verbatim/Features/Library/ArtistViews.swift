@@ -195,21 +195,15 @@ struct ArtistDetailView: View {
                     Button {
                         Task { await playAll(shuffled: false) }
                     } label: {
-                        Label("播放", ph: .playFill).font(TypeRole.headline.font)
-                            .padding(.horizontal, 20).frame(height: 40)
-                            .background(Capsule().fill(Sakura.primaryFill))
-                            .foregroundStyle(Sakura.onPrimary)
+                        Label("播放", ph: .playFill)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PillButtonStyle())
                     Button {
                         Task { await playAll(shuffled: true) }
                     } label: {
-                        Label("隨機播放", ph: .shuffle).font(TypeRole.headline.font)
-                            .padding(.horizontal, 16).frame(height: 40)
-                            .overlay(Capsule().strokeBorder(Sakura.line))
-                            .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
+                        Label("隨機播放", ph: .shuffle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PillButtonStyle(primary: false))
                     if isPreparing { ProgressView().controlSize(.small) }
                 }
                 .disabled((albums.isEmpty && appearances.isEmpty) || isPreparing)
