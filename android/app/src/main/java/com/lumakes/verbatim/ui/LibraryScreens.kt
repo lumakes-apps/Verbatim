@@ -112,7 +112,7 @@ fun ServerButton() {
     val s = LocalServerIndicator.current
     when (s.status) {
         ServerStatus.NAVIDROME -> GlassIconButton(Sym.dns, "伺服器", onClick = s.onClick)
-        ServerStatus.MAC -> GlassIconButton(Sym.settingsRemote, "遙控 Mac 中", onClick = s.onClick)
+        ServerStatus.MAC -> GlassIconButton(Sym.laptopMac, "遙控 Mac 中", onClick = s.onClick)
         ServerStatus.OFFLINE -> GlassIconButton(Sym.cloudOff, "連不上伺服器", tint = VerbatimTheme.colors.danger, onClick = s.onClick)
     }
 }

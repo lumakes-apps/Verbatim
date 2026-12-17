@@ -4186,7 +4186,7 @@
               "fontSize": 28,
               "fontWeight": "800",
               "lineHeight": 1.2,
-              "content": "圖示對照（盤點）"
+              "content": "圖示對照"
             },
             {
               "type": "text",
@@ -4197,7 +4197,7 @@
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "依「意思」對照三個平台用的 Phosphor 圖示（名稱後綴：-light／-fill／-bold，沒有後綴是 Regular）。粉色列是不一致、需要決定的地方。"
+              "content": "依「意思」對照三個平台用的 Phosphor 圖示（名稱後綴：-light／-fill／-bold，沒有後綴是 Regular）。綠色備註是盤點時發現、已統一的地方。規則：一般 Light、播放控制與開啟狀態 Fill、12 以下 Bold、空狀態大圖 Light。"
             },
             {
               "type": "frame",
@@ -4834,7 +4834,7 @@
                   "id": "vFlzU",
                   "name": "循環",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -4844,9 +4844,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "orSo6",
+                      "id": "moyJN",
                       "name": "循環",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -4855,7 +4855,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "cMwNY",
+                      "id": "d5aG3e",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -4863,14 +4863,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "kKp3H",
+                          "id": "ThIkJ",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "z6Wg1Q",
+                              "id": "K893O",
                               "name": "repeat-light",
                               "width": 22,
                               "height": 22,
@@ -4880,7 +4880,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "g0n5L",
+                              "id": "t1Yi0",
                               "name": "repeat-fill",
                               "width": 22,
                               "height": 22,
@@ -4890,7 +4890,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "SlcQi",
+                              "id": "b5PuaH",
                               "name": "repeat-once-fill",
                               "width": 22,
                               "height": 22,
@@ -4902,7 +4902,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "a9eAQc",
+                          "id": "EFGFz",
                           "name": "repeat-lig",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -4915,7 +4915,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "p1KGu",
+                      "id": "tH1ey",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -4923,14 +4923,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "F2Bcw",
+                          "id": "Ad00Z",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "O7qVyV",
+                              "id": "Ctwcv",
                               "name": "repeat",
                               "width": 22,
                               "height": 22,
@@ -4940,7 +4940,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "GGue9",
+                              "id": "g4hPt",
                               "name": "repeat-fill",
                               "width": 22,
                               "height": 22,
@@ -4950,7 +4950,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "LI5Qh",
+                              "id": "UPS6q",
                               "name": "repeat-once-fill",
                               "width": 22,
                               "height": 22,
@@ -4962,7 +4962,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "EQOKZ",
+                          "id": "v3kPEB",
                           "name": "repeat\nrep",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -4975,7 +4975,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "yvghT",
+                      "id": "W63mk",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -4983,14 +4983,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "e47Dw",
+                          "id": "pNaYl",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "cpk8T",
+                              "id": "Wj7Qv",
                               "name": "repeat-light",
                               "width": 22,
                               "height": 22,
@@ -5000,40 +5000,50 @@
                             },
                             {
                               "type": "icon",
-                              "id": "g1Mnoq",
-                              "name": "repeat-once-light",
+                              "id": "C3w1qD",
+                              "name": "repeat-fill",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
-                              "icon": "repeat-once-light",
+                              "icon": "repeat-fill",
+                              "fill": "#201417"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "S0Uoe9",
+                              "name": "repeat-once-fill",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "repeat-once-fill",
                               "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "HHY0s",
+                          "id": "d0DtWb",
                           "name": "repeat-lig",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "repeat-light\nrepeat-once-light"
+                          "content": "repeat-light\nrepeat-fill\nrepeat-once-fill"
                         }
                       ]
                     },
                     {
                       "type": "text",
-                      "id": "pBVwZ",
-                      "name": "網頁開啟循環時沒換成",
+                      "id": "ntUSq",
+                      "name": "✓ 已統一：網頁開啟",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "網頁開啟循環時沒換成 Fill",
+                      "content": "✓ 已統一：網頁開啟時也用 Fill",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -5824,7 +5834,7 @@
                   "id": "fCfhZ",
                   "name": "藝人",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -5834,9 +5844,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "mVEOl",
+                      "id": "fiXp2",
                       "name": "藝人",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -5845,7 +5855,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "I8gFn",
+                      "id": "A5SgC",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -5853,14 +5863,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "ADYBJ",
+                          "id": "n2PSVd",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "RitEE",
+                              "id": "JEBMG",
                               "name": "microphone-stage-light",
                               "width": 22,
                               "height": 22,
@@ -5870,42 +5880,32 @@
                             },
                             {
                               "type": "icon",
-                              "id": "BqRTn",
+                              "id": "XqAGT",
                               "name": "microphone-stage-fill",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
                               "icon": "microphone-stage-fill",
                               "fill": "#201417"
-                            },
-                            {
-                              "type": "icon",
-                              "id": "T2g1V",
-                              "name": "user-light",
-                              "width": 22,
-                              "height": 22,
-                              "library": "phosphor",
-                              "icon": "user-light",
-                              "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "aFRLp",
+                          "id": "bfsTA",
                           "name": "microphone",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "microphone-stage-light\nmicrophone-stage-fill\nuser-light"
+                          "content": "microphone-stage-light\nmicrophone-stage-fill"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "KjO3G",
+                      "id": "dUqop",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -5913,14 +5913,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "NZIsS",
+                          "id": "zXZ8C",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "dctSE",
+                              "id": "t5PyS",
                               "name": "microphone-stage",
                               "width": 22,
                               "height": 22,
@@ -5930,7 +5930,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "D1WfE",
+                              "id": "gb2nK",
                               "name": "microphone-stage-fill",
                               "width": 22,
                               "height": 22,
@@ -5942,7 +5942,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "j1u1p",
+                          "id": "yrOwQ",
                           "name": "microphone",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -5955,7 +5955,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "O0tu70",
+                      "id": "ZZln4",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -5963,14 +5963,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "x3UgeZ",
+                          "id": "gRQaC",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "vgb5f",
+                              "id": "Ui5NJ",
                               "name": "microphone-stage-light",
                               "width": 22,
                               "height": 22,
@@ -5982,7 +5982,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "YxKCu",
+                          "id": "XsnJM",
                           "name": "microphone",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -5995,15 +5995,15 @@
                     },
                     {
                       "type": "text",
-                      "id": "uU6qT",
-                      "name": "手機「前往藝人」選單",
+                      "id": "G7yeC1",
+                      "name": "✓ 已統一：手機「前",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "手機「前往藝人」選單用人像 user，別處都是麥克風",
+                      "content": "✓ 已統一：手機「前往藝人」改用麥克風",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -6669,7 +6669,7 @@
                   "id": "ZTCVj",
                   "name": "音樂庫（網頁分頁）",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -6679,9 +6679,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "jRM1O",
+                      "id": "YHXwK",
                       "name": "音樂庫（網頁分頁）",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -6690,13 +6690,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "yVLIP",
+                      "id": "nwIWB",
                       "name": "格",
                       "width": 250,
                       "children": [
                         {
                           "type": "text",
-                          "id": "sqqg8",
+                          "id": "I6yD1j",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -6709,13 +6709,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "TgqdW",
+                      "id": "onvSc",
                       "name": "格",
                       "width": 250,
                       "children": [
                         {
                           "type": "text",
-                          "id": "z6UAGB",
+                          "id": "EfOwo",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -6728,7 +6728,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "DYwiH",
+                      "id": "zHjQj",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -6736,19 +6736,136 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "dkOR8",
+                          "id": "jzAPu",
+                          "name": "圖",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ztvB1",
+                              "name": "books-light",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "books-light",
+                              "fill": "#201417"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "cYssW",
+                          "name": "books-ligh",
+                          "fill": "#988387",
+                          "fontFamily": "$mono",
+                          "fontSize": 9,
+                          "fontWeight": "400",
+                          "lineHeight": 1.3,
+                          "content": "books-light"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "kNONm",
+                      "name": "✓ 已改：書架（收藏",
+                      "width": 300,
+                      "fill": "#177C52",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "lineHeight": 1.45,
+                      "content": "✓ 已改：書架（收藏），跟專輯的光碟分開",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V9zIN9",
+                  "name": "正在播放（網頁分頁）",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "gap": 16,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TUGYN",
+                      "name": "正在播放（網頁分頁）",
+                      "fill": "#201417",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "lineHeight": 1.45,
+                      "content": "正在播放（網頁分頁）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RXRZy",
+                      "name": "格",
+                      "width": 250,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nM42u",
+                          "name": "—",
+                          "fill": "#988387",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "—"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MZJik",
+                      "name": "格",
+                      "width": 250,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Bb1LH",
+                          "name": "—",
+                          "fill": "#988387",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "—"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OcIA2",
+                      "name": "格",
+                      "width": 200,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uOy6e",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "path",
-                              "id": "P2xUGX",
-                              "name": "vinyl-record-light",
+                              "id": "I6xi2b",
+                              "name": "waveform-light",
                               "width": 22,
                               "height": 22,
                               "fill": "#201417",
-                              "geometry": "M128 26a102 102 0 1 0 102 102 102.12 102.12 0 0 0-102-102z m0 192a90 90 0 1 1 90-90 90.1 90.1 0 0 1-90 90z m0-148a58.07 58.07 0 0 0-58 58 6 6 0 0 1-12 0 70.08 70.08 0 0 1 70-70 6 6 0 0 1 0 12z m70 58a70.08 70.08 0 0 1-70 70 6 6 0 0 1 0-12 58.07 58.07 0 0 0 58-58 6 6 0 0 1 12 0z m-40 0a30 30 0 1 0-30 30 30 30 0 0 0 30-30z m-48 0a18 18 0 1 1 18 18 18 18 0 0 1-18-18z",
+                              "geometry": "M54 96v64a6 6 0 0 1-12 0v-64a6 6 0 0 1 12 0z m34-70a6 6 0 0 0-6 6v192a6 6 0 0 0 12 0v-192a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v128a6 6 0 0 0 12 0v-128a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v64a6 6 0 0 0 12 0v-64a6 6 0 0 0-6-6z m40-16a6 6 0 0 0-6 6v96a6 6 0 0 0 12 0v-96a6 6 0 0 0-6-6z",
                               "viewBox": [
                                 0,
                                 0,
@@ -6760,145 +6877,28 @@
                         },
                         {
                           "type": "text",
-                          "id": "Xuy9A",
-                          "name": "vinyl-reco",
+                          "id": "JsxhM",
+                          "name": "waveform-l",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "vinyl-record-light"
+                          "content": "waveform-light"
                         }
                       ]
                     },
                     {
                       "type": "text",
-                      "id": "EvtG4",
-                      "name": "只有網頁有；黑膠跟專",
+                      "id": "IAunj",
+                      "name": "✓ 已改：波形，跟「",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "只有網頁有；黑膠跟專輯的光碟意思重疊",
-                      "textGrowth": "fixed-width"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "V9zIN9",
-                  "name": "正在播放（網頁分頁）",
-                  "width": "fill_container",
-                  "fill": "#D25A801F",
-                  "cornerRadius": 10,
-                  "gap": 16,
-                  "padding": [
-                    10,
-                    12
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "uaOEs",
-                      "name": "正在播放（網頁分頁）",
-                      "fill": "#A64061",
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "正在播放（網頁分頁）"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "uDmkw",
-                      "name": "格",
-                      "width": 250,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "WR4hk",
-                          "name": "—",
-                          "fill": "#988387",
-                          "fontFamily": "$font",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "lineHeight": 1.45,
-                          "content": "—"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "iOm8t",
-                      "name": "格",
-                      "width": 250,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "gWQ7n",
-                          "name": "—",
-                          "fill": "#988387",
-                          "fontFamily": "$font",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "lineHeight": 1.45,
-                          "content": "—"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "u7LWqm",
-                      "name": "格",
-                      "width": 200,
-                      "layout": "vertical",
-                      "gap": 4,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "owjY8",
-                          "name": "圖",
-                          "gap": 8,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "kjkkV",
-                              "name": "music-note-light",
-                              "width": 22,
-                              "height": 22,
-                              "library": "phosphor",
-                              "icon": "music-note-light",
-                              "fill": "#201417"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "X4DM8x",
-                          "name": "music-note",
-                          "fill": "#988387",
-                          "fontFamily": "$mono",
-                          "fontSize": 9,
-                          "fontWeight": "400",
-                          "lineHeight": 1.3,
-                          "content": "music-note-light"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "lvbOh",
-                      "name": "跟「歌曲」同一個音符",
-                      "width": 300,
-                      "fill": "#A64061",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "跟「歌曲」同一個音符",
+                      "content": "✓ 已改：波形，跟「播放中」同一個意思",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -7056,7 +7056,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "M4rKtl",
+                      "id": "UsQTR",
                       "name": "歌詞",
                       "fill": "#201417",
                       "fontFamily": "$font",
@@ -7067,7 +7067,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "x3Bw4k",
+                      "id": "b5UWe",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7075,14 +7075,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "GqmB3",
+                          "id": "x6lW7",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "frhjl",
+                              "id": "o4a76F",
                               "name": "quotes-light",
                               "width": 22,
                               "height": 22,
@@ -7092,7 +7092,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "npHUs",
+                              "id": "Ym9aL",
                               "name": "quotes-fill",
                               "width": 22,
                               "height": 22,
@@ -7104,7 +7104,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "PZ2wn",
+                          "id": "vy9Jn",
                           "name": "quotes-lig",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7117,7 +7117,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Q7Puck",
+                      "id": "w68vV",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7125,14 +7125,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "vxcVq",
+                          "id": "DqR17",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "V4aX4",
+                              "id": "wRuJw",
                               "name": "quotes",
                               "width": 22,
                               "height": 22,
@@ -7142,7 +7142,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "EqfgT",
+                              "id": "vYviJ",
                               "name": "quotes-fill",
                               "width": 22,
                               "height": 22,
@@ -7154,7 +7154,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "Wokzr",
+                          "id": "QPPOk",
                           "name": "quotes\nquo",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7167,7 +7167,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "ZMdew",
+                      "id": "vV3z6",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -7175,39 +7175,49 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "PZ1T2",
+                          "id": "XhbLG",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "GbBvp",
+                              "id": "EH2Q2",
                               "name": "quotes-light",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
                               "icon": "quotes-light",
                               "fill": "#201417"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "L1FUof",
+                              "name": "quotes-fill",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "quotes-fill",
+                              "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "AGrzL",
+                          "id": "Vl9Xb",
                           "name": "quotes-lig",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "quotes-light"
+                          "content": "quotes-light\nquotes-fill"
                         }
                       ]
                     },
                     {
                       "type": "text",
-                      "id": "RMRwc",
+                      "id": "grnxT",
                       "width": 300,
                       "fill": "#705A5F",
                       "fontFamily": "$font",
@@ -7233,7 +7243,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "R4uen",
+                      "id": "kwtAm",
                       "name": "佇列",
                       "fill": "#201417",
                       "fontFamily": "$font",
@@ -7244,7 +7254,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "H1qbM",
+                      "id": "qtLuz",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7252,14 +7262,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "I187cs",
+                          "id": "MXovS",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "T6Haz",
+                              "id": "W7Whh",
                               "name": "queue-light",
                               "width": 22,
                               "height": 22,
@@ -7269,7 +7279,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "L6sfly",
+                              "id": "rGOLX",
                               "name": "queue-fill",
                               "width": 22,
                               "height": 22,
@@ -7281,7 +7291,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "LvFjb",
+                          "id": "weBlE",
                           "name": "queue-ligh",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7294,7 +7304,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "IEHMm",
+                      "id": "VeRj9",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7302,14 +7312,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "P02YDh",
+                          "id": "E9zgN",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "VoFNQ",
+                              "id": "K8CACK",
                               "name": "queue",
                               "width": 22,
                               "height": 22,
@@ -7319,7 +7329,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "eZfDn",
+                              "id": "ZhjrF",
                               "name": "queue-fill",
                               "width": 22,
                               "height": 22,
@@ -7331,7 +7341,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "lFvX1",
+                          "id": "u4057D",
                           "name": "queue\nqueu",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7344,7 +7354,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "EMLXT",
+                      "id": "HCCiK",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -7352,39 +7362,49 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "DvrLy",
+                          "id": "xtKnr",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "A444xA",
+                              "id": "T4p1d",
                               "name": "queue-light",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
                               "icon": "queue-light",
                               "fill": "#201417"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Z722Lh",
+                              "name": "queue-fill",
+                              "width": 22,
+                              "height": 22,
+                              "library": "phosphor",
+                              "icon": "queue-fill",
+                              "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "ytOvF",
+                          "id": "OlW9W",
                           "name": "queue-ligh",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "queue-light"
+                          "content": "queue-light\nqueue-fill"
                         }
                       ]
                     },
                     {
                       "type": "text",
-                      "id": "gg0Z6",
+                      "id": "z41NuK",
                       "width": 300,
                       "fill": "#705A5F",
                       "fontFamily": "$font",
@@ -7801,7 +7821,7 @@
                   "id": "w7Ufe",
                   "name": "更多",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -7811,9 +7831,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "m6XmG",
+                      "id": "F9ps4",
                       "name": "更多",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -7822,7 +7842,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "pedzy",
+                      "id": "OGfIu",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7830,14 +7850,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "sYKrg",
+                          "id": "CLNVa",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "p3JrRU",
+                              "id": "qW8cD",
                               "name": "dots-three-light",
                               "width": 22,
                               "height": 22,
@@ -7849,7 +7869,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "E2423Y",
+                          "id": "uP862",
                           "name": "dots-three",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7862,7 +7882,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "I0PBp",
+                      "id": "wIWgc",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -7870,14 +7890,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "i0FPe",
+                          "id": "F5xcn",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "KxzHi",
+                              "id": "GVSxD",
                               "name": "dots-three",
                               "width": 22,
                               "height": 22,
@@ -7889,7 +7909,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "ucyNG",
+                          "id": "gelMS",
                           "name": "dots-three",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -7902,7 +7922,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "fLGFN",
+                      "id": "bUHtr",
                       "name": "格",
                       "width": 200,
                       "layout": "vertical",
@@ -7910,47 +7930,47 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "oTwvz",
+                          "id": "WXCOj",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "poG6J",
-                              "name": "dots-three-bold",
+                              "id": "LNKDX",
+                              "name": "dots-three-light",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
-                              "icon": "dots-three-bold",
+                              "icon": "dots-three-light",
                               "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "tpgus",
+                          "id": "z371Q",
                           "name": "dots-three",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "dots-three-bold"
+                          "content": "dots-three-light"
                         }
                       ]
                     },
                     {
                       "type": "text",
-                      "id": "G5NVe",
-                      "name": "網頁用 Bold，其",
+                      "id": "ImznR",
+                      "name": "✓ 已統一：網頁不用",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "網頁用 Bold，其他平台不是（20px 不需要 Bold）",
+                      "content": "✓ 已統一：網頁不用 Bold",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -9005,7 +9025,7 @@
                   "id": "H2YvI",
                   "name": "播放中",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -9015,9 +9035,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "NSBDu",
+                      "id": "ostYD",
                       "name": "播放中",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -9026,7 +9046,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "qCJX2",
+                      "id": "yfmS9",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -9034,14 +9054,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "WPRBE",
+                          "id": "ISzWI",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "path",
-                              "id": "LC4ME",
+                              "id": "r5s5Y",
                               "name": "waveform-light",
                               "width": 22,
                               "height": 22,
@@ -9058,7 +9078,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "Mhsvh",
+                          "id": "ymW6n",
                           "name": "waveform-l",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -9071,7 +9091,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "tY269",
+                      "id": "pFpcN",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -9079,24 +9099,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "CCRar",
+                          "id": "Lsa3a",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "OJDvg",
-                              "name": "chart-bar-fill",
-                              "width": 22,
-                              "height": 22,
-                              "library": "phosphor",
-                              "icon": "chart-bar-fill",
-                              "fill": "#201417"
-                            },
-                            {
                               "type": "path",
-                              "id": "nzQWc",
+                              "id": "s8ZHj",
                               "name": "waveform",
                               "width": 22,
                               "height": 22,
@@ -9113,26 +9123,26 @@
                         },
                         {
                           "type": "text",
-                          "id": "XELD8",
-                          "name": "chart-bar-",
+                          "id": "h8Bli",
+                          "name": "waveform",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "chart-bar-fill\nwaveform"
+                          "content": "waveform"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "dDjkl",
+                      "id": "ju2hB",
                       "name": "格",
                       "width": 200,
                       "children": [
                         {
                           "type": "text",
-                          "id": "wjzsa",
+                          "id": "bp3UU",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -9145,15 +9155,15 @@
                     },
                     {
                       "type": "text",
-                      "id": "hxexU",
-                      "name": "Mac 列表用長條圖",
+                      "id": "ehq1k",
+                      "name": "✓ 已統一：波形（M",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "Mac 列表用長條圖，封面上和手機用波形",
+                      "content": "✓ 已統一：波形（Mac 列表原本是長條圖）",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -9795,7 +9805,7 @@
                   "id": "n7vOd",
                   "name": "遙控的 Mac",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -9805,9 +9815,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "NtHAp",
+                      "id": "A5ABj",
                       "name": "遙控的 Mac",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -9816,7 +9826,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "SszXD",
+                      "id": "v4gJz",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -9824,24 +9834,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "HZkCr",
+                          "id": "PRYcM",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "WNCwE",
-                              "name": "device-mobile-light",
-                              "width": 22,
-                              "height": 22,
-                              "library": "phosphor",
-                              "icon": "device-mobile-light",
-                              "fill": "#201417"
-                            },
-                            {
-                              "type": "icon",
-                              "id": "W6FL5",
+                              "id": "J6tzYV",
                               "name": "laptop-light",
                               "width": 22,
                               "height": 22,
@@ -9853,26 +9853,26 @@
                         },
                         {
                           "type": "text",
-                          "id": "wnaA3",
-                          "name": "device-mob",
+                          "id": "YWrls",
+                          "name": "laptop-lig",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "device-mobile-light\nlaptop-light"
+                          "content": "laptop-light"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "P97ftZ",
+                      "id": "WPWTq",
                       "name": "格",
                       "width": 250,
                       "children": [
                         {
                           "type": "text",
-                          "id": "fBzbU",
+                          "id": "UFAoJ",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -9885,13 +9885,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "oapd2",
+                      "id": "mrJGo",
                       "name": "格",
                       "width": 200,
                       "children": [
                         {
                           "type": "text",
-                          "id": "q05s4",
+                          "id": "QvJzN",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -9904,15 +9904,15 @@
                     },
                     {
                       "type": "text",
-                      "id": "sxBR5",
-                      "name": "手機設定與首頁用「手",
+                      "id": "gUVVV",
+                      "name": "✓ 已統一：筆電（手",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "手機設定與首頁用「手機」圖示代表 Mac，正在播放卻用筆電",
+                      "content": "✓ 已統一：筆電（手機設定與首頁原本用手機圖示）",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -10039,7 +10039,7 @@
                   "id": "k2Fuyr",
                   "name": "快取",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -10049,9 +10049,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "y7leb",
+                      "id": "LtdK5",
                       "name": "快取",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -10060,7 +10060,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Sh0ph",
+                      "id": "LoShh",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -10068,14 +10068,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "rXcqn",
+                          "id": "Tj7jP",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "f5Hjtd",
+                              "id": "z6W1UT",
                               "name": "database-light",
                               "width": 22,
                               "height": 22,
@@ -10087,7 +10087,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "c4lGHy",
+                          "id": "I4qyTl",
                           "name": "database-l",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -10100,7 +10100,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "CdfP4",
+                      "id": "UQTWM",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -10108,45 +10108,45 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "Uolm9",
+                          "id": "u4RMvK",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "SKKZq",
-                              "name": "hard-drive",
+                              "id": "Gkpdg",
+                              "name": "database",
                               "width": 22,
                               "height": 22,
                               "library": "phosphor",
-                              "icon": "hard-drive",
+                              "icon": "database",
                               "fill": "#201417"
                             }
                           ]
                         },
                         {
                           "type": "text",
-                          "id": "tYABj",
-                          "name": "hard-drive",
+                          "id": "fmWg7",
+                          "name": "database",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "hard-drive"
+                          "content": "database"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "o8MSb",
+                      "id": "e3snh3",
                       "name": "格",
                       "width": 200,
                       "children": [
                         {
                           "type": "text",
-                          "id": "KclaG",
+                          "id": "rmFRZ",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -10159,15 +10159,15 @@
                     },
                     {
                       "type": "text",
-                      "id": "phJK9",
-                      "name": "兩邊不同；Mac 的",
+                      "id": "LJ8mJ",
+                      "name": "✓ 已統一：資料庫（",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "兩邊不同；Mac 的硬碟跟伺服器的 hard-drives 很像",
+                      "content": "✓ 已統一：資料庫（Mac 原本是硬碟）",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -10177,7 +10177,7 @@
                   "id": "BqtJl",
                   "name": "播放設定",
                   "width": "fill_container",
-                  "fill": "#D25A801F",
+                  "fill": "#FFFFFF",
                   "cornerRadius": 10,
                   "gap": 16,
                   "padding": [
@@ -10187,9 +10187,9 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "I1Kok",
+                      "id": "IqxSl",
                       "name": "播放設定",
-                      "fill": "#A64061",
+                      "fill": "#201417",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "600",
@@ -10198,7 +10198,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Exmyk",
+                      "id": "GujoT",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -10206,19 +10206,19 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "pU7ab",
+                          "id": "j6u4M",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "path",
-                              "id": "K6PcH",
-                              "name": "waveform-light",
+                              "id": "Z6GWf",
+                              "name": "speaker-hifi-light",
                               "width": 22,
                               "height": 22,
                               "fill": "#201417",
-                              "geometry": "M54 96v64a6 6 0 0 1-12 0v-64a6 6 0 0 1 12 0z m34-70a6 6 0 0 0-6 6v192a6 6 0 0 0 12 0v-192a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v128a6 6 0 0 0 12 0v-128a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v64a6 6 0 0 0 12 0v-64a6 6 0 0 0-6-6z m40-16a6 6 0 0 0-6 6v96a6 6 0 0 0 12 0v-96a6 6 0 0 0-6-6z",
+                              "geometry": "M192 26h-128a14 14 0 0 0-14 14v176a14 14 0 0 0 14 14h128a14 14 0 0 0 14-14v-176a14 14 0 0 0-14-14z m2 190a2 2 0 0 1-2 2h-128a2 2 0 0 1-2-2v-176a2 2 0 0 1 2-2h128a2 2 0 0 1 2 2z m-76-140a10 10 0 1 1 10 10 10 10 0 0 1-10-10z m10 38a38 38 0 1 0 38 38 38 38 0 0 0-38-38z m0 64a26 26 0 1 1 26-26 26 26 0 0 1-26 26z",
                               "viewBox": [
                                 0,
                                 0,
@@ -10230,20 +10230,20 @@
                         },
                         {
                           "type": "text",
-                          "id": "D9EoNI",
-                          "name": "waveform-l",
+                          "id": "V1ZlT",
+                          "name": "speaker-hi",
                           "fill": "#988387",
                           "fontFamily": "$mono",
                           "fontSize": 9,
                           "fontWeight": "400",
                           "lineHeight": 1.3,
-                          "content": "waveform-light"
+                          "content": "speaker-hifi-light"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "Tvpl3",
+                      "id": "midP9",
                       "name": "格",
                       "width": 250,
                       "layout": "vertical",
@@ -10251,14 +10251,14 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "bMnol",
+                          "id": "GjnTS",
                           "name": "圖",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "path",
-                              "id": "z9OL7",
+                              "id": "oQ61D",
                               "name": "speaker-hifi",
                               "width": 22,
                               "height": 22,
@@ -10275,7 +10275,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "g1xXk",
+                          "id": "JuMTo",
                           "name": "speaker-hi",
                           "fill": "#988387",
                           "fontFamily": "$mono",
@@ -10288,13 +10288,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "VulMb",
+                      "id": "mtVAZ",
                       "name": "格",
                       "width": 200,
                       "children": [
                         {
                           "type": "text",
-                          "id": "r6PRSB",
+                          "id": "I4pIB",
                           "name": "—",
                           "fill": "#988387",
                           "fontFamily": "$font",
@@ -10307,15 +10307,15 @@
                     },
                     {
                       "type": "text",
-                      "id": "NbzTt",
-                      "name": "手機用波形，跟「播放",
+                      "id": "m4srT",
+                      "name": "✓ 已統一：Hi-F",
                       "width": 300,
-                      "fill": "#A64061",
+                      "fill": "#177C52",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "600",
                       "lineHeight": 1.45,
-                      "content": "手機用波形，跟「播放中」重複；Mac 用喇叭",
+                      "content": "✓ 已統一：Hi-Fi 喇叭（手機原本是波形）",
                       "textGrowth": "fixed-width"
                     }
                   ]

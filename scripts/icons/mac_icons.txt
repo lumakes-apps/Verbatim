@@ -5,12 +5,12 @@ arrows-out-bold
 caret-down
 caret-right
 caret-up-down-bold
-chart-bar-fill
 check
 check-circle
 check-circle-fill
 clock
 clock-fill
+database
 device-mobile
 disc
 disc-fill
@@ -18,7 +18,6 @@ dots-three
 download-simple
 download-simple-light
 gear
-hard-drive
 hard-drives-light
 heart
 heart-fill

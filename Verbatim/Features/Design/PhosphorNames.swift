@@ -1,5 +1,5 @@
 // 由 scripts/icons/gen_mac_symbols.py 依 scripts/icons/mac_icons.txt 產生，不要手改。
-// mac_icons.txt: ed7a519d8efe63ec  Phosphor 2.1.1
+// mac_icons.txt: 12352ba6ec20afe9  Phosphor 2.1.1
 
 /// Assets.xcassets/Phosphor 裡有的圖示。Image(ph:) 只收這裡的名稱，打錯字或清單漏列就編譯失敗。
 enum PhosphorName: String {
@@ -8,12 +8,12 @@ enum PhosphorName: String {
     case caretDown = "caret-down"
     case caretRight = "caret-right"
     case caretUpDownBold = "caret-up-down-bold"
-    case chartBarFill = "chart-bar-fill"
     case check = "check"
     case checkCircle = "check-circle"
     case checkCircleFill = "check-circle-fill"
     case clock = "clock"
     case clockFill = "clock-fill"
+    case database = "database"
     case deviceMobile = "device-mobile"
     case disc = "disc"
     case discFill = "disc-fill"
@@ -21,7 +21,6 @@ enum PhosphorName: String {
     case downloadSimple = "download-simple"
     case downloadSimpleLight = "download-simple-light"
     case gear = "gear"
-    case hardDrive = "hard-drive"
     case hardDrivesLight = "hard-drives-light"
     case heart = "heart"
     case heartFill = "heart-fill"

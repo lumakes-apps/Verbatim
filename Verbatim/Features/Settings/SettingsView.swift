@@ -12,7 +12,7 @@ struct SettingsView: View {
             Tab("遙控", image: PhosphorName.deviceMobile.asset) {
                 Form { RemoteSettingsSection(remote: model.remote) }.formStyle(.grouped)
             }
-            Tab("快取", image: PhosphorName.hardDrive.asset) { CacheSettings() }
+            Tab("快取", image: PhosphorName.database.asset) { CacheSettings() }
         }
         .frame(width: 500)
         .frame(minHeight: 360)

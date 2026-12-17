@@ -36,7 +36,6 @@ lyrics              quotes
 memory              cpu
 moreHoriz           dots-three
 pause               pause
-person              user
 playArrow           play
 playlist            playlist
 qrCodeScanner       scan
@@ -48,7 +47,6 @@ restartAlt          arrow-counter-clockwise
 route               path
 search              magnifying-glass
 settings            gear
-settingsRemote      device-mobile
 shuffle             shuffle
 skipNext            skip-forward
 skipPrevious        skip-back

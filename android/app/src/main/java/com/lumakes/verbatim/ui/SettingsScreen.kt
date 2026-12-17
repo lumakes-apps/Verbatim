@@ -144,7 +144,7 @@ fun SettingsScreen(
             val cacheBytes by produceState(0L) { value = withContext(Dispatchers.IO) { MediaStorage.streamCacheBytes() } }
             Group("播放與下載", null) {
                 SettingRow(
-                    Sym.graphicEq, Tile.LAVENDER, "播放",
+                    Sym.speaker, Tile.LAVENDER, "播放",
                     sub = listOfNotNull(
                         if (outputMode == OutputMode.BIT_EXACT) "Bit-perfect" else "一般",
                         if (engine == PlaybackEngine.CUSTOM) "USB 獨占" else "Android 原生",
@@ -189,7 +189,7 @@ private fun MacOutputGroup(mac: MacServer) {
     Group("Mac 的輸出", "Bit-perfect 模式下 Mac 不套用 ReplayGain、不調音量；獨占時其他 APP 和通知聲不會混進 DAC。") {
         MenuRow(Sym.usb, Tile.LAVENDER, "輸出裝置", o.devices, o.deviceUid.orEmpty()) { uid -> send("device") { put("id", uid) } }
         RowDivider()
-        MenuRow(Sym.graphicEq, Tile.LAVENDER, "模式", listOf(true to "Bit-perfect", false to "一般"), o.bitPerfect) { on ->
+        MenuRow(Sym.speaker, Tile.LAVENDER, "模式", listOf(true to "Bit-perfect", false to "一般"), o.bitPerfect) { on ->
             send("mode") { put("id", if (on) "bitPerfect" else "normal") }
         }
         RowDivider()
@@ -210,7 +210,7 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Tile.PINK.bg), contentAlignment = Alignment.Center) {
-            Symbol(if (mac != null) Sym.settingsRemote else Sym.dns, 28.dp, tint = Color(0xFF3A1424), weight = 400)
+            Symbol(if (mac != null) Sym.laptopMac else Sym.dns, 28.dp, tint = Color(0xFF3A1424), weight = 400)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(mac?.name ?: config?.let { hostOf(it.baseUrl) }.orEmpty(), style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -289,7 +289,7 @@ fun ServersScreen(
                 }
                 macs.forEach { mac ->
                     Box(Modifier.combinedClickable(onClick = { session.useMac(mac.id) }, onLongClick = { removing = mac })) {
-                        SettingRow(Sym.settingsRemote, Tile.LAVENDER, mac.name, sub = "Mac 上的 Verbatim · ${mac.address.substringBefore(':')}", height = 64.dp,
+                        SettingRow(Sym.laptopMac, Tile.LAVENDER, mac.name, sub = "Mac 上的 Verbatim · ${mac.address.substringBefore(':')}", height = 64.dp,
                             trailing = { if (activeMac?.id == mac.id) Symbol(Sym.check, IconSize.inline, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary) }, onClick = null)
                     }
                     RowDivider()
@@ -477,7 +477,7 @@ fun AddServerScreen(session: SessionStore, onDone: () -> Unit, onCancel: (() -> 
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TypeCard(Sym.dns, Tile.PINK, "Navidrome", "自架的音樂伺服器", type == ServerType.NAVIDROME, Modifier.weight(1f).fillMaxHeight()) { type = ServerType.NAVIDROME }
-            TypeCard(Sym.settingsRemote, Tile.LAVENDER, "Mac 上的 Verbatim", "遙控 Mac 播放", type == ServerType.MAC, Modifier.weight(1f).fillMaxHeight()) { type = ServerType.MAC }
+            TypeCard(Sym.laptopMac, Tile.LAVENDER, "Mac 上的 Verbatim", "遙控 Mac 播放", type == ServerType.MAC, Modifier.weight(1f).fillMaxHeight()) { type = ServerType.MAC }
         }
         when (type) {
             ServerType.NAVIDROME -> NavidromeForm(onLogin = { session.login(it); onDone() })

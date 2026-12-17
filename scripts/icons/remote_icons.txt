@@ -11,15 +11,15 @@ repeat      repeat-light            20
 repeatOne   repeat-once-light       20
 shuffle     shuffle-light           20
 trash       trash-light             20
-more        dots-three-bold         20
+more        dots-three-light        20
 back        caret-left              24
 chev        caret-right             14
 volLow      speaker-none            20
 volHigh     speaker-high            20
-now         music-note-light        24
+now         waveform-light          24
 lyrics      quotes-light            24
 queue       queue-light             24
-library     vinyl-record-light      24
+library     books-light             24
 search      magnifying-glass-light  24
 recent      clock-light             24
 playlist    playlist-light          24
@@ -27,3 +27,7 @@ starred     heart-light             24
 album       disc-light              24
 artist      microphone-stage-light  24
 song        music-note-light        24
+repeatFill   repeat-fill             20
+repeatOneFill repeat-once-fill       20
+lyricsFill   quotes-fill             24
+queueFill    queue-fill              24

@@ -86,7 +86,7 @@ fun PlaybackSettingsScreen(bottomInset: Dp, onBack: () -> Unit) {
             Group("輸出", "沒接 USB DAC 時自動用 Android 原生；暫停 1 分鐘後把 DAC 交還系統。") {
                 SettingRow(Sym.usb, Tile.LAVENDER, "輸出裝置", value = device, onClick = null)
                 RowDivider()
-                SettingRow(Sym.graphicEq, Tile.LAVENDER, "輸出取樣率", value = rate, onClick = null)
+                SettingRow(Sym.speaker, Tile.LAVENDER, "輸出取樣率", value = rate, onClick = null)
                 RowDivider()
                 Column(Modifier.fillMaxWidth().padding(top = 14.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Segmented(listOf(PlaybackEngine.OFFICIAL to "Android 原生", PlaybackEngine.CUSTOM to "USB 獨占（實驗性）"), engine, Modifier.fillMaxWidth()) {

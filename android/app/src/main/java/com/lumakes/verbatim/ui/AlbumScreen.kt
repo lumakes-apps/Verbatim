@@ -104,7 +104,7 @@ fun AlbumScreen(
                 }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
                     detail.album.artistId?.let { id ->
-                        DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.person, IconSize.row) }, onClick = { menu = false; nav.artist(id) })
+                        DropdownMenuItem(text = { Text("前往藝人") }, leadingIcon = { Symbol(Sym.artist, IconSize.row) }, onClick = { menu = false; nav.artist(id) })
                     }
                     DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, IconSize.row) }, onClick = {
                         menu = false

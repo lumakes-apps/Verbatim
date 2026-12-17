@@ -112,10 +112,10 @@ struct BlurredArtwork: View {
     }
 }
 
-/// 播放中的小動畫圖示（三根長條）。
+/// 播放中的小圖示（波形，跟手機、封面上的標示一致）。
 struct PlayingBars: View {
     var body: some View {
-        Image(ph: .chartBarFill)
+        Image(ph: .waveform)
             .font(.system(size: IconSize.inline))
             .foregroundStyle(Sakura.accent)
             .accessibilityLabel("播放中")

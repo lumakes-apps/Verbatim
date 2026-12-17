@@ -1,5 +1,5 @@
 // 由 tools/icons/gen_icons.py 依 tools/icons/icons.txt 產生，不要手改。
-// icons.txt: 2908625232e884cd  Phosphor 2.1.2
+// icons.txt: 847ba6817735f890  Phosphor 2.1.2
 package com.lumakes.verbatim.ui
 
 /** 圖示字形（Phosphor，打包的子集見 res/font/phosphor_*.ttf）。要加圖示：改 icons.txt 再執行產生器。 */
@@ -39,7 +39,6 @@ object Sym {
     const val memory            = "\uE610" // cpu
     const val moreHoriz         = "\uE1FE" // dots-three
     const val pause             = "\uE39E" // pause
-    const val person            = "\uE4C2" // user
     const val playArrow         = "\uE3D0" // play
     const val playlist          = "\uE6AA" // playlist
     const val qrCodeScanner     = "\uEBB6" // scan
@@ -51,7 +50,6 @@ object Sym {
     const val route             = "\uE39C" // path
     const val search            = "\uE30C" // magnifying-glass
     const val settings          = "\uE270" // gear
-    const val settingsRemote    = "\uE1E0" // device-mobile
     const val shuffle           = "\uE422" // shuffle
     const val skipNext          = "\uE5A6" // skip-forward
     const val skipPrevious      = "\uE5A4" // skip-back
