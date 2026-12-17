@@ -26,6 +26,9 @@ WIDGET_LIST = Path(__file__).with_name("widget_icons.txt")
 DRAWABLE_DIR = ROOT / "app/src/main/res/drawable"
 FONT_DIR = ROOT / "app/src/main/res/font"
 SYM_KT = ROOT / "app/src/main/java/com/lumakes/verbatim/ui/Sym.kt"
+# Verbatim 自訂圖示（見 Design/Icons/README.md）：custom/light/<名稱>-fill.svg 會取代 Fill 字型裡同一個圖示的字形，
+# 小工具 drawable 也一樣優先用 custom/light 的同名檔。
+CUSTOM = ROOT.parent / "Design/Icons/custom/light"
 STYLES = {"light": "light/Phosphor-Light", "regular": "regular/Phosphor", "fill": "fill/Phosphor-Fill"}
 
 
@@ -64,7 +67,7 @@ def build_widget_drawables():
         assets = Path(tmp) / "package/assets"
         for name, icon in entries:
             style = icon.rsplit("-", 1)[1] if icon.rsplit("-", 1)[1] in ("light", "fill", "thin", "bold", "duotone") else "regular"
-            svg = assets / style / f"{icon}.svg"
+            svg = CUSTOM / f"{icon}.svg" if (CUSTOM / f"{icon}.svg").exists() else assets / style / f"{icon}.svg"
             if not svg.exists():
                 sys.exit(f"Phosphor core {CORE_VERSION} 沒有 {icon}")
             paths = re.findall(r'<path d="([^"]+)"', svg.read_text())
@@ -75,6 +78,31 @@ def build_widget_drawables():
                 'android:viewportWidth="256" android:viewportHeight="256">\n'
                 f"{body}\n</vector>\n")
     print(f"{len(entries)} 個小工具圖示 → {DRAWABLE_DIR.relative_to(ROOT)}")
+
+
+def replace_custom_glyphs(font, icons, codes):
+    """Fill 字型裡有自訂版的圖示，換成 Design/Icons/custom/light/<名稱>-fill.svg 的形狀。
+    字型的設計框是整個 em（1024）：SVG 的 256 格子放大 4 倍，y 軸翻轉，上緣在 960。"""
+    from fontTools.pens.cu2quPen import Cu2QuPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.svgLib.path import parse_path
+
+    cmap = font.getBestCmap()
+    replaced = []
+    for _, ph in icons:
+        custom = CUSTOM / f"{ph}-fill.svg"
+        if not custom.exists():
+            continue
+        glyph_name = cmap[int(codes[ph], 16)]
+        pen = TTGlyphPen(font.getGlyphSet())
+        for d in re.findall(r'<path d="([^"]+)"', custom.read_text()):
+            # SVG 的弧線轉成三次曲線，TrueType 只收二次曲線，再轉一次（誤差 ≤ 1/1024 em）
+            parse_path(d, TransformPen(Cu2QuPen(pen, max_err=1), (4, 0, 0, -4, 0, 960)))
+        font["glyf"][glyph_name] = pen.glyph()
+        replaced.append(ph)
+    if replaced:
+        print(f"Fill 字型改用自訂形狀：{', '.join(replaced)}")
 
 
 def main():
@@ -104,6 +132,8 @@ def main():
             # 原始字型的 hmtx 左側距（lsb）全是 0，但輪廓其實從 x≈100 開始；子集化會重算 xMin，
             # Android 依 lsb 擺放字形，圖示就整個往左偏。這裡把 lsb 改成實際的 xMin。
             glyf, hmtx = font["glyf"], font["hmtx"]
+            if style == "fill":
+                replace_custom_glyphs(font, icons, codes)
             for name in font.getGlyphOrder():
                 g = glyf[name]
                 g.recalcBounds(glyf)

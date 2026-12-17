@@ -28,6 +28,9 @@ REMOTE_LIST = Path(__file__).with_name("remote_icons.txt")
 REMOTE_JS = ROOT / "Verbatim/Remote/remote.js"
 REMOTE_BEGIN = "  // <phosphor-icons> 由 scripts/icons/gen_mac_symbols.py 依 remote_icons.txt 產生，不要手改"
 REMOTE_END = "  // </phosphor-icons>"
+# Verbatim 自訂圖示：同名檔案優先於 Phosphor 原版（見 Design/Icons/README.md）。
+# Mac 的一般圖示是 Regular，自訂版放 custom/regular；網頁是 Light，放 custom/light。
+CUSTOM = ROOT / "Design/Icons/custom"
 
 SCALE = 100 / 204        # 256 格子 → 100pt 字級的點數
 CENTER = 35              # 圖示中心在基線上方幾點（跟系統圖示一樣）
@@ -87,6 +90,17 @@ def read_list():
     return sorted(set(icons))
 
 
+def source(assets, icon, family):
+    """圖示的 SVG：Design/Icons/custom/<family>/ 有同名檔就用自訂版，否則用 Phosphor 原版。"""
+    custom = CUSTOM / family / f"{icon}.svg"
+    if custom.exists():
+        return custom
+    src = assets / style_of(icon) / f"{icon}.svg"
+    if not src.exists():
+        sys.exit(f"Phosphor core {CORE_VERSION} 沒有 {icon}")
+    return src
+
+
 def style_of(icon):
     suffix = icon.rsplit("-", 1)[-1]
     return suffix if suffix in STYLES else "regular"
@@ -100,9 +114,7 @@ def write_remote(assets):
         if not line:
             continue
         key, icon, size = line.split()
-        src = assets / style_of(icon) / f"{icon}.svg"
-        if not src.exists():
-            sys.exit(f"Phosphor core {CORE_VERSION} 沒有 {icon}")
+        src = source(assets, icon, "light")
         paths = "".join(f'<path d="{d}"/>' for d in re.findall(r'<path d="([^"]+)"', src.read_text()))
         rows.append(f"    {key}: '<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 256 256\" fill=\"currentColor\">{paths}</svg>', // {icon}")
     js = REMOTE_JS.read_text()
@@ -125,9 +137,7 @@ def main():
         tar.extractall(tmp, filter="data")
         assets = Path(tmp) / "package/assets"
         for icon in icons:
-            src = assets / style_of(icon) / f"{icon}.svg"
-            if not src.exists():
-                sys.exit(f"Phosphor core {CORE_VERSION} 沒有 {icon}")
+            src = source(assets, icon, "regular")
             name = f"ph.{icon}"
             d = OUT / f"{name}.symbolset"
             d.mkdir()
