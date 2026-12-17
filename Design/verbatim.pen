@@ -10997,6 +10997,1878 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Lh4iU",
+          "x": 6004,
+          "y": 0,
+          "name": "開啟狀態樣式",
+          "width": 1100,
+          "fill": "#F4F1F2",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "hTSxb",
+              "name": "開啟狀態：Fill ",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 28,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "開啟狀態：Fill 還是 Bold"
+            },
+            {
+              "type": "text",
+              "id": "HvhtC",
+              "name": "Phosphor 的",
+              "width": "fill_container",
+              "fill": "#5B4A50",
+              "fontFamily": "$font",
+              "fontSize": 14,
+              "fontWeight": "400",
+              "lineHeight": 1.45,
+              "content": "Phosphor 的 Fill 對「線條造形」的圖示會變成實心方塊（播放清單、佇列、迷你小窗、波形），選中時像換了一個圖示；隨機、循環的 Fill 只填了箭頭，幾乎看不出開啟。建議：這些改用 Bold（同一個形狀、線條加粗），有實心造形的維持 Fill。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "frame",
+              "id": "P2yR7",
+              "name": "表頭",
+              "width": "fill_container",
+              "gap": 16,
+              "padding": [
+                0,
+                12
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vzeNX",
+                  "name": "圖示",
+                  "fill": "#988387",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "lineHeight": 1.45,
+                  "content": "圖示"
+                },
+                {
+                  "type": "text",
+                  "id": "JsK6N",
+                  "name": "一般（Light）",
+                  "fill": "#988387",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "lineHeight": 1.45,
+                  "content": "一般（Light）"
+                },
+                {
+                  "type": "text",
+                  "id": "TyP4B",
+                  "name": "現在的開啟（Fill",
+                  "fill": "#988387",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "lineHeight": 1.45,
+                  "content": "現在的開啟（Fill）"
+                },
+                {
+                  "type": "text",
+                  "id": "V2JGIF",
+                  "name": "建議的開啟（Bold",
+                  "fill": "#177C52",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "lineHeight": 1.45,
+                  "content": "建議的開啟（Bold）"
+                },
+                {
+                  "type": "text",
+                  "id": "c7D78e",
+                  "fill": "#988387",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "lineHeight": 1.45
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "m5IP4",
+              "name": "播放清單",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "p1JJCX",
+                  "name": "播放清單",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "播放清單"
+                },
+                {
+                  "type": "frame",
+                  "id": "G5Ecf",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "GQGso",
+                      "name": "playlist-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M34 64a6 6 0 0 1 6-6h176a6 6 0 0 1 0 12h-176a6 6 0 0 1-6-6z m6 70h120a6 6 0 0 0 0-12h-120a6 6 0 0 0 0 12z m72 52h-72a6 6 0 0 0 0 12h72a6 6 0 0 0 0-12z m133.75-60.28a6 6 0 0 1-7.48 4l-32.27-9.66v71.94a30 30 0 1 1-12-24v-56a6 6 0 0 1 7.72-5.75l40 12a6 6 0 0 1 4.03 7.47z m-51.75 66.28a18 18 0 1 0-18 18 18 18 0 0 0 18-18z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V760Nr",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "RwtdP",
+                      "name": "playlist-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-144 40h128a8 8 0 0 1 0 16h-128a8 8 0 0 1 0-16z m0 48h72a8 8 0 0 1 0 16h-72a8 8 0 0 1 0-16z m40 64h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m103.59-53.47a8 8 0 0 1-10.12 5.06l-13.47-4.49v44.9a24 24 0 1 1-16-22.62v-33.38a8 8 0 0 1 10.53-7.59l24 8a8 8 0 0 1 5.06 10.12z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AZTqk",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "MQK5I",
+                          "name": "playlist-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-144 40h128a8 8 0 0 1 0 16h-128a8 8 0 0 1 0-16z m0 48h72a8 8 0 0 1 0 16h-72a8 8 0 0 1 0-16z m40 64h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m103.59-53.47a8 8 0 0 1-10.12 5.06l-13.47-4.49v44.9a24 24 0 1 1-16-22.62v-33.38a8 8 0 0 1 10.53-7.59l24 8a8 8 0 0 1 5.06 10.12z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "WfsWa",
+                          "name": "播放清單",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "播放清單"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yCaE0",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "bg5Rn",
+                      "name": "playlist-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M28 64a12 12 0 0 1 12-12h176a12 12 0 0 1 0 24h-176a12 12 0 0 1-12-12z m12 76h116a12 12 0 0 0 0-24h-116a12 12 0 0 0 0 24z m68 40h-68a12 12 0 0 0 0 24h68a12 12 0 0 0 0-24z m143.49-52.55a12 12 0 0 1-14.94 8l-24.55-7.32v63.87a36 36 0 1 1-24-33.94v-46.06a12 12 0 0 1 15.45-11.49l40 12a12 12 0 0 1 8.04 14.94z m-63.49 64.55a12 12 0 1 0-12 12 12 12 0 0 0 12-12z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dhlsN",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "e0Gnqf",
+                          "name": "playlist-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M28 64a12 12 0 0 1 12-12h176a12 12 0 0 1 0 24h-176a12 12 0 0 1-12-12z m12 76h116a12 12 0 0 0 0-24h-116a12 12 0 0 0 0 24z m68 40h-68a12 12 0 0 0 0 24h68a12 12 0 0 0 0-24z m143.49-52.55a12 12 0 0 1-14.94 8l-24.55-7.32v63.87a36 36 0 1 1-24-33.94v-46.06a12 12 0 0 1 15.45-11.49l40 12a12 12 0 0 1 8.04 14.94z m-63.49 64.55a12 12 0 1 0-12 12 12 12 0 0 0 12-12z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "bZ6yc",
+                          "name": "播放清單",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "播放清單"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "YPCez",
+              "name": "佇列",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "pXIJI",
+                  "name": "佇列",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "佇列"
+                },
+                {
+                  "type": "frame",
+                  "id": "C9Nln",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "rohtx",
+                      "name": "queue-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M34 64a6 6 0 0 1 6-6h176a6 6 0 0 1 0 12h-176a6 6 0 0 1-6-6z m102 58h-96a6 6 0 0 0 0 12h96a6 6 0 0 0 0-12z m0 64h-96a6 6 0 0 0 0 12h96a6 6 0 0 0 0-12z m110-26a6 6 0 0 1-2.82 5.09l-64 40a6 6 0 0 1-9.18-5.09v-80a6 6 0 0 1 9.18-5.09l64 40a6 6 0 0 1 2.82 5.09z m-17.32 0l-46.68-29.17v58.34z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kyBFn",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "v48Hp",
+                      "name": "queue-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-144 40h128a8 8 0 0 1 0 16h-128a8 8 0 0 1 0-16z m40 112h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m0-48h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m92.44 22.66l-48 32a8 8 0 0 1-4.44 1.34 8 8 0 0 1-8-8v-64a8 8 0 0 1 12.44-6.66l48 32a8 8 0 0 1 0 13.32z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z3YkbD",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "nEVmS",
+                          "name": "queue-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-144 40h128a8 8 0 0 1 0 16h-128a8 8 0 0 1 0-16z m40 112h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m0-48h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 0 16z m92.44 22.66l-48 32a8 8 0 0 1-4.44 1.34 8 8 0 0 1-8-8v-64a8 8 0 0 1 12.44-6.66l48 32a8 8 0 0 1 0 13.32z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "QnGue",
+                          "name": "佇列",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "佇列"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bKqBF",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "JZ1or",
+                      "name": "queue-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M28 64a12 12 0 0 1 12-12h176a12 12 0 0 1 0 24h-176a12 12 0 0 1-12-12z m104 52h-92a12 12 0 0 0 0 24h92a12 12 0 0 0 0-24z m0 64h-92a12 12 0 0 0 0 24h92a12 12 0 0 0 0-24z m120-20a12 12 0 0 1-5.64 10.18l-64 40a12 12 0 0 1-18.36-10.18v-80a12 12 0 0 1 18.36-10.18l64 40a12 12 0 0 1 5.64 10.18z m-34.64 0l-29.36-18.35v36.7z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mjNI2",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "X2nsdA",
+                          "name": "queue-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M28 64a12 12 0 0 1 12-12h176a12 12 0 0 1 0 24h-176a12 12 0 0 1-12-12z m104 52h-92a12 12 0 0 0 0 24h92a12 12 0 0 0 0-24z m0 64h-92a12 12 0 0 0 0 24h92a12 12 0 0 0 0-24z m120-20a12 12 0 0 1-5.64 10.18l-64 40a12 12 0 0 1-18.36-10.18v-80a12 12 0 0 1 18.36-10.18l64 40a12 12 0 0 1 5.64 10.18z m-34.64 0l-29.36-18.35v36.7z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "lHsEy",
+                          "name": "佇列",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "佇列"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "x0vjg",
+              "name": "迷你小窗",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "EhqNu",
+                  "name": "迷你小窗",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "迷你小窗"
+                },
+                {
+                  "type": "frame",
+                  "id": "kuM02",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "iAoO0",
+                      "name": "picture-in-picture-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M216 50h-176a14 14 0 0 0-14 14v128a14 14 0 0 0 14 14h176a14 14 0 0 0 14-14v-128a14 14 0 0 0-14-14z m-178 142v-128a2 2 0 0 1 2-2h176a2 2 0 0 1 2 2v58h-82a6 6 0 0 0-6 6v66h-90a2 2 0 0 1-2-2z m178 2h-74v-60h76v58a2 2 0 0 1-2 2z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XuzTv",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "oTGFY",
+                      "name": "picture-in-picture-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M216 48h-176a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16v-128a16 16 0 0 0-16-16z m0 144h-80v-64h80v64z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p4MIh",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "mqsnM",
+                          "name": "picture-in-picture-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M216 48h-176a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16v-128a16 16 0 0 0-16-16z m0 144h-80v-64h80v64z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "G5A0Zc",
+                          "name": "迷你小窗",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "迷你小窗"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kwa5N",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "K7T9r",
+                      "name": "picture-in-picture-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M216 44h-176a20 20 0 0 0-20 20v128a20 20 0 0 0 20 20h176a20 20 0 0 0 20-20v-128a20 20 0 0 0-20-20z m-172 24h168v48h-76a12 12 0 0 0-12 12v60h-80z m104 120v-48h64v48z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s2iHHJ",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "Er9yq",
+                          "name": "picture-in-picture-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M216 44h-176a20 20 0 0 0-20 20v128a20 20 0 0 0 20 20h176a20 20 0 0 0 20-20v-128a20 20 0 0 0-20-20z m-172 24h168v48h-76a12 12 0 0 0-12 12v60h-80z m104 120v-48h64v48z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "F9EmDZ",
+                          "name": "迷你小窗",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "迷你小窗"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zj0fj",
+              "name": "波形（播放中）",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qJ3e6",
+                  "name": "波形（播放中）",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "波形（播放中）"
+                },
+                {
+                  "type": "frame",
+                  "id": "dNi2H",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "CWpJN",
+                      "name": "waveform-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M54 96v64a6 6 0 0 1-12 0v-64a6 6 0 0 1 12 0z m34-70a6 6 0 0 0-6 6v192a6 6 0 0 0 12 0v-192a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v128a6 6 0 0 0 12 0v-128a6 6 0 0 0-6-6z m40 32a6 6 0 0 0-6 6v64a6 6 0 0 0 12 0v-64a6 6 0 0 0-6-6z m40-16a6 6 0 0 0-6 6v96a6 6 0 0 0 12 0v-96a6 6 0 0 0-6-6z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F9bGBU",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "wPc7V",
+                      "name": "waveform-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-128 120a8 8 0 0 1-16 0v-48a8 8 0 0 1 16 0z m32 32a8 8 0 0 1-16 0v-112a8 8 0 0 1 16 0z m32-16a8 8 0 0 1-16 0v-80a8 8 0 0 1 16 0z m32-16a8 8 0 0 1-16 0v-48a8 8 0 0 1 16 0z m16 8a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GVwbK",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "j0eulW",
+                          "name": "waveform-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M208 32h-160a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16v-160a16 16 0 0 0-16-16z m-128 120a8 8 0 0 1-16 0v-48a8 8 0 0 1 16 0z m32 32a8 8 0 0 1-16 0v-112a8 8 0 0 1 16 0z m32-16a8 8 0 0 1-16 0v-80a8 8 0 0 1 16 0z m32-16a8 8 0 0 1-16 0v-48a8 8 0 0 1 16 0z m16 8a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "aY7qQ",
+                          "name": "波形（播放中）",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "波形（播放中）"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zGhax",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "Cy44C",
+                      "name": "waveform-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M60 96v64a12 12 0 0 1-24 0v-64a12 12 0 0 1 24 0z m28-76a12 12 0 0 0-12 12v192a12 12 0 0 0 24 0v-192a12 12 0 0 0-12-12z m40 32a12 12 0 0 0-12 12v128a12 12 0 0 0 24 0v-128a12 12 0 0 0-12-12z m40 32a12 12 0 0 0-12 12v64a12 12 0 0 0 24 0v-64a12 12 0 0 0-12-12z m40-16a12 12 0 0 0-12 12v96a12 12 0 0 0 24 0v-96a12 12 0 0 0-12-12z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sRoyl",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "YrPKs",
+                          "name": "waveform-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M60 96v64a12 12 0 0 1-24 0v-64a12 12 0 0 1 24 0z m28-76a12 12 0 0 0-12 12v192a12 12 0 0 0 24 0v-192a12 12 0 0 0-12-12z m40 32a12 12 0 0 0-12 12v128a12 12 0 0 0 24 0v-128a12 12 0 0 0-12-12z m40 32a12 12 0 0 0-12 12v64a12 12 0 0 0 24 0v-64a12 12 0 0 0-12-12z m40-16a12 12 0 0 0-12 12v96a12 12 0 0 0 24 0v-96a12 12 0 0 0-12-12z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Eqzbc",
+                          "name": "波形（播放中）",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "波形（播放中）"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "f8otSf",
+              "name": "隨機",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mZ5Z0",
+                  "name": "隨機",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "隨機"
+                },
+                {
+                  "type": "frame",
+                  "id": "SqA4g",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "Bjbqk",
+                      "name": "shuffle-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M236.24 179.76a6 6 0 0 1 0 8.48l-24 24a6 6 0 0 1-8.48-8.48l13.76-13.76h-16.58a70.16 70.16 0 0 1-57-29.31l-41.71-58.4a58.11 58.11 0 0 0-47.17-24.29h-23.06a6 6 0 0 1 0-12h23.06a70.16 70.16 0 0 1 57 29.31l41.71 58.4a58.11 58.11 0 0 0 47.17 24.29h16.58l-13.76-13.76a6 6 0 0 1 8.48-8.48z m-92.06-74.41a5.91 5.91 0 0 0 3.48 1.12 6 6 0 0 0 4.89-2.51l1.19-1.67a58.11 58.11 0 0 1 47.2-24.29h16.58l-13.76 13.76a6 6 0 1 0 8.48 8.48l24-24a6 6 0 0 0 0-8.48l-24-24a6 6 0 0 0-8.48 8.48l13.76 13.76h-16.58a70.16 70.16 0 0 0-57 29.31l-1.16 1.69a6 6 0 0 0 1.4 8.35z m-32.36 45.3a6 6 0 0 0-8.37 1.39l-1.19 1.67a58.11 58.11 0 0 1-47.2 24.29h-23.06a6 6 0 0 0 0 12h23.06a70.16 70.16 0 0 0 57-29.31l1.19-1.67a6 6 0 0 0-1.43-8.37z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kULuS",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "UGCzw",
+                      "name": "shuffle-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M237.66 178.34a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16a72.15 72.15 0 0 1-57.65-30.14l-41.72-58.4a56.1 56.1 0 0 0-45.57-23.46h-23.06a8 8 0 0 1 0-16h23.06a72.12 72.12 0 0 1 58.59 30.15l41.72 58.4a56.08 56.08 0 0 0 44.63 23.45v-16a8 8 0 0 1 13.66-5.66z m-94.66-71.34a8 8 0 0 0 11.16-1.86l1.2-1.67a56.08 56.08 0 0 1 44.64-23.47v16a8 8 0 0 0 13.66 5.66l24-24a8 8 0 0 0 0-11.32l-24-24a8 8 0 0 0-13.66 5.66v16a72.15 72.15 0 0 0-57.65 30.14l-1.2 1.67a8 8 0 0 0 1.85 11.19z m-30 42a8 8 0 0 0-11.16 1.86l-1.2 1.67a56.1 56.1 0 0 1-45.58 23.47h-23.06a8 8 0 0 0 0 16h23.06a72.12 72.12 0 0 0 58.59-30.15l1.2-1.67a8 8 0 0 0-1.85-11.18z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M3sDGD",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "k3EOM",
+                          "name": "shuffle-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M237.66 178.34a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16a72.15 72.15 0 0 1-57.65-30.14l-41.72-58.4a56.1 56.1 0 0 0-45.57-23.46h-23.06a8 8 0 0 1 0-16h23.06a72.12 72.12 0 0 1 58.59 30.15l41.72 58.4a56.08 56.08 0 0 0 44.63 23.45v-16a8 8 0 0 1 13.66-5.66z m-94.66-71.34a8 8 0 0 0 11.16-1.86l1.2-1.67a56.08 56.08 0 0 1 44.64-23.47v16a8 8 0 0 0 13.66 5.66l24-24a8 8 0 0 0 0-11.32l-24-24a8 8 0 0 0-13.66 5.66v16a72.15 72.15 0 0 0-57.65 30.14l-1.2 1.67a8 8 0 0 0 1.85 11.19z m-30 42a8 8 0 0 0-11.16 1.86l-1.2 1.67a56.1 56.1 0 0 1-45.58 23.47h-23.06a8 8 0 0 0 0 16h23.06a72.12 72.12 0 0 0 58.59-30.15l1.2-1.67a8 8 0 0 0-1.85-11.18z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "reIF7",
+                          "name": "隨機",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "隨機"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DIcfh",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "HUlmB",
+                      "name": "shuffle-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M240.49 175.51a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.51-3.51h-2.09a76.17 76.17 0 0 1-61.85-31.83l-41.68-58.39a52.1 52.1 0 0 0-42.32-21.78h-23.06a12 12 0 0 1 0-24h23.06a76.17 76.17 0 0 1 61.85 31.83l41.71 58.39a52.1 52.1 0 0 0 42.32 21.78h2.06l-3.52-3.51a12 12 0 0 1 17-17z m-95.62-72.62a12 12 0 0 0 16.93-1.13 52 52 0 0 1 39.14-17.76h2.06l-3.52 3.51a12 12 0 0 0 17 17l24-24a12 12 0 0 0 0-17l-24-24a12 12 0 0 0-17 17l3.52 3.49h-2.09a76 76 0 0 0-57.2 26 12 12 0 0 0 1.16 16.89z m-33.74 50.22a12 12 0 0 0-16.93 1.13 52 52 0 0 1-39.14 17.76h-23.06a12 12 0 0 0 0 24h23.06a76 76 0 0 0 57.2-26 12 12 0 0 0-1.13-16.89z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u9r05v",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "P2B0d",
+                          "name": "shuffle-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M240.49 175.51a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.51-3.51h-2.09a76.17 76.17 0 0 1-61.85-31.83l-41.68-58.39a52.1 52.1 0 0 0-42.32-21.78h-23.06a12 12 0 0 1 0-24h23.06a76.17 76.17 0 0 1 61.85 31.83l41.71 58.39a52.1 52.1 0 0 0 42.32 21.78h2.06l-3.52-3.51a12 12 0 0 1 17-17z m-95.62-72.62a12 12 0 0 0 16.93-1.13 52 52 0 0 1 39.14-17.76h2.06l-3.52 3.51a12 12 0 0 0 17 17l24-24a12 12 0 0 0 0-17l-24-24a12 12 0 0 0-17 17l3.52 3.49h-2.09a76 76 0 0 0-57.2 26 12 12 0 0 0 1.16 16.89z m-33.74 50.22a12 12 0 0 0-16.93 1.13 52 52 0 0 1-39.14 17.76h-23.06a12 12 0 0 0 0 24h23.06a76 76 0 0 0 57.2-26 12 12 0 0 0-1.13-16.89z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "khnms",
+                          "name": "隨機",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "隨機"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pYA7D",
+              "name": "循環",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "LWtry",
+                  "name": "循環",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "循環"
+                },
+                {
+                  "type": "frame",
+                  "id": "xmfbT",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "q4CTo",
+                      "name": "repeat-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M26 128a70.08 70.08 0 0 1 70-70h113.51l-13.75-13.76a6 6 0 0 1 8.48-8.48l24 24a6 6 0 0 1 0 8.48l-24 24a6 6 0 0 1-8.48-8.48l13.75-13.76h-113.51a58.07 58.07 0 0 0-58 58 6 6 0 0 1-12 0z m198-6a6 6 0 0 0-6 6 58.07 58.07 0 0 1-58 58h-113.51l13.75-13.76a6 6 0 0 0-8.48-8.48l-24 24a6 6 0 0 0 0 8.48l24 24a6 6 0 0 0 8.48-8.48l-13.75-13.76h113.51a70.08 70.08 0 0 0 70-70 6 6 0 0 0-6-6z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N4136",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "y8Y4i",
+                      "name": "repeat-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M24 128a72.08 72.08 0 0 1 72-72h96v-16a8 8 0 0 1 13.66-5.66l24 24a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16h-96a56.06 56.06 0 0 0-56 56 8 8 0 0 1-16 0z m200-8a8 8 0 0 0-8 8 56.06 56.06 0 0 1-56 56h-96v-16a8 8 0 0 0-13.66-5.66l-24 24a8 8 0 0 0 0 11.32l24 24a8 8 0 0 0 13.66-5.66v-16h96a72.08 72.08 0 0 0 72-72 8 8 0 0 0-8-8z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w5yD1",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "moDpe",
+                          "name": "repeat-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M24 128a72.08 72.08 0 0 1 72-72h96v-16a8 8 0 0 1 13.66-5.66l24 24a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16h-96a56.06 56.06 0 0 0-56 56 8 8 0 0 1-16 0z m200-8a8 8 0 0 0-8 8 56.06 56.06 0 0 1-56 56h-96v-16a8 8 0 0 0-13.66-5.66l-24 24a8 8 0 0 0 0 11.32l24 24a8 8 0 0 0 13.66-5.66v-16h96a72.08 72.08 0 0 0 72-72 8 8 0 0 0-8-8z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "dgNir",
+                          "name": "循環",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "循環"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UH9GP",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "ICoQB",
+                      "name": "repeat-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M20 128a76.08 76.08 0 0 1 76-76h99l-3.52-3.51a12 12 0 1 1 17-17l24 24a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.52-3.49h-99a52.06 52.06 0 0 0-52 52 12 12 0 0 1-24 0z m204-12a12 12 0 0 0-12 12 52.06 52.06 0 0 1-52 52h-99l3.52-3.51a12 12 0 1 0-17-17l-24 24a12 12 0 0 0 0 17l24 24a12 12 0 1 0 17-17l-3.52-3.49h99a76.08 76.08 0 0 0 76-76 12 12 0 0 0-12-12z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "exbzr",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "UcFc8",
+                          "name": "repeat-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M20 128a76.08 76.08 0 0 1 76-76h99l-3.52-3.51a12 12 0 1 1 17-17l24 24a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.52-3.49h-99a52.06 52.06 0 0 0-52 52 12 12 0 0 1-24 0z m204-12a12 12 0 0 0-12 12 52.06 52.06 0 0 1-52 52h-99l3.52-3.51a12 12 0 1 0-17-17l-24 24a12 12 0 0 0 0 17l24 24a12 12 0 1 0 17-17l-3.52-3.49h99a76.08 76.08 0 0 0 76-76 12 12 0 0 0-12-12z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "d1s5Z0",
+                          "name": "循環",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "循環"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GM3CP",
+              "name": "單曲循環",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 16,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bHhEG",
+                  "name": "單曲循環",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 1.45,
+                  "content": "單曲循環"
+                },
+                {
+                  "type": "frame",
+                  "id": "kHYPQ",
+                  "name": "格",
+                  "width": 120,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "M4KgUM",
+                      "name": "repeat-once-light",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M26 128a70.08 70.08 0 0 1 70-70h113.51l-13.75-13.76a6 6 0 0 1 8.48-8.48l24 24a6 6 0 0 1 0 8.48l-24 24a6 6 0 0 1-8.48-8.48l13.75-13.76h-113.51a58.07 58.07 0 0 0-58 58 6 6 0 0 1-12 0z m198-6a6 6 0 0 0-6 6 58.07 58.07 0 0 1-58 58h-113.51l13.75-13.76a6 6 0 0 0-8.48-8.48l-24 24a6 6 0 0 0 0 8.48l24 24a6 6 0 0 0 8.48-8.48l-13.75-13.76h113.51a70.08 70.08 0 0 0 70-70 6 6 0 0 0-6-6z m-88 36a6 6 0 0 0 6-6v-48a6 6 0 0 0-8.68-5.37l-16 8a6 6 0 1 0 5.36 10.73l7.32-3.66v38.3a6 6 0 0 0 6 6z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cu6uw",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "u10UuC",
+                      "name": "repeat-once-fill",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M24 128a72.08 72.08 0 0 1 72-72h96v-16a8 8 0 0 1 13.66-5.66l24 24a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16h-96a56.06 56.06 0 0 0-56 56 8 8 0 0 1-16 0z m200-8a8 8 0 0 0-8 8 56.06 56.06 0 0 1-56 56h-96v-16a8 8 0 0 0-13.66-5.66l-24 24a8 8 0 0 0 0 11.32l24 24a8 8 0 0 0 13.66-5.66v-16h96a72.08 72.08 0 0 0 72-72 8 8 0 0 0-8-8z m-88 40a8 8 0 0 0 8-8v-48a8 8 0 0 0-11.58-7.16l-16 8a8 8 0 1 0 7.16 14.31l4.42-2.21v35.06a8 8 0 0 0 8 8z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ngK1U",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "QkhtC",
+                          "name": "repeat-once-fill",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M24 128a72.08 72.08 0 0 1 72-72h96v-16a8 8 0 0 1 13.66-5.66l24 24a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-13.66-5.66v-16h-96a56.06 56.06 0 0 0-56 56 8 8 0 0 1-16 0z m200-8a8 8 0 0 0-8 8 56.06 56.06 0 0 1-56 56h-96v-16a8 8 0 0 0-13.66-5.66l-24 24a8 8 0 0 0 0 11.32l24 24a8 8 0 0 0 13.66-5.66v-16h96a72.08 72.08 0 0 0 72-72 8 8 0 0 0-8-8z m-88 40a8 8 0 0 0 8-8v-48a8 8 0 0 0-11.58-7.16l-16 8a8 8 0 1 0 7.16 14.31l4.42-2.21v35.06a8 8 0 0 0 8 8z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "nM41E",
+                          "name": "單曲循環",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "單曲循環"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rj0R9",
+                  "name": "格",
+                  "width": 220,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "qYGmN",
+                      "name": "repeat-once-bold",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#201417",
+                      "geometry": "M20 128a76.08 76.08 0 0 1 76-76h99l-3.52-3.51a12 12 0 1 1 17-17l24 24a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.52-3.49h-99a52.06 52.06 0 0 0-52 52 12 12 0 0 1-24 0z m204-12a12 12 0 0 0-12 12 52.06 52.06 0 0 1-52 52h-99l3.52-3.51a12 12 0 1 0-17-17l-24 24a12 12 0 0 0 0 17l24 24a12 12 0 1 0 17-17l-3.52-3.49h99a76.08 76.08 0 0 0 76-76 12 12 0 0 0-12-12z m-88 48a12 12 0 0 0 12-12v-48a12 12 0 0 0-17.36-10.74l-16 8a12 12 0 0 0 9.36 22v28.74a12 12 0 0 0 12 12z",
+                      "viewBox": [
+                        0,
+                        0,
+                        256,
+                        256
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WHvGY",
+                      "name": "選中列",
+                      "width": 200,
+                      "height": 34,
+                      "fill": "#C2557A",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "M2a7KU",
+                          "name": "repeat-once-bold",
+                          "width": 18,
+                          "height": 18,
+                          "fill": "#FFFFFF",
+                          "geometry": "M20 128a76.08 76.08 0 0 1 76-76h99l-3.52-3.51a12 12 0 1 1 17-17l24 24a12 12 0 0 1 0 17l-24 24a12 12 0 0 1-17-17l3.52-3.49h-99a52.06 52.06 0 0 0-52 52 12 12 0 0 1-24 0z m204-12a12 12 0 0 0-12 12 52.06 52.06 0 0 1-52 52h-99l3.52-3.51a12 12 0 1 0-17-17l-24 24a12 12 0 0 0 0 17l24 24a12 12 0 1 0 17-17l-3.52-3.49h99a76.08 76.08 0 0 0 76-76 12 12 0 0 0-12-12z m-88 48a12 12 0 0 0 12-12v-48a12 12 0 0 0-17.36-10.74l-16 8a12 12 0 0 0 9.36 22v28.74a12 12 0 0 0 12 12z",
+                          "viewBox": [
+                            0,
+                            0,
+                            256,
+                            256
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "t5qAO",
+                          "name": "單曲循環",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "lineHeight": 1.45,
+                          "content": "單曲循環"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "meeaU",
+              "name": "維持 Fill（實心",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 18,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "維持 Fill（實心造形，填滿後還是同一個形狀）"
+            },
+            {
+              "type": "frame",
+              "id": "ooSBd",
+              "name": "維持",
+              "fill": "#FFFFFF",
+              "cornerRadius": 10,
+              "gap": 20,
+              "padding": [
+                14,
+                12
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "wWrTm",
+                  "name": "house",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XY41a",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "n5I27P",
+                          "name": "house-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "house-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "s6sNs",
+                          "name": "house-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "house-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "G6wQ3q",
+                      "name": "house",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "house"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z7sW4",
+                  "name": "clock",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "N8sE6",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "PD5di",
+                          "name": "clock-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "clock-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "i7YUBA",
+                          "name": "clock-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "clock-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "r3ATgh",
+                      "name": "clock",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "clock"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pqBBt",
+                  "name": "disc",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ksECK",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "B27aez",
+                          "name": "disc-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "disc-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "B1W7z0",
+                          "name": "disc-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "disc-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "q0LkAx",
+                      "name": "disc",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "disc"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dr5gi",
+                  "name": "microphone-stage",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mYtRU",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HpnZu",
+                          "name": "microphone-stage-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "microphone-stage-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "tshEC",
+                          "name": "microphone-stage-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "microphone-stage-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "O5RIHZ",
+                      "name": "microphone",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "microphone-stage"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "I86we",
+                  "name": "music-note",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "n71H3G",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "xACaE",
+                          "name": "music-note-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "music-note-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "bTOYQ",
+                          "name": "music-note-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "music-note-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "pyGZU",
+                      "name": "music-note",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "music-note"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v1VJq",
+                  "name": "heart",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ykXth",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "U4mBVT",
+                          "name": "heart-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "heart-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "xoR6Z",
+                          "name": "heart-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "heart-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "JuADc",
+                      "name": "heart",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "heart"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iUStc",
+                  "name": "quotes",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KQWcJ",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "oA3fZ",
+                          "name": "quotes-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "quotes-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "aAIJZ",
+                          "name": "quotes-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "quotes-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "lJTX0",
+                      "name": "quotes",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "quotes"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DSXlV",
+                  "name": "check-circle",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Eg2Dp",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "f9ymiJ",
+                          "name": "check-circle-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "check-circle-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "j70np",
+                          "name": "check-circle-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "check-circle-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qUJup",
+                      "name": "check-circ",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "check-circle"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qs4ur",
+                  "name": "lock",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BBOvi",
+                      "name": "對",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "W1WSaX",
+                          "name": "lock-light",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "lock-light",
+                          "fill": "#201417"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "UxdWF",
+                          "name": "lock-fill",
+                          "width": 26,
+                          "height": 26,
+                          "library": "phosphor",
+                          "icon": "lock-fill",
+                          "fill": "#201417"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "VH2uF",
+                      "name": "lock",
+                      "fill": "#988387",
+                      "fontFamily": "$mono",
+                      "fontSize": 9,
+                      "fontWeight": "400",
+                      "lineHeight": 1.45,
+                      "content": "lock"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
