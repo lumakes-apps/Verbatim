@@ -205,14 +205,14 @@ private fun ServerCard(config: ServerConfig?, mac: MacServer?, lib: Library, onC
     val c = VerbatimTheme.colors
     val ping by rememberPing(config, mac, lib)
     Row(
-        Modifier.fillMaxWidth().quietClickable(onClick).clip(RoundedCornerShape(20.dp)).background(c.surface)
-            .border(1.dp, c.separator, RoundedCornerShape(20.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().quietClickable(onClick).clip(Corner.card).background(c.surface)
+            .border(1.dp, c.separator, Corner.card).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Tile.PINK.bg), contentAlignment = Alignment.Center) {
             Symbol(if (mac != null) Sym.laptopMac else Sym.dns, 28.dp, tint = Color(0xFF3A1424), weight = 400)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(mac?.name ?: config?.let { hostOf(it.baseUrl) }.orEmpty(), style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (mac != null) "Mac 上的 Verbatim · 遙控播放" else listOfNotNull(config?.user, ping?.version?.let { "Navidrome $it" } ?: "Navidrome").joinToString(" · "),
@@ -277,7 +277,7 @@ fun ServersScreen(
     LazyColumn(
         Modifier.fillMaxSize().background(c.bg),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = statusBarTop(), bottom = bottomInset + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { SubpageTitle("伺服器", onBack) }
         item {
@@ -364,10 +364,10 @@ enum class Tile(val bg: Color) {
 @Composable
 fun Group(title: String?, footer: String?, content: @Composable ColumnScope.() -> Unit) {
     val c = VerbatimTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         title?.let { Text(it, style = VerbatimTheme.type.callout.weight(600).copy(letterSpacing = 0.2.sp), color = c.textTertiary) }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.separator, RoundedCornerShape(16.dp)).padding(start = 16.dp),
+            Modifier.fillMaxWidth().clip(Corner.card).background(c.surface).border(1.dp, c.separator, Corner.card).padding(start = 16.dp),
             content = content,
         )
         footer?.let { Text(it, style = VerbatimTheme.type.caption.copy(lineHeight = 17.sp), color = c.textTertiary) }
@@ -438,11 +438,11 @@ private fun Modifier.graphicsAlpha(a: Float) = this.then(Modifier.alpha(a))
 @Composable
 internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     val c = VerbatimTheme.colors
-    Row(modifier.clip(RoundedCornerShape(10.dp)).background(c.field).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(modifier.clip(Corner.control).background(c.field).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEach { (value, label) ->
             val on = value == selected
             Box(
-                Modifier.weight(1f).height(32.dp).quietClickable { onSelect(value) }.clip(RoundedCornerShape(8.dp))
+                Modifier.weight(1f).height(32.dp).quietClickable { onSelect(value) }.clip(Corner.segment)
                     .background(if (on) c.surfaceRaised else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) { Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500), color = if (on) c.textPrimary else c.textSecondary) }
@@ -470,7 +470,7 @@ fun AddServerScreen(session: SessionStore, onDone: () -> Unit, onCancel: (() -> 
                 Spacer(Modifier.size(32.dp))
             }
         } else {
-            Column(Modifier.padding(top = 36.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("原音", style = VerbatimTheme.type.largeTitle, color = c.textPrimary)
                 Text("連線到你的 Navidrome 伺服器，或遙控 Mac 上的 Verbatim。", style = VerbatimTheme.type.body, color = c.textSecondary)
             }
@@ -489,7 +489,7 @@ fun AddServerScreen(session: SessionStore, onDone: () -> Unit, onCancel: (() -> 
 @Composable
 private fun TypeCard(icon: String, tile: Tile, title: String, subtitle: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
-    val shape = RoundedCornerShape(18.dp)
+    val shape = Corner.card
     Column(
         modifier.quietClickable(onClick).clip(shape).background(if (selected) c.rowActive else c.surface)
             .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.separator, shape).padding(14.dp),
@@ -553,7 +553,7 @@ private fun MacPairingForm(onPaired: (name: String, address: String, token: Stri
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.field).padding(14.dp),
+            Modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Step("1", "在 Mac 開啟 Verbatim 設定 › 遙控 › 允許用手機遙控")
@@ -618,8 +618,8 @@ private fun CodeBoxes(code: String, onChange: (String) -> Unit) {
                     if (i == 3) Box(Modifier.size(10.dp, 2.dp).background(c.textTertiary))
                     val focused = i == code.length
                     Box(
-                        Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(12.dp)).background(c.surface)
-                            .border(if (focused) 2.dp else 1.dp, if (focused) c.accent else c.separator, RoundedCornerShape(12.dp)),
+                        Modifier.weight(1f).height(56.dp).clip(Corner.control).background(c.surface)
+                            .border(if (focused) 2.dp else 1.dp, if (focused) c.accent else c.separator, Corner.control),
                         contentAlignment = Alignment.Center,
                     ) { code.getOrNull(i)?.let { Text(it.toString(), style = VerbatimTheme.mono.copy(fontSize = 24.sp), color = c.textPrimary) } }
                 }
@@ -638,8 +638,8 @@ private fun Field(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = VerbatimTheme.type.callout.weight(600), color = c.textSecondary)
         Row(
-            Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(14.dp)).background(c.field)
-                .border(1.dp, c.separator, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(50.dp).clip(Corner.control).background(c.field)
+                .border(1.dp, c.separator, Corner.control).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             leading?.let { Symbol(it, IconSize.row, tint = c.textTertiary) }
@@ -663,7 +663,7 @@ private fun PrimaryButton(label: String, enabled: Boolean, icon: String? = null,
     val fg = if (enabled) c.onAccent else c.textTertiary
     Row(
         Modifier.fillMaxWidth().height(50.dp).then(if (enabled) Modifier.quietClickable(onClick) else Modifier)
-            .clip(RoundedCornerShape(25.dp)).background(if (enabled) c.accent else c.field),
+            .clip(CircleShape).background(if (enabled) c.accent else c.field),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { Symbol(it, IconSize.row, tint = fg); Spacer(Modifier.size(8.dp)) }

@@ -122,7 +122,7 @@ struct CoverField: View {
                 Text("恢復成\n歌曲封面").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
         case nil:
-            CoverArtView(coverID: coverID, size: 96, cornerRadius: 8)
+            CoverArtView(coverID: coverID, size: 96)
         }
     }
 

@@ -63,7 +63,7 @@ struct ArtistCard: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            CoverArtView(coverID: artist.coverArt, size: 150, cornerRadius: 75)
+            CoverArtView(coverID: artist.coverArt, size: 150, cornerRadius: 75) // scale-ok：圓形頭像
                 .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
             Text(artist.name).font(TypeRole.body.font.weight(.semibold)).lineLimit(1)
             if let count = artist.albumCount {
@@ -133,12 +133,12 @@ struct ArtistDetailView: View {
                     if !appearances.isEmpty {
                         sectionTitle(albums.isEmpty ? "歌曲" : "參與的歌曲")
                         TrackList(songs: appearances, showsAlbum: true, showsCover: true)
-                            .padding(.horizontal, 44)
+                            .padding(.horizontal, Space.page)
                             .padding(.bottom, 24)
                     }
                     if albums.isEmpty, appearances.isEmpty, detail != nil {
                         Text("媒體庫裡沒有這位藝人的專輯或歌曲").foregroundStyle(.secondary)
-                            .padding(.horizontal, 56).padding(.vertical, 24)
+                            .padding(.horizontal, Space.page).padding(.vertical, 24)
                     }
                 }
             }
@@ -196,7 +196,7 @@ struct ArtistDetailView: View {
                         Task { await playAll(shuffled: false) }
                     } label: {
                         Label("播放", ph: .playFill).font(TypeRole.headline.font)
-                            .padding(.horizontal, 22).frame(height: 40)
+                            .padding(.horizontal, 20).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
                     }
@@ -205,7 +205,7 @@ struct ArtistDetailView: View {
                         Task { await playAll(shuffled: true) }
                     } label: {
                         Label("隨機播放", ph: .shuffle).font(TypeRole.headline.font)
-                            .padding(.horizontal, 18).frame(height: 40)
+                            .padding(.horizontal, 16).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
                     }
@@ -216,15 +216,15 @@ struct ArtistDetailView: View {
                 .padding(.top, 8)
             }
             .frame(maxWidth: 520, alignment: .leading)
-            .padding(.horizontal, 56)
-            .padding(.bottom, 36)
+            .padding(.horizontal, Space.page)
+            .padding(.bottom, 32)
         }
         .frame(height: 400)
     }
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title).font(TypeRole.section.font)
-            .padding(.horizontal, 56).padding(.top, 8).padding(.bottom, 16)
+            .padding(.horizontal, Space.page).padding(.top, 8).padding(.bottom, 16)
     }
 
     private var summary: String {

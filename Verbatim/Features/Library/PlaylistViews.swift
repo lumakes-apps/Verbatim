@@ -43,7 +43,7 @@ struct PlaylistDetailView: View {
                         TrackList(
                             songs: songs, showsAlbum: true, showsCover: true,
                             playlistID: playlist.readonly == true ? nil : playlist.id)
-                            .padding(.horizontal, 32)
+                            .padding(.horizontal, Space.page)
                             .padding(.bottom, 24)
                     }
                 }
@@ -260,7 +260,7 @@ struct PlaylistGridView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, Space.page)
                     .padding(.top, 12)
                     .padding(.bottom, 24)
                 }
@@ -304,7 +304,7 @@ struct PlaylistCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            CoverArtView(coverID: playlist.coverArt, size: 170, cornerRadius: 8)
+            CoverArtView(coverID: playlist.coverArt, size: 170)
                 .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
             Text(playlist.name).font(TypeRole.body.font.weight(.medium)).lineLimit(1)
             Text(

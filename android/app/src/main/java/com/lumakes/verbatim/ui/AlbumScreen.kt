@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -118,7 +117,7 @@ fun AlbumScreen(
     val header: @Composable (AlbumDetail) -> Unit = { detail ->
         val album = detail.album
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), corner = 14.dp, elevation = 12.dp)
+            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), elevation = 12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(album.name, style = VerbatimTheme.type.title.copy(lineHeight = 31.sp), color = c.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -148,7 +147,7 @@ fun AlbumScreen(
                 val isCurrent = playing.item?.mediaId == song.id
                 Row(
                     Modifier.fillMaxWidth().height(54.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") }
-                        .clip(RoundedCornerShape(12.dp)).background(if (isCurrent) c.rowActive else Color.Transparent).padding(horizontal = 10.dp),
+                        .clip(Corner.control).background(if (isCurrent) c.rowActive else Color.Transparent).padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
@@ -179,7 +178,7 @@ fun AlbumScreen(
 
     if (wide) {
         // 橫向：左欄是大封面，下面接藝人、首數時長、播放鈕；標題放在右邊曲目的最上方（不跟封面搶寬度）
-        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(
                 Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -189,7 +188,7 @@ fun AlbumScreen(
                     detail == null -> LoadError(result?.exceptionOrNull()?.message) {}
                     else -> {
                         val album = detail.album
-                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(WIDE_COVER), corner = 16.dp, elevation = 16.dp)
+                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(WIDE_COVER), elevation = 16.dp)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)

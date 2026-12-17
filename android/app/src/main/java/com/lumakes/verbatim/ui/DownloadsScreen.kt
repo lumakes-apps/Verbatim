@@ -86,7 +86,7 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
                 Modifier.fillMaxWidth().quietClickable { onPlaylist(p.id) },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CoverArt(p.coverArt?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp), corner = 8.dp)
+                CoverArt(p.coverArt?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp))
                 Column(Modifier.weight(1f)) {
                     Text(p.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -102,7 +102,7 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
                 Modifier.fillMaxWidth().quietClickable { onAlbum(a.id) },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CoverArt(a.cover?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp), corner = 8.dp)
+                CoverArt(a.cover?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp))
                 Column(Modifier.weight(1f)) {
                     Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(a.artist.orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

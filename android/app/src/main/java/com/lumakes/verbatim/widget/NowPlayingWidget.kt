@@ -161,7 +161,7 @@ private fun CardContent(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, pa
         WidgetKind.WIDE -> {
             val cover = minOf(size.height - 20.dp, 64.dp)
             Row(GlanceModifier.fillMaxSize().padding(start = 10.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Cover(np, cover, 16.dp, pal)
+                Cover(np, cover, pal)
                 Spacer(GlanceModifier.width(12.dp))
                 Column(GlanceModifier.defaultWeight()) { Info(np, c, 15, 12) }
                 if (size.width >= 250.dp && np != null) {
@@ -177,7 +177,7 @@ private fun CardContent(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, pa
             // 控制列（46）以外的高度都給封面與文字，上下不留空白
             val cover = minOf(size.height - 28.dp - 46.dp - 10.dp, (size.width - 28.dp) * 0.42f, 120.dp).coerceAtLeast(56.dp)
             Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                Cover(np, cover, 18.dp, pal)
+                Cover(np, cover, pal)
                 Spacer(GlanceModifier.width(14.dp))
                 Column(GlanceModifier.defaultWeight()) { Info(np, c, if (cover >= 96.dp) 18 else 16, if (cover >= 96.dp) 13 else 12) }
             }
@@ -186,7 +186,7 @@ private fun CardContent(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, pa
         WidgetKind.TALL -> Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
             // 封面盡量大，但要留位置給文字和按鈕
             val cover = minOf(size.width - 24.dp, size.height - 140.dp).coerceAtLeast(48.dp)
-            Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Cover(np, cover, 18.dp, pal) }
+            Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Cover(np, cover, pal) }
             Spacer(GlanceModifier.height(10.dp))
             Column(GlanceModifier.fillMaxWidth().padding(horizontal = 4.dp)) { Info(np, c, 15, 12) }
             Spacer(GlanceModifier.defaultWeight())
@@ -201,8 +201,8 @@ private class Colors(
 )
 
 @Composable
-private fun Cover(np: NowPlaying?, size: Dp, radius: Dp, pal: Palette) {
-    val m = GlanceModifier.size(size).cornerRadius(radius)
+private fun Cover(np: NowPlaying?, size: Dp, pal: Palette) {
+    val m = GlanceModifier.size(size).cornerRadius(Tokens.Radius.cover(size.value).dp)
     val bitmap = np?.art
     if (bitmap != null) {
         Image(ImageProvider(bitmap), "封面", m, contentScale = ContentScale.Crop)
@@ -249,7 +249,7 @@ private fun PlayButton(np: NowPlaying?, size: Dp, c: Colors) {
 
 @Composable
 private fun SmallButton(icon: Int, label: String, command: String, tint: ColorProvider, size: Dp = 22.dp) {
-    Box(GlanceModifier.size(40.dp).cornerRadius(20.dp).clickable(cmd(command)), contentAlignment = Alignment.Center) {
+    Box(GlanceModifier.size(40.dp).cornerRadius(20.dp) /* scale-ok：圓形 */.clickable(cmd(command)), contentAlignment = Alignment.Center) {
         Image(ImageProvider(icon), label, GlanceModifier.size(size), colorFilter = ColorFilter.tint(tint))
     }
 }
@@ -325,7 +325,7 @@ private fun ColumnScope.ArtInfo(np: NowPlaying, titleSp: Int, pill: Boolean) {
 @Composable
 private fun QualityPill(np: NowPlaying) {
     if (np.quality == null) return
-    Box(GlanceModifier.cornerRadius(11.dp).background(OnArt.pill).padding(horizontal = 9.dp, vertical = 4.dp)) {
+    Box(GlanceModifier.cornerRadius(11.dp).background(OnArt.pill).padding(horizontal = 10.dp, vertical = 4.dp)) /* scale-ok：膠囊（Glance 不支援百分比圓角） */ {
         QualityLine(np, OnArt.text)
     }
 }

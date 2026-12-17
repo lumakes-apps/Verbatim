@@ -170,7 +170,7 @@ struct Sidebar: View {
                     .buttonStyle(.borderless)
                     .fixedSize()
                     // 跟下方列表的右緣對齊，並讓出滑鼠移上去時才出現的收合箭頭位置
-                    .padding(.trailing, 18)
+                    .padding(.trailing, 16)
                     .help("新增播放清單")
                 }
             }
@@ -230,7 +230,7 @@ struct ServerMenu: View {
             }
         } label: {
             // 設計稿：伺服器名稱＋右側狀態燈，下一行是連線狀態；整塊是一張圓角卡片
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(model.servers.current?.name ?? "未登入").font(TypeRole.body.font.weight(.semibold))
                     Circle().fill(statusColor).frame(width: 7, height: 7)
@@ -244,7 +244,7 @@ struct ServerMenu: View {
                 Text(model.isSyncing ? "同步中…" : statusText).font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassEffect(.regular.tint(Sakura.glassTint), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12))

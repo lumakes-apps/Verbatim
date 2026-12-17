@@ -4,7 +4,8 @@ import SwiftUI
 struct CoverArtView: View {
     let coverID: String?
     var size: CGFloat
-    var cornerRadius: CGFloat = 6
+    /// 不給就依大小算（Radius.cover：邊長 / 6，4–16）；圓形頭像給 size / 2。
+    var cornerRadius: CGFloat? = nil
     /// 要的像素；預設是顯示大小的兩倍（Retina）。
     var pixels: Int? = nil
 
@@ -18,7 +19,7 @@ struct CoverArtView: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? Radius.cover(size), style: .continuous))
     }
 }
 
@@ -63,7 +64,7 @@ struct AlbumCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            CoverArtView(coverID: album.coverArt, size: 170, cornerRadius: 8)
+            CoverArtView(coverID: album.coverArt, size: 170)
                 .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
                 .contextMenu {
                     if let coverID = album.coverArt {
@@ -117,7 +118,7 @@ struct SongTable: View {
             TrackList(
                 songs: songs, showsAlbum: showsAlbum, showsTrackNumber: showsTrackNumber, showsCover: showsCover,
                 playlistID: playlistID)
-                .padding(.horizontal, 32)
+                .padding(.horizontal, Space.page)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
         }
@@ -173,11 +174,11 @@ struct TrackList: View {
         let starred = model.isStarred(song)
         return HStack(spacing: 12) {
             if showsCover {
-                CoverArtView(coverID: song.coverArt, size: 36, cornerRadius: 5)
+                CoverArtView(coverID: song.coverArt, size: 36)
                     .overlay {
                         // 正在播放：封面蓋一層暗色＋波形，跟序號模式的指示一致
                         if playing {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(.black.opacity(0.45))
+                            RoundedRectangle(cornerRadius: Radius.cover(36), style: .continuous).fill(.black.opacity(0.45))
                             Image(ph: model.player.isPlaying ? .waveform : .speakerNoneFill)
                                 .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
                                 .font(.system(size: IconSize.inline))
@@ -235,7 +236,7 @@ struct TrackList: View {
         .padding(.horizontal, 12)
         .frame(height: subtitle(song) == nil ? 44 : 52)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                 .fill(background(index: index, playing: playing))
         )
         .contentShape(Rectangle())

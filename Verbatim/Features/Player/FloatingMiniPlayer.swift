@@ -24,7 +24,7 @@ struct FloatingMiniPlayer: View {
     var body: some View {
         HStack(spacing: 10) {
             cover
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 if !expanded {
                     Text(titleLine)
                         .font(TypeRole.caption.font)
@@ -51,8 +51,8 @@ struct FloatingMiniPlayer: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .onAppear { MiniPlayerPresence.shared.isOpen = true }
         .onDisappear { MiniPlayerPresence.shared.isOpen = false }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous).strokeBorder(.white.opacity(0.08)))
         // 跟系統子母畫面一樣：Hover 時左上角關閉、右上角回到主視窗
         .overlay(alignment: .topLeading) {
             if expanded {
@@ -64,7 +64,7 @@ struct FloatingMiniPlayer: View {
                 cornerButton(.arrowsOutBold, help: "回到主視窗（或雙擊）", action: showMainWindow)
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
         .animation(.easeInOut(duration: 0.18), value: expanded)
         .onHover { isHovering = $0 }
         // 拖背景移動視窗、雙擊回到主視窗；進度條自己的拖動手勢優先
@@ -85,7 +85,7 @@ struct FloatingMiniPlayer: View {
     }
 
     private var cover: some View {
-        CoverArtView(coverID: player.current?.coverArt, size: Self.size.height - 16, cornerRadius: 7)
+        CoverArtView(coverID: player.current?.coverArt, size: Self.size.height - 16)
             .overlay {
                 if expanded {
                     Button(action: player.togglePlayPause) {
@@ -93,7 +93,7 @@ struct FloatingMiniPlayer: View {
                             .font(.system(size: IconSize.transport))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: Radius.cover(Self.size.height - 16), style: .continuous))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

@@ -79,7 +79,7 @@ fun DownloadQueueScreen(urls: SubsonicUrls, bottomInset: Dp, onBack: () -> Unit)
             if (shown.size < waiting.size) item {
                 Text(
                     "還有 ${waiting.size - shown.size} 首 · 全部顯示", style = VerbatimTheme.type.caption, color = c.accent,
-                    modifier = Modifier.padding(start = 56.dp, top = 4.dp).quietClickable { showAllWaiting = true },
+                    modifier = Modifier.padding(start = 56.dp, top = 4.dp) /* scale-ok：對齊封面後的文字 */.quietClickable { showAllWaiting = true },
                 )
             }
         }
@@ -102,7 +102,7 @@ private fun SummaryCard(active: List<TrackDownload>, waiting: List<TrackDownload
     val done = pending.sumOf { it.bytes }
     val speed = active.sumOf { it.speed }
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.field).padding(16.dp),
+        modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -141,7 +141,7 @@ private fun ActiveRow(urls: SubsonicUrls, t: TrackDownload) {
     val c = VerbatimTheme.colors
     val song = t.meta.song
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoverArt(coverOf(urls, t), Modifier.size(44.dp), corner = 8.dp)
+        CoverArt(coverOf(urls, t), Modifier.size(44.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(song.title, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -178,7 +178,7 @@ private fun FailedRow(urls: SubsonicUrls, t: TrackDownload, reason: String, onRe
     val c = VerbatimTheme.colors
     val song = t.meta.song
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoverArt(coverOf(urls, t), Modifier.size(44.dp).alpha(0.5f), corner = 8.dp)
+        CoverArt(coverOf(urls, t), Modifier.size(44.dp).alpha(0.5f))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(song.title, style = VerbatimTheme.type.body.weight(500), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(reason, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger, maxLines = 1, overflow = TextOverflow.Ellipsis)

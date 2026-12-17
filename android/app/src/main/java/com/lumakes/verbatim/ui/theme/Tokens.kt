@@ -100,6 +100,34 @@ object Tokens {
         /** 主播放鍵：圓形播放鈕裡的三角形 */
         const val hero = 32
     }
+    /** 間距（手機，dp）。刻度：2 4 6 8 10 12 14 16 20 24 32 40 48；刻度外的值不要用。 */
+    object Space {
+        /** 頁面左右留白 */
+        const val page = 20
+        /** 區塊之間 */
+        const val section = 24
+        /** 卡片、格子之間 */
+        const val cards = 12
+        /** 列表列的上下內距 */
+        const val row = 14
+        /** 圖示與文字之間 */
+        const val inline = 10
+        /** 標題與副標之間 */
+        const val tight = 2
+    }
+    /** 圓角（手機，dp）。刻度：4 8 12 16 24＋膠囊。 */
+    object Radius {
+        /** 標籤、品質燈 */
+        const val tag = 4
+        /** 按鈕、輸入框、選擇器 */
+        const val control = 12
+        /** 卡片、群組 */
+        const val card = 16
+        /** 底部面板、彈出視窗 */
+        const val sheet = 24
+        /** 封面：邊長 / 6，四捨五入，夾在 4–16 */
+        fun cover(size: Float): Float = Math.round(size / 6f).toFloat().coerceIn(4f, 16f)
+    }
 }
 
 data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

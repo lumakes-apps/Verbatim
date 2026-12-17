@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import com.lumakes.verbatim.ui.theme.Tokens
 import com.lumakes.verbatim.ui.theme.weight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,9 +83,28 @@ fun Modifier.quietClickable(onClick: () -> Unit): Modifier {
         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
 }
 
+/** 封面圓角：邊長 / 6，夾在 4–16（tokens.json radius.cover）。依實際大小算，動畫縮放時也跟著變。 */
+object CoverShape : Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
+        val r = with(density) { Tokens.Radius.cover(size.minDimension.toDp().value).dp.toPx() }
+        return androidx.compose.ui.graphics.Outline.Rounded(
+            androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(r)),
+        )
+    }
+}
+
+/** 小卡片、按鈕等元件的圓角（tokens.json radius）。 */
+object Corner {
+    val tag = RoundedCornerShape(Tokens.Radius.tag.dp)
+    val control = RoundedCornerShape(Tokens.Radius.control.dp)
+    /** 分段選擇器裡的選項：外框 control − 內距 4 */
+    val segment = RoundedCornerShape((Tokens.Radius.control - 4).dp)
+    val card = RoundedCornerShape(Tokens.Radius.card.dp)
+    val sheet = RoundedCornerShape(topStart = Tokens.Radius.sheet.dp, topEnd = Tokens.Radius.sheet.dp)
+}
+
 @Composable
-fun CoverArt(url: String?, modifier: Modifier = Modifier, corner: Dp = 12.dp, elevation: Dp = 0.dp) {
-    val shape = RoundedCornerShape(corner)
+fun CoverArt(url: String?, modifier: Modifier = Modifier, shape: Shape = CoverShape, elevation: Dp = 0.dp) {
     Box(
         modifier
             .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, clip = false) else Modifier)
@@ -157,7 +177,7 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(meta.artworkUri?.toString(), coverModifier.size(44.dp), corner = 22.dp) // 外框半徑 28 − 內距 6 = 22：同心圓
+        CoverArt(meta.artworkUri?.toString(), coverModifier.size(44.dp), shape = CircleShape) // 膠囊外框裡的圓形封面：同心
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (state.error != null) {
@@ -193,7 +213,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
             Modifier
                 .weight(1f)
                 .height(62.dp)
-                .glass(hazeState, RoundedCornerShape(31.dp))
+                .glass(hazeState, CircleShape)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -204,7 +224,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
                         .weight(1f)
                         .fillMaxHeight()
                         .quietClickable { onSelect(tab.route) }
-                        .clip(RoundedCornerShape(26.dp))
+                        .clip(CircleShape)
                         .background(if (selected) c.rowActive else Color.Transparent)
                         .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -234,7 +254,7 @@ val LocalWide = androidx.compose.runtime.staticCompositionLocalOf { false }
 fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSelected: Boolean, onSearch: () -> Unit, onSelect: (String) -> Unit) {
     val c = VerbatimTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.width(64.dp).glass(hazeState, RoundedCornerShape(32.dp)).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.width(64.dp).glass(hazeState, CircleShape).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             tabs.forEach { tab ->
                 val selected = tab.route == current && !searchSelected
                 Column(
@@ -272,7 +292,7 @@ fun GlassIconButton(icon: String, label: String, tint: Color = VerbatimTheme.col
 @Composable
 fun GlassActions(actions: List<Triple<String, String, () -> Unit>>, content: @Composable RowScope.() -> Unit = {}) {
     Row(
-        Modifier.height(44.dp).glass(null, RoundedCornerShape(22.dp)).padding(horizontal = 4.dp),
+        Modifier.height(44.dp).glass(null, CircleShape).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         content()
@@ -330,9 +350,9 @@ fun SubpageTitle(title: String, onBack: () -> Unit, actions: @Composable RowScop
 fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Row(
-        Modifier.height(34.dp).quietClickable(onClick).clip(RoundedCornerShape(17.dp))
+        Modifier.height(34.dp).quietClickable(onClick).clip(CircleShape)
             .background(if (selected) c.primaryFill else Color.Transparent)
-            .border(1.dp, if (selected) Color.Transparent else c.separator, RoundedCornerShape(17.dp))
+            .border(1.dp, if (selected) Color.Transparent else c.separator, CircleShape)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -404,7 +424,7 @@ fun AlphabetIndex(letters: List<String>, current: String?, modifier: Modifier = 
                 detectVerticalDragGestures(onDragStart = { pick(it.y) }) { change, _ -> pick(change.position.y) }
             }
             .pointerInput(letters) { detectTapGestures { pick(it.y) } },
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         letters.forEach { l ->
             Text(l, style = VerbatimTheme.type.caption.weight(700).copy(fontSize = 9.sp, lineHeight = 11.sp),

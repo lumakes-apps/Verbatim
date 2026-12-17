@@ -15,7 +15,7 @@ struct PlaylistEditor: View {
     @State private var error: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("編輯播放清單").font(.headline)
             TextField("名稱", text: $name, prompt: Text("播放清單名稱")).textFieldStyle(.roundedBorder).font(.title3)
             if let cover {

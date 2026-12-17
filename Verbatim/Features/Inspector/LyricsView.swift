@@ -76,7 +76,7 @@ struct LyricsView: View {
                         .id(index)
                     }
                 }
-                .padding(.vertical, large ? 160 : 16)
+                .padding(.vertical, large ? 160 : 16) // scale-ok：大歌詞上下留白，讓第一行能捲到中間
                 .padding(.horizontal, large ? 0 : 16)
             }
             .scrollIndicators(.never)

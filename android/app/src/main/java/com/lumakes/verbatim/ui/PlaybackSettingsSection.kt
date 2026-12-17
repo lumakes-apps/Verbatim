@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,7 +41,7 @@ private fun SettingRow(label: String, enabled: Boolean = true, content: @Composa
 @Composable
 private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, enabled: Boolean = true, onSelect: (T) -> Unit) {
     val c = VerbatimTheme.colors
-    Row(Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(Modifier.clip(Corner.control).background(c.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEach { (value, label) ->
             val on = value == selected
             Text(
@@ -51,9 +50,9 @@ private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, enabled: 
                 color = if (on) c.textPrimary else c.textSecondary,
                 modifier = Modifier
                     .then(if (enabled) Modifier.quietClickable { onSelect(value) } else Modifier)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(Corner.segment)
                     .background(if (on) c.surfaceRaised else androidx.compose.ui.graphics.Color.Transparent)
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
             )
         }
     }

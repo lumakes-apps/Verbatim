@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -283,7 +284,7 @@ private fun ModeToggle(icon: String, label: String, active: Boolean, modifier: M
     val c = VerbatimTheme.colors
     val fg = if (active) c.onAccent else OnArt.primary
     Row(
-        modifier.height(40.dp).quietClickable(onClick).clip(RoundedCornerShape(20.dp)).background(if (active) c.accent else c.overlay),
+        modifier.height(40.dp).quietClickable(onClick).clip(CircleShape).background(if (active) c.accent else c.overlay),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         Symbol(icon, IconSize.inline, tint = fg, filled = active)
@@ -303,7 +304,7 @@ private fun UndoBar(title: String, onUndo: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(Corner.control)
             .background(Color(0xE61C1C1E))
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -353,7 +354,7 @@ private fun QueueRow(entry: QueueEntry, downloaded: Boolean, dragging: Boolean =
             .drawBehind { drawLine(color = line, start = androidx.compose.ui.geometry.Offset(0f, size.height), end = androidx.compose.ui.geometry.Offset(size.width, size.height), strokeWidth = 1f) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(meta.artworkUri?.toString(), Modifier.size(40.dp), corner = 6.dp)
+        CoverArt(meta.artworkUri?.toString(), Modifier.size(40.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline, color = OnArt.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull("已下載".takeIf { downloaded }, meta.artist?.toString()).joinToString(" · "),

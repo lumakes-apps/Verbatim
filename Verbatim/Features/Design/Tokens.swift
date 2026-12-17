@@ -97,6 +97,38 @@ enum IconSize {
     static let hero: CGFloat = 24
 }
 
+/// 間距（Mac，pt）。刻度：2 4 6 8 10 12 14 16 20 24 32 40 48；刻度外的值不要用。
+enum Space {
+    /// 頁面左右留白
+    static let page: CGFloat = 32
+    /// 區塊之間
+    static let section: CGFloat = 32
+    /// 卡片、格子之間
+    static let cards: CGFloat = 20
+    /// 列表列的上下內距
+    static let row: CGFloat = 10
+    /// 圖示與文字之間
+    static let inline: CGFloat = 10
+    /// 標題與副標之間
+    static let tight: CGFloat = 2
+}
+
+/// 圓角（Mac，pt）。刻度：4 8 12 16 24＋膠囊。
+enum Radius {
+    /// 標籤、品質燈
+    static let tag: CGFloat = 4
+    /// 按鈕、輸入框、選擇器
+    static let control: CGFloat = 8
+    /// 卡片、群組
+    static let card: CGFloat = 12
+    /// 底部面板、彈出視窗
+    static let sheet: CGFloat = 16
+    /// 封面：邊長 / 6，四捨五入，夾在 4–16
+    static func cover(_ size: CGFloat) -> CGFloat {
+        min(max((size / 6).rounded(), 4), 16)
+    }
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

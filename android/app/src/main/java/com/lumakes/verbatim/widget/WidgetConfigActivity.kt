@@ -106,7 +106,7 @@ private fun ConfigScreen(kind: WidgetKind, initial: WidgetSettings, onDone: (Wid
     val c = VerbatimTheme.colors
     var s by remember { mutableStateOf(initial) }
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("小工具設定", style = VerbatimTheme.type.largeTitle.copy(fontSize = 30.sp), color = c.textPrimary)
                 Text("之後長按小工具也能回來調整", style = VerbatimTheme.type.caption.copy(fontSize = 13.sp), color = c.textSecondary)
@@ -141,7 +141,7 @@ private fun ConfigScreen(kind: WidgetKind, initial: WidgetSettings, onDone: (Wid
             Spacer(Modifier.height(8.dp))
         }
         Box(
-            Modifier.padding(vertical = 16.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(c.primaryFill).quietClickable { onDone(s) },
+            Modifier.padding(vertical = 16.dp).fillMaxWidth().height(52.dp).clip(CircleShape).background(c.primaryFill).quietClickable { onDone(s) },
             contentAlignment = Alignment.Center,
         ) { Text("完成", style = VerbatimTheme.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = c.onPrimary) }
     }
@@ -150,7 +150,7 @@ private fun ConfigScreen(kind: WidgetKind, initial: WidgetSettings, onDone: (Wid
 @Composable
 private fun ConfigGroup(content: @Composable ColumnScope.() -> Unit) {
     val c = VerbatimTheme.colors
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).padding(start = 16.dp), content = content)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Tokens.Radius.card.dp)).background(c.surface).padding(start = 16.dp), content = content)
 }
 
 @Composable
@@ -176,7 +176,7 @@ private fun Preview(kind: WidgetKind, s: WidgetSettings) {
         Modifier.fillMaxWidth().height(h + 64.dp).clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(wall)),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(w, h).clip(RoundedCornerShape(26.dp))) {
+        Box(Modifier.size(w, h).clip(RoundedCornerShape(26.dp))) /* scale-ok：模擬桌面小工具的系統圓角 */ {
             if (s.style == WidgetStyle.ART) ArtPreview(kind, s, np) else CardPreview(kind, s, np, dark)
         }
     }
@@ -200,7 +200,7 @@ private fun CardPreview(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, da
     Box(Modifier.fillMaxSize().background(c.bg.copy(alpha = s.opacity / 100f))) {
         when (kind) {
             WidgetKind.WIDE -> Row(Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                PCover(np, 60.dp, 16.dp, c)
+                PCover(np, 60.dp, c)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) { PInfo(np, c.text, c.text2) }
                 PIcon(R.drawable.wg_prev, c.text); PPlay(np, 44.dp, c.text, c.playIcon); PIcon(R.drawable.wg_next, c.text)
@@ -210,13 +210,13 @@ private fun CardPreview(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?, da
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val cover = minOf(maxHeight - 10.dp, maxWidth * 0.42f, 120.dp).coerceAtLeast(56.dp)
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                        PCover(np, cover, 18.dp, c); Spacer(Modifier.width(14.dp)); Column { PInfo(np, c.text, c.text2) }
+                        PCover(np, cover, c); Spacer(Modifier.width(14.dp)); Column { PInfo(np, c.text, c.text2) }
                     }
                 }
                 PControls(np, c.text, c.text2, c.playIcon, full = true)
             }
             WidgetKind.TALL -> Column(Modifier.fillMaxSize().padding(12.dp)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PCover(np, 136.dp, 18.dp, c) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PCover(np, 136.dp, c) }
                 Spacer(Modifier.height(10.dp))
                 Column(Modifier.padding(horizontal = 4.dp)) { PInfo(np, c.text, c.text2) }
                 Spacer(Modifier.weight(1f))
@@ -245,8 +245,8 @@ private fun ArtPreview(kind: WidgetKind, s: WidgetSettings, np: NowPlaying?) {
 }
 
 @Composable
-private fun PCover(np: NowPlaying?, size: Dp, radius: Dp, c: PreviewColors) {
-    val m = Modifier.size(size).clip(RoundedCornerShape(radius))
+private fun PCover(np: NowPlaying?, size: Dp, c: PreviewColors) {
+    val m = Modifier.size(size).clip(RoundedCornerShape(Tokens.Radius.cover(size.value).dp))
     val art = np?.art
     if (art != null) Image(art.asImageBitmap(), null, m, contentScale = ContentScale.Crop)
     else Box(m.background(c.placeholder), contentAlignment = Alignment.Center) {
@@ -258,9 +258,9 @@ private fun PCover(np: NowPlaying?, size: Dp, radius: Dp, c: PreviewColors) {
 private fun PInfo(np: NowPlaying?, text: Color, text2: Color) {
     Text(np?.title ?: "雨夜電車", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(np?.artist ?: "夜行列車", color = text2, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(np?.qualityColor ?: Color(Tokens.Quality.bitPerfect)))
-        Spacer(Modifier.width(5.dp))
+        Spacer(Modifier.width(4.dp))
         Text(np?.quality ?: "24/96", color = text2, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
     }
 }

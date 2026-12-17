@@ -121,7 +121,7 @@ private fun SyncedLyrics(lyrics: Lyrics, player: Player, source: String, modifie
                             player.seekTo((line.startMs - lyrics.offsetMs).coerceAtLeast(0))
                         } else Modifier,
                     )
-                    .padding(vertical = 13.dp),
+                    .padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(line.text.ifBlank { "♪" }, style = lineStyle, color = color)

@@ -8,7 +8,7 @@ struct MiniPlayerView: View {
         let player = model.player
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                CoverArtView(coverID: player.current?.coverArt, size: 56, cornerRadius: 6)
+                CoverArtView(coverID: player.current?.coverArt, size: 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(player.current?.title ?? "沒有播放中的歌曲").font(TypeRole.headline.font).lineLimit(1)
                     Text(player.current?.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)

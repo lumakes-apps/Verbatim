@@ -84,12 +84,12 @@ struct DownloadsView: View {
                             if expanded.contains(info.id) {
                                 // 縮排到與標題文字對齊：箭頭 20 ＋ 間距 14 ＋ 封面 48 ＋ 間距 14
                                 TrackList(songs: store.songs(in: info), showsAlbum: info.isPlaylist, showsCover: true)
-                                    .padding(.leading, 96)
+                                    .padding(.leading, 96) // scale-ok：對齊封面後的文字
                                     .padding(.bottom, 12)
                             }
                         }
                     }
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, Space.page)
                     .padding(.vertical, 16)
                 }
             }
@@ -115,8 +115,8 @@ private struct DownloadCollectionRow: View {
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: 20)
-            CoverArtView(coverID: info.coverArt, size: 48, cornerRadius: 6)
-            VStack(alignment: .leading, spacing: 3) {
+            CoverArtView(coverID: info.coverArt, size: 48)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(info.name).font(TypeRole.headline.font).lineLimit(1)
                 Text(
                     "\(info.isPlaylist ? "播放清單" : "專輯") · \(songs.count)/\(info.songIDs.count) 首 · "

@@ -185,14 +185,14 @@ private fun StorageCard(done: List<TrackDownload>, free: Long?) {
     val total = parts.sumOf { it.third }
     val scale = (total + (free ?: 0)).coerceAtLeast(1)
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.field).padding(16.dp),
+        Modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(if (total > 0) formatBytes(total) else "還沒有下載", style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary, modifier = Modifier.weight(1f))
             free?.let { Text("手機剩餘 ${formatBytes(it)}", style = VerbatimTheme.type.caption, color = c.textSecondary) }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(c.overlayStrong)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(c.overlayStrong)) {
             val full = maxWidth
             Row(Modifier.fillMaxHeight()) {
                 parts.forEach { (_, color, bytes) -> if (bytes > 0) Box(Modifier.width(full * (bytes.toFloat() / scale)).fillMaxHeight().background(color)) }
@@ -200,7 +200,7 @@ private fun StorageCard(done: List<TrackDownload>, free: Long?) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             parts.filter { it.third > 0 }.forEach { (label, color, bytes) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))
                     Text("$label ${formatBytes(bytes)}", style = VerbatimTheme.type.caption, color = c.textSecondary)
                 }
@@ -238,7 +238,7 @@ fun CacheScreen(bottomInset: Dp, onBack: () -> Unit) {
         item { SubpageTitle("快取", onBack) }
         item {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.field).padding(16.dp),
+                Modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(formatBytes(stream + images), style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary)
@@ -275,7 +275,7 @@ private fun ClearButton(onClick: () -> Unit) {
     val c = VerbatimTheme.colors
     Text(
         "清除", style = VerbatimTheme.type.callout, color = VerbatimTheme.colors.danger,
-        modifier = Modifier.clip(RoundedCornerShape(50)).quietClickable(onClick).background(c.field).padding(horizontal = 12.dp, vertical = 5.dp),
+        modifier = Modifier.clip(RoundedCornerShape(50)).quietClickable(onClick).background(c.field).padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }
 

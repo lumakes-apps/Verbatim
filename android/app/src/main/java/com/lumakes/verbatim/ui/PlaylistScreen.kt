@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -72,7 +71,7 @@ fun PlaylistScreen(
     SongListPage(
         lib = lib, playing = playing, bottomInset = bottomInset, onBack = onBack,
         loading = result == null, error = result?.exceptionOrNull()?.message,
-        art = { size -> CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(size), corner = 18.dp, elevation = 14.dp) },
+        art = { size -> CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(size), elevation = 14.dp) },
         title = detail?.playlist?.name.orEmpty(),
         stats = detail?.let { d -> listOfNotNull("${d.songs.size} 首", d.playlist.durationSec?.let { formatLongDuration(it) }).joinToString(" · ") }.orEmpty(),
         note = if (offline) "離線模式：只顯示已下載的曲目" else null,
@@ -141,7 +140,7 @@ fun StarredScreen(lib: Library, playing: PlayerUiState, bottomInset: Dp, onBack:
         lib = lib, playing = playing, bottomInset = bottomInset, onBack = onBack,
         loading = result == null, error = result?.exceptionOrNull()?.message,
         art = { size ->
-            Box(Modifier.size(size).clip(RoundedCornerShape(18.dp)).background(c.primaryFill), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size).clip(CoverShape).background(c.primaryFill), contentAlignment = Alignment.Center) {
                 Symbol(Sym.favorite, 72.dp, tint = c.onPrimary, filled = true)
             }
         },
@@ -172,7 +171,7 @@ private fun SongListPage(
     }
     if (LocalWide.current) {
         // 橫向：跟專輯內頁一樣，左欄大封面＋首數時長＋播放鈕，標題在右邊歌曲的最上方
-        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(Modifier.fillMaxSize().background(c.bg).padding(end = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(
                 Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -258,15 +258,15 @@ fun NowPlayingScreen(
     ) {
         if (!landscape) Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             if (panel == NowPlayingPanel.COVER) {
-                Column(Modifier.weight(1f).padding(start = 28.dp, end = 28.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                Column(Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     // 頁首：收合、來源、更多
                     headerRow()
                     // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val slot = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 24.dp)
                     }
-                    Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                    Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         trackInfo()
                     }
                 }
@@ -274,11 +274,11 @@ fun NowPlayingScreen(
                 // 歌詞／佇列（設計稿 14、13）：上方小封面＋歌名，中間內容，下方精簡控制列
                 Column(Modifier.weight(1f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.fillMaxWidth().height(20.dp).quietClickable { panel = NowPlayingPanel.COVER }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(36.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(c.overlayStrong.copy(alpha = 0.2f + c.overlayStrong.alpha)))
+                        Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(c.overlayStrong.copy(alpha = 0.2f + c.overlayStrong.alpha)))
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val slot = Modifier.size(60.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 10.dp, elevation = 0.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 0.dp)
                         Column(Modifier.weight(1f).then(fadeIn), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(800), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(subtitle, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -303,7 +303,7 @@ fun NowPlayingScreen(
                     if (panel == NowPlayingPanel.LYRICS) LyricsView(lyricsState, player, if (remoteName != null) remoteName else "Navidrome", content)
                     else QueueView(player, state, content)
                 }
-                Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     ThinProgress(state)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Transport(state, player, big = false)
@@ -311,7 +311,7 @@ fun NowPlayingScreen(
                 }
             }
             // 底部：歌詞、訊號路徑、佇列
-            switcher(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 72.dp), Arrangement.SpaceBetween)
+            switcher(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 72.dp), Arrangement.SpaceBetween) // scale-ok：三個切換鈕集中在中間
             Spacer(Modifier.height(16.dp))
         } else Row(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 40.dp, end = 40.dp, top = 6.dp, bottom = 10.dp),
@@ -324,7 +324,7 @@ fun NowPlayingScreen(
                     val side = maxHeight - 48.dp
                     Column(Modifier.width(side).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                         val slot = Modifier.size(side).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, corner = 20.dp, elevation = 24.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 24.dp)
                         switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
                     }
                 }
@@ -372,7 +372,7 @@ private const val COVER_HINT_KEY = "landscapeCoverHintShown"
  * 滑不夠遠就彈回）。第一次出現時顯示一次操作提示。讀螢幕時提供同樣的三個動作。
  */
 @Composable
-private fun GestureCover(art: String?, modifier: Modifier, player: Player, corner: Dp = 16.dp, elevation: Dp = 16.dp) {
+private fun GestureCover(art: String?, modifier: Modifier, player: Player, elevation: Dp = 16.dp) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val offset = remember { Animatable(0f) }
@@ -431,7 +431,7 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, corne
                     ) { change, dx -> change.consume(); scope.launch { offset.snapTo(offset.value + dx) } }
                 },
         ) {
-            CoverArt(art, Modifier.fillMaxSize(), corner = corner, elevation = elevation)
+            CoverArt(art, Modifier.fillMaxSize(), elevation = elevation)
             Box(
                 Modifier.align(Alignment.Center).size(flashSize).graphicsLayer { alpha = flash.value; scaleX = 0.85f + 0.15f * flash.value; scaleY = scaleX }
                     .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
@@ -441,7 +441,7 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, corne
         androidx.compose.animation.AnimatedVisibility(showHint, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
             enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
             Text("點一下暫停・左右滑動切歌", style = VerbatimTheme.type.caption.weight(600), color = Color.White,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 5.dp))
+                modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 4.dp))
         }
     }
 }
@@ -550,8 +550,8 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
         onDismissRequest = onDismiss,
         // 不要停在「半開」：一滑、一按返回就直接關掉
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.bg, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { Box(Modifier.padding(top = 10.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(c.textTertiary)) },
+        containerColor = c.bg, shape = Corner.sheet,
+        dragHandle = { Box(Modifier.padding(top = 10.dp).size(36.dp, 4.dp).clip(CircleShape).background(c.textTertiary)) },
     ) {
         LazyColumn(
             Modifier.fillMaxWidth(),
@@ -568,7 +568,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                 }
             }
             item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.field).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Column(Modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(horizontal = 14.dp, vertical = 4.dp)) {
                     var devices by remember { mutableStateOf(false) }
                     ControlRow("輸出") {
                         val o = output
@@ -601,7 +601,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                     }
                     if (remote != null || exclusive == null) ControlRow("模式") {
                         val bitPerfect = if (remote != null) output?.bitPerfect ?: true else localMode == OutputMode.BIT_EXACT
-                        Row(Modifier.clip(RoundedCornerShape(10.dp)).background(c.surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.clip(Corner.control).background(c.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             listOf(true to "Bit-perfect", false to "一般").forEach { (v, label) ->
                                 val on = v == bitPerfect
                                 Text(label, style = VerbatimTheme.type.callout.weight(if (on) 700 else 500),
@@ -609,7 +609,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                                     modifier = Modifier.quietClickable {
                                         if (remote != null) send("mode") { put("id", if (v) "bitPerfect" else "normal") }
                                         else PlaybackSettings.setOutputMode(if (v) OutputMode.BIT_EXACT else OutputMode.NORMAL)
-                                    }.clip(RoundedCornerShape(8.dp)).background(if (on) c.accent else Color.Transparent).padding(horizontal = 12.dp, vertical = 6.dp))
+                                    }.clip(Corner.segment).background(if (on) c.accent else Color.Transparent).padding(horizontal = 12.dp, vertical = 6.dp))
                             }
                         }
                     }
@@ -683,7 +683,7 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
     val c = VerbatimTheme.colors
     val x by animateDpAsState(if (on) 20.dp else 0.dp, label = "toggle")
     Box(
-        Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (on) c.accent else c.overlayStrong.copy(alpha = 0.12f + c.overlayStrong.alpha))
+        Modifier.size(52.dp, 32.dp).clip(CircleShape).background(if (on) c.accent else c.overlayStrong.copy(alpha = 0.12f + c.overlayStrong.alpha))
             .clickable { onChange(!on) }.padding(4.dp),
     ) { Box(Modifier.padding(start = x).size(24.dp).shadow(1.dp, CircleShape).clip(CircleShape).background(if (on) c.onAccent else Color.White)) }
 }
@@ -775,8 +775,7 @@ private fun MorphingCover(art: String?, morph: CoverMorph) {
             .graphicsLayer { alpha = if (morph.morphing) 1f else 0f },
     ) {
         val big = (if (morph.toCover) morph.progress else 1f - morph.progress).coerceIn(0f, 1f)
-        val corner = lerp(8.dp, 12.dp, big)
-        val shape = RoundedCornerShape(corner)
+        val shape = CoverShape // 圓角跟著大小變
         Box(
             Modifier.fillMaxSize()
                 .shadow(lerp(0.dp, 24.dp, big), shape, clip = false)
@@ -883,9 +882,9 @@ private fun ProgressBar(state: PlayerUiState, player: Player) {
                 },
             contentAlignment = Alignment.CenterStart,
         ) {
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.overlayStrong))
-            Box(Modifier.width(maxWidth * buffered).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.overlayStrong))
-            Box(Modifier.width(maxWidth * fraction).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.textPrimary))
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.overlayStrong))
+            Box(Modifier.width(maxWidth * buffered).height(4.dp).clip(CircleShape).background(c.overlayStrong))
+            Box(Modifier.width(maxWidth * fraction).height(4.dp).clip(CircleShape).background(c.textPrimary))
             Box(Modifier.padding(start = (maxWidth * fraction - 8.dp).coerceIn(0.dp, maxWidth - 16.dp)).size(16.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(c.textPrimary))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -901,7 +900,7 @@ private fun ProgressBar(state: PlayerUiState, player: Player) {
 private fun ThinProgress(state: PlayerUiState) {
     val c = VerbatimTheme.colors
     val fraction = (state.positionMs.toFloat() / state.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f)
-    Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.overlayStrong)) {
+    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.overlayStrong)) {
         Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(c.textPrimary))
     }
 }

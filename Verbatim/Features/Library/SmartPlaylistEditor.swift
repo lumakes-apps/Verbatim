@@ -20,7 +20,7 @@ struct SmartPlaylistEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     Text(isNew ? "新增智慧播放清單" : "編輯智慧播放清單").font(.headline)
                     TextField("名稱", text: $name, prompt: Text("播放清單名稱")).textFieldStyle(.roundedBorder).font(.title3)
                     if let cover {
@@ -161,7 +161,7 @@ private struct SmartGroupEditor: View {
         .padding(depth == 0 ? 0 : 12)
         .background {
             if depth > 0 {
-                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Sakura.field)
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Sakura.field)
             }
         }
     }

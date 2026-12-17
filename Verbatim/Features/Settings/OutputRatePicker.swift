@@ -33,8 +33,8 @@ struct OutputRatePicker: View {
                 }
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 28)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.primary.opacity(0.08)))
-                .contentShape(RoundedRectangle(cornerRadius: 7))
+                .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(.primary.opacity(0.08)))
+                .contentShape(RoundedRectangle(cornerRadius: Radius.control))
             }
             .menuStyle(.button)
             .buttonStyle(.plain)

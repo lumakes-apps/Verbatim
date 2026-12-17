@@ -35,7 +35,7 @@ struct AlbumDetailView: View {
                             .help(starred ? "移除星號" : "加星號")
                         }
                         TrackList(songs: songs, showsAlbum: false, showsTrackNumber: true, albumArtist: detail.artist)
-                            .padding(.horizontal, 32)
+                            .padding(.horizontal, Space.page)
                             .padding(.bottom, 24)
                     }
                 }
@@ -82,9 +82,9 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
     @ViewBuilder let actions: () -> Actions
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 36) {
-            CoverArtView(coverID: coverID, size: 248, cornerRadius: 10)
-                .overlay { if let coverEditing { CoverEditOverlay(editing: coverEditing, cornerRadius: 10) } }
+        HStack(alignment: .bottom, spacing: 32) {
+            CoverArtView(coverID: coverID, size: 248)
+                .overlay { if let coverEditing { CoverEditOverlay(editing: coverEditing, cornerRadius: Radius.cover(248)) } }
                 // 可以換封面的（播放清單）已經有自己的右鍵選單
                 .contextMenu {
                     if coverEditing == nil, let coverID {
@@ -103,8 +103,8 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                     HStack(spacing: 6) {
                         ForEach(formats.prefix(4), id: \.self) { f in
                             Text(f).font(TypeRole.mono.font.weight(.semibold)).foregroundStyle(.secondary)
-                                .padding(.horizontal, 9).padding(.vertical, 4)
-                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Sakura.line))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .overlay(RoundedRectangle(cornerRadius: Radius.tag).strokeBorder(Sakura.line))
                         }
                     }
                 }
@@ -113,7 +113,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                         model.player.play(songs)
                     } label: {
                         Label("播放", ph: .playFill).font(TypeRole.headline.font)
-                            .padding(.horizontal, 22).frame(height: 40)
+                            .padding(.horizontal, 20).frame(height: 40)
                             .background(Capsule().fill(Sakura.primaryFill))
                             .foregroundStyle(Sakura.onPrimary)
                     }
@@ -123,7 +123,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                         model.player.play(songs.shuffled())
                     } label: {
                         Label("隨機", ph: .shuffle).font(TypeRole.headline.font)
-                            .padding(.horizontal, 18).frame(height: 40)
+                            .padding(.horizontal, 16).frame(height: 40)
                             .overlay(Capsule().strokeBorder(Sakura.line))
                             .contentShape(Capsule())  // 只有外框的按鈕，.plain 預設只有字和框線能點
                     }
@@ -135,14 +135,14 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 56)
-        .padding(.top, 96)
-        .padding(.bottom, 30)
+        .padding(.horizontal, Space.page)
+        .padding(.top, 96) // scale-ok：視窗標題列下方的頁首空間
+        .padding(.bottom, 32)
         .background(alignment: .top) {
             BlurredArtwork(coverID: coverID, blur: 90, opacity: 0.5)
                 .frame(height: 520)
                 .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                .padding(.horizontal, -80)
+                .padding(.horizontal, -80) // scale-ok：背景往兩側延伸
         }
     }
 }
@@ -226,11 +226,11 @@ struct IndexedScroll<Content: View>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
+                LazyVStack(alignment: .leading, spacing: 24) {
                     content()
                 }
-                .padding(.leading, 32)
-                .padding(.trailing, 56)  // 留給右側字母索引
+                .padding(.leading, Space.page)
+                .padding(.trailing, 56)  // scale-ok：留給右側字母索引
                 .padding(.vertical, 16)
             }
             .overlay(alignment: .trailing) {

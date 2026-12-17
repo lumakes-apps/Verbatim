@@ -17,7 +17,7 @@ struct FloatingPlayerBar: View {
             nowPlaying.frame(maxWidth: .infinity)
             trailing
         }
-        .padding(.horizontal, 22)
+        .padding(.horizontal, 20)
         .frame(maxWidth: 980)
         .frame(height: 64)
         .sakuraGlass(in: .capsule)
@@ -31,7 +31,7 @@ struct FloatingPlayerBar: View {
             Button {
                 ui.openNowPlaying()
             } label: {
-                CoverArtView(coverID: player.current?.coverArt, size: 40, cornerRadius: 6)
+                CoverArtView(coverID: player.current?.coverArt, size: 40)
             }
             .buttonStyle(.plain)
             .disabled(player.current == nil)
@@ -423,8 +423,8 @@ struct SignalPathPanel: View {
         VStack(alignment: .leading, spacing: 16) {
             if let quality = player.quality {
                 HStack(alignment: .top, spacing: 12) {
-                    QualityDot(quality: quality, size: 14).padding(.top, 5)
-                    VStack(alignment: .leading, spacing: 3) {
+                    QualityDot(quality: quality, size: 14).padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 2) {
                         // 實測輸出速率不符是「播放錯誤」而不是音質等級，標題與說明改成直接講問題
                         Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
                             .font(TypeRole.section.font)
@@ -438,7 +438,7 @@ struct SignalPathPanel: View {
             }
             OutputQuickControls()
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Sakura.field))
+                .background(RoundedRectangle(cornerRadius: Radius.card).fill(Sakura.field))
             if !player.signalPath.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(player.signalPath.enumerated()), id: \.element.id) { index, node in
@@ -461,7 +461,7 @@ private struct NodeRow: View {
                 Circle().fill(node.quality.color).frame(width: 10, height: 10).padding(.top, 4)
                 if !isLast {
                     Rectangle().fill(node.quality.color.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
-                        .padding(.vertical, 3)
+                        .padding(.vertical, 4)
                 }
             }
             .frame(width: 14)
@@ -469,7 +469,7 @@ private struct NodeRow: View {
                 HStack(spacing: 6) {
                     Text(node.title).font(TypeRole.headline.font)
                     if !node.verified {
-                        Text("未驗證").font(TypeRole.tag.font).padding(.horizontal, 5)
+                        Text("未驗證").font(TypeRole.tag.font).padding(.horizontal, 6)
                             .background(Capsule().fill(Sakura.field))
                             .help("這一步無法從系統讀回實際值")
                     }
@@ -515,8 +515,8 @@ struct OutputQuickControls: View {
                     }
                     .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity, minHeight: 28)
-                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.primary.opacity(0.08)))
-                    .contentShape(RoundedRectangle(cornerRadius: 7))
+                    .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(.primary.opacity(0.08)))
+                    .contentShape(RoundedRectangle(cornerRadius: Radius.control))
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
@@ -538,9 +538,9 @@ struct OutputQuickControls: View {
                             Text(mode.title)
                                 .foregroundStyle(on ? AnyShapeStyle(Sakura.onPrimary) : AnyShapeStyle(.primary))
                                 .frame(maxWidth: .infinity, minHeight: 24)
-                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                                     .fill(on ? AnyShapeStyle(Sakura.primaryFill) : AnyShapeStyle(.clear)))
-                                .contentShape(RoundedRectangle(cornerRadius: 6))
+                                .contentShape(RoundedRectangle(cornerRadius: Radius.control))
                         }
                         .buttonStyle(.plain)
                     }

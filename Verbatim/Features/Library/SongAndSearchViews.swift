@@ -104,7 +104,7 @@ struct SearchResultsView: View {
                                 ForEach(artists) { artist in
                                     NavigationLink(value: artist) {
                                         VStack {
-                                            CoverArtView(coverID: artist.coverArt, size: 90, cornerRadius: 45)
+                                            CoverArtView(coverID: artist.coverArt, size: 90, cornerRadius: 45) // scale-ok：圓形頭像
                                             Text(artist.name).font(TypeRole.caption.font).lineLimit(1)
                                         }
                                         .frame(width: 100)
@@ -130,7 +130,7 @@ struct SearchResultsView: View {
                         TrackList(songs: songs, showsAlbum: true, showsCover: true)
                     }
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, Space.page)
                 .padding(.vertical, 20)
             }
         }
@@ -160,9 +160,9 @@ struct RecentSongsView: View {
                 // LazyVStack：底部的「載入更多」只有捲到附近才會出現在畫面上
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text("最近加入").font(TypeRole.largeTitle.font)
-                        .padding(.horizontal, 44).padding(.top, 24).padding(.bottom, 12)
+                        .padding(.horizontal, Space.page).padding(.top, 24).padding(.bottom, 12)
                     TrackList(songs: songs, showsAlbum: true, showsCover: true)
-                        .padding(.horizontal, 32)
+                        .padding(.horizontal, Space.page)
                     if hasMore {
                         ProgressView().controlSize(.small)
                             .frame(maxWidth: .infinity).padding(20)

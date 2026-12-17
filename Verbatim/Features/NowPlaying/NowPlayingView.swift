@@ -28,7 +28,7 @@ struct NowPlayingView: View {
                 HStack(spacing: 0) {
                     left(cover: cover)
                         .frame(width: column)
-                        .padding(.vertical, 72)
+                        .padding(.vertical, 72) // scale-ok：全螢幕版面
                         .frame(width: showsSide ? half : geo.size.width)
                     if let tab = ui.nowPlayingTab {
                         Group {
@@ -38,9 +38,9 @@ struct NowPlayingView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.vertical, 96)
+                        .padding(.vertical, 96) // scale-ok：全螢幕版面
                         .padding(.leading, 24)
-                        .padding(.trailing, geo.size.width * 0.09)
+                        .padding(.trailing, geo.size.width * 0.09) // scale-ok：依視窗寬度
                         .frame(width: half)
                         .transition(.opacity.combined(with: .move(edge: .trailing)))
                     }
@@ -82,8 +82,8 @@ struct NowPlayingView: View {
                         }
                     }
                 }
-                .padding(.horizontal, geo.size.width * 0.09)
-                .padding(.top, 22)
+                .padding(.horizontal, geo.size.width * 0.09) // scale-ok：依視窗寬度
+                .padding(.top, 24)
             }
         }
         .ignoresSafeArea()
@@ -121,7 +121,7 @@ struct NowPlayingView: View {
     private func left(cover: CGFloat) -> some View {
         VStack(spacing: 20) {
             CoverArtView(
-                coverID: player.current?.coverArt, size: cover, cornerRadius: 14,
+                coverID: player.current?.coverArt, size: cover,
                 pixels: NowPlayingArtwork.coverPixels)
                 .shadow(color: .black.opacity(0.35), radius: 40, y: 24)
             // 標題靠左、愛心在右（同 Apple Music）；歌名最多兩行，歌手 — 專輯一行
@@ -162,12 +162,12 @@ struct QueuePanel: View {
 
     var body: some View {
         let upcoming = Array(player.upcoming)
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             if let song = player.current {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("正在播放").font(TypeRole.tag.font).foregroundStyle(.secondary)
                     HStack(spacing: 14) {
-                        CoverArtView(coverID: song.coverArt, size: 52, cornerRadius: 8)
+                        CoverArtView(coverID: song.coverArt, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(song.title).font(TypeRole.headline.font).lineLimit(1)
                             Text([song.artist, song.album].compactMap { $0 }.joined(separator: " — "))
@@ -184,7 +184,7 @@ struct QueuePanel: View {
                         }
                     }
                     .padding(10)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(Sakura.field))
+                    .background(RoundedRectangle(cornerRadius: Radius.card).fill(Sakura.field))
                 }
             }
             HStack(alignment: .firstTextBaseline) {
@@ -242,7 +242,7 @@ private struct QueueRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverArtView(coverID: song.coverArt, size: 40, cornerRadius: 6)
+            CoverArtView(coverID: song.coverArt, size: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(song.title).font(TypeRole.headline.font).lineLimit(1)
                 Text(song.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)

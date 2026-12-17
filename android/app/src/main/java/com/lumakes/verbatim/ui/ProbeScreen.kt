@@ -210,7 +210,7 @@ private fun khz(rate: Int): String = if (rate % 1000 == 0) "${rate / 1000}" else
 private fun SignalCard(s: Signal) {
     val c = VerbatimTheme.colors
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.field).padding(16.dp),
+        Modifier.fillMaxWidth().clip(Corner.card).background(c.field).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -224,7 +224,7 @@ private fun SignalCard(s: Signal) {
             s.steps.forEachIndexed { i, (label, value) ->
                 if (i > 0) Symbol(Sym.arrowForward, IconSize.inline, tint = c.textTertiary)
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(c.surface).padding(horizontal = 10.dp, vertical = 8.dp),
+                    Modifier.weight(1f).clip(Corner.control).background(c.surface).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(label, style = VerbatimTheme.type.caption, color = c.textTertiary, maxLines = 1)
@@ -298,7 +298,7 @@ private fun Chip(label: String, on: Boolean) {
     Text(
         label, style = VerbatimTheme.mono, color = if (on) c.textPrimary else c.textTertiary,
         modifier = Modifier.clip(shape).then(if (on) Modifier.background(c.field) else Modifier.border(1.dp, c.separator, shape))
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
 
@@ -313,7 +313,7 @@ private fun TestRow(icon: String, title: String, sub: String, busy: String?, til
             if (running) "執行中…" else "執行",
             style = VerbatimTheme.type.callout.weight(600),
             color = if (enabled || running) c.accent else c.textTertiary,
-            modifier = Modifier.clip(RoundedCornerShape(50)).background(c.field).padding(horizontal = 12.dp, vertical = 5.dp),
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(c.field).padding(horizontal = 12.dp, vertical = 4.dp),
         )
     })
 }
@@ -323,7 +323,7 @@ private fun ResultCard(r: ProbeReport?, busy: String?) {
     val c = VerbatimTheme.colors
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.separator, RoundedCornerShape(16.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(Corner.card).background(c.surface).border(1.dp, c.separator, Corner.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -344,8 +344,8 @@ private fun ResultCard(r: ProbeReport?, busy: String?) {
         }
         if (r == null) return@Column
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.field).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            Modifier.fillMaxWidth().clip(Corner.control).background(c.field).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             r.lines.forEach { line ->
                 if (line.result.isEmpty()) Text(line.label, style = VerbatimTheme.mono, color = c.textSecondary)
@@ -399,7 +399,7 @@ private fun DecodeGroup(onPickFile: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutputFormatExperiment.Format.entries.forEach { f ->
                     Box(
-                        Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp)).background(c.field).quietClickable {
+                        Modifier.weight(1f).height(36.dp).clip(Corner.control).background(c.field).quietClickable {
                             PlayerHolder.get(context).pause()
                             OutputFormatExperiment.play(f)
                         },
@@ -415,7 +415,7 @@ private fun DecodeGroup(onPickFile: () -> Unit) {
 private fun MonoLines(lines: List<String>) {
     val c = VerbatimTheme.colors
     Column(
-        Modifier.fillMaxWidth().padding(end = 16.dp, bottom = 12.dp).clip(RoundedCornerShape(10.dp)).background(c.field).padding(12.dp),
+        Modifier.fillMaxWidth().padding(end = 16.dp, bottom = 12.dp).clip(Corner.control).background(c.field).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) { lines.forEach { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) } }
 }
