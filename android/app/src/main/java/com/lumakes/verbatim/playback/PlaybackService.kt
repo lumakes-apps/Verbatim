@@ -7,7 +7,12 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.lumakes.verbatim.ui.MainActivity
 import androidx.media3.session.MediaSessionService
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.DefaultMediaNotificationProvider
+import com.lumakes.verbatim.R
 
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
 
@@ -18,6 +23,10 @@ class PlaybackService : MediaSessionService() {
         val openApp = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        // 通知列小圖示：Phosphor 實心音符（預設是 Media3 內建的 Material 音符）
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_stat_playing) },
         )
         session = MediaSession.Builder(this, PlayerHolder.sessionPlayer(this))
             .setSessionActivity(openApp)

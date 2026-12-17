@@ -1,4 +1,4 @@
-# 桌面小工具（Glance 只能用 drawable）的圖示：drawable 名稱  Phosphor 圖示名稱-樣式
+# 桌面小工具與通知列（都只能用 drawable）的圖示：drawable 名稱  Phosphor 圖示名稱-樣式
 # 改完執行 tools/icons/gen_icons.py，會重新產生 res/drawable/<名稱>.xml。
 wg_play          play-fill
 wg_pause         pause-fill
@@ -10,3 +10,7 @@ wg_shuffle_on    shuffle-fill
 wg_repeat_on     repeat-fill
 wg_repeat_one_on repeat-once-fill
 wg_album         disc-light
+
+# 通知列小圖示（狀態列只看形狀，要粗一點：用 Fill／Bold）
+ic_stat_playing  music-note-fill
+ic_stat_download download-simple-bold

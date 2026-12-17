@@ -535,7 +535,7 @@ object DownloadStore {
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = android.app.Notification.Builder(app, "downloads")
-            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setSmallIcon(com.lumakes.verbatim.R.drawable.ic_stat_download)
             .setContentTitle("還有 $pending 首沒下載完")
             .setContentText("正在背景繼續下載；點一下打開原音，關掉 App 也會繼續")
             .setContentIntent(open)

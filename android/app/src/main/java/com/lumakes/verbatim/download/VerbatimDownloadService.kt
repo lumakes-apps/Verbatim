@@ -25,7 +25,7 @@ class VerbatimDownloadService : DownloadService(
     override fun getScheduler(): Scheduler? = null
 
     override fun getForegroundNotification(downloads: MutableList<Download>, notMetRequirements: Int): Notification =
-        helper.buildProgressNotification(this, android.R.drawable.stat_sys_download, null, null, downloads, notMetRequirements)
+        helper.buildProgressNotification(this, com.lumakes.verbatim.R.drawable.ic_stat_download, null, null, downloads, notMetRequirements)
 
     companion object {
         private const val NOTIFICATION_ID = 2001
