@@ -68,7 +68,7 @@ struct NowPlayingView: View {
                             Button {
                                 ui.toggleNowPlayingTab(tab)
                             } label: {
-                                Image(ph: tab.symbol)
+                                Image(ph: on ? tab.symbol.filled : tab.symbol)
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(on ? AnyShapeStyle(Sakura.background) : AnyShapeStyle(.primary))
                                     .frame(width: 36, height: 36)
@@ -193,7 +193,7 @@ struct QueuePanel: View {
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
                 Button { player.cycleRepeat() } label: {
-                    Image(ph: player.repeatMode == .one ? .repeatOnce : .repeat)
+                    Image(ph: player.repeatMode == .one ? .repeatOnceFill : player.repeatMode == .all ? .repeatFill : .repeat)
                         .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))
                 }
                 .help(player.repeatMode == .off ? "重複：關閉（點一下改為重複全部）"

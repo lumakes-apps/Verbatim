@@ -214,7 +214,7 @@ struct TransportControls: View {
             Button(action: player.next) { Image(ph: .skipForwardFill) }
                 .font(.system(size: 17))
             Button { player.cycleRepeat() } label: {
-                Image(ph: player.repeatMode == .one ? .repeatOnce : .repeat)
+                Image(ph: player.repeatMode == .one ? .repeatOnceFill : player.repeatMode == .all ? .repeatFill : .repeat)
             }
             .font(.system(size: 13))
             .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.accent))

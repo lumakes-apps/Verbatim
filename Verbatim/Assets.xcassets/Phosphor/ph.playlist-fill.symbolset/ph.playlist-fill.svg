@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- 由 scripts/icons/gen_mac_symbols.py 產生（Phosphor 2.1.1），不要手改。 -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+<g id="Notes">
+<rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+<text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+</g>
+<g id="Guides">
+<line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+<line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+<line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+<line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.541" y2="1055.541"/>
+<line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+<line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.541" y2="1485.541"/>
+<line id="left-margin-Regular-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="1587.255" x2="1587.255" y1="976" y2="1176"/>
+<line id="right-margin-Regular-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="1712.745" x2="1712.745" y1="976" y2="1176"/>
+</g>
+<g id="Symbols">
+<g id="Regular-M">
+<path d="M1689.216 1043.941H1610.784C1606.453 1043.941 1602.941 1047.453 1602.941 1051.784V1130.216C1602.941 1134.547 1606.453 1138.059 1610.784 1138.059H1689.216C1693.547 1138.059 1697.059 1134.547 1697.059 1130.216V1051.784C1697.059 1047.453 1693.547 1043.941 1689.216 1043.941ZM1618.627 1063.549H1681.373C1683.538 1063.549 1685.294 1065.305 1685.294 1067.471C1685.294 1069.636 1683.538 1071.392 1681.373 1071.392H1618.627C1616.462 1071.392 1614.706 1069.636 1614.706 1067.471C1614.706 1065.305 1616.462 1063.549 1618.627 1063.549ZM1618.627 1087.078H1653.922C1656.087 1087.078 1657.843 1088.834 1657.843 1091C1657.843 1093.166 1656.087 1094.922 1653.922 1094.922H1618.627C1616.462 1094.922 1614.706 1093.166 1614.706 1091C1614.706 1088.834 1616.462 1087.078 1618.627 1087.078ZM1638.235 1118.451H1618.627C1616.462 1118.451 1614.706 1116.695 1614.706 1114.529C1614.706 1112.364 1616.462 1110.608 1618.627 1110.608H1638.235C1640.401 1110.608 1642.157 1112.364 1642.157 1114.529C1642.157 1116.695 1640.401 1118.451 1638.235 1118.451ZM1689.015 1092.24C1688.33 1094.295 1686.109 1095.406 1684.054 1094.721L1677.451 1092.52V1114.529C1677.453 1119.654 1674.136 1124.191 1669.252 1125.744C1664.369 1127.298 1659.041 1125.511 1656.081 1121.327C1653.122 1117.143 1653.211 1111.524 1656.303 1107.437C1659.394 1103.349 1664.776 1101.733 1669.608 1103.441V1087.078C1669.608 1085.818 1670.214 1084.634 1671.236 1083.897C1672.259 1083.16 1673.574 1082.959 1674.77 1083.358L1686.534 1087.279C1688.589 1087.964 1689.7 1090.185 1689.015 1092.24Z"/>
+</g>
+</g>
+</svg>

@@ -11,6 +11,9 @@ import SwiftUI
 extension PhosphorName {
     /// 資產目錄裡的名稱，給只收字串的 API（Tab、ContentUnavailableView）用。
     var asset: String { "ph." + rawValue }
+
+    /// 開啟／選中時用的實心版（要先列在 mac_icons.txt，沒有就維持原樣）。
+    var filled: PhosphorName { PhosphorName(rawValue: rawValue + "-fill") ?? self }
 }
 
 extension Image {

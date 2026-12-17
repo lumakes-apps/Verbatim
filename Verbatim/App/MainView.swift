@@ -136,7 +136,7 @@ struct Sidebar: View {
         List(selection: $selection) {
             Section("資料庫") {
                 ForEach(SidebarItem.library) { item in
-                    Label { Text(item.title) } icon: { Image(sidebar: item.symbol) }
+                    Label { Text(item.title) } icon: { Image(sidebar: selection == .library(item) ? item.symbol.filled : item.symbol) }
                         .tag(SidebarSelection.library(item))
                 }
             }
