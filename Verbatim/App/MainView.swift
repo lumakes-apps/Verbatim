@@ -140,18 +140,34 @@ struct Sidebar: View {
                         .tag(SidebarSelection.library(item))
                 }
             }
-            Section(isExpanded: $playlistsExpanded) {
-                ForEach(model.playlists) { list in
-                    Label {
-                        Text(list.name)
-                    } icon: {
-                        PlaylistThumbnail(coverID: list.coverArt)
+            // 收合箭頭自己畫、一直顯示：系統的箭頭滑過才出現，會把「＋」擠得左右跳
+            Section {
+                if playlistsExpanded {
+                    ForEach(model.playlists) { list in
+                        Label {
+                            Text(list.name)
+                        } icon: {
+                            PlaylistThumbnail(coverID: list.coverArt)
+                        }
+                        .tag(SidebarSelection.playlist(list.id))
                     }
-                    .tag(SidebarSelection.playlist(list.id))
                 }
             } header: {
-                HStack {
-                    Text("播放清單")
+                HStack(spacing: 4) {
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { playlistsExpanded.toggle() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("播放清單")
+                            Image(ph: .caretRight)
+                                .font(.system(size: IconSize.inline))
+                                .foregroundStyle(.tertiary)
+                                .rotationEffect(.degrees(playlistsExpanded ? 90 : 0))
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(playlistsExpanded ? "收起播放清單" : "展開播放清單")
                     Spacer()
                     Menu {
                         Button("新增播放清單…") {
@@ -169,8 +185,7 @@ struct Sidebar: View {
                     .menuIndicator(.hidden)
                     .buttonStyle(.borderless)
                     .fixedSize()
-                    // 跟下方列表的右緣對齊，並讓出滑鼠移上去時才出現的收合箭頭位置
-                    .padding(.trailing, 16)
+                    .padding(.trailing, 4) // scale-ok：跟下方列表的右緣對齊
                     .help("新增播放清單")
                 }
             }
