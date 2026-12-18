@@ -10,7 +10,7 @@
           "type": "frame",
           "id": "oPKiW",
           "x": 0,
-          "y": 0,
+          "y": 120,
           "name": "色票",
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -20,22 +20,22 @@
             {
               "type": "text",
               "id": "x6hpN",
-              "name": "色票比較：所有粉色從同一",
+              "name": "色票",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
               "fontWeight": "800",
-              "content": "色票：所有粉色從同一條深淺階梯取色"
+              "content": "色票"
             },
             {
               "type": "text",
               "id": "P2vl19",
-              "name": "每一欄上方是色階（50 ",
+              "name": "所有粉色從同一條深淺階梯取色。上",
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
-              "content": "上方是色階（50 最淺 → 950 最深），下方是淺色與深色模式的實際用法。對比度：強調色文字 ≥ 5.6、次要文字 ≥ 6、按鈕文字 ≥ 7。數值的唯一來源是 Design/System/tokens.json。"
+              "content": "所有粉色從同一條深淺階梯取色。上方是色階（50 最淺 → 950 最深），下方是淺色與深色模式的用法。對比度：強調色文字 ≥ 5.6、次要文字 ≥ 6、按鈕文字 ≥ 7。數值來源：Design/System/tokens.json。"
             },
             {
               "type": "frame",
@@ -54,12 +54,12 @@
                     {
                       "type": "text",
                       "id": "EiZ7a",
-                      "name": "方案 B",
+                      "name": "玫瑰色階",
                       "fill": "#A64061",
                       "fontFamily": "$font",
                       "fontSize": 20,
                       "fontWeight": "800",
-                      "content": "玫瑰色階（方案 B）"
+                      "content": "玫瑰色階"
                     },
                     {
                       "type": "text",
@@ -842,12 +842,12 @@
                 {
                   "type": "text",
                   "id": "A5dHA",
-                  "name": "狀態色（三個方案共用，取",
+                  "name": "狀態色",
                   "fill": "#201417",
                   "fontFamily": "$font",
                   "fontSize": 18,
                   "fontWeight": "800",
-                  "content": "狀態色（取代各平台自己寫的紅／綠／黃）"
+                  "content": "狀態色"
                 },
                 {
                   "type": "frame",
@@ -1164,14 +1164,625 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "s2RhuM",
+              "name": "Mac 系統色",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "F0Y4E",
+                  "name": "Mac 系統色",
+                  "fill": "#201417",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "800",
+                  "content": "Mac 系統色"
+                },
+                {
+                  "type": "text",
+                  "id": "pC2RA",
+                  "name": "Mac 系統色說明",
+                  "fill": "#6E5A62",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Mac 專用。側欄帶一點粉；系統視窗（設定、登入、編輯）和迷你播放器跟著 macOS 的中性色，不套櫻花粉。半透明的值疊在視窗底上看。"
+                },
+                {
+                  "type": "frame",
+                  "id": "VN4CJ",
+                  "name": "淺色",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KFdIM",
+                      "name": "側欄",
+                      "width": 170,
+                      "stroke": "#EAE4E5",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "PcXbA",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#00000010",
+                          "strokeWidth": 1,
+                          "fill": "$sidebar",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "K5JTM",
+                          "name": "側欄",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "側欄  sidebar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "q959k0",
+                          "name": "值",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#F4ECED"
+                        },
+                        {
+                          "type": "text",
+                          "id": "p97DiQ",
+                          "name": "用途",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Mac 側欄底色"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jN8AO",
+                      "name": "視窗",
+                      "width": 170,
+                      "stroke": "#EAE4E5",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "b23i9",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#00000010",
+                          "strokeWidth": 1,
+                          "fill": "$sys-window",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "TKvM5",
+                          "name": "視窗",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "視窗  sys-window"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cMTrM",
+                          "name": "值",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#FFFFFF"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GmShy",
+                          "name": "用途",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "設定、登入、編輯視窗"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kcF6v",
+                      "name": "群組框",
+                      "width": 170,
+                      "stroke": "#EAE4E5",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "V0mzwa",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#00000010",
+                          "strokeWidth": 1,
+                          "fill": "$sys-group",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "vkJ6k",
+                          "name": "群組框",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "群組框  sys-group"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ApCKM",
+                          "name": "值",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#0000000A"
+                        },
+                        {
+                          "type": "text",
+                          "id": "CCz0D",
+                          "name": "用途",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "設定裡的分組底"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FcApj",
+                      "name": "系統按鈕",
+                      "width": 170,
+                      "stroke": "#EAE4E5",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "M8jti",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#00000010",
+                          "strokeWidth": 1,
+                          "fill": "$sys-button",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "Ne42k",
+                          "name": "系統按鈕",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "系統按鈕  sys-button"
+                        },
+                        {
+                          "type": "text",
+                          "id": "QKIVw",
+                          "name": "值",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#0000000F"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vPGyM",
+                          "name": "用途",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "次要按鈕、選單鈕"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tr8DI",
+                      "name": "系統材質",
+                      "width": 170,
+                      "stroke": "#EAE4E5",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q88AK",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#00000010",
+                          "strokeWidth": 1,
+                          "fill": "$sys-material",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "K1RzA4",
+                          "name": "系統材質",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "系統材質  sys-material"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rxbUJ",
+                          "name": "值",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#EFEFF0F5"
+                        },
+                        {
+                          "type": "text",
+                          "id": "A3Oss",
+                          "name": "用途",
+                          "fill": "#6E5A62",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "迷你播放器"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DPRdD",
+                  "name": "深色",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tTM5K",
+                      "name": "側欄",
+                      "width": 170,
+                      "stroke": "#3A3236",
+                      "strokeWidth": 1,
+                      "fill": "#242022",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Qwmbm",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#FFFFFF14",
+                          "strokeWidth": 1,
+                          "fill": "$sidebar",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "TirPo",
+                          "name": "側欄",
+                          "fill": "#F4ECED",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "側欄  sidebar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "QUqZd",
+                          "name": "值",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#1B1215"
+                        },
+                        {
+                          "type": "text",
+                          "id": "OeIYQ",
+                          "name": "用途",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Mac 側欄底色"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RiJW5",
+                      "name": "視窗",
+                      "width": 170,
+                      "stroke": "#3A3236",
+                      "strokeWidth": 1,
+                      "fill": "#242022",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KJ2zh",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#FFFFFF14",
+                          "strokeWidth": 1,
+                          "fill": "$sys-window",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "C3dX4",
+                          "name": "視窗",
+                          "fill": "#F4ECED",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "視窗  sys-window"
+                        },
+                        {
+                          "type": "text",
+                          "id": "h4jAjO",
+                          "name": "值",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#242022"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XtfXE",
+                          "name": "用途",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "設定、登入、編輯視窗"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IyOQG",
+                      "name": "群組框",
+                      "width": 170,
+                      "stroke": "#3A3236",
+                      "strokeWidth": 1,
+                      "fill": "#242022",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "K15QW",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#FFFFFF14",
+                          "strokeWidth": 1,
+                          "fill": "$sys-group",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "WreFe",
+                          "name": "群組框",
+                          "fill": "#F4ECED",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "群組框  sys-group"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Ptr6X",
+                          "name": "值",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#FFFFFF0D"
+                        },
+                        {
+                          "type": "text",
+                          "id": "UHWrm",
+                          "name": "用途",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "設定裡的分組底"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PVSHE",
+                      "name": "系統按鈕",
+                      "width": 170,
+                      "stroke": "#3A3236",
+                      "strokeWidth": 1,
+                      "fill": "#242022",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "um0gR",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#FFFFFF14",
+                          "strokeWidth": 1,
+                          "fill": "$sys-button",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "yHwwV",
+                          "name": "系統按鈕",
+                          "fill": "#F4ECED",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "系統按鈕  sys-button"
+                        },
+                        {
+                          "type": "text",
+                          "id": "LdENl",
+                          "name": "值",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#FFFFFF1F"
+                        },
+                        {
+                          "type": "text",
+                          "id": "g4qwCg",
+                          "name": "用途",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "次要按鈕、選單鈕"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QyXuu",
+                      "name": "系統材質",
+                      "width": 170,
+                      "stroke": "#3A3236",
+                      "strokeWidth": 1,
+                      "fill": "#242022",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KtOlR",
+                          "name": "色塊",
+                          "width": "fill_container",
+                          "height": 36,
+                          "stroke": "#FFFFFF14",
+                          "strokeWidth": 1,
+                          "fill": "$sys-material",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "LY4cw",
+                          "name": "系統材質",
+                          "fill": "#F4ECED",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "系統材質  sys-material"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GrvRO",
+                          "name": "值",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$mono",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "#2B2829F5"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pbEbB",
+                          "name": "用途",
+                          "fill": "#B9A8AF",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "迷你播放器"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
           "type": "frame",
           "id": "YcTFM",
-          "x": 1357,
-          "y": 0,
+          "x": 1494,
+          "y": 120,
           "name": "字級",
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -1181,7 +1792,7 @@
             {
               "type": "text",
               "id": "tds4g",
-              "name": "字級表比較",
+              "name": "字級表",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -1192,25 +1803,25 @@
             {
               "type": "text",
               "id": "q8zhDo",
-              "name": "每個方案：左邊是角色",
+              "name": "左邊是角色（大小／字重／行高，粉",
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.429,
-              "content": "左邊是角色清單（大小／字重／行高，粉色是 Mac 跟手機不同的值），右邊是手機與 Mac 的實際畫面。設計稿只有 Noto Sans TC，Mac 實際會用系統字（蘋方），字面略小一點。數值的唯一來源是 Design/System/tokens.json。"
+              "content": "左邊是角色（大小／字重／行高，粉色是 Mac 跟手機不同的值），右邊是手機與 Mac 的實際畫面。設計稿用 Noto Sans TC，Mac 實際是系統字（蘋方），字面略小。數值來源：tokens.json。"
             },
             {
               "type": "frame",
               "id": "DCUKS",
-              "name": "方案列",
+              "name": "規格",
               "layout": "vertical",
               "gap": 40,
               "children": [
                 {
                   "type": "frame",
                   "id": "xN3eL",
-                  "name": "字級方案 B",
+                  "name": "字級",
                   "gap": 24,
                   "children": [
                     {
@@ -1224,13 +1835,13 @@
                         {
                           "type": "text",
                           "id": "PBSSI",
-                          "name": "方案 B｜同角色、各",
+                          "name": "同角色、各平台大小",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 20,
                           "fontWeight": "800",
                           "lineHeight": 1.2,
-                          "content": "同角色、各平台大小（方案 B）"
+                          "content": "同角色、各平台大小"
                         },
                         {
                           "type": "text",
@@ -2396,8 +3007,8 @@
         {
           "type": "frame",
           "id": "z69TIG",
-          "x": 3020,
-          "y": 0,
+          "x": 0,
+          "y": 2961.5515238337844,
           "name": "圖示大小",
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -2407,7 +3018,7 @@
             {
               "type": "text",
               "id": "Cntkv",
-              "name": "圖示大小比較",
+              "name": "圖示大小",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -2418,25 +3029,25 @@
             {
               "type": "text",
               "id": "z2qRD9",
-              "name": "每個方案：左邊是 5",
+              "name": "左邊是 5 個圖示角色的大小（粉",
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "左邊是 5 個圖示角色的大小（粉色是 Mac 跟手機不同的值），右邊是手機與 Mac 的實際畫面。圖示一律 Phosphor：一般 Light、播放與開啟狀態 Fill、12 以下 Bold。數值的唯一來源是 Design/System/tokens.json。"
+              "content": "左邊是 5 個圖示角色的大小（粉色是 Mac 跟手機不同的值），右邊是手機與 Mac 的實際畫面。粗細規則見「圖示對照」。數值來源：tokens.json icon。"
             },
             {
               "type": "frame",
               "id": "GAaIX",
-              "name": "方案列",
+              "name": "規格",
               "layout": "vertical",
               "gap": 40,
               "children": [
                 {
                   "type": "frame",
                   "id": "JbtmG",
-                  "name": "圖示方案 B",
+                  "name": "圖示大小",
                   "gap": 24,
                   "children": [
                     {
@@ -2450,25 +3061,25 @@
                         {
                           "type": "text",
                           "id": "d6txV",
-                          "name": "方案 B｜同角色、各",
+                          "name": "同角色、各平台大小",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 20,
                           "fontWeight": "800",
                           "lineHeight": 1.2,
-                          "content": "同角色、各平台大小（方案 B）"
+                          "content": "同角色、各平台大小"
                         },
                         {
                           "type": "text",
                           "id": "AiW3M",
-                          "name": "跟字級同一個做法：角",
+                          "name": "角色共用，大小依平台。Mac 小",
                           "width": "fill_container",
                           "fill": "#5B4A50",
                           "fontFamily": "$font",
                           "fontSize": 13,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "跟字級同一個做法：角色共用，大小依平台。Mac 小一號，貼近 macOS 的 16pt 工具列；12 以下改用 Bold 才看得清楚。",
+                          "content": "角色共用，大小依平台。Mac 小一號，貼近 macOS 的 16pt 工具列。",
                           "textGrowth": "fixed-width"
                         },
                         {
@@ -4168,8 +4779,8 @@
         {
           "type": "frame",
           "id": "mJ1dp",
-          "x": 4584,
-          "y": 0,
+          "x": 2784,
+          "y": 2961.5515238337844,
           "name": "圖示對照",
           "width": 1300,
           "fill": "#F4F1F2",
@@ -4180,7 +4791,7 @@
             {
               "type": "text",
               "id": "o96CTR",
-              "name": "圖示對照（盤點）",
+              "name": "圖示對照",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -4191,13 +4802,13 @@
             {
               "type": "text",
               "id": "mar22",
-              "name": "依「意思」對照三個平",
+              "name": "依「意思」對照三個平台用的 Ph",
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "依「意思」對照三個平台用的 Phosphor 圖示（名稱後綴：-light／-fill／-bold，沒有後綴是 Regular）。綠色備註是盤點時發現、已統一的地方。規則：一般 Light、播放控制與開啟狀態 Fill、12 以下 Bold、空狀態大圖 Light。"
+              "content": "依「意思」對照三個平台用的 Phosphor 圖示（後綴 -light／-fill／-bold，沒有後綴是 Regular）。粗細：手機一般 Light、16 以下 Regular；Mac 跟文字一樣大的用 Regular、空白頁大圖用 Light；播放控制與開啟狀態 Fill；Mac 12 以下用 Bold。"
             },
             {
               "type": "frame",
@@ -5032,19 +5643,6 @@
                           "content": "repeat-light\nrepeat-fill\nrepeat-once-fill"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "ntUSq",
-                      "name": "✓ 已統一：網頁開啟",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：網頁開啟時也用 Fill",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -5992,19 +6590,6 @@
                           "content": "microphone-stage-light"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "G7yeC1",
-                      "name": "✓ 已統一：手機「前",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：手機「前往藝人」改用麥克風",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -6765,19 +7350,6 @@
                           "content": "books-light"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "kNONm",
-                      "name": "✓ 已改：書架（收藏",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已改：書架（收藏），跟專輯的光碟分開",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -6887,19 +7459,6 @@
                           "content": "waveform-light"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "IAunj",
-                      "name": "✓ 已改：波形，跟「",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已改：波形，跟「播放中」同一個意思",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -7959,19 +8518,6 @@
                           "content": "dots-three-light"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "ImznR",
-                      "name": "✓ 已統一：網頁不用",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：網頁不用 Bold",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -9152,19 +9698,6 @@
                           "content": "—"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "ehq1k",
-                      "name": "✓ 已統一：波形（M",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：波形（Mac 列表原本是長條圖）",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -9901,19 +10434,6 @@
                           "content": "—"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "gUVVV",
-                      "name": "✓ 已統一：筆電（手",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：筆電（手機設定與首頁原本用手機圖示）",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -10156,19 +10676,6 @@
                           "content": "—"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "LJ8mJ",
-                      "name": "✓ 已統一：資料庫（",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：資料庫（Mac 原本是硬碟）",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -10304,19 +10811,6 @@
                           "content": "—"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "m4srT",
-                      "name": "✓ 已統一：Hi-F",
-                      "width": 300,
-                      "fill": "#177C52",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "600",
-                      "lineHeight": 1.45,
-                      "content": "✓ 已統一：Hi-Fi 喇叭（手機原本是波形）",
-                      "textGrowth": "fixed-width"
                     }
                   ]
                 },
@@ -11001,8 +11495,8 @@
         {
           "type": "frame",
           "id": "Lh4iU",
-          "x": 6004,
-          "y": 0,
+          "x": 1564,
+          "y": 2961.5515238337844,
           "name": "開啟狀態",
           "width": 1100,
           "fill": "#F4F1F2",
@@ -12413,8 +12907,8 @@
         {
           "type": "frame",
           "id": "dVMlw",
-          "x": 0,
-          "y": 3830,
+          "x": 3058,
+          "y": 120,
           "name": "間距",
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -12424,7 +12918,7 @@
             {
               "type": "text",
               "id": "ei0aJ",
-              "name": "間距比較",
+              "name": "間距",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -12435,27 +12929,27 @@
             {
               "type": "text",
               "id": "PLS4w",
-              "name": "每個方案：左邊是刻度",
+              "name": "2 的倍數到 16，之後 20 ",
               "width": 900,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "方案 B：2 的倍數到 16，之後 20 24 32 40 48。刻度外的值不要用（Design/System/check_scale.py 會檢查；刻意的例外要在同一行註明 scale-ok）。角色值寫在 tokens.json 的 space。",
+              "content": "2 的倍數到 16，之後 20 24 32 40 48。刻度外的值不要用（Design/System/check_scale.py 會檢查；刻意的例外在同一行註明 scale-ok）。數值來源：tokens.json space。",
               "textGrowth": "fixed-width"
             },
             {
               "type": "frame",
               "id": "rgZ6K",
-              "name": "方案列",
+              "name": "規格",
               "layout": "vertical",
               "gap": 40,
               "children": [
                 {
                   "type": "frame",
                   "id": "LW9Jm",
-                  "name": "方案 B｜2 的倍數到 16",
+                  "name": "刻度",
                   "gap": 24,
                   "children": [
                     {
@@ -12469,13 +12963,13 @@
                         {
                           "type": "text",
                           "id": "rKG4G",
-                          "name": "方案 B｜2 的倍數",
+                          "name": "2 的倍數到 16，之後 20–",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 20,
                           "fontWeight": "800",
                           "lineHeight": 1.2,
-                          "content": "方案 B（定案）"
+                          "content": "2 的倍數到 16，之後 20–48"
                         },
                         {
                           "type": "text",
@@ -12488,19 +12982,6 @@
                           "fontWeight": "600",
                           "lineHeight": 1.45,
                           "content": "2 4 6 8 10 12 14 16 20 24 32 40 48（13 種）",
-                          "textGrowth": "fixed-width"
-                        },
-                        {
-                          "type": "text",
-                          "id": "AJJsk",
-                          "name": "保留現在最常用的值，",
-                          "width": "fill_container",
-                          "fill": "#5B4A50",
-                          "fontFamily": "$font",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "lineHeight": 1.45,
-                          "content": "保留現在最常用的值，只收掉奇數和零星大值（18→16／20、22→20／24、28→24／32、36→32／40、56→48）。畫面幾乎不變，主要是把同一種位置統一。",
                           "textGrowth": "fixed-width"
                         },
                         {
@@ -13394,8 +13875,8 @@
         {
           "type": "frame",
           "id": "DqhLd",
-          "x": 1060,
-          "y": 3830,
+          "x": 4174,
+          "y": 120,
           "name": "圓角",
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -13405,7 +13886,7 @@
             {
               "type": "text",
               "id": "gPSZJ",
-              "name": "圓角比較",
+              "name": "圓角",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -13416,27 +13897,27 @@
             {
               "type": "text",
               "id": "lTcOK",
-              "name": "左邊是刻度與 7 種",
+              "name": "一般元件用 4 8 12 16 ",
               "width": 900,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "方案 B：一般元件用 4 8 12 16 24＋膠囊；封面依大小算（邊長 / 6，4–16）。角色：標籤 tag、按鈕與輸入框 control、卡片 card、底部面板 sheet，寫在 tokens.json 的 radius。",
+              "content": "一般元件用 4 8 12 16 24＋膠囊；封面依大小算（邊長 / 6，4–16）。角色：標籤 tag、按鈕與輸入框 control、卡片 card、底部面板 sheet。數值來源：tokens.json radius。",
               "textGrowth": "fixed-width"
             },
             {
               "type": "frame",
               "id": "gWmoV",
-              "name": "方案列",
+              "name": "規格",
               "layout": "vertical",
               "gap": 40,
               "children": [
                 {
                   "type": "frame",
                   "id": "x4sOUF",
-                  "name": "方案 B｜固定級數＋封面依比例",
+                  "name": "圓角",
                   "gap": 24,
                   "children": [
                     {
@@ -13450,13 +13931,13 @@
                         {
                           "type": "text",
                           "id": "WvnHX",
-                          "name": "方案 B｜固定級數＋",
+                          "name": "固定級數＋封面依比例",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 20,
                           "fontWeight": "800",
                           "lineHeight": 1.2,
-                          "content": "方案 B（定案）"
+                          "content": "固定級數＋封面依比例"
                         },
                         {
                           "type": "text",
@@ -14234,8 +14715,9 @@
           "type": "frame",
           "id": "Wa1pu",
           "x": 0,
-          "y": 4649,
-          "name": "元件",
+          "y": 2117,
+          "name": "元件：分段選擇器、主要按鈕",
+          "rotation": -0.02438464536032553,
           "fill": "#F4F1F2",
           "layout": "vertical",
           "gap": 28,
@@ -14244,7 +14726,7 @@
             {
               "type": "text",
               "id": "fgPEF",
-              "name": "元件比較：分段選擇器",
+              "name": "元件：分段選擇器、主要按鈕",
               "fill": "#201417",
               "fontFamily": "$font",
               "fontSize": 28,
@@ -14255,26 +14737,15 @@
             {
               "type": "text",
               "id": "p88Z5",
-              "name": "現況：手機的分段選擇",
+              "name": "程式：手機 Segmented、",
               "width": 1200,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "分段選擇器：方案 A 中性——淺粉底（field），選中的是 surfaceRaised＋細陰影、粗體；高度手機／網頁 32、Mac 24（tokens.json control.segment）。系統設定視窗的表單照舊用原生分段。主要按鈕：方案 B——主要是深粉實心（accent）＋白字，次要是淺粉底（field）＋深粉字，膠囊形；高度手機／網頁 48、Mac 40（control.button）；停用是淺底＋淡字。程式：手機 Segmented、VerbatimButton；Mac SegmentedControl、PillButtonStyle；網頁 .segmented、.actions。",
+              "content": "程式：手機 Segmented、VerbatimButton；Mac SegmentedControl、PillButtonStyle；網頁 .segmented、.actions。系統設定視窗用原生分段。數值來源：tokens.json control.segment、control.button。",
               "textGrowth": "fixed-width"
-            },
-            {
-              "type": "text",
-              "id": "eJ2rp",
-              "name": "1. 分段選擇器",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "1. 分段選擇器"
             },
             {
               "type": "frame",
@@ -14287,7 +14758,7 @@
                 {
                   "type": "frame",
                   "id": "JN0En",
-                  "name": "方案 A｜中性",
+                  "name": "分段選擇器",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -14309,25 +14780,25 @@
                         {
                           "type": "text",
                           "id": "FHOLr",
-                          "name": "方案 A｜中性（建議",
+                          "name": "分段選擇器",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 A｜中性（定案）"
+                          "content": "分段選擇器"
                         },
                         {
                           "type": "text",
                           "id": "oye0p",
-                          "name": "淺粉底（field）",
+                          "name": "淺粉底（field），選中是白色",
                           "width": 380,
                           "fill": "#705A5F",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "淺粉底（field）、選中是白色凸起＋細陰影、文字粗體。跟系統分段控制的感覺一致，不跟主要按鈕搶顏色。三平台共用：手機／網頁 32 高、Mac 24 高。",
+                          "content": "淺粉底（field），選中是白色凸起＋細陰影、文字粗體。手機／網頁 32 高、Mac 24 高。",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -14534,17 +15005,6 @@
               ]
             },
             {
-              "type": "text",
-              "id": "IB6jX",
-              "name": "2. 主要按鈕",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "2. 主要按鈕"
-            },
-            {
               "type": "frame",
               "id": "v5Bb9J",
               "name": "2. 主要按鈕",
@@ -14555,7 +15015,7 @@
                 {
                   "type": "frame",
                   "id": "VezbF",
-                  "name": "方案 B｜深粉實心＋淺底",
+                  "name": "主要按鈕",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -14577,25 +15037,25 @@
                         {
                           "type": "text",
                           "id": "bLzn9",
-                          "name": "方案 B｜深粉實心＋",
+                          "name": "主要按鈕",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 B｜深粉實心＋淺底（定案）"
+                          "content": "主要按鈕"
                         },
                         {
                           "type": "text",
                           "id": "n0Irr",
-                          "name": "主要：深粉（acce",
+                          "name": "主要：深粉（accent）＋白字",
                           "width": 380,
                           "fill": "#705A5F",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "主要：深粉（accent）＋白字，最醒目；次要：淺粉底。跟連結、選中狀態同一個顏色。",
+                          "content": "主要：深粉（accent）＋白字；次要：淺粉底（field）＋深粉字；膠囊形。手機／網頁 48 高、Mac 40 高；停用是淺底＋淡字。",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -14740,9 +15200,10 @@
         {
           "type": "frame",
           "id": "zxMFO",
-          "x": 1396,
-          "y": 4649,
-          "name": "元件 2",
+          "x": 1416.2058693189495,
+          "y": 2117,
+          "name": "元件：進度條、品質燈",
+          "rotation": -0.02438464536032553,
           "width": 1300,
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -14763,26 +15224,15 @@
             {
               "type": "text",
               "id": "x4Qreq",
-              "name": "現況：進度條 Mac 有",
+              "name": "程式：進度條 Mac SeekT",
               "width": 1200,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "進度條：方案 A 中性——已播放用主要文字色，軌道與緩衝用分隔線色；軌道 4 高、細版 3 高；圓點手機／網頁 16、Mac 12、迷你 8；剩餘時間一律用「−」（tokens.json seek）。程式：Mac SeekTrack（播放列、浮動迷你、選單列）、手機 ProgressBar／ThinProgress、網頁 input[type=range]。品質燈：方案 C——大小 8／10／14（tokens.json dot）；代表正在播放這首的燈發光（播放列、正在播放、迷你播放器、訊號路徑總結），列表、圖例、訊號路徑節點是純色。程式：Mac QualityDot(glow:)、手機 QualityDot(glow =)、網頁 .dot。",
+              "content": "程式：進度條 Mac SeekTrack（播放列、浮動迷你、選單列）、手機 ProgressBar／ThinProgress、網頁 input[type=range]；品質燈 Mac QualityDot(glow:)、手機 QualityDot(glow =)、網頁 .dot。數值來源：tokens.json seek、dot。",
               "textGrowth": "fixed-width"
-            },
-            {
-              "type": "text",
-              "id": "zemnw",
-              "name": "1. 進度條",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "1. 進度條"
             },
             {
               "type": "frame",
@@ -14795,7 +15245,7 @@
                 {
                   "type": "frame",
                   "id": "P8Yf0",
-                  "name": "方案 A｜中性",
+                  "name": "進度條",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -14817,25 +15267,25 @@
                         {
                           "type": "text",
                           "id": "f2qt2P",
-                          "name": "方案 A｜中性（建議）",
+                          "name": "進度條",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 A｜中性（定案）"
+                          "content": "進度條"
                         },
                         {
                           "type": "text",
                           "id": "j8qjlq",
-                          "name": "已播放用主要文字色，軌道",
+                          "name": "已播放用主要文字色，軌道用分隔線",
                           "width": 380,
                           "fill": "#705A5F",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "已播放用主要文字色，軌道用分隔線色，緩衝是同色疊一層。軌道 4 高（迷你、細版 3 高）；圓點手機／網頁 16、Mac 12，迷你 8；時間一律用「−」。在模糊封面背景上也不會撞色。",
+                          "content": "已播放用主要文字色，軌道用分隔線色，緩衝是同色疊一層。軌道 4 高（迷你、細版 3 高）；圓點手機／網頁 16、Mac 12，迷你 8；剩餘時間一律用「−」。",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -15188,17 +15638,6 @@
               ]
             },
             {
-              "type": "text",
-              "id": "YuRxz",
-              "name": "2. 品質燈",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "2. 品質燈"
-            },
-            {
               "type": "frame",
               "id": "Drq5U",
               "name": "2. 品質燈",
@@ -15209,7 +15648,7 @@
                 {
                   "type": "frame",
                   "id": "Lh434",
-                  "name": "方案 C｜三種大小，只有「現在的狀態」發光",
+                  "name": "品質燈",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -15231,25 +15670,25 @@
                         {
                           "type": "text",
                           "id": "FDPwR",
-                          "name": "方案 C｜三種大小，只有",
+                          "name": "品質燈：只有現在的狀態發光",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 C｜只有「現在的狀態」發光（定案）"
+                          "content": "品質燈：只有現在的狀態發光"
                         },
                         {
                           "type": "text",
                           "id": "cENwb",
-                          "name": "同樣 8／10／14。代",
+                          "name": "大小 8／10／14。正在播放這",
                           "width": 380,
                           "fill": "#705A5F",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "同樣 8／10／14。代表「正在播放的這首」的燈會發光（播放列、正在播放、迷你播放器）；列表、說明、訊號路徑裡的節點是純色。發光就有「現在亮著」的意思。",
+                          "content": "大小 8／10／14。正在播放這首的大燈發光（播放列、正在播放、訊號路徑總結）；列表、圖例、訊號路徑節點與迷你播放器等小燈是純色。",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -15560,9 +15999,10 @@
         {
           "type": "frame",
           "id": "V3IYSU",
-          "x": 2796,
-          "y": 4649,
+          "x": 2836.4010984672504,
+          "y": 2117,
           "name": "列高",
+          "rotation": -0.02438464536032553,
           "width": 1300,
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -15583,20 +16023,20 @@
             {
               "type": "text",
               "id": "aNmZ4",
-              "name": "現況：手機歌曲列 52／",
+              "name": "程式：手機 Tokens.Row",
               "width": 1200,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "列高：方案 C（tokens.json row）。精簡 手機 52／Mac 44（一行字：專輯曲目、設定）；標準 手機／網頁 56、Mac 52（歌曲、佇列、搜尋結果、有說明的設定，封面 44／36）；大 手機 72、Mac 64（音樂庫的藝人、歌單、下載，封面 56／48，藝人頭像圓形）。程式：手機 Tokens.RowSize、Mac RowSize、網頁 --row-*。",
+              "content": "程式：手機 Tokens.RowSize、Mac RowSize、網頁 --row-*。數值來源：tokens.json row。",
               "textGrowth": "fixed-width"
             },
             {
               "type": "frame",
               "id": "orZ4N",
-              "name": "方案 C｜精簡＋標準＋大",
+              "name": "列高",
               "width": "fill_container",
               "fill": "#FFFFFF",
               "cornerRadius": 12,
@@ -15618,25 +16058,25 @@
                     {
                       "type": "text",
                       "id": "bJtqm",
-                      "name": "方案 C｜精簡＋標準＋大",
+                      "name": "精簡＋標準＋大",
                       "fill": "#A64061",
                       "fontFamily": "$font",
                       "fontSize": 15,
                       "fontWeight": "800",
                       "lineHeight": 1.45,
-                      "content": "方案 C｜精簡＋標準＋大（定案）"
+                      "content": "精簡＋標準＋大"
                     },
                     {
                       "type": "text",
                       "id": "yhQTP",
-                      "name": "三種：精簡 手機 52／",
+                      "name": "精簡 手機 52／Mac 44（",
                       "width": 340,
                       "fill": "#705A5F",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "400",
                       "lineHeight": 1.45,
-                      "content": "三種：精簡 手機 52／Mac 44（一行字）；標準 手機／網頁 56、Mac 52（歌曲、佇列，封面 44／36）；大 手機 72、Mac 64（音樂庫裡的藝人、歌單、下載，封面 56／48，頭像圓形）。瀏覽歌單時封面比較看得清楚。",
+                      "content": "精簡 手機 52／Mac 44（一行字：專輯曲目、設定）；標準 手機／網頁 56、Mac 52（歌曲、佇列、搜尋結果，封面 44／36）；大 手機 72、Mac 64（藝人、歌單、下載，封面 56／48，藝人頭像圓形）。",
                       "textGrowth": "fixed-width"
                     }
                   ]
@@ -15964,9 +16404,10 @@
         {
           "type": "frame",
           "id": "aqE0i",
-          "x": 4196,
-          "y": 4649,
+          "x": 5290,
+          "y": 120,
           "name": "效果",
+          "rotation": -0.02438464536032553,
           "width": 1300,
           "fill": "#F4F1F2",
           "layout": "vertical",
@@ -15987,26 +16428,15 @@
             {
               "type": "text",
               "id": "vi6Pz",
-              "name": "現況：陰影 Mac 6 ",
+              "name": "程式：Mac .elevatio",
               "width": 1200,
               "fill": "#5B4A50",
               "fontFamily": "$font",
               "fontSize": 14,
               "fontWeight": "400",
               "lineHeight": 1.45,
-              "content": "陰影：方案 A 三級——細 y1／模糊 3／25%、浮起 y6／20／18%、封面 y18／40／30%（手機 elevation 2／12／24）；毛玻璃模糊 24。按下與停用：方案 C——手機按下縮到 96%，Mac、網頁按下變淡 55%，停用三平台 45%（tokens.json effect）。程式：Mac .elevation(.fine/.float/.cover)、Effect；手機 Tokens.Effect；網頁 --shadow-*、--blur、--pressed-opacity、--disabled-opacity。",
+              "content": "程式：Mac .elevation(.fine/.float/.cover)、Effect；手機 Tokens.Effect；網頁 --shadow-*、--blur、--pressed-opacity、--disabled-opacity。數值來源：tokens.json effect。",
               "textGrowth": "fixed-width"
-            },
-            {
-              "type": "text",
-              "id": "rSlqS",
-              "name": "1. 陰影",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "1. 陰影"
             },
             {
               "type": "frame",
@@ -16019,7 +16449,7 @@
                 {
                   "type": "frame",
                   "id": "r6SuMf",
-                  "name": "方案 A｜三級",
+                  "name": "陰影",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -16038,13 +16468,13 @@
                         {
                           "type": "text",
                           "id": "fC9aC",
-                          "name": "方案 A｜三級（建議）",
+                          "name": "陰影三級",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 A｜三級（定案）"
+                          "content": "陰影三級"
                         },
                         {
                           "type": "text",
@@ -16198,17 +16628,6 @@
               ]
             },
             {
-              "type": "text",
-              "id": "i30Fa",
-              "name": "2. 按下與停用",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 20,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "2. 按下與停用"
-            },
-            {
               "type": "frame",
               "id": "fOOkf",
               "name": "2. 按下與停用",
@@ -16219,7 +16638,7 @@
                 {
                   "type": "frame",
                   "id": "xSSsC",
-                  "name": "方案 C｜依輸入方式",
+                  "name": "按下與停用",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
@@ -16238,25 +16657,25 @@
                         {
                           "type": "text",
                           "id": "JRPbF",
-                          "name": "方案 C｜依輸入方式（建",
+                          "name": "按下與停用：依輸入方式",
                           "fill": "#A64061",
                           "fontFamily": "$font",
                           "fontSize": 15,
                           "fontWeight": "800",
                           "lineHeight": 1.45,
-                          "content": "方案 C｜依輸入方式（定案）"
+                          "content": "按下與停用：依輸入方式"
                         },
                         {
                           "type": "text",
                           "id": "RgYXo",
-                          "name": "手機（觸控）按下縮到 9",
+                          "name": "手機（觸控）按下縮到 96%；M",
                           "width": 360,
                           "fill": "#705A5F",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "400",
                           "lineHeight": 1.45,
-                          "content": "手機（觸控）按下縮到 96%；Mac、網頁（滑鼠）按下變淡 55%。停用三平台都是 45%。各自符合平台習慣，數字只有三個。",
+                          "content": "手機（觸控）按下縮到 96%；Mac、網頁（滑鼠）按下變淡 55%。停用三平台都是 45%。",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -16450,509 +16869,40 @@
           ]
         },
         {
-          "type": "frame",
-          "id": "S0m6B",
-          "x": 5596,
-          "y": 4649,
-          "name": "側欄播放清單",
-          "width": 1000,
-          "fill": "#F4F1F2",
-          "layout": "vertical",
-          "gap": 24,
-          "padding": 48,
-          "children": [
-            {
-              "type": "text",
-              "id": "QxV1I",
-              "name": "側欄：播放清單區",
-              "fill": "#201417",
-              "fontFamily": "$font",
-              "fontSize": 28,
-              "fontWeight": "800",
-              "lineHeight": 1.2,
-              "content": "側欄：播放清單區"
-            },
-            {
-              "type": "text",
-              "id": "l9o51",
-              "name": "現況：標題右邊有「＋」，",
-              "width": 900,
-              "fill": "#5B4A50",
-              "fontFamily": "$font",
-              "fontSize": 14,
-              "fontWeight": "400",
-              "lineHeight": 1.4,
-              "content": "定案 A：收合箭頭緊跟在「播放清單」後面、一直顯示（點標題也能收合）；「＋」固定在右邊，不再被系統箭頭擠動。程式：Mac MainView 側欄 Section header。",
-              "textGrowth": "fixed-width"
-            },
-            {
-              "type": "frame",
-              "id": "yqxtZ",
-              "name": "方案",
-              "width": 420,
-              "gap": 20,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "g6Piab",
-                  "name": "方案 A｜箭頭跟在標題後、「＋」固定",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": 12,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "w2CMCX",
-                      "name": "側欄",
-                      "width": "fill_container",
-                      "height": 420,
-                      "stroke": "#78284624",
-                      "strokeWidth": 1,
-                      "fill": "#F6EEF1",
-                      "cornerRadius": 16,
-                      "layout": "vertical",
-                      "gap": 2,
-                      "padding": [
-                        14,
-                        10
-                      ],
-                      "clip": true,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "A1PAo",
-                          "name": "資料庫",
-                          "fill": "#9C8990",
-                          "fontFamily": "$font",
-                          "fontSize": 11,
-                          "fontWeight": "700",
-                          "lineHeight": 1.4,
-                          "content": "資料庫"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "mSrIE",
-                          "name": "專輯",
-                          "width": "fill_container",
-                          "height": 28,
-                          "fill": "#C95A7A1F",
-                          "cornerRadius": 8,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "ellipse",
-                              "id": "IvWHE",
-                              "name": "圖示",
-                              "width": 16,
-                              "height": 16,
-                              "stroke": "#A8405F",
-                              "strokeWidth": 1.5
-                            },
-                            {
-                              "type": "text",
-                              "id": "XoC7z",
-                              "name": "專輯",
-                              "fill": "#A8405F",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "700",
-                              "lineHeight": 1.4,
-                              "content": "專輯"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "UhBXT",
-                          "name": "歌曲",
-                          "width": "fill_container",
-                          "height": 28,
-                          "fill": "#00000000",
-                          "cornerRadius": 8,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "ellipse",
-                              "id": "OJai4",
-                              "name": "圖示",
-                              "width": 16,
-                              "height": 16,
-                              "stroke": "#A8405F",
-                              "strokeWidth": 1.5
-                            },
-                            {
-                              "type": "text",
-                              "id": "m9keW",
-                              "name": "歌曲",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "歌曲"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "L9U6Kt",
-                          "name": "喜愛",
-                          "width": "fill_container",
-                          "height": 28,
-                          "fill": "#00000000",
-                          "cornerRadius": 8,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "ellipse",
-                              "id": "S6OMHQ",
-                              "name": "圖示",
-                              "width": 16,
-                              "height": 16,
-                              "stroke": "#A8405F",
-                              "strokeWidth": 1.5
-                            },
-                            {
-                              "type": "text",
-                              "id": "hANHZ",
-                              "name": "喜愛",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "喜愛"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "PluLL",
-                          "name": "間隔",
-                          "width": 10,
-                          "height": 10
-                        },
-                        {
-                          "type": "frame",
-                          "id": "z11xax",
-                          "name": "標題列",
-                          "width": "fill_container",
-                          "height": 24,
-                          "gap": 4,
-                          "padding": [
-                            0,
-                            4
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "pxmdu",
-                              "name": "播放清單",
-                              "fill": "#9C8990",
-                              "fontFamily": "$font",
-                              "fontSize": 11,
-                              "fontWeight": "700",
-                              "lineHeight": 1.4,
-                              "content": "播放清單"
-                            },
-                            {
-                              "type": "text",
-                              "id": "D6rWrQ",
-                              "name": "›",
-                              "fill": "#C4B5BB",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "500",
-                              "lineHeight": 1.4,
-                              "content": "›"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "YX7PR",
-                              "name": "撐",
-                              "width": "fill_container",
-                              "height": 1
-                            },
-                            {
-                              "type": "text",
-                              "id": "I7vFBs",
-                              "name": "＋",
-                              "fill": "#A8405F",
-                              "fontFamily": "$font",
-                              "fontSize": 14,
-                              "fontWeight": "500",
-                              "lineHeight": 1.4,
-                              "content": "＋"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "MP5ze",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "mbl25",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#7B6FD0",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "HR6M3",
-                              "name": "A01・所有人聲 by ",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "A01・所有人聲 by Date"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "I0bhG4",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "d9C0Lz",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#3E4C8A",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "tLmy2",
-                              "name": "A01・所有純音樂 by",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "A01・所有純音樂 by Title"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "x3V83",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "f3NC7",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#D9A88C",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "M8TED6",
-                              "name": "B01・最愛人聲",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "B01・最愛人聲"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "WgHMf",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "abc5O",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#8FA3B0",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "L2tb9",
-                              "name": "B08・開車精選",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "B08・開車精選"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "Ehwxf",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "y8ZXln",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#5E8FC4",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "zysGR",
-                              "name": "L01・中文",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "L01・中文"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "F1xOZd",
-                          "name": "清單",
-                          "width": "fill_container",
-                          "height": 28,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "rectangle",
-                              "id": "Y1vIYF",
-                              "name": "封面",
-                              "width": 20,
-                              "height": 20,
-                              "fill": "#6FB0D8",
-                              "cornerRadius": 4
-                            },
-                            {
-                              "type": "text",
-                              "id": "v4XbfT",
-                              "name": "L02・英語",
-                              "fill": "#1F1418",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "400",
-                              "lineHeight": 1.4,
-                              "content": "L02・英語"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "KqFOf",
-                      "name": "說明",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 4,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "KzbaL",
-                          "name": "方案 A｜箭頭跟在標題後",
-                          "fill": "#A64061",
-                          "fontFamily": "$font",
-                          "fontSize": 15,
-                          "fontWeight": "800",
-                          "lineHeight": 1.4,
-                          "content": "方案 A｜箭頭跟在標題後、「＋」固定（定案）"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Msn27",
-                          "name": "收合箭頭緊跟在「播放清單",
-                          "width": "fill_container",
-                          "fill": "#705A5F",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "lineHeight": 1.4,
-                          "content": "收合箭頭緊跟在「播放清單」後面、一直顯示（點標題也能收合）；「＋」固定在右邊，點開選「播放清單／智慧播放清單」。改動最小，已有一版程式。",
-                          "textGrowth": "fixed-width"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+          "type": "text",
+          "id": "zygpO",
+          "x": 0,
+          "y": 0,
+          "name": "分區：基礎",
+          "fill": "#ffffffff",
+          "fontFamily": "$font",
+          "fontSize": 56,
+          "fontWeight": "800",
+          "content": "基礎"
+        },
+        {
+          "type": "text",
+          "id": "Ae0S7",
+          "x": 0,
+          "y": 1997,
+          "name": "分區：元件",
+          "fill": "#ffffffff",
+          "fontFamily": "$font",
+          "fontSize": 56,
+          "fontWeight": "800",
+          "content": "元件"
+        },
+        {
+          "type": "text",
+          "id": "o7bRGH",
+          "x": 0,
+          "y": 2841.5515238337844,
+          "name": "分區：圖示",
+          "fill": "#ffffffff",
+          "fontFamily": "$font",
+          "fontSize": 56,
+          "fontWeight": "800",
+          "content": "圖示"
         }
       ]
     },
