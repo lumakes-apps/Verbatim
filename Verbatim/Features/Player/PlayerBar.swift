@@ -203,16 +203,17 @@ struct TransportControls: View {
             Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
                 .font(.system(size: IconSize.row)).foregroundStyle(.secondary)
                 .help("隨機排序接下來的歌")
+            // 實心圖示看起來比同大小的細線圖示重：播放列上跟右邊工具（16）放在一起，上／下一首用 16、播放用 20，才不會搶走歌名的注意力
             Button(action: player.previous) { Image(ph: .skipBackFill) }
-                .font(.system(size: IconSize.transport))
+                .font(.system(size: IconSize.toolbar))
             Button(action: player.togglePlayPause) {
                 Image(ph: player.isPlaying ? .pauseFill : .playFill)
-                    .font(.system(size: IconSize.hero))
-                    .frame(width: 24)
+                    .font(.system(size: IconSize.transport))
+                    .frame(width: IconSize.transport)
             }
             .help(player.isPlaying ? "暫停" : "播放")
             Button(action: player.next) { Image(ph: .skipForwardFill) }
-                .font(.system(size: IconSize.transport))
+                .font(.system(size: IconSize.toolbar))
             Button { player.cycleRepeat() } label: {
                 Image(ph: player.repeatMode == .one ? .repeatOnceFill : player.repeatMode == .all ? .repeatFill : .repeat)
             }

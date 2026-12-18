@@ -242,7 +242,7 @@ private struct QueueRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverArtView(coverID: song.coverArt, size: 40)
+            CoverArtView(coverID: song.coverArt, size: RowSize.coverStandard)
             VStack(alignment: .leading, spacing: 1) {
                 Text(song.title).font(TypeRole.headline.font).lineLimit(1)
                 Text(song.artist ?? "").font(TypeRole.caption.font).foregroundStyle(.secondary).lineLimit(1)
@@ -253,6 +253,6 @@ private struct QueueRow: View {
             Text(formatDuration(song.duration)).font(TypeRole.callout.font.monospacedDigit()).foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .trailing)
         }
-        .frame(height: 50)
+        .frame(height: RowSize.standard)
     }
 }

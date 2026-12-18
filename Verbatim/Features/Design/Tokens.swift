@@ -159,6 +159,20 @@ enum Dot {
     static let large: CGFloat = 14
 }
 
+/// 列表列（方案 C）：精簡（一行字）、標準（封面＋兩行字）、大（音樂庫的藝人、歌單、下載；藝人頭像圓形）。
+enum RowSize {
+    /// 一行字：專輯曲目、設定、選單
+    static let compact: CGFloat = 44
+    /// 封面＋兩行字：歌曲、佇列、搜尋結果
+    static let standard: CGFloat = 52
+    /// 大封面：音樂庫的藝人、歌單、下載
+    static let large: CGFloat = 64
+    /// 標準列的封面
+    static let coverStandard: CGFloat = 36
+    /// 大列的封面／頭像
+    static let coverLarge: CGFloat = 48
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

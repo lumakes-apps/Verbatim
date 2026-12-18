@@ -115,7 +115,7 @@ private struct DownloadCollectionRow: View {
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: 20)
-            CoverArtView(coverID: info.coverArt, size: 48)
+            CoverArtView(coverID: info.coverArt, size: RowSize.coverLarge)
             VStack(alignment: .leading, spacing: 2) {
                 Text(info.name).font(TypeRole.headline.font).lineLimit(1)
                 Text(
@@ -147,7 +147,7 @@ private struct DownloadCollectionRow: View {
             .font(.system(size: IconSize.row))
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .frame(height: RowSize.large)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hovered ? Sakura.rowHover : .clear))
         .contentShape(Rectangle())
         .onHover { hovered = $0 }

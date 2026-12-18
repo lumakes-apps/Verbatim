@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -348,13 +349,13 @@ private fun QueueRow(entry: QueueEntry, downloaded: Boolean, dragging: Boolean =
     Row(
         Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(Tokens.RowSize.standard.dp)
             .quietClickable(onClick)
             .background(if (dragging) VerbatimTheme.colors.overlayStrong else Color.Transparent)
             .drawBehind { drawLine(color = line, start = androidx.compose.ui.geometry.Offset(0f, size.height), end = androidx.compose.ui.geometry.Offset(size.width, size.height), strokeWidth = 1f) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(meta.artworkUri?.toString(), Modifier.size(40.dp))
+        CoverArt(meta.artworkUri?.toString(), Modifier.size(Tokens.RowSize.coverStandard.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline, color = OnArt.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull("已下載".takeIf { downloaded }, meta.artist?.toString()).joinToString(" · "),

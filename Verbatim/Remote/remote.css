@@ -12,10 +12,12 @@
   --sp-page: 20px; --sp-section: 24px; --sp-cards: 12px; --sp-row: 14px;
   --sp-inline: 10px; --sp-tight: 2px; --h-segment: 32px; --h-button: 48px;
   --seek-track: 4px; --seek-thin: 3px; --seek-knob: 16px; --seek-knob-mini: 8px;
-  --dot-small: 8px; --dot-medium: 10px; --dot-large: 14px; --r-tag: 4px;
-  --r-control: 12px; --r-card: 16px; --r-sheet: 24px; --fs-large-title: 34px; --fw-large-title: 800;
-  --fs-title: 26px; --fw-title: 800; --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600; --fs-body: 15px; --fw-body: 400;
-  --fs-callout: 13px; --fw-callout: 400; --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700; --fs-mono: 11px; --fw-mono: 400;
+  --dot-small: 8px; --dot-medium: 10px; --dot-large: 14px; --row-compact: 52px;
+  --row-standard: 56px; --row-large: 72px; --row-cover-standard: 44px; --row-cover-large: 56px;
+  --r-tag: 4px; --r-control: 12px; --r-card: 16px; --r-sheet: 24px;
+  --fs-large-title: 34px; --fw-large-title: 800; --fs-title: 26px; --fw-title: 800; --fs-section: 20px; --fw-section: 800; --fs-headline: 15px; --fw-headline: 600;
+  --fs-body: 15px; --fw-body: 400; --fs-callout: 13px; --fw-callout: 400; --fs-caption: 12px; --fw-caption: 400; --fs-tag: 11px; --fw-tag: 700;
+  --fs-mono: 11px; --fw-mono: 400;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -211,10 +213,10 @@ input[type=range]::-moz-range-thumb { width: var(--seek-knob); height: var(--see
 
 /* ---------- 列表 ---------- */
 ul.list { list-style: none; margin: 6px 0 0; padding: 0; }
-.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row-standard); padding: 6px 0; }
 .row .main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 2px 0; border-radius: var(--r-control); }
 .row .main:active { background: var(--field); }
-.row img, .row .ph { width: 44px; height: 44px; border-radius: 7px; object-fit: cover; background: var(--field); flex: none; } /* scale-ok：封面 44 / 6 */
+.row img, .row .ph { width: var(--row-cover-standard); height: var(--row-cover-standard); border-radius: 7px; object-fit: cover; background: var(--field); flex: none; } /* scale-ok：封面 44 / 6 */
 .row.round img, .row.round .ph { border-radius: 50%; }
 .row .num { width: 26px; text-align: center; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; flex: none; }
 .row .col { min-width: 0; flex: 1; }

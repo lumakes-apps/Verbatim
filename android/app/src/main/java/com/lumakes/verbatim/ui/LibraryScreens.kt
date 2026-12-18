@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -219,7 +220,7 @@ fun HomeScreen(lib: Library, bottomInset: Dp) {
                     SectionHeader("喜愛的歌曲", meta = "${list.size} 首", onClick = nav.starred)
                     Column {
                         list.take(5).forEachIndexed { i, song ->
-                            SongRow(song, lib.coverUrl(song.coverArt, 200), height = 52.dp, trailing = false) { lib.play(context, list, i, source = "starred") }
+                            SongRow(song, lib.coverUrl(song.coverArt, 200), trailing = false) { lib.play(context, list, i, source = "starred") }
                         }
                     }
                 }
@@ -413,10 +414,10 @@ fun ArtistsScreen(lib: Library, bottomInset: Dp) {
                     itemsIndexed(group, key = { _, a -> a.id }) { i, a ->
                         Column {
                             Row(
-                                Modifier.fillMaxWidth().height(64.dp).quietClickable { nav.artist(a.id) },
+                                Modifier.fillMaxWidth().height(Tokens.RowSize.large.dp).quietClickable { nav.artist(a.id) },
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
-                                CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(48.dp), shape = CircleShape)
+                                CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(Tokens.RowSize.coverLarge.dp), shape = CircleShape)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     a.albumCount?.let { Text("$it 張專輯", style = VerbatimTheme.type.caption, color = c.textSecondary) }
@@ -627,10 +628,10 @@ fun PlaylistsScreen(lib: Library, bottomInset: Dp) {
                 Column {
                     playlists.forEach { p ->
                         Row(
-                            Modifier.fillMaxWidth().height(72.dp).quietClickable { nav.playlist(p.id) },
+                            Modifier.fillMaxWidth().height(Tokens.RowSize.large.dp).quietClickable { nav.playlist(p.id) },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            CoverArt(lib.coverUrl(p.coverArt, 200), Modifier.size(56.dp))
+                            CoverArt(lib.coverUrl(p.coverArt, 200), Modifier.size(Tokens.RowSize.coverLarge.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(p.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
@@ -769,7 +770,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SectionHeader("歌曲")
                     songs.forEach { song ->
-                        SongRow(song, lib.coverUrl(song.coverArt, 200), height = 58.dp) {
+                        SongRow(song, lib.coverUrl(song.coverArt, 200)) {
                             lib.play(context, r.songs, r.songs.indexOf(song), source = "search:${query.trim()}")
                         }
                     }
@@ -797,10 +798,10 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                     SectionHeader("藝人")
                     (if (scope == Scope.ALL) r.artists.take(3) else r.artists).forEach { a ->
                         Row(
-                            Modifier.fillMaxWidth().height(58.dp).quietClickable { nav.artist(a.id) },
+                            Modifier.fillMaxWidth().height(Tokens.RowSize.standard.dp).quietClickable { nav.artist(a.id) },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(44.dp), shape = CircleShape)
+                            CoverArt(lib.coverUrl(a.coverArt, 200), Modifier.size(Tokens.RowSize.coverStandard.dp), shape = CircleShape)
                             Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary)
                         }
@@ -812,10 +813,10 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                     SectionHeader("播放清單")
                     playlists.forEach { p ->
                         Row(
-                            Modifier.fillMaxWidth().height(58.dp).quietClickable { nav.playlist(p.id) },
+                            Modifier.fillMaxWidth().height(Tokens.RowSize.standard.dp).quietClickable { nav.playlist(p.id) },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            CoverArt(lib.coverUrl(p.coverArt, 200), Modifier.size(44.dp))
+                            CoverArt(lib.coverUrl(p.coverArt, 200), Modifier.size(Tokens.RowSize.coverStandard.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(p.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 p.songCount?.let { Text("$it 首", style = VerbatimTheme.type.caption, color = c.textSecondary) }
@@ -836,7 +837,7 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
  */
 @Composable
 fun SongRow(
-    song: Song, cover: String?, current: Boolean = false, height: Dp = 56.dp, subtitle: String? = song.artist,
+    song: Song, cover: String?, current: Boolean = false, height: Dp = Tokens.RowSize.standard.dp, subtitle: String? = song.artist,
     trailing: Boolean = true, onClick: () -> Unit,
 ) {
     val c = VerbatimTheme.colors
@@ -846,7 +847,7 @@ fun SongRow(
         Modifier.fillMaxWidth().height(height).quietClickable(onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CoverArt(cover, Modifier.size(44.dp))
+        CoverArt(cover, Modifier.size(Tokens.RowSize.coverStandard.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(song.title, style = VerbatimTheme.type.headline, color = if (current) c.accent else c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let { Text(it, style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }

@@ -155,6 +155,19 @@ object Tokens {
         /** 正在播放主燈、訊號路徑總結 */
         const val large = 14
     }
+    /** 列表列（方案 C）：精簡（一行字）、標準（封面＋兩行字）、大（音樂庫的藝人、歌單、下載；藝人頭像圓形）。 */
+    object RowSize {
+        /** 一行字：專輯曲目、設定、選單 */
+        const val compact = 52
+        /** 封面＋兩行字：歌曲、佇列、搜尋結果 */
+        const val standard = 56
+        /** 大封面：音樂庫的藝人、歌單、下載 */
+        const val large = 72
+        /** 標準列的封面 */
+        const val coverStandard = 44
+        /** 大列的封面／頭像 */
+        const val coverLarge = 56
+    }
 }
 
 data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

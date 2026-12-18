@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ private fun ActiveRow(urls: SubsonicUrls, t: TrackDownload) {
     val c = VerbatimTheme.colors
     val song = t.meta.song
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoverArt(coverOf(urls, t), Modifier.size(44.dp))
+        CoverArt(coverOf(urls, t), Modifier.size(Tokens.RowSize.coverStandard.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(song.title, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -178,7 +179,7 @@ private fun FailedRow(urls: SubsonicUrls, t: TrackDownload, reason: String, onRe
     val c = VerbatimTheme.colors
     val song = t.meta.song
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoverArt(coverOf(urls, t), Modifier.size(44.dp).alpha(0.5f))
+        CoverArt(coverOf(urls, t), Modifier.size(Tokens.RowSize.coverStandard.dp).alpha(0.5f))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(song.title, style = VerbatimTheme.type.body.weight(500), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(reason, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger, maxLines = 1, overflow = TextOverflow.Ellipsis)

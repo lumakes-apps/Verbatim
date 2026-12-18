@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import com.lumakes.verbatim.playback.usb.UsbExclusive
 import com.lumakes.verbatim.playback.UsbDac
 import com.lumakes.verbatim.playback.MediaStorage
@@ -283,13 +284,13 @@ fun ServersScreen(
         item {
             Group("已加入的伺服器", "Mac 上的 Verbatim 也是一台伺服器：選它之後瀏覽的是 Mac 的媒體庫，聲音從 Mac 接的 DAC 播出。長按 Mac 可以移除。") {
                 if (config != null) {
-                    SettingRow(Sym.dns, Tile.PINK, hostOf(config.baseUrl), sub = "Navidrome · ${config.user}", height = 64.dp,
+                    SettingRow(Sym.dns, Tile.PINK, hostOf(config.baseUrl), sub = "Navidrome · ${config.user}",
                         trailing = { if (activeMac == null) Symbol(Sym.check, IconSize.inline, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary) }) { session.useMac(null) }
                     RowDivider()
                 }
                 macs.forEach { mac ->
                     Box(Modifier.combinedClickable(onClick = { session.useMac(mac.id) }, onLongClick = { removing = mac })) {
-                        SettingRow(Sym.laptopMac, Tile.LAVENDER, mac.name, sub = "Mac 上的 Verbatim · ${mac.address.substringBefore(':')}", height = 64.dp,
+                        SettingRow(Sym.laptopMac, Tile.LAVENDER, mac.name, sub = "Mac 上的 Verbatim · ${mac.address.substringBefore(':')}",
                             trailing = { if (activeMac?.id == mac.id) Symbol(Sym.check, IconSize.inline, tint = c.accent, contentDescription = "使用中") else Symbol(Sym.chevronRight, IconSize.inline, tint = c.textTertiary) }, onClick = null)
                     }
                     RowDivider()
@@ -377,7 +378,7 @@ fun Group(title: String?, footer: String?, content: @Composable ColumnScope.() -
 @Composable
 internal fun RowDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(VerbatimTheme.colors.separator))
 
-/** 設定列（52 高、有說明時 68）：圖示方塊、標題、右邊的值或箭頭。 */
+/** 設定列（精簡列 52 高；有說明時至少標準列 56、上下留 8）：圖示方塊、標題、右邊的值或箭頭。 */
 @Composable
 fun SettingRow(
     icon: String?, tile: Tile?, title: String, sub: String? = null, value: String? = null, chevron: Boolean = false,
@@ -386,8 +387,8 @@ fun SettingRow(
 ) {
     val c = VerbatimTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = height ?: if (sub != null) 68.dp else 52.dp)
-            .then(if (onClick != null) Modifier.quietClickable(onClick) else Modifier).padding(end = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = height ?: if (sub != null) Tokens.RowSize.standard.dp else Tokens.RowSize.compact.dp)
+            .then(if (onClick != null) Modifier.quietClickable(onClick) else Modifier).padding(end = 16.dp, top = if (sub != null) 8.dp else 0.dp, bottom = if (sub != null) 8.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null && tile != null) Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(tile.bg), contentAlignment = Alignment.Center) {
@@ -406,7 +407,7 @@ fun SettingRow(
 @Composable
 private fun MonoRow(title: String, value: String) {
     val c = VerbatimTheme.colors
-    Row(Modifier.fillMaxWidth().height(52.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().height(Tokens.RowSize.compact.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = VerbatimTheme.type.body, color = c.textPrimary, modifier = Modifier.weight(1f))
         Text(value, style = VerbatimTheme.mono.copy(fontSize = 13.sp), color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

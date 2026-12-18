@@ -174,11 +174,11 @@ struct TrackList: View {
         let starred = model.isStarred(song)
         return HStack(spacing: 12) {
             if showsCover {
-                CoverArtView(coverID: song.coverArt, size: 36)
+                CoverArtView(coverID: song.coverArt, size: RowSize.coverStandard)
                     .overlay {
                         // 正在播放：封面蓋一層暗色＋波形，跟序號模式的指示一致
                         if playing {
-                            RoundedRectangle(cornerRadius: Radius.cover(36), style: .continuous).fill(.black.opacity(0.45))
+                            RoundedRectangle(cornerRadius: Radius.cover(RowSize.coverStandard), style: .continuous).fill(.black.opacity(0.45))
                             Image(ph: model.player.isPlaying ? .waveform : .speakerNoneFill)
                                 .symbolEffect(.variableColor.iterative, isActive: model.player.isPlaying)
                                 .font(.system(size: IconSize.inline))
@@ -234,7 +234,7 @@ struct TrackList: View {
                 .frame(width: 44, alignment: .trailing)
         }
         .padding(.horizontal, 12)
-        .frame(height: subtitle(song) == nil ? 44 : 52)
+        .frame(height: subtitle(song) == nil ? RowSize.compact : RowSize.standard)
         .background(
             RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                 .fill(background(index: index, playing: playing))

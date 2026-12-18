@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
@@ -146,7 +147,7 @@ fun AlbumScreen(
             detail.songs.forEachIndexed { index, song ->
                 val isCurrent = playing.item?.mediaId == song.id
                 Row(
-                    Modifier.fillMaxWidth().height(54.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") }
+                    Modifier.fillMaxWidth().height(if (song.artist != null && song.artist != album.artist) Tokens.RowSize.standard.dp else Tokens.RowSize.compact.dp).quietClickable { lib.play(context, detail.songs, index, source = "album:$albumId") }
                         .clip(Corner.control).background(if (isCurrent) c.rowActive else Color.Transparent).padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),

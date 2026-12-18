@@ -1,5 +1,7 @@
 package com.lumakes.verbatim.ui
 
+import androidx.compose.foundation.layout.heightIn
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,10 +85,10 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
         if (playlistRows.isNotEmpty()) item { Text("播放清單", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, modifier = Modifier.padding(top = 8.dp)) }
         items(playlistRows, key = { "pl-" + it.first.id }) { (p, done) ->
             Row(
-                Modifier.fillMaxWidth().quietClickable { onPlaylist(p.id) },
+                Modifier.fillMaxWidth().heightIn(min = Tokens.RowSize.large.dp).quietClickable { onPlaylist(p.id) },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CoverArt(p.coverArt?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp))
+                CoverArt(p.coverArt?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(Tokens.RowSize.coverLarge.dp))
                 Column(Modifier.weight(1f)) {
                     Text(p.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -99,10 +101,10 @@ fun DownloadsScreen(urls: SubsonicUrls, bottomInset: Dp, onAlbum: (String) -> Un
         if (albums.isNotEmpty()) item { Text("專輯", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary, modifier = Modifier.padding(top = 8.dp)) }
         items(albums, key = { it.id }) { a ->
             Row(
-                Modifier.fillMaxWidth().quietClickable { onAlbum(a.id) },
+                Modifier.fillMaxWidth().heightIn(min = Tokens.RowSize.large.dp).quietClickable { onAlbum(a.id) },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CoverArt(a.cover?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(56.dp))
+                CoverArt(a.cover?.let { Queue.artworkUrl(urls, it, 200) }, Modifier.size(Tokens.RowSize.coverLarge.dp))
                 Column(Modifier.weight(1f)) {
                     Text(a.name, style = VerbatimTheme.type.headline, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(a.artist.orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
