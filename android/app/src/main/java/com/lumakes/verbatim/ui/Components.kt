@@ -150,13 +150,13 @@ fun FormatStack(label: String, modifier: Modifier = Modifier) {
 
 /**
  * 品質燈：圓點顏色就是等級。大小用 Tokens.Dot（8／10／14）。
- * 只有代表「正在播放這首」的燈發光（glow = true，光暈半徑＝大小 × 0.8）；列表、說明、訊號路徑節點是純色。
+ * 中、大燈代表「正在播放這首」時發光（glow = true）；小燈一律不發光（光暈會糊到旁邊的字）；列表、說明、訊號路徑節點是純色。
  */
 @Composable
 fun QualityDot(color: Color, size: Int = Tokens.Dot.small, glow: Boolean = false, modifier: Modifier = Modifier) {
     Box(
         modifier.size(size.dp).then(
-            if (glow) Modifier.drawBehind {
+            if (glow && size > Tokens.Dot.small) Modifier.drawBehind {
                 val r = this.size.minDimension / 2 * 2.6f
                 drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(color.copy(alpha = 0.55f), Color.Transparent), center, r), r)
             } else Modifier
@@ -164,16 +164,15 @@ fun QualityDot(color: Color, size: Int = Tokens.Dot.small, glow: Boolean = false
     )
 }
 
-/** 品質燈號（設計稿 Quality Badge）：只用圓點顏色表示等級、不寫名稱，後面接格式；名稱留給讀屏。 */
+/** 品質燈號：發光的中燈＋格式，沒有底色（光暈才不會被框住）；只用顏色表示等級，名稱留給讀屏。 */
 @Composable
-fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier, background: Color = VerbatimTheme.colors.field) {
+fun QualityBadge(quality: QualityInfo, format: String?, modifier: Modifier = Modifier) {
     val c = VerbatimTheme.colors
     Row(
-        modifier.semantics { contentDescription = quality.title }
-            .clip(RoundedCornerShape(50)).background(background).padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier.semantics { contentDescription = quality.title }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        QualityDot(quality.color, glow = true)
+        QualityDot(quality.color, Tokens.Dot.medium, glow = true)
         format?.let { Text(it, style = VerbatimTheme.mono, color = c.textSecondary) }
     }
 }
@@ -199,8 +198,8 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
             Text(meta.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (state.error != null) {
                 Text(state.error, style = VerbatimTheme.type.caption, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                quality?.let { QualityDot(it.color, glow = true) }
+            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                quality?.let { QualityDot(it.color) }
                 Text(meta.artist?.toString().orEmpty(), style = VerbatimTheme.type.caption, color = c.textSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 meta.extras?.getString(Queue.EXTRA_FORMAT)?.let { Text(it, style = VerbatimTheme.mono, color = c.textTertiary, maxLines = 1) }

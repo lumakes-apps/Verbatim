@@ -50,17 +50,18 @@ extension SignalQuality {
 }
 
 /// 燈號：圓點的顏色就是品質等級。大小用 `Dot`（8／10／14）。
-/// 只有代表「正在播放這首」的燈發光（`glow: true`）；列表、說明、訊號路徑節點是純色。
+/// 中、大燈代表「正在播放這首」時發光（`glow: true`）；小燈一律不發光（光暈會糊到旁邊的字）；列表、說明、訊號路徑節點是純色。
 struct QualityDot: View {
     let quality: SignalQuality?
     var size: CGFloat = Dot.small
     var glow = false
 
     var body: some View {
+        let lit = glow && size > Dot.small
         Circle()
             .fill(quality?.color ?? .gray)
             .frame(width: size, height: size)
-            .shadow(color: glow ? (quality?.color ?? .clear).opacity(0.8) : .clear, radius: glow ? size * 0.8 : 0)
+            .shadow(color: lit ? (quality?.color ?? .clear).opacity(0.8) : .clear, radius: lit ? size * 0.8 : 0)
     }
 }
 

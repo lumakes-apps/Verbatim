@@ -207,7 +207,7 @@ fun NowPlayingScreen(
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            quality?.let { QualityBadge(it, meta?.extras?.getString(Queue.EXTRA_FORMAT), Modifier.quietClickable { showRoute = true }, background = c.overlay) }
+            quality?.let { QualityBadge(it, meta?.extras?.getString(Queue.EXTRA_FORMAT), Modifier.quietClickable { showRoute = true }) }
             OutputChip(remoteName, meta?.extras?.getString(RemoteMacPlayer.EXTRA_DEVICE), snapshot) { showRoute = true }
         }
         ProgressBar(state, player)
@@ -493,7 +493,7 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
     ) { Symbol(icon, IconSize.toolbar, tint = if (active) c.textPrimary else c.textSecondary, filled = active, contentDescription = label) }
 }
 
-/** 輸出晶片：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
+/** 輸出（沒有底色，跟左邊的格式排成一行資訊）：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
 @Composable
 private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: OutputSnapshot, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
@@ -510,11 +510,11 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
         else -> return
     }
     Row(
-        Modifier.quietClickable(onClick).clip(RoundedCornerShape(50)).background(c.overlay).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.quietClickable(onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Symbol(when { remoteName != null -> Sym.laptopMac; dac != null || x != null -> Sym.usb; else -> Sym.speaker }, IconSize.inline, tint = c.textSecondary)
-        Text(label, style = VerbatimTheme.type.callout.weight(600), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
