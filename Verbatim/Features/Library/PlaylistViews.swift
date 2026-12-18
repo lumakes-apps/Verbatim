@@ -249,7 +249,7 @@ struct PlaylistGridView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("\(lists.count) 個播放清單").font(TypeRole.callout.font).foregroundStyle(.secondary)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], alignment: .leading, spacing: 24) {
                             ForEach(lists) { list in
                                 NavigationLink(value: list) { PlaylistCard(playlist: list) }
                                     .buttonStyle(.plain)

@@ -121,12 +121,12 @@ struct ArtistDetailView: View {
                     hero
                     if !albums.isEmpty {
                         sectionTitle("專輯")
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], spacing: 24) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 200), spacing: 20)], alignment: .leading, spacing: 24) {
                             ForEach(albums) { album in
                                 NavigationLink(value: album) { AlbumCard(album: album) }.buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 48)
+                        .padding(.horizontal, Space.page)
                         .padding(.bottom, 24)
                     }
                     // 同 Apple Music 的「出現於」：沒有自己專輯的創作人（例如只在別人的歌裡 feat.）也看得到作品
