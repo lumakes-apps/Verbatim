@@ -123,7 +123,7 @@ struct NowPlayingView: View {
             CoverArtView(
                 coverID: player.current?.coverArt, size: cover,
                 pixels: NowPlayingArtwork.coverPixels)
-                .shadow(color: .black.opacity(0.35), radius: 40, y: 24)
+                .elevation(.cover)
             // 標題靠左、愛心在右（同 Apple Music）；歌名最多兩行，歌手 — 專輯一行
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {

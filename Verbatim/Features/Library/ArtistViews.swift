@@ -64,7 +64,7 @@ struct ArtistCard: View {
     var body: some View {
         VStack(spacing: 8) {
             CoverArtView(coverID: artist.coverArt, size: 150, cornerRadius: 75) // scale-ok：圓形頭像
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
+                .elevation(.cover)
             Text(artist.name).font(TypeRole.body.font.weight(.semibold)).lineLimit(1)
             if let count = artist.albumCount {
                 Text("\(count) 張專輯").font(TypeRole.caption.font).foregroundStyle(.secondary)

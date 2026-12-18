@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -71,7 +72,7 @@ fun PlaylistScreen(
     SongListPage(
         lib = lib, playing = playing, bottomInset = bottomInset, onBack = onBack,
         loading = result == null, error = result?.exceptionOrNull()?.message,
-        art = { size -> CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(size), elevation = 14.dp) },
+        art = { size -> CoverArt(lib.coverUrl(detail?.playlist?.coverArt, 600), Modifier.size(size), elevation = Tokens.Effect.cover.dp) },
         title = detail?.playlist?.name.orEmpty(),
         stats = detail?.let { d -> listOfNotNull("${d.songs.size} 首", d.playlist.durationSec?.let { formatLongDuration(it) }).joinToString(" · ") }.orEmpty(),
         note = if (offline) "離線模式：只顯示已下載的曲目" else null,

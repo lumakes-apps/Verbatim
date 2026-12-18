@@ -481,7 +481,7 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                 Modifier.width(WIDE_COVER).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = statusBarTop() + 12.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                CoverArt(lib.coverUrl(detail?.artist?.coverArt ?: detail?.albums?.firstOrNull()?.coverArt, 600), Modifier.size(WIDE_COVER), elevation = 16.dp)
+                CoverArt(lib.coverUrl(detail?.artist?.coverArt ?: detail?.albums?.firstOrNull()?.coverArt, 600), Modifier.size(WIDE_COVER), elevation = Tokens.Effect.cover.dp)
                 detail?.let { d ->
                     val songs = d.albums.sumOf { it.songCount ?: 0 }
                     Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })

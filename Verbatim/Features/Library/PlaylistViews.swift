@@ -305,7 +305,7 @@ struct PlaylistCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             CoverArtView(coverID: playlist.coverArt, size: 170)
-                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                .elevation(.fine)
             Text(playlist.name).font(TypeRole.body.font.weight(.medium)).lineLimit(1)
             Text(
                 ["\(playlist.songCount ?? 0) 首", playlist.duration.map { "\($0 / 60) 分鐘" }].compactMap { $0 }

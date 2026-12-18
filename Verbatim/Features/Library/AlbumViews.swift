@@ -93,7 +93,7 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                         }
                     }
                 }
-                .shadow(color: .black.opacity(0.3), radius: 30, y: 18)
+                .elevation(.cover)
             VStack(alignment: .leading, spacing: 10) {
                 Text(kind).font(TypeRole.tag.font).kerning(1).foregroundStyle(.secondary)
                 Text(title).font(TypeRole.title.font).lineLimit(2).minimumScaleFactor(0.6)
@@ -149,7 +149,7 @@ struct CircleIconButtonStyle: ButtonStyle {
             .frame(width: 40, height: 40)
             .overlay(Circle().strokeBorder(Sakura.line))
             .contentShape(Circle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
+            .opacity(configuration.isPressed ? Effect.pressedOpacity : 1)
     }
 }
 

@@ -75,7 +75,7 @@ fun Modifier.quietClickable(onClick: () -> Unit): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (pressed) 0.96f else 1f,
+        if (pressed) Tokens.Effect.pressedScale else 1f,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
         label = "press",
     )
@@ -124,14 +124,14 @@ fun CoverArt(url: String?, modifier: Modifier = Modifier, shape: Shape = CoverSh
  * hazeState 為 null 時（沒有可模糊的背景）只畫底色。
  */
 @Composable
-fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = 10.dp): Modifier {
+fun Modifier.glass(hazeState: HazeState?, shape: Shape, shadow: Dp = Tokens.Effect.float.dp): Modifier {
     val c = VerbatimTheme.colors
     val shadowColor = if (c.dark) Color(0x66000000) else Color(0x1F201417)
     return this
         .shadow(shadow, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
         .clip(shape)
         .then(
-            if (hazeState != null) Modifier.hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = c.bg, tints = listOf(HazeTint(c.glass)), blurRadius = 30.dp, noiseFactor = 0f))
+            if (hazeState != null) Modifier.hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = c.bg, tints = listOf(HazeTint(c.glass)), blurRadius = Tokens.Effect.blur.dp, noiseFactor = 0f))
             else Modifier.background(c.glass),
         )
         .border(1.dp, c.glassRim, shape)
@@ -189,7 +189,7 @@ fun MiniPlayer(state: PlayerUiState, player: Player, hazeState: HazeState, cover
         Modifier
             .fillMaxWidth()
             .quietClickable(onOpen)
-            .glass(hazeState, RoundedCornerShape(50), shadow = 12.dp) // 膠囊形
+            .glass(hazeState, RoundedCornerShape(50)) // 膠囊形
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -255,7 +255,7 @@ fun TabBar(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchSe
         }
         Box(
             Modifier.size(62.dp).quietClickable(onSearch).then(
-                if (searchSelected) Modifier.shadow(10.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
+                if (searchSelected) Modifier.shadow(Tokens.Effect.float.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
                 else Modifier.glass(hazeState, CircleShape),
             ),
             contentAlignment = Alignment.Center,
@@ -288,7 +288,7 @@ fun NavRail(tabs: List<TabItem>, current: String?, hazeState: HazeState, searchS
         }
         Box(
             Modifier.size(56.dp).quietClickable(onSearch).then(
-                if (searchSelected) Modifier.shadow(10.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
+                if (searchSelected) Modifier.shadow(Tokens.Effect.float.dp, CircleShape, clip = false).clip(CircleShape).background(c.primaryFill)
                 else Modifier.glass(hazeState, CircleShape),
             ),
             contentAlignment = Alignment.Center,
@@ -439,7 +439,7 @@ fun <T> Segmented(
             val on = value == selected
             Box(
                 (if (fill) Modifier.weight(1f) else Modifier).height(Tokens.ControlHeight.segment.dp)
-                    .then(if (on) Modifier.shadow(1.dp, Corner.segment) else Modifier)
+                    .then(if (on) Modifier.shadow(Tokens.Effect.fine.dp, Corner.segment) else Modifier)
                     .clip(Corner.segment)
                     .background(if (on) c.surfaceRaised else Color.Transparent)
                     .then(if (enabled) Modifier.quietClickable { onSelect(value) } else Modifier)

@@ -421,7 +421,7 @@ internal fun <T> MenuRow(
 ) {
     val c = VerbatimTheme.colors
     var open by remember { mutableStateOf(false) }
-    Box(Modifier.graphicsAlpha(if (enabled) 1f else 0.45f)) {
+    Box(Modifier.graphicsAlpha(if (enabled) 1f else Tokens.Effect.disabledOpacity)) {
         SettingRow(icon, tile, title, value = options.firstOrNull { it.first == selected }?.second, last = last,
             trailing = { Symbol(Sym.unfoldMore, IconSize.inline, tint = c.textTertiary) }, onClick = if (enabled) ({ open = true }) else null)
         DropdownMenu(open, onDismissRequest = { open = false }) {

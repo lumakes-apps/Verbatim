@@ -265,7 +265,7 @@ fun NowPlayingScreen(
                     // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val slot = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 24.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = Tokens.Effect.cover.dp)
                     }
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         trackInfo()
@@ -325,7 +325,7 @@ fun NowPlayingScreen(
                     val side = maxHeight - 48.dp
                     Column(Modifier.width(side).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                         val slot = Modifier.size(side).onGloballyPositioned { morph.big = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 24.dp)
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = Tokens.Effect.cover.dp)
                         switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
                     }
                 }
@@ -373,7 +373,7 @@ private const val COVER_HINT_KEY = "landscapeCoverHintShown"
  * 滑不夠遠就彈回）。第一次出現時顯示一次操作提示。讀螢幕時提供同樣的三個動作。
  */
 @Composable
-private fun GestureCover(art: String?, modifier: Modifier, player: Player, elevation: Dp = 16.dp) {
+private fun GestureCover(art: String?, modifier: Modifier, player: Player, elevation: Dp = Tokens.Effect.cover.dp) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val offset = remember { Animatable(0f) }
@@ -679,7 +679,7 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
     Box(
         Modifier.size(52.dp, 32.dp).clip(CircleShape).background(if (on) c.accent else c.overlayStrong.copy(alpha = 0.12f + c.overlayStrong.alpha))
             .clickable { onChange(!on) }.padding(4.dp),
-    ) { Box(Modifier.padding(start = x).size(24.dp).shadow(1.dp, CircleShape).clip(CircleShape).background(if (on) c.onAccent else Color.White)) }
+    ) { Box(Modifier.padding(start = x).size(24.dp).shadow(Tokens.Effect.fine.dp, CircleShape).clip(CircleShape).background(if (on) c.onAccent else Color.White)) }
 }
 
 /** 手機自己播時的訊號路徑：來源 → 處理 → 交給系統。 */
@@ -883,7 +883,7 @@ private fun ProgressBar(state: PlayerUiState, player: Player) {
                 Box(Modifier.fillMaxWidth(buffered).fillMaxHeight().background(c.separator))
                 Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(c.textPrimary))
             }
-            Box(Modifier.padding(start = (maxWidth * fraction - knob / 2).coerceIn(0.dp, maxWidth - knob)).size(knob).shadow(2.dp, CircleShape).clip(CircleShape).background(c.textPrimary))
+            Box(Modifier.padding(start = (maxWidth * fraction - knob / 2).coerceIn(0.dp, maxWidth - knob)).size(knob).shadow(Tokens.Effect.fine.dp, CircleShape).clip(CircleShape).background(c.textPrimary))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             val pos = (fraction * duration).toLong() / 1000

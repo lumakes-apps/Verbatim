@@ -89,7 +89,7 @@ struct SeekTrack: View {
                 if knob > 0 {
                     Circle().fill(.primary)
                         .frame(width: knob, height: knob)
-                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                        .elevation(.fine)
                         .offset(x: min(max(w * f - knob / 2, 0), w - knob))
                 }
             }
@@ -99,6 +99,11 @@ struct SeekTrack: View {
 }
 
 extension View {
+    /// 陰影三級（tokens.json effect.shadow）：.fine／.float／.cover。
+    func elevation(_ level: Elevation) -> some View {
+        shadow(color: .black.opacity(level.opacity), radius: level.radius, y: level.y)
+    }
+
     /// Liquid Glass 外框（帶一點櫻粉）。
     func sakuraGlass<S: Shape>(in shape: S) -> some View {
         glassEffect(.regular.tint(Sakura.glassTint), in: shape)
@@ -110,12 +115,13 @@ extension View {
 /// 用來取代 `.plain`：`.plain` 只有實際畫出來的像素能點。
 struct IconButtonStyle: ButtonStyle {
     var minSize: CGFloat = 32
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .frame(minWidth: minSize, minHeight: minSize)
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.55 : 1)
+            .opacity(!isEnabled ? Effect.disabledOpacity : configuration.isPressed ? Effect.pressedOpacity : 1)
     }
 }
 
@@ -133,7 +139,7 @@ struct PillButtonStyle: ButtonStyle {
             .foregroundStyle(!isEnabled ? Sakura.text3 : primary ? Sakura.onAccent : Sakura.accent)
             .background(Capsule().fill(!isEnabled ? Sakura.field : primary ? Sakura.accent : Sakura.field))
             .contentShape(Capsule())
-            .opacity(configuration.isPressed ? 0.55 : 1)
+            .opacity(configuration.isPressed ? Effect.pressedOpacity : 1)
     }
 }
 
@@ -156,7 +162,7 @@ struct SegmentedControl<Value: Hashable>: View {
                             if on {
                                 RoundedRectangle(cornerRadius: Radius.control - 2, style: .continuous)
                                     .fill(Sakura.surfaceRaised)
-                                    .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
+                                    .elevation(.fine)
                             }
                         }
                         .contentShape(RoundedRectangle(cornerRadius: Radius.control - 2))

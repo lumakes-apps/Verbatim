@@ -118,7 +118,7 @@ fun AlbumScreen(
     val header: @Composable (AlbumDetail) -> Unit = { detail ->
         val album = detail.album
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), elevation = 12.dp)
+            CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(148.dp), elevation = Tokens.Effect.cover.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(album.name, style = VerbatimTheme.type.title.copy(lineHeight = 31.sp), color = c.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -189,7 +189,7 @@ fun AlbumScreen(
                     detail == null -> LoadError(result?.exceptionOrNull()?.message) {}
                     else -> {
                         val album = detail.album
-                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(WIDE_COVER), elevation = 16.dp)
+                        CoverArt(lib.coverUrl(album.coverArt, 600), Modifier.size(WIDE_COVER), elevation = Tokens.Effect.cover.dp)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(album.artist.orEmpty(), style = VerbatimTheme.type.headline, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier = album.artistId?.let { id -> Modifier.quietClickable { nav.artist(id) } } ?: Modifier)

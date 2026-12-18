@@ -173,6 +173,48 @@ enum RowSize {
     static let coverLarge: CGFloat = 48
 }
 
+/// 效果：陰影三級（方案 A）、按下與停用（方案 C：手機按下縮小，Mac 與網頁按下變淡，停用一律變淡）、毛玻璃模糊一個值。
+enum Effect {
+    /// Mac、網頁：按下變淡
+    static let pressedOpacity: Double = 0.55
+    /// 停用（三平台）
+    static let disabledOpacity: Double = 0.45
+}
+
+/// 陰影三級。用法：.elevation(.float)（SwiftUI 的 radius ≈ CSS blur / 2）
+enum Elevation {
+    /// 細：滑桿圓點、分段選中、開關圓點
+    case fine
+    /// 浮起：播放列、迷你播放器、選單、提示、浮動按鈕
+    case float
+    /// 封面：專輯頁、正在播放、藝人頁的大封面
+    case cover
+
+    var y: CGFloat {
+        switch self {
+        case .fine: 1
+        case .float: 6
+        case .cover: 18
+        }
+    }
+
+    var radius: CGFloat {
+        switch self {
+        case .fine: 1.5
+        case .float: 10
+        case .cover: 20
+        }
+    }
+
+    var opacity: Double {
+        switch self {
+        case .fine: 0.25
+        case .float: 0.18
+        case .cover: 0.3
+        }
+    }
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

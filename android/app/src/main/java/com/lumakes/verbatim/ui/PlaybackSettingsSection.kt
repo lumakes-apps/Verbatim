@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -32,7 +33,7 @@ import com.lumakes.verbatim.ui.theme.weight
 
 @Composable
 private fun SettingRow(label: String, enabled: Boolean = true, content: @Composable () -> Unit) {
-    Row(Modifier.alpha(if (enabled) 1f else 0.45f), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.alpha(if (enabled) 1f else Tokens.Effect.disabledOpacity), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = VerbatimTheme.type.body, color = VerbatimTheme.colors.textPrimary, modifier = Modifier.width(110.dp))
         content()
     }

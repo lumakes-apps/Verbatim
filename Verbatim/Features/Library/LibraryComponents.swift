@@ -65,7 +65,7 @@ struct AlbumCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             CoverArtView(coverID: album.coverArt, size: 170)
-                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                .elevation(.fine)
                 .contextMenu {
                     if let coverID = album.coverArt {
                         Button("重新整理圖片", ph: .arrowClockwise) {

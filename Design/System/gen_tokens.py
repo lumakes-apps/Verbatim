@@ -34,6 +34,8 @@ control_roles = {k: v for k, v in data["control"].items() if not k.startswith("_
 seek_roles = {k: v for k, v in data["seek"].items() if not k.startswith("_")}
 dot_roles = {k: v for k, v in data["dot"].items() if not k.startswith("_")}
 row_roles = {k: v for k, v in data["row"].items() if not k.startswith("_")}
+effect = data["effect"]
+shadows = effect["shadow"]
 SWIFT_WEIGHT = {400: ".regular", 500: ".medium", 600: ".semibold", 700: ".bold", 800: ".heavy"}
 
 
@@ -119,6 +121,34 @@ lines += [
 ] + [x for name, v in row_roles.items() for x in (f"    /// {v.get('_', '')}", f"    static let {name}: CGFloat = {v['mac']}")] + [
     "}",
     "",
+    f"/// {effect['_說明']}",
+    "enum Effect {",
+] + [x for name in ("pressedOpacity", "disabledOpacity") for x in (f"    /// {effect[name]['_']}", f"    static let {name}: Double = {effect[name]['value']}")] + [
+    "}",
+    "",
+    "/// 陰影三級。用法：.elevation(.float)（SwiftUI 的 radius ≈ CSS blur / 2）",
+    "enum Elevation {",
+] + [f"    /// {v['_']}\n    case {n}" for n, v in shadows.items()] + [
+    "",
+    "    var y: CGFloat {",
+    "        switch self {",
+] + [f"        case .{n}: {v['y']}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "",
+    "    var radius: CGFloat {",
+    "        switch self {",
+] + [f"        case .{n}: {v['blur'] / 2:g}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "",
+    "    var opacity: Double {",
+    "        switch self {",
+] + [f"        case .{n}: {v['alpha']}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "}",
+    "",
     "private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {",
     "    NSColor(",
     "        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
@@ -172,6 +202,12 @@ for obj, key, roles in (("Seek", "seek", seek_roles), ("Dot", "dot", dot_roles),
     for name, v in roles.items():
         k.append(f"        /** {v.get('_', '')} */")
         k.append(f"        const val {name} = {v['phone']}")
+k += ["    }", f"    /** {effect['_說明']} 陰影是 elevation（dp）。 */", "    object Effect {"]
+for name, v in shadows.items():
+    k += [f"        /** {v['_']} */", f"        const val {name} = {v['elevation']}"]
+k += [f"        /** {effect['blur']['_']} */", f"        const val blur = {effect['blur']['value']}"]
+for name in ("pressedScale", "disabledOpacity"):
+    k += [f"        /** {effect[name]['_']} */", f"        const val {name} = {effect[name]['value']}f"]
 k += ["    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
 KOTLIN.write_text("\n".join(k))
 
@@ -204,6 +240,8 @@ def block(idx: int, indent: str) -> str:
         items += [f"--seek-{kebab(n)}: {v['phone']}px;" for n, v in seek_roles.items()]
         items += [f"--dot-{kebab(n)}: {v['phone']}px;" for n, v in dot_roles.items()]
         items += [f"--row-{kebab(n)}: {v['phone']}px;" for n, v in row_roles.items()]
+        items += [f"--shadow-{kebab(n)}: 0 {v['y']}px {v['blur']}px rgba(0,0,0,{v['alpha']:g});" for n, v in shadows.items()]
+        items += [f"--blur: {effect['blur']['value']}px; --pressed-opacity: {effect['pressedOpacity']['value']}; --disabled-opacity: {effect['disabledOpacity']['value']};"]
         items += [f"--r-{kebab(n)}: {v['phone']}px;" for n, v in radius_roles.items()]
         items += [f"--fs-{kebab(n)}: {v['phone'][0]}px; --fw-{kebab(n)}: {v['phone'][1]};" for n, v in type_roles.items()]
     rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]

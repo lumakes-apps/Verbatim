@@ -168,6 +168,21 @@ object Tokens {
         /** 大列的封面／頭像 */
         const val coverLarge = 56
     }
+    /** 效果：陰影三級（方案 A）、按下與停用（方案 C：手機按下縮小，Mac 與網頁按下變淡，停用一律變淡）、毛玻璃模糊一個值。 陰影是 elevation（dp）。 */
+    object Effect {
+        /** 細：滑桿圓點、分段選中、開關圓點 */
+        const val fine = 2
+        /** 浮起：播放列、迷你播放器、選單、提示、浮動按鈕 */
+        const val float = 12
+        /** 封面：專輯頁、正在播放、藝人頁的大封面 */
+        const val cover = 24
+        /** 毛玻璃背後的模糊（網頁 px、手機 dp）；Mac 用系統材質 */
+        const val blur = 24
+        /** 手機：按下縮小 */
+        const val pressedScale = 0.96f
+        /** 停用（三平台） */
+        const val disabledOpacity = 0.45f
+    }
 }
 
 data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)

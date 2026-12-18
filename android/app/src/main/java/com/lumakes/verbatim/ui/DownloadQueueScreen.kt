@@ -179,7 +179,7 @@ private fun FailedRow(urls: SubsonicUrls, t: TrackDownload, reason: String, onRe
     val c = VerbatimTheme.colors
     val song = t.meta.song
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoverArt(coverOf(urls, t), Modifier.size(Tokens.RowSize.coverStandard.dp).alpha(0.5f))
+        CoverArt(coverOf(urls, t), Modifier.size(Tokens.RowSize.coverStandard.dp).alpha(Tokens.Effect.disabledOpacity))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(song.title, style = VerbatimTheme.type.body.weight(500), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(reason, style = VerbatimTheme.type.caption, color = VerbatimTheme.colors.danger, maxLines = 1, overflow = TextOverflow.Ellipsis)
