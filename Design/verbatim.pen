@@ -99236,7 +99236,7 @@
                   "gap": 16,
                   "padding": [
                     0,
-                    48
+                    32
                   ],
                   "children": [
                     {
@@ -99254,14 +99254,14 @@
                       "id": "caX6y",
                       "name": "Album Row",
                       "width": "fill_container",
-                      "gap": 20,
+                      "gap": 33,
                       "children": [
                         {
                           "id": "Mda9r",
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 華麗的冒險",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "fill": {
@@ -99286,7 +99286,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 太陽",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "fill": {
@@ -99311,7 +99311,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 沙發海",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "fill": {
@@ -99336,7 +99336,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 時間的歌",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "fill": {
@@ -99361,7 +99361,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 吉他手",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "fill": {
@@ -109387,7 +109387,7 @@
                   "gap": 16,
                   "padding": [
                     0,
-                    48
+                    32
                   ],
                   "children": [
                     {
@@ -109405,14 +109405,14 @@
                       "id": "HdRWb",
                       "name": "Album Row",
                       "width": "fill_container",
-                      "gap": 20,
+                      "gap": 33,
                       "children": [
                         {
                           "id": "waLNb",
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 華麗的冒險",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "width": "fill_container",
@@ -109437,7 +109437,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 太陽",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "width": "fill_container",
@@ -109462,7 +109462,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 沙發海",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "width": "fill_container",
@@ -109487,7 +109487,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 時間的歌",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "width": "fill_container",
@@ -109512,7 +109512,7 @@
                           "type": "ref",
                           "ref": "W99u8",
                           "name": "Album 吉他手",
-                          "width": "fill_container",
+                          "width": 170,
                           "descendants": {
                             "GdbZK": {
                               "width": "fill_container",
