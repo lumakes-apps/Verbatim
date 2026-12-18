@@ -15960,6 +15960,1273 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "aqE0i",
+          "x": 4196,
+          "y": 4649,
+          "name": "效果",
+          "width": 1300,
+          "fill": "#F4F1F2",
+          "layout": "vertical",
+          "gap": 28,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "YM316",
+              "name": "效果：陰影、按下與停用",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 28,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "效果：陰影、按下與停用"
+            },
+            {
+              "type": "text",
+              "id": "vi6Pz",
+              "name": "現況：陰影 Mac 6 ",
+              "width": 1200,
+              "fill": "#5B4A50",
+              "fontFamily": "$font",
+              "fontSize": 14,
+              "fontWeight": "400",
+              "lineHeight": 1.45,
+              "content": "現況：陰影 Mac 6 組、手機 elevation 0／1／2／10／12／14／16／24、網頁 9 組，各自寫數字。按下：Mac 變淡 0.55 或 0.6，手機縮小到 0.96，網頁 0.55／0.7。停用：手機 0.45、網頁 0.35／0.4。模糊：網頁 16／20／24，手機 30，Mac 用系統材質。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "text",
+              "id": "rSlqS",
+              "name": "1. 陰影",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 20,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "1. 陰影"
+            },
+            {
+              "type": "frame",
+              "id": "Or0qf",
+              "name": "1. 陰影",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "r6SuMf",
+                  "name": "方案 A｜三級",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UgZoT",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fC9aC",
+                          "name": "方案 A｜三級（建議）",
+                          "fill": "#A64061",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 A｜三級（建議）"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xmRmy",
+                          "name": "細：y1 模糊 3、25",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "細：y1 模糊 3、25%（滑桿圓點、分段選中）。浮起：y6 模糊 20、18%（播放列、迷你播放器、選單、浮動按鈕）。封面：y18 模糊 40、30%（專輯頁、正在播放的大封面）。毛玻璃模糊統一 24。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "amWHN",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L3EWv3",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "hnZ2B",
+                              "name": "細",
+                              "width": 40,
+                              "height": 40,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#00000040",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 3
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "EHmOD",
+                              "name": "細",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "細"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GjXLa",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "F9nog",
+                              "name": "浮起",
+                              "width": 140,
+                              "height": 48,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#0000002E",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 6
+                                },
+                                "blur": 20
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 24
+                            },
+                            {
+                              "type": "text",
+                              "id": "ighPW",
+                              "name": "浮起",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "浮起"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S47iR3",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "kAf27",
+                              "name": "封面",
+                              "width": 96,
+                              "height": 96,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#0000004D",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 18
+                                },
+                                "blur": 40
+                              },
+                              "fill": "#E9C3CF",
+                              "cornerRadius": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "VT9e4",
+                              "name": "封面",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "封面"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BFg4O",
+                  "name": "方案 B｜兩級",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "h9Udda",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WM3vA",
+                          "name": "方案 B｜兩級",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 B｜兩級"
+                        },
+                        {
+                          "type": "text",
+                          "id": "a8tw6",
+                          "name": "只有細、浮起兩級；大封面",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "只有細、浮起兩級；大封面不加陰影，靠模糊背景跟大小分開。畫面比較平，但專輯頁的封面會像貼在背景上。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M3jtF",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "z6x65",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "eQRkY",
+                              "name": "細",
+                              "width": 40,
+                              "height": 40,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#00000040",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 1
+                                },
+                                "blur": 3
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "wHbH0",
+                              "name": "細",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "細"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ORuej",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "aI8H4",
+                              "name": "浮起",
+                              "width": 140,
+                              "height": 48,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#0000002E",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 6
+                                },
+                                "blur": 20
+                              },
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 24
+                            },
+                            {
+                              "type": "text",
+                              "id": "wfTLi",
+                              "name": "浮起",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "浮起"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AhPKn",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "Z4xYAx",
+                              "name": "封面（無陰影）",
+                              "width": 96,
+                              "height": 96,
+                              "fill": "#E9C3CF",
+                              "cornerRadius": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "KRCSF",
+                              "name": "封面（無陰影）",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "封面（無陰影）"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZaXzL",
+                  "name": "方案 C｜不用陰影，只用細框",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Dup5q",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "u2TUTr",
+                          "name": "方案 C｜不用陰影，只用",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 C｜不用陰影，只用細框"
+                        },
+                        {
+                          "type": "text",
+                          "id": "i8UaJE",
+                          "name": "所有浮起的東西改成 1p",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "所有浮起的東西改成 1px 分隔線色的框。最乾淨，但浮在封面上的播放列、迷你播放器會跟背景黏在一起。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wSrVF",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HX7rJ",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "E1Wci",
+                              "name": "細",
+                              "width": 40,
+                              "height": 40,
+                              "stroke": "#78284624",
+                              "strokeWidth": 1,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 20
+                            },
+                            {
+                              "type": "text",
+                              "id": "ciOWc",
+                              "name": "細",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "細"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y9wGSZ",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "w9KP0",
+                              "name": "浮起",
+                              "width": 140,
+                              "height": 48,
+                              "stroke": "#78284624",
+                              "strokeWidth": 1,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 24
+                            },
+                            {
+                              "type": "text",
+                              "id": "YyqTE",
+                              "name": "浮起",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "浮起"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "T4dUY",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "NLrRu",
+                              "name": "封面",
+                              "width": 96,
+                              "height": 96,
+                              "fill": "#E9C3CF",
+                              "cornerRadius": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "w8O6zy",
+                              "name": "封面",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "封面"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "i30Fa",
+              "name": "2. 按下與停用",
+              "fill": "#201417",
+              "fontFamily": "$font",
+              "fontSize": 20,
+              "fontWeight": "800",
+              "lineHeight": 1.2,
+              "content": "2. 按下與停用"
+            },
+            {
+              "type": "frame",
+              "id": "fOOkf",
+              "name": "2. 按下與停用",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "J4EKr",
+                  "name": "方案 A｜都變淡",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BwQzz",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fIk5P",
+                          "name": "方案 A｜都變淡",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 A｜都變淡"
+                        },
+                        {
+                          "type": "text",
+                          "id": "V11LMv",
+                          "name": "按下 55%、停用 45",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "按下 55%、停用 45%，三平台一樣（手機不再縮小）。最一致，但手機上按下的手感比較弱。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oivBp",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "D5jQkx",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "yjJQn",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "f6dmc",
+                                  "name": "平常",
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TuCsv",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "tDB40",
+                              "name": "平常",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "平常"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ef28W",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Q1IqD",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "j7B5V",
+                                  "name": "按下 55%",
+                                  "opacity": 0.55,
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eTxLh",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "LyoOK",
+                              "name": "按下 55%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "按下 55%"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R4Lt7",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iTuzm",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "NyVG2",
+                                  "name": "停用 45%",
+                                  "opacity": 0.45,
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "MUiA7",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "p4CRyH",
+                              "name": "停用 45%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "停用 45%"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pGmFF",
+                  "name": "方案 B｜都縮小",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rezy0",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NSVx9",
+                          "name": "方案 B｜都縮小",
+                          "fill": "#201417",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 B｜都縮小"
+                        },
+                        {
+                          "type": "text",
+                          "id": "bwAon",
+                          "name": "按下縮到 96%、停用 ",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "按下縮到 96%、停用 45%。手機很自然，但 Mac 用滑鼠點的時候縮小會像在晃。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t9ZAyc",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DMTEU",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "GyZ2V",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "e8hje",
+                                  "name": "平常",
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "anCVs",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "BlAJp",
+                              "name": "平常",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "平常"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n30iW9",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "GZPO5",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Ml8zC",
+                                  "name": "按下 96%",
+                                  "width": 115,
+                                  "height": 42,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 21,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "pfY7J",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "FYRoT",
+                              "name": "按下 96%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "按下 96%"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TnQ5Z",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "nrB8L",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "V34KE",
+                                  "name": "停用 45%",
+                                  "opacity": 0.45,
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "NYszv",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "nh8cF",
+                              "name": "停用 45%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "停用 45%"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xSSsC",
+                  "name": "方案 C｜依輸入方式",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "gap": 24,
+                  "padding": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YIDIO",
+                      "name": "說明",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JRPbF",
+                          "name": "方案 C｜依輸入方式（建",
+                          "fill": "#A64061",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "800",
+                          "lineHeight": 1.45,
+                          "content": "方案 C｜依輸入方式（建議）"
+                        },
+                        {
+                          "type": "text",
+                          "id": "RgYXo",
+                          "name": "手機（觸控）按下縮到 9",
+                          "width": 360,
+                          "fill": "#705A5F",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "400",
+                          "lineHeight": 1.45,
+                          "content": "手機（觸控）按下縮到 96%；Mac、網頁（滑鼠）按下變淡 55%。停用三平台都是 45%。各自符合平台習慣，數字只有三個。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pelyP",
+                      "name": "示範",
+                      "fill": "#FFF8F9",
+                      "cornerRadius": 12,
+                      "gap": 28,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "C5OCM",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jnwaN",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "YYLZ1",
+                                  "name": "手機按下 96%",
+                                  "width": 115,
+                                  "height": 42,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 21,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WfnRP",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "yAAWD",
+                              "name": "手機按下 96%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "手機按下 96%"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TIvFq",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Cf0YA",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "KDTii",
+                                  "name": "Mac／網頁按下 55%",
+                                  "opacity": 0.55,
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ivJ6T",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "D7eni3",
+                              "name": "Mac／網頁按下 55%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "Mac／網頁按下 55%"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gyRZN",
+                          "name": "樣本",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TlK9q",
+                              "name": "框",
+                              "width": 124,
+                              "height": 48,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PHy6o",
+                                  "name": "停用 45%",
+                                  "opacity": 0.45,
+                                  "width": 120,
+                                  "height": 44,
+                                  "fill": "#A8405F",
+                                  "cornerRadius": 22,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "tvD4y",
+                                      "name": "播放",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.45,
+                                      "content": "播放"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "N8srLC",
+                              "name": "停用 45%",
+                              "fill": "#9C8990",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "400",
+                              "lineHeight": 1.45,
+                              "content": "停用 45%"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
