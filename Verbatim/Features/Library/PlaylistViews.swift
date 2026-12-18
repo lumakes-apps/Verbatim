@@ -276,7 +276,8 @@ struct PlaylistGridView: View {
                     }
                     Button("新增智慧播放清單…") { ui.creatingSmartPlaylist = true }
                 } label: {
-                    Label("新增播放清單", ph: .plus)
+                    // 工具列的選單交給 AppKit 畫，用名稱指定的自訂符號會不見，跟側邊欄一樣先轉成 NSImage。
+                    Label { Text("新增播放清單") } icon: { Image(sidebar: .plus) }
                 }
                 .menuIndicator(.hidden)
             }
