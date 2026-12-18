@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.widget
 
+import com.lumakes.verbatim.ui.QualityDot
 import com.lumakes.verbatim.ui.theme.Tokens
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -257,7 +258,7 @@ private fun PInfo(np: NowPlaying?, text: Color, text2: Color) {
     Text(np?.title ?: "雨夜電車", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(np?.artist ?: "夜行列車", color = text2, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(7.dp).clip(CircleShape).background(np?.qualityColor ?: Color(Tokens.Quality.bitPerfect)))
+        QualityDot(np?.qualityColor ?: Color(Tokens.Quality.bitPerfect))
         Spacer(Modifier.width(4.dp))
         Text(np?.quality ?: "24/96", color = text2, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
     }

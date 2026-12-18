@@ -93,10 +93,10 @@ struct NowPlayingView: View {
         Button {
             showsSignalPath.toggle()
         } label: {
-            // 燈的光暈（shadow radius = 9.6pt）讓視覺邊緣比圓點本身大一圈：圓點半徑 6 + 光暈約 7 ≈ 13pt。
-            // 圓心放在距封面左緣 13pt，光暈的視覺外緣剛好貼齊封面左緣，不會凸出去
-            QualityDot(quality: player.quality, size: 12)
-                .frame(width: 26, height: 44)
+            // 燈的光暈（shadow radius = 11.2pt）讓視覺邊緣比圓點本身大一圈：圓點半徑 7 + 光暈約 8 ≈ 15pt。
+            // 圓心放在距封面左緣 15pt，光暈的視覺外緣剛好貼齊封面左緣，不會凸出去
+            QualityDot(quality: player.quality, size: Dot.large, glow: true)
+                .frame(width: 30, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -176,7 +176,7 @@ struct QueuePanel: View {
                         Spacer()
                         if let track = player.track {
                             HStack(spacing: 6) {
-                                QualityDot(quality: player.quality, size: 7)
+                                QualityDot(quality: player.quality, glow: true)
                                 Text(FormatBadge(track: track, quality: nil).label)
                             }
                             .font(TypeRole.mono.font.weight(.semibold))

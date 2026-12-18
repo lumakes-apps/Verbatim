@@ -18,8 +18,8 @@ struct MiniPlayerView: View {
                 }
                 Spacer(minLength: 0)
             }
-            ProgressView(value: min(player.position, max(player.duration, 0.01)), total: max(player.duration, 0.01))
-                .controlSize(.small)
+            SeekTrack(fraction: player.position / max(player.duration, 0.01), height: Seek.thin)
+                .frame(height: Seek.thin)
             HStack {
                 Text(formatTime(player.position)).monospacedDigit()
                 Spacer()

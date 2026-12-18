@@ -31,6 +31,8 @@ radius = data["radius"]
 radius_roles = {k: v for k, v in radius.items() if not k.startswith("_") and k not in ("scale", "cover")}
 cover = radius["cover"]
 control_roles = {k: v for k, v in data["control"].items() if not k.startswith("_")}
+seek_roles = {k: v for k, v in data["seek"].items() if not k.startswith("_")}
+dot_roles = {k: v for k, v in data["dot"].items() if not k.startswith("_")}
 SWIFT_WEIGHT = {400: ".regular", 500: ".medium", 600: ".semibold", 700: ".bold", 800: ".heavy"}
 
 
@@ -101,6 +103,16 @@ lines += [
 ] + [x for name, v in control_roles.items() for x in (f"    /// {v.get('_', '')}", f"    static let {name}: CGFloat = {v['mac']}")] + [
     "}",
     "",
+    f"/// {data['seek']['_說明']}",
+    "enum Seek {",
+] + [x for name, v in seek_roles.items() for x in (f"    /// {v.get('_', '')}", f"    static let {name}: CGFloat = {v['mac']}")] + [
+    "}",
+    "",
+    f"/// {data['dot']['_說明']}",
+    "enum Dot {",
+] + [x for name, v in dot_roles.items() for x in (f"    /// {v.get('_', '')}", f"    static let {name}: CGFloat = {v['mac']}")] + [
+    "}",
+    "",
     "private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {",
     "    NSColor(",
     "        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
@@ -149,6 +161,11 @@ k += [f"        /** {cover['_']} */",
 for name, v in control_roles.items():
     k.append(f"        /** {v.get('_', '')} */")
     k.append(f"        const val {name} = {v['phone']}")
+for obj, roles in (("Seek", seek_roles), ("Dot", dot_roles)):
+    k += ["    }", f"    /** {data[obj.lower()]['_說明']} */", f"    object {obj} {{"]
+    for name, v in roles.items():
+        k.append(f"        /** {v.get('_', '')} */")
+        k.append(f"        const val {name} = {v['phone']}")
 k += ["    }", "}", "", "data class TypeToken(val size: Int, val weight: Int, val lineHeight: Int, val mono: Boolean = false)", ""]
 KOTLIN.write_text("\n".join(k))
 
@@ -178,6 +195,8 @@ def block(idx: int, indent: str) -> str:
         items += [f"--ic-{kebab(n)}: {v['phone']}px;" for n, v in icon_roles.items()]
         items += [f"--sp-{kebab(n)}: {v['phone']}px;" for n, v in space_roles.items()]
         items += [f"--h-{kebab(n)}: {v['phone']}px;" for n, v in control_roles.items()]
+        items += [f"--seek-{kebab(n)}: {v['phone']}px;" for n, v in seek_roles.items()]
+        items += [f"--dot-{kebab(n)}: {v['phone']}px;" for n, v in dot_roles.items()]
         items += [f"--r-{kebab(n)}: {v['phone']}px;" for n, v in radius_roles.items()]
         items += [f"--fs-{kebab(n)}: {v['phone'][0]}px; --fw-{kebab(n)}: {v['phone'][1]};" for n, v in type_roles.items()]
     rows = [" ".join(items[i:i + 4]) for i in range(0, len(items), 4)]

@@ -77,7 +77,7 @@ struct FloatingPlayerBar: View {
                     ui.showsSignalPath.toggle()
                 } label: {
                     // 播放列只放燈號：格式字串在窄視窗會折行，完整資訊在滑鼠提示、訊號路徑和正在播放頁
-                    QualityDot(quality: player.quality, size: 9)
+                    QualityDot(quality: player.quality, size: Dot.medium, glow: true)
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
@@ -272,19 +272,19 @@ struct ScrubBar: View {
         let value = scrubbing ?? player.position
         let total = max(player.duration, 0.01)
         if compact, !showsTimes {
-            track(value: value, total: total, height: 3)
+            track(value: value, total: total, height: Seek.thin)
                 .help("\(formatTime(value)) / \(formatTime(player.duration))")
         } else if compact {
             HStack(spacing: 8) {
                 Text(formatTime(value)).frame(width: 34, alignment: .leading)
-                track(value: value, total: total, height: 3)
+                track(value: value, total: total, height: Seek.thin)
                 Text(formatTime(player.duration)).frame(width: 34, alignment: .trailing)
             }
             .font(TypeRole.mono.font)
             .foregroundStyle(.secondary)
         } else {
             VStack(spacing: 6) {
-                track(value: value, total: total, height: 4)
+                track(value: value, total: total, height: Seek.track)
                 HStack {
                     Text(formatTime(value))
                     Spacer()
@@ -296,26 +296,10 @@ struct ScrubBar: View {
         }
     }
 
-    /// 細的軌道；已播放的部分畫在軌道「裡面」並跟著軌道裁切，所以只有一組圓角。只有拖拉圓點比較大。
+    /// 進度條（`SeekTrack`）；邊下載邊播時，緩衝層是已下載的比例。
     private func track(value: Double, total: Double, height: CGFloat) -> some View {
         GeometryReader { geo in
-            let fraction = min(max(value / total, 0), 1)
-            let knob: CGFloat = compact ? 0 : 12
-            ZStack(alignment: .leading) {
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(.primary.opacity(0.18))
-                    Rectangle().fill(.primary).frame(width: geo.size.width * fraction)
-                }
-                .frame(height: height)
-                .clipShape(Capsule())
-                if knob > 0 {
-                    Circle().fill(.primary)
-                        .frame(width: knob, height: knob)
-                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                        .offset(x: min(max(geo.size.width * fraction - knob / 2, 0), geo.size.width - knob))
-                }
-            }
-            .frame(maxHeight: .infinity)
+            SeekTrack(fraction: value / total, buffered: player.streamProgress, height: height, knob: compact ? 0 : Seek.knob)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -338,7 +322,7 @@ struct FormatBadge: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            QualityDot(quality: quality)
+            QualityDot(quality: quality, glow: true)
             Text(label)
             if let p = streamProgress {
                 Text("\(Int(p * 100))%").foregroundStyle(.secondary).help("邊下載邊播放中")
@@ -423,7 +407,7 @@ struct SignalPathPanel: View {
         VStack(alignment: .leading, spacing: 16) {
             if let quality = player.quality {
                 HStack(alignment: .top, spacing: 12) {
-                    QualityDot(quality: quality, size: 14).padding(.top, 4)
+                    QualityDot(quality: quality, size: Dot.large, glow: true).padding(.top, 4)
                     VStack(alignment: .leading, spacing: 2) {
                         // 實測輸出速率不符是「播放錯誤」而不是音質等級，標題與說明改成直接講問題
                         Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
@@ -458,7 +442,7 @@ private struct NodeRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 0) {
-                Circle().fill(node.quality.color).frame(width: 10, height: 10).padding(.top, 4)
+                QualityDot(quality: node.quality, size: Dot.medium).padding(.top, 4)
                 if !isLast {
                     Rectangle().fill(node.quality.color.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
                         .padding(.vertical, 4)

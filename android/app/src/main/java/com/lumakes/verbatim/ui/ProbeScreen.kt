@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -214,7 +215,7 @@ private fun SignalCard(s: Signal) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(s.tier?.color ?: c.textTertiary))
+            QualityDot(s.tier?.color ?: c.textTertiary, Tokens.Dot.large, glow = s.tier != null)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(s.tier?.title ?: "沒有播放", style = VerbatimTheme.type.sectionTitle, color = c.textPrimary)
                 Text(s.tier?.explanation ?: "播放一首歌後，這裡會顯示訊號從來源到輸出的路徑。", style = VerbatimTheme.type.callout, color = c.textSecondary)

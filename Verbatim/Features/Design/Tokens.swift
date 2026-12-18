@@ -137,6 +137,28 @@ enum ControlHeight {
     static let button: CGFloat = 40
 }
 
+/// 進度條（方案 A 中性）：已播放＝主要文字色，軌道與緩衝＝分隔線色（緩衝疊一層），剩餘時間用「−」（U+2212）。
+enum Seek {
+    /// 一般進度條的軌道高度
+    static let track: CGFloat = 4
+    /// 細版（迷你播放器、歌詞／佇列頁底下）
+    static let thin: CGFloat = 3
+    /// 拖拉圓點（一般）
+    static let knob: CGFloat = 12
+    /// 拖拉圓點（迷你播放器）
+    static let knobMini: CGFloat = 8
+}
+
+/// 品質燈（方案 C）：三種大小；代表「正在播放這首」的燈發光（光暈半徑＝大小 × 0.8），列表、說明、訊號路徑節點是純色。
+enum Dot {
+    /// 標籤、列表、迷你播放器、說明
+    static let small: CGFloat = 8
+    /// 播放列、訊號路徑節點
+    static let medium: CGFloat = 10
+    /// 正在播放主燈、訊號路徑總結
+    static let large: CGFloat = 14
+}
+
 private func rgb(_ hex: Int, _ alpha: CGFloat) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,

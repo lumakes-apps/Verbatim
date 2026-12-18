@@ -49,16 +49,52 @@ extension SignalQuality {
     }
 }
 
-/// 燈號：一個發光的圓點，顏色就是品質等級。
+/// 燈號：圓點的顏色就是品質等級。大小用 `Dot`（8／10／14）。
+/// 只有代表「正在播放這首」的燈發光（`glow: true`）；列表、說明、訊號路徑節點是純色。
 struct QualityDot: View {
     let quality: SignalQuality?
-    var size: CGFloat = 8
+    var size: CGFloat = Dot.small
+    var glow = false
 
     var body: some View {
         Circle()
             .fill(quality?.color ?? .gray)
             .frame(width: size, height: size)
-            .shadow(color: (quality?.color ?? .clear).opacity(0.8), radius: size * 0.8)
+            .shadow(color: glow ? (quality?.color ?? .clear).opacity(0.8) : .clear, radius: glow ? size * 0.8 : 0)
+    }
+}
+
+/// 進度條（方案 A 中性）：已播放＝主要文字色，軌道與緩衝＝分隔線色（緩衝疊一層）。
+/// 已播放的部分畫在軌道「裡面」並跟著軌道裁切，所以只有一組圓角；拖拉由外層處理。
+struct SeekTrack: View {
+    var fraction: Double
+    var buffered: Double?
+    var height: CGFloat = Seek.track
+    var knob: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let f = min(max(fraction, 0), 1)
+            ZStack(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Sakura.line)
+                    if let buffered {
+                        Rectangle().fill(Sakura.line).frame(width: w * min(max(buffered, f), 1))
+                    }
+                    Rectangle().fill(.primary).frame(width: w * f)
+                }
+                .frame(height: height)
+                .clipShape(Capsule())
+                if knob > 0 {
+                    Circle().fill(.primary)
+                        .frame(width: knob, height: knob)
+                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                        .offset(x: min(max(w * f - knob / 2, 0), w - knob))
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
     }
 }
 

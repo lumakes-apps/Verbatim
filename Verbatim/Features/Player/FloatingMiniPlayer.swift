@@ -125,7 +125,7 @@ struct FloatingMiniPlayer: View {
         Button {
             showsSignalPath.toggle()
         } label: {
-            QualityDot(quality: player.quality, size: 8)
+            QualityDot(quality: player.quality, glow: true)
                 .frame(width: 20, height: 40)
                 .contentShape(Rectangle())
         }
@@ -213,17 +213,7 @@ private struct MiniScrubber: View {
         HStack(spacing: 6) {
             Text(formatTime(shown))
             GeometryReader { geo in
-                let fraction = min(max(shown / total, 0), 1)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.quaternary)
-                    Capsule().fill(.primary.opacity(0.8)).frame(width: geo.size.width * fraction)
-                    Circle()
-                        .fill(.primary)
-                        .frame(width: scrubTime == nil ? 7 : 9)
-                        .offset(x: geo.size.width * fraction - (scrubTime == nil ? 3.5 : 4.5))
-                }
-                .frame(height: 3)
-                .frame(maxHeight: .infinity)
+                SeekTrack(fraction: shown / total, height: Seek.thin, knob: Seek.knobMini)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -238,7 +228,7 @@ private struct MiniScrubber: View {
                 )
             }
             .frame(height: 12)
-            Text("-" + formatTime(max(total - shown, 0)))
+            Text("−" + formatTime(max(total - shown, 0)))
         }
         .font(TypeRole.mono.font)
         .foregroundStyle(.secondary)

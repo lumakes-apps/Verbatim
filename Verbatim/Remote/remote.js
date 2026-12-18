@@ -231,7 +231,7 @@
   function showPosition(p) {
     setRange($("seek"), p, state.duration);
     $("pos").textContent = fmt(p);
-    $("rem").textContent = "-" + fmt(state.duration - p);
+    $("rem").textContent = "−" + fmt(state.duration - p);
     highlightLyrics(p);
   }
 
@@ -364,7 +364,7 @@
     seeking = true;
     seek.style.setProperty("--pct", `${(seek.value / seek.max) * 100}%`);
     $("pos").textContent = fmt(seek.value);
-    $("rem").textContent = "-" + fmt(seek.max - seek.value);
+    $("rem").textContent = "−" + fmt(seek.max - seek.value);
   });
   seek.addEventListener("change", () => { seeking = false; send("seek", { value: Number(seek.value) }); });
 

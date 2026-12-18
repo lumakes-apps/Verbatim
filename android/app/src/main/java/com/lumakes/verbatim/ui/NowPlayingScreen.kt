@@ -2,6 +2,7 @@
 
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -561,7 +562,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(14.dp).clip(CircleShape).background(tierColor))
+                        QualityDot(tierColor, Tokens.Dot.large, glow = true)
                         Text(tierTitle, style = VerbatimTheme.type.title.copy(letterSpacing = 0.sp), color = c.textPrimary)
                     }
                     explanation?.let { Text(it, style = VerbatimTheme.type.body, color = c.textSecondary) }
@@ -617,7 +618,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Column(Modifier.width(14.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
-                                    Box(Modifier.size(10.dp).clip(CircleShape).background(node.color?.let(::hexColor) ?: tierColor))
+                                    QualityDot(node.color?.let(::hexColor) ?: tierColor, Tokens.Dot.medium)
                                 }
                                 if (i < nodes.lastIndex) Box(Modifier.width(2.dp).weight(1f).background(c.separator))
                             }
@@ -639,7 +640,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             row.forEach { q ->
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Box(Modifier.size(8.dp).clip(CircleShape).background(q.color))
+                                    QualityDot(q.color)
                                     Text(q.title, style = VerbatimTheme.type.caption.weight(600), color = c.textSecondary)
                                 }
                             }
@@ -875,15 +876,19 @@ private fun ProgressBar(state: PlayerUiState, player: Player) {
                 },
             contentAlignment = Alignment.CenterStart,
         ) {
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.overlayStrong))
-            Box(Modifier.width(maxWidth * buffered).height(4.dp).clip(CircleShape).background(c.overlayStrong))
-            Box(Modifier.width(maxWidth * fraction).height(4.dp).clip(CircleShape).background(c.textPrimary))
-            Box(Modifier.padding(start = (maxWidth * fraction - 8.dp).coerceIn(0.dp, maxWidth - 16.dp)).size(16.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(c.textPrimary))
+            // 進度條（方案 A 中性）：已播放＝主要文字色，軌道與緩衝＝分隔線色（緩衝疊一層）
+            val track = Tokens.Seek.track.dp
+            val knob = Tokens.Seek.knob.dp
+            Box(Modifier.fillMaxWidth().height(track).clip(CircleShape).background(c.separator)) {
+                Box(Modifier.fillMaxWidth(buffered).fillMaxHeight().background(c.separator))
+                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(c.textPrimary))
+            }
+            Box(Modifier.padding(start = (maxWidth * fraction - knob / 2).coerceIn(0.dp, maxWidth - knob)).size(knob).shadow(2.dp, CircleShape).clip(CircleShape).background(c.textPrimary))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             val pos = (fraction * duration).toLong() / 1000
             Text(formatDuration(pos), style = VerbatimTheme.type.caption, color = c.textSecondary)
-            Text("-" + formatDuration((duration / 1000 - pos).coerceAtLeast(0)), style = VerbatimTheme.type.caption, color = c.textSecondary)
+            Text("−" + formatDuration((duration / 1000 - pos).coerceAtLeast(0)), style = VerbatimTheme.type.caption, color = c.textSecondary)
         }
     }
 }
@@ -893,7 +898,7 @@ private fun ProgressBar(state: PlayerUiState, player: Player) {
 private fun ThinProgress(state: PlayerUiState) {
     val c = VerbatimTheme.colors
     val fraction = (state.positionMs.toFloat() / state.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f)
-    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(c.overlayStrong)) {
+    Box(Modifier.fillMaxWidth().height(Tokens.Seek.thin.dp).clip(CircleShape).background(c.separator)) {
         Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(c.textPrimary))
     }
 }
