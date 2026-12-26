@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 首頁：最近加入、播放清單、最常播放、喜愛的歌曲（順序照 Android）。見 docs/IOS-UI.md「首頁」。
+/// 有下載時多一張「已下載」卡片：平常放在播放清單後面，離線時移到最上面（只能播已下載的歌）。
 /// 用 ScrollView 而不是 List：有橫向捲動的卡片列；歌曲列因此只有長按選單、沒有滑動動作。
 struct HomeView: View {
     @Environment(AppModel.self) private var app
@@ -38,8 +39,9 @@ struct HomeView: View {
 
     @ViewBuilder private var content: some View {
         let playlists = app.playlists
+        let hasDownloads = !app.downloads.collections(serverID: app.servers.currentID).isEmpty
         let isEmpty = recent?.isEmpty != false && frequent?.isEmpty != false && favorites?.isEmpty != false
-            && playlists.isEmpty
+            && playlists.isEmpty && !hasDownloads
         if isEmpty, recent == nil || error != nil {
             LoadState(loading: error == nil, error: error, emptyTitle: "媒體庫是空的") {
                 Task { await load() }
@@ -49,8 +51,10 @@ struct HomeView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.section + Space.cards) {
+                    if hasDownloads, isOffline { DownloadsCard().padding(.horizontal, Space.page) }
                     if let recent, !recent.isEmpty { recentSection(recent) }
                     if !playlists.isEmpty { playlistSection(playlists) }
+                    if hasDownloads, !isOffline { DownloadsCard().padding(.horizontal, Space.page) }
                     if let frequent, !frequent.isEmpty { frequentSection(frequent) }
                     if let favorites, !favorites.isEmpty { favoritesSection(favorites) }
                 }

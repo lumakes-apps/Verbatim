@@ -1,11 +1,13 @@
 // 由 scripts/icons/gen_mac_symbols.py 依 scripts/icons/ios_icons.txt 產生，不要手改。
-// ios_icons.txt: 0a83cc5cce627787  Phosphor 2.1.1
+// ios_icons.txt: fb41e1eb4015937d  Phosphor 2.1.1
 import SwiftUI
 import UIKit
 
 /// Assets.xcassets/Phosphor 裡有的圖示（一般是 Light，-fill 是開啟／播放狀態）。打錯字或清單漏列就編譯失敗。
 enum Ph: String {
     case arrowBendDownRight = "arrow-bend-down-right"
+    case arrowCircleDownFill = "arrow-circle-down-fill"
+    case arrowCircleDown = "arrow-circle-down"
     case arrowClockwise = "arrow-clockwise"
     case caretDown = "caret-down"
     case caretRight = "caret-right"

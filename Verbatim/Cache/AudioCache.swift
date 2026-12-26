@@ -124,23 +124,27 @@ enum FileDownloader {
         let delegate = DownloadProgressDelegate(onProgress: progress)
         let (temp, response) = try await URLSession.shared.download(from: url, delegate: delegate)
         defer { try? FileManager.default.removeItem(at: temp) }
-
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw SubsonicError.http(http.statusCode)
-        }
-        if let type = response.mimeType, type.contains("json") || type.contains("xml") {
-            let data = (try? Data(contentsOf: temp)) ?? Data()
-            if let decoded = try? SubsonicResponse<EmptyBody>.decode(data, bodyKey: nil), let error = decoded.error {
-                throw SubsonicError.api(error)
-            }
-            throw SubsonicError.invalidResponse("預期音訊，收到 \(type)")
-        }
+        try validate(response, file: temp)
 
         let fm = FileManager.default
         try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? fm.removeItem(at: destination)
         try fm.moveItem(at: temp, to: destination)
         return AudioCache.fileSize(destination) ?? 0
+    }
+
+    /// 檢查下載下來的是音檔：HTTP 狀態不是 2xx，或收到 JSON／XML（Subsonic 的錯誤）就丟錯。iOS 的背景下載也用這個。
+    static func validate(_ response: URLResponse?, file: URL) throws {
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw SubsonicError.http(http.statusCode)
+        }
+        if let type = response?.mimeType, type.contains("json") || type.contains("xml") {
+            let data = (try? Data(contentsOf: file)) ?? Data()
+            if let decoded = try? SubsonicResponse<EmptyBody>.decode(data, bodyKey: nil), let error = decoded.error {
+                throw SubsonicError.api(error)
+            }
+            throw SubsonicError.invalidResponse("預期音訊，收到 \(type)")
+        }
     }
 }
 

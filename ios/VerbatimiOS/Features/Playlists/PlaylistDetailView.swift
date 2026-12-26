@@ -4,6 +4,7 @@ import SwiftUI
 private let collectionCoverSize: CGFloat = 176
 
 /// 播放清單內頁：置中封面 176、名稱、「N 首 · X 小時 Y 分」、播放／隨機、歌曲列。第一階段只瀏覽，不編輯。
+/// 工具列有下載鈕；離線（連不上伺服器）時只顯示已下載的歌（見 docs/IOS-DOWNLOADS.md）。
 struct PlaylistDetailView: View {
     @Environment(AppModel.self) private var app
     let playlist: Playlist
@@ -13,20 +14,42 @@ struct PlaylistDetailView: View {
 
     var body: some View {
         let current = loaded ?? playlist
+        let offline = isOffline
+        let songs = offline ? offlineSongs : loaded.map { $0.entry ?? [] }
         SongCollectionPage(
             title: current.name,
-            songs: loaded.map { $0.entry ?? [] },
+            songs: songs,
             fallbackSummary: playlist.summary,
             error: error,
             emptyTitle: "這個播放清單是空的",
             emptyDescription: "在歌曲上長按，選「加入播放清單」。",
+            note: offline && songs?.isEmpty == false ? "離線：只顯示已下載的歌" : nil,
             retry: { Task { await load() } }
         ) {
             CoverImage(coverArt: current.coverArt, size: collectionCoverSize)
                 .elevation(.float)
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                DownloadToolbarButton(
+                    songs: songs ?? [], collection: .playlist(id: playlist.id, name: current.name),
+                    coverArt: current.coverArt)
+            }
+        }
         // 加歌、改名之後 playlistRevision 會變：只重新載入這一頁，畫面先不清空
         .task(id: "\(playlist.id)-\(app.playlistRevision)-\(app.libraryRevision)") { await load() }
+    }
+
+    /// 連不上伺服器，或這頁載入失敗。
+    private var isOffline: Bool { app.connection.isOffline || (loaded == nil && error != nil) }
+
+    /// 離線時只有已下載的歌：離線前載入過的就從裡面挑，否則用下載紀錄；這個清單沒下載過就是 nil（顯示錯誤）。
+    private var offlineSongs: [Song]? {
+        if let loaded { return (loaded.entry ?? []).filter(app.isDownloaded) }
+        guard let serverID = app.servers.currentID,
+            let info = app.downloads.store.collection(.playlist(id: playlist.id, name: playlist.name), serverID: serverID)
+        else { return nil }
+        return app.downloads.store.songs(in: info)
     }
 
     private func load() async {
@@ -87,6 +110,8 @@ private struct SongCollectionPage<Cover: View>: View {
     let error: String?
     let emptyTitle: String
     let emptyDescription: String
+    /// 資訊行下面的提示（離線時「只顯示已下載的歌」）。
+    var note: String?
     let retry: () -> Void
     @ViewBuilder let cover: () -> Cover
     @State private var showsTitle = false
@@ -143,6 +168,9 @@ private struct SongCollectionPage<Cover: View>: View {
                 .lineLimit(3)
             if let summary {
                 Text(summary).font(.vCallout).foregroundStyle(.secondary)
+            }
+            if let note {
+                Text(note).font(.vCallout).foregroundStyle(Sakura.accent)
             }
         }
         .frame(maxWidth: .infinity)

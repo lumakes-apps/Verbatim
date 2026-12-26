@@ -30,7 +30,7 @@ targets:
       - path: VerbatimiOS
         type: syncedFolder
       # 和 Mac 版共用的程式（直接編同一份檔案，Mac 那邊不用改）：
-      # Subsonic API、伺服器與 Keychain、音檔快取、邊下載邊播、媒體庫快取，以及播放控制（佇列、隨機、gapless、訊號路徑、scrobble）。
+      # Subsonic API、伺服器與 Keychain、音檔快取、邊下載邊播、媒體庫快取、離線下載的記錄，以及播放控制（佇列、隨機、gapless、訊號路徑、scrobble）。
       - path: ../Verbatim/Subsonic/SubsonicClient.swift
         group: Shared
       - path: ../Verbatim/Subsonic/LibraryFetch.swift
@@ -46,6 +46,9 @@ targets:
       - path: ../Verbatim/Cache/AudioCache.swift
         group: Shared
       - path: ../Verbatim/Cache/StreamingDownload.swift
+        group: Shared
+      # 離線下載的記錄、檔案位置、移除規則（傳輸換成背景 URLSession，在 VerbatimiOS/App/DownloadManager.swift）
+      - path: ../Verbatim/Cache/DownloadStore.swift
         group: Shared
       - path: ../Verbatim/Playback/PlayerController.swift
         group: Shared

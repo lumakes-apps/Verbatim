@@ -2,10 +2,10 @@ import SwiftUI
 
 /// 設定的子頁面（設定 sheet 自己的導覽堆疊，和分頁的 Route 分開）。
 enum SettingsPage: Hashable {
-    case servers, addServer, playback, cache, diagnostics
+    case servers, addServer, playback, downloads, cache, diagnostics
 }
 
-/// 設定（從首頁齒輪打開的 sheet，有自己的導覽堆疊）：伺服器、播放、快取、進階 > 診斷工具、關於。
+/// 設定（從首頁齒輪打開的 sheet，有自己的導覽堆疊）：伺服器、播放、下載、快取、進階 > 診斷工具、關於。
 /// 見 docs/IOS-UI.md「設定」。
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
@@ -27,6 +27,14 @@ struct SettingsView: View {
                             Text(app.settings.mode.title)
                         } label: {
                             SettingsLabel("播放", icon: .speakerHifi)
+                        }
+                    }
+                    NavigationLink(value: SettingsPage.downloads) {
+                        LabeledContent {
+                            let bytes = app.downloads.store.totalSize
+                            Text(bytes > 0 ? Self.bytes(bytes) : "")
+                        } label: {
+                            SettingsLabel("下載", icon: .arrowCircleDown)
                         }
                     }
                     NavigationLink(value: SettingsPage.cache) {
@@ -76,6 +84,7 @@ struct SettingsView: View {
                 case .servers: ServerSettingsPage()
                 case .addServer: LoginView(dismissOnSuccess: true)
                 case .playback: PlaybackSettingsPage()
+                case .downloads: DownloadSettingsPage()
                 case .cache: CacheSettingsPage()
                 case .diagnostics: DiagnosticsView()
                 }
@@ -112,7 +121,7 @@ struct SettingsView: View {
     private static var debugApplied = false
     #endif
 
-    /// VERBATIM_DEBUG_SETTINGS=servers｜playback｜cache、VERBATIM_DEBUG_TAB=diagnostics：打開設定後推進那一頁。
+    /// VERBATIM_DEBUG_SETTINGS=servers｜playback｜downloads｜cache、VERBATIM_DEBUG_TAB=diagnostics：打開設定後推進那一頁。
     private func debugLaunch() {
         #if DEBUG
         guard !Self.debugApplied else { return }
@@ -122,6 +131,7 @@ struct SettingsView: View {
                 switch DebugLaunch.settings {
                 case "servers": .servers
                 case "playback": .playback
+                case "downloads": .downloads
                 case "cache": .cache
                 case "add": .addServer
                 default: nil

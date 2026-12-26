@@ -8,6 +8,8 @@ enum Route: Hashable {
     case playlist(Playlist)
     /// 喜愛的歌曲
     case starred
+    /// 已下載（離線下載的管理頁）
+    case downloads
 }
 
 enum AppTab: String, Hashable {
@@ -84,6 +86,7 @@ extension View {
             case .artist(let id, let name): ArtistDetailView(artistID: id, name: name)
             case .playlist(let playlist): PlaylistDetailView(playlist: playlist)
             case .starred: StarredSongsView()
+            case .downloads: DownloadsView()
             }
         }
     }

@@ -1,6 +1,19 @@
 import Foundation
 import Observation
 
+/// 專輯分頁的篩選。
+enum AlbumFilter: String, CaseIterable, Identifiable {
+    case all, starred, downloaded
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .all: "全部"
+        case .starred: "喜愛"
+        case .downloaded: "已下載"
+        }
+    }
+}
+
 /// 專輯分頁的資料：整份專輯（媒體庫快取）、最近加入（分頁抓）、喜愛的專輯，以及依目前排序分好的 A–Z 段。
 @MainActor @Observable
 final class AlbumsModel {
@@ -102,8 +115,14 @@ final class AlbumsModel {
     // MARK: 分段
 
     /// 依名稱或藝人分 A–Z（中文轉拼音）。轉拼音在幾千張專輯時要一點時間，放到背景做。
-    func regroup(sort: AlbumSort, starredOnly: Bool) async {
-        let source = (starredOnly ? starred : all) ?? []
+    /// `downloaded`：「已下載」篩選的專輯（畫面從 DownloadManager 算好傳進來）。
+    func regroup(sort: AlbumSort, filter: AlbumFilter, downloaded: [Album]) async {
+        let source: [Album] =
+            switch filter {
+            case .all: all ?? []
+            case .starred: starred ?? []
+            case .downloaded: downloaded
+            }
         guard sort != .newest else { groups = []; isGrouping = false; return }
         isGrouping = true
         let result = await Task.detached(priority: .userInitiated) { Self.group(source, by: sort) }.value

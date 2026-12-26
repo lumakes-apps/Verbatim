@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 專輯內頁：置中大封面、專輯名、藝人（可點）、資訊行（首數 · 長度 · 規格）、播放／隨機、曲目（多碟時分段）。不顯示年份。
 /// 用 List：曲目的左右滑動動作（`.songMenu`）只有 List 的列才有。見 docs/IOS-UI.md「專輯內頁」。
+/// 工具列有下載鈕；離線（連不上伺服器）時只顯示已下載的曲目（照 Android，見 docs/IOS-DOWNLOADS.md）。
 struct AlbumDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
@@ -13,7 +14,14 @@ struct AlbumDetailView: View {
 
     /// 從清單進來的 Album 沒有曲目，載入完整資料前先用它顯示封面和名稱。
     private var info: Album { detail ?? album }
-    private var songs: [Song] { info.song ?? [] }
+    /// 離線時只有已下載的曲目（離線前載入過的就從裡面挑，否則用下載紀錄）。
+    private var songs: [Song] {
+        guard isOffline else { return info.song ?? [] }
+        if let detail { return (detail.song ?? []).filter(app.isDownloaded) }
+        return app.downloads.downloadedSongs(albumID: album.id, serverID: app.servers.currentID)
+    }
+    /// 連不上伺服器，或這頁載入失敗。
+    private var isOffline: Bool { app.connection.isOffline || (detail == nil && error != nil) }
 
     var body: some View {
         List {
@@ -42,6 +50,10 @@ struct AlbumDetailView: View {
             ToolbarItem(placement: .principal) {
                 Text(info.name).font(.headline).lineLimit(1).opacity(showsTitle ? 1 : 0)
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                DownloadToolbarButton(
+                    songs: songs, collection: .album(id: album.id, name: info.name), coverArt: info.coverArt)
+            }
             ToolbarItem(placement: .topBarTrailing) { moreMenu }
         }
         .onScrollGeometryChange(for: Bool.self) { geo in
@@ -64,8 +76,12 @@ struct AlbumDetailView: View {
                 .font(.vTitle)
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
+                .accessibilityIdentifier("album.title")
             artistLink
             infoLine
+            if isOffline, !songs.isEmpty {
+                Text("離線：只顯示已下載的曲目").font(.vCallout).foregroundStyle(Sakura.accent)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, Space.cards)
@@ -170,7 +186,7 @@ struct AlbumDetailView: View {
 }
 
 /// 專輯的曲目列（精簡列 52；有客串藝人 56）：曲序（播放中改波形）、標題、
-/// 客串藝人（跟專輯藝人不同才顯示）、格式（跟專輯主要格式不同才顯示）、長度。
+/// 客串藝人（跟專輯藝人不同才顯示）、已下載記號、格式（跟專輯主要格式不同才顯示）、長度。
 private struct AlbumTrackRow: View {
     @Environment(AppModel.self) private var app
     let song: Song
@@ -205,6 +221,7 @@ private struct AlbumTrackRow: View {
             // 分隔線從標題開始，不從曲序開始
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             Spacer(minLength: Space.inline)
+            if app.isDownloaded(song) { DownloadedMark() }
             if Format.song(song) != albumFormat { FormatStack(song: song) }
             if let duration = song.duration {
                 Text(Format.time(TimeInterval(duration)))

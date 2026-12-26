@@ -7,11 +7,16 @@ import Foundation
 enum DebugLaunch {
     /// VERBATIM_DEBUG_TAB=home｜albums｜artists｜playlists｜search｜diagnostics（diagnostics 會打開設定 > 診斷工具）
     static var tab: String? { value("VERBATIM_DEBUG_TAB") }
-    /// VERBATIM_DEBUG_PUSH=album｜artist｜playlist｜starred：在目前分頁推進第一張專輯／第一位藝人／第一個播放清單／喜愛的歌曲
+    /// VERBATIM_DEBUG_PUSH=album｜artist｜playlist｜starred｜small-album｜downloads：在目前分頁推進第一張專輯／第一位藝人／
+    /// 第一個播放清單／喜愛的歌曲／最近加入裡最短的一張專輯（下載測試用）／已下載
     static var push: String? { value("VERBATIM_DEBUG_PUSH") }
+    /// VERBATIM_DEBUG_DOWNLOAD=1：推進專輯後馬上下載它（截下載中、已下載的畫面用）
+    static var download: Bool { value("VERBATIM_DEBUG_DOWNLOAD") != nil }
+    /// VERBATIM_DEBUG_OFFLINE=1：模擬連不上伺服器（所有請求打到不會回應的位址）
+    static var offline: Bool { value("VERBATIM_DEBUG_OFFLINE") != nil }
     /// VERBATIM_DEBUG_NOWPLAYING=cover｜lyrics｜queue｜signal：開始播放後打開正在播放，並切到指定面板
     static var nowPlaying: String? { value("VERBATIM_DEBUG_NOWPLAYING") }
-    /// VERBATIM_DEBUG_SETTINGS=1｜servers｜playback｜cache：打開設定（可指定子頁）
+    /// VERBATIM_DEBUG_SETTINGS=1｜servers｜playback｜cache｜downloads：打開設定（可指定子頁）
     static var settings: String? { value("VERBATIM_DEBUG_SETTINGS") }
     /// VERBATIM_DEBUG_SEARCH=關鍵字：搜尋分頁預先填入
     static var search: String? { value("VERBATIM_DEBUG_SEARCH") }

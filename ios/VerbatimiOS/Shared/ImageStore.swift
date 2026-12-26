@@ -30,9 +30,17 @@ final class ImageStore {
         if let task = inFlight[url] { return await task.value }
         let session = session
         let task = Task<UIImage?, Never> {
-            guard let (data, response) = try? await session.data(from: url),
-                (response as? HTTPURLResponse)?.statusCode == 200
-            else { return nil }
+            let data: Data?
+            if url.isFileURL {
+                // 已下載的封面（AppModel.coverURL 有本機檔就給本機檔），不經過 URLCache
+                data = await Task.detached { try? Data(contentsOf: url) }.value
+            } else {
+                guard let (body, response) = try? await session.data(from: url),
+                    (response as? HTTPURLResponse)?.statusCode == 200
+                else { return nil }
+                data = body
+            }
+            guard let data else { return nil }
             return await UIImage(data: data)?.byPreparingForDisplay()
         }
         inFlight[url] = task

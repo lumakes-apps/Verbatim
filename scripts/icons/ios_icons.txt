@@ -50,6 +50,10 @@ arrow-clockwise-light
 sign-out-light
 clock-counter-clockwise-light
 
+# 離線下載（下載用 Light、已下載用 Fill）
+arrow-circle-down-light
+arrow-circle-down-fill
+
 # 狀態與內容
 waveform-light
 music-note-light

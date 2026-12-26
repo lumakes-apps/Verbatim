@@ -55,7 +55,7 @@ final class DownloadStore {
         var total: Int
         var done: Int
         var failed: Int
-        /// 目前這首的進度 0…1。
+        /// 進行中的歌已經下載的部分（以首計）：Mac 一次一首，就是目前這首的進度 0…1；iOS 同時下載好幾首，是它們的加總。
         var current: Double
     }
 
@@ -115,6 +115,23 @@ final class DownloadStore {
     func download(_ songs: [Song], as collection: DownloadCollection, coverArt: String?, client: SubsonicClient, serverID: UUID) {
         guard !songs.isEmpty else { return }
         let key = collection.key
+        // 已下載的歌由 register 掛上這個 collection；沒下載的排進佇列
+        var pending = 0
+        for song in register(songs, as: collection, coverArt: coverArt, client: client, serverID: serverID)
+        where !queue.contains(where: { $0.serverID == serverID && $0.song.id == song.id && $0.key == key }) {
+            queue.append((serverID, song, key, client))
+            pending += 1
+        }
+        if pending > 0 { progress[key] = Progress(total: pending, done: 0, failed: 0, current: 0) }
+        startWorker()
+    }
+
+    /// 記下這一組（已下載的歌直接掛上這組）、下載封面，回傳還沒下載的歌。
+    /// 傳輸由呼叫的一方負責：Mac 用上面的 `download` 一首一首下；iOS 交給背景 URLSession，完成後用 `commit` 記錄。
+    func register(
+        _ songs: [Song], as collection: DownloadCollection, coverArt: String?, client: SubsonicClient, serverID: UUID
+    ) -> [Song] {
+        let key = collection.key
         if let i = collections.firstIndex(where: { $0.serverID == serverID && $0.key == key }) {
             collections[i].songIDs = songs.map(\.id)
             collections[i].name = collection.name
@@ -124,22 +141,43 @@ final class DownloadStore {
                     serverID: serverID, key: key, name: collection.name, isPlaylist: collection.isPlaylist,
                     coverArt: coverArt, songIDs: songs.map(\.id), date: Date()))
         }
-        // 已下載的歌只要掛上這個 collection；沒下載的排進佇列
-        var pending = 0
+        var pending: [Song] = []
         for song in songs {
             let id = "\(serverID.uuidString)/\(song.id)"
             if records[id] != nil, localEntry(for: song, serverID: serverID) != nil {
                 records[id]?.collections.insert(key)
-            } else if !queue.contains(where: { $0.serverID == serverID && $0.song.id == song.id && $0.key == key }) {
-                queue.append((serverID, song, key, client))
-                pending += 1
+            } else {
+                pending.append(song)
             }
         }
-        if pending > 0 { progress[key] = Progress(total: pending, done: 0, failed: 0, current: 0) }
         save()
         if let coverArt { downloadCover(coverArt, client: client, serverID: serverID) }
         for song in songs { if let c = song.coverArt { downloadCover(c, client: client, serverID: serverID) } }
-        startWorker()
+        return pending
+    }
+
+    /// 下載好的檔案（已經放在 `fileURL(serverID:fileName:)`）記進索引。
+    /// 下載途中整組被移除了：丟掉這個檔案（除非它也屬於其他組），回傳 false。
+    @discardableResult
+    func commit(_ song: Song, key: String, serverID: UUID, fileName: String, size: Int64) -> Bool {
+        let id = "\(serverID.uuidString)/\(song.id)"
+        guard collections.contains(where: { $0.serverID == serverID && $0.key == key }) else {
+            if records[id] == nil { try? FileManager.default.removeItem(at: fileURL(serverID: serverID, fileName: fileName)) }
+            return false
+        }
+        var keys = records[id]?.collections ?? []
+        keys.insert(key)
+        records[id] = Record(
+            serverID: serverID, song: song, fileName: fileName, size: size,
+            sizeMismatch: AudioCache.isSizeMismatch(fileSize: size, expected: song.size), collections: keys)
+        save()
+        return true
+    }
+
+    /// 下載檔的檔名：`<歌曲 ID>.<副檔名>`。
+    static func fileName(for song: Song) -> String {
+        let ext = song.suffix.flatMap { $0.isEmpty ? nil : $0 } ?? "audio"
+        return "\(AudioCache.safeName(song.id)).\(ext)"
     }
 
     /// 移除一組下載；只刪掉沒有被其他組引用的檔案。
@@ -191,8 +229,7 @@ final class DownloadStore {
     }
 
     private func run(_ job: (serverID: UUID, song: Song, key: String, client: SubsonicClient)) async {
-        let ext = job.song.suffix.flatMap { $0.isEmpty ? nil : $0 } ?? "audio"
-        let fileName = "\(AudioCache.safeName(job.song.id)).\(ext)"
+        let fileName = Self.fileName(for: job.song)
         let destination = fileURL(serverID: job.serverID, fileName: fileName)
         let key = job.key
         do {
@@ -201,25 +238,14 @@ final class DownloadStore {
             ) { p in
                 Task { @MainActor [weak self] in self?.progress[key]?.current = p }
             }
-            let id = "\(job.serverID.uuidString)/\(job.song.id)"
-            // 下載途中整組被移除了：丟掉這個檔案（除非它也屬於其他組）
-            guard self.collections.contains(where: { $0.serverID == job.serverID && $0.key == key }) else {
-                if records[id] == nil { try? FileManager.default.removeItem(at: destination) }
-                return
-            }
-            var collections = records[id]?.collections ?? []
-            collections.insert(key)
-            records[id] = Record(
-                serverID: job.serverID, song: job.song, fileName: fileName, size: size,
-                sizeMismatch: AudioCache.isSizeMismatch(fileSize: size, expected: job.song.size),
-                collections: collections)
+            // 下載途中整組被移除了：commit 會丟掉這個檔案（除非它也屬於其他組）
+            guard commit(job.song, key: key, serverID: job.serverID, fileName: fileName, size: size) else { return }
             progress[key]?.done += 1
         } catch {
             progress[key]?.failed += 1
         }
         progress[key]?.current = 0
         if let p = progress[key], p.done + p.failed >= p.total, p.failed == 0 { progress[key] = nil }
-        save()
     }
 
     private func coverURL(id: String, serverID: UUID) -> URL {

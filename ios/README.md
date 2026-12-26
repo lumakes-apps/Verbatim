@@ -60,16 +60,18 @@ App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
 | 變數 | 作用 |
 |---|---|
 | `VERBATIM_DEBUG_TAB` | `home`、`albums`、`artists`、`playlists`、`search`；`diagnostics` 會打開設定 > 診斷工具 |
-| `VERBATIM_DEBUG_PUSH` | `album`、`artist`、`playlist`、`starred`：在目前分頁推進第一個項目 |
+| `VERBATIM_DEBUG_PUSH` | `album`、`artist`、`playlist`、`starred`：在目前分頁推進第一個項目；`small-album`：最近加入裡最短的一張專輯（下載測試用）；`downloads`：「已下載」頁 |
+| `VERBATIM_DEBUG_DOWNLOAD` | `1`：推進專輯後馬上下載它（截下載中、已下載的畫面） |
+| `VERBATIM_DEBUG_OFFLINE` | `1`：模擬連不上伺服器（所有請求打到不會回應的位址），只能播已下載、已暫存的歌 |
 | `VERBATIM_DEBUG_NOWPLAYING` | `cover`、`lyrics`、`queue`、`signal`：開始播放後打開正在播放的指定面板 |
-| `VERBATIM_DEBUG_SETTINGS` | `1`、`servers`、`playback`、`cache`、`add`（加入伺服器）：打開設定（可指定子頁） |
+| `VERBATIM_DEBUG_SETTINGS` | `1`、`servers`、`playback`、`downloads`、`cache`、`add`（加入伺服器）：打開設定（可指定子頁） |
 | `VERBATIM_DEBUG_SEARCH` | 搜尋分頁預先填入的關鍵字 |
 | `VERBATIM_DEBUG_SEARCH_SCOPE` | `songs`、`albums`、`artists`、`playlists`：搜尋一開始的範圍 |
 | `VERBATIM_DEBUG_SEARCH_ACTIVE` | `1`：搜尋欄一開始就進入使用中（看得到範圍列） |
 | `VERBATIM_DEBUG_RECENTS` | `a\|b\|c`：預先放幾筆最近搜尋 |
 | `VERBATIM_DEBUG_LYRICS` | `sample`：沒有歌詞時用假的同步歌詞（demo 伺服器沒有歌詞） |
 | `VERBATIM_DEBUG_ALBUM_SORT` | `name`、`artist`、`newest`：專輯分頁的排序 |
-| `VERBATIM_DEBUG_ALBUM_FILTER` | `starred`：專輯分頁只看喜愛 |
+| `VERBATIM_DEBUG_ALBUM_FILTER` | `starred`、`downloaded`：專輯分頁只看喜愛／已下載 |
 | `VERBATIM_DEBUG_ALBUM_LETTER` | 例如 `M`：專輯分頁載入後跳到那個字母 |
 | `VERBATIM_DEBUG_SCROLL` | `bottom`：首頁開在最下面 |
 | `VERBATIM_DEBUG_HOME_OFFLINE` | `1`：首頁工具列假裝離線（看紅色雲朵） |
@@ -98,8 +100,9 @@ SIMCTL_CHILD_VERBATIM_DEBUG_PLAY=gapless-1-24-96000.flac SIMCTL_CHILD_VERBATIM_D
 模擬器不能用滑鼠點，手勢（往下拖收合、左右滑換歌）、選單只能用 XCUITest 驗。測試在 `VerbatimiOSUITests/`（target `VerbatimiOSUITests`，掛在 `VerbatimiOS` scheme 的 test 裡；`build` 不會編它）。測試自己帶 `VERBATIM_DEBUG_SERVER`（公開 demo）、`VERBATIM_DEBUG_PLAY=first-album`、`VERBATIM_DEBUG_NOWPLAYING=cover` 啟動；demo 偶爾載不到專輯，打不開正在播放會重新啟動，最多三次。元素用 `accessibilityIdentifier` 找（`nowPlaying.grabber`、`nowPlaying.cover`、`nowPlaying.more`、`miniPlayer.title`…）。
 
 ```sh
-ios/dev/uitest.sh                                             # 全部（約 4 分鐘）
+ios/dev/uitest.sh                                             # 全部（約 5 分鐘）
 ios/dev/uitest.sh NowPlayingUITests/testSwipeDownOnCoverCollapses   # 只跑一個，可以給好幾個
+ios/dev/uitest.sh DownloadUITests                             # 離線下載：下載小專輯 → 已下載頁 → 離線播放 → 移除
 VERBATIM_APPEARANCE=dark ios/dev/uitest.sh                    # 先把模擬器切到深色
 ```
 

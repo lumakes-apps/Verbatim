@@ -13,7 +13,7 @@ enum ConnectionState: Equatable {
     var isOffline: Bool { if case .failed = self { true } else { false } }
 }
 
-/// iOS 版的 App 狀態：伺服器、媒體庫快取、喜愛、播放清單、歌詞、跨裝置佇列、播放設定、音訊中斷。
+/// iOS 版的 App 狀態：伺服器、媒體庫快取、喜愛、播放清單、歌詞、跨裝置佇列、播放設定、離線下載、音訊中斷。
 /// 播放邏輯（佇列、gapless、邊下載邊播、訊號路徑、scrobble）和 Mac 共用 `PlayerController`；
 /// 媒體庫快取、喜愛、播放清單的做法照 Mac 的 AppModel（那份 import AppKit，不能直接共用）。
 @MainActor @Observable
@@ -22,6 +22,7 @@ final class AppModel {
     let player: PlayerController
     let settings = PlaybackSettings()
     let testTones = TestTones()
+    let downloads = DownloadManager()
     private(set) var client: SubsonicClient?
     private(set) var connection: ConnectionState = .noServer
     @ObservationIgnored let libraryCache = LibraryCache()
@@ -50,9 +51,12 @@ final class AppModel {
         applyAudioCacheLimit()
         // 接上新的輸出（例如插上 DAC）：重新載入目前的歌，讓新路由也切到檔案的取樣率
         player.onDeviceListChange = { [weak self] in self?.player.setDevice(.current) }
-        player.localLookup = { [testTones] song, serverID in
-            serverID == TestTones.serverID ? testTones.entry(for: song) : nil
+        // 已下載的檔案優先（離線也能播），沒有才找串流暫存或向伺服器要
+        player.localLookup = { [testTones, downloads] song, serverID in
+            serverID == TestTones.serverID
+                ? testTones.entry(for: song) : downloads.store.localEntry(for: song, serverID: serverID)
         }
+        downloads.clientFor = { [weak self] serverID in serverID == self?.servers.currentID ? self?.client : nil }
         observeInterruptions()
         connect()
         DebugLaunch.start(self)
@@ -68,7 +72,16 @@ final class AppModel {
             connection = .noServer
             return
         }
-        let client = SubsonicClient(credentials: credentials, salt: Self.stableSalt(for: profile.id))
+        var target = credentials
+        #if DEBUG
+        // VERBATIM_DEBUG_OFFLINE：所有請求打到不會回應的位址，模擬連不上伺服器（只能播已下載、已暫存的歌）
+        if DebugLaunch.offline {
+            target = SubsonicCredentials(
+                baseURL: URL(string: "http://127.0.0.1:9")!, username: credentials.username,
+                password: credentials.password)
+        }
+        #endif
+        let client = SubsonicClient(credentials: target, salt: Self.stableSalt(for: profile.id))
         self.client = client
         player.source = (client, profile.id)
         connection = .connecting
@@ -141,9 +154,13 @@ final class AppModel {
         return salt
     }
 
+    /// 封面：已下載的用本機檔案（離線也看得到），否則向伺服器要。
     func coverURL(_ coverArt: String?, size: Int) -> URL? {
-        guard let coverArt, let client else { return nil }
-        return client.coverArtURL(id: coverArt, size: size)
+        guard let coverArt else { return nil }
+        if let serverID = servers.currentID, let local = downloads.store.localCover(id: coverArt, serverID: serverID) {
+            return local
+        }
+        return client?.coverArtURL(id: coverArt, size: size)
     }
 
     // MARK: 媒體庫快取（和 Mac 同一套：伺服器的 lastScan 沒變就不重抓）
@@ -381,6 +398,19 @@ final class AppModel {
         let start = min(max(0, index - size / 2), ids.count - size)
         return Array(ids[start..<(start + size)])
     }
+
+    // MARK: 離線下載
+
+    func download(_ songs: [Song], as collection: DownloadCollection, coverArt: String?) {
+        guard let client, let serverID = servers.currentID else { return }
+        downloads.download(songs, as: collection, coverArt: coverArt, client: client, serverID: serverID)
+    }
+
+    func downloadState(of collection: DownloadCollection, songs: [Song]) -> DownloadManager.CollectionState {
+        downloads.state(of: collection, songs: songs, serverID: servers.currentID)
+    }
+
+    func isDownloaded(_ song: Song) -> Bool { downloads.isDownloaded(song, serverID: servers.currentID) }
 
     // MARK: 暫存
 

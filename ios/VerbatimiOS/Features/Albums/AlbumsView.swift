@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// 專輯分頁：兩欄格子；排序（依名稱／依藝人／最近加入）、篩選（全部／喜愛）；
+/// 專輯分頁：兩欄格子；排序（依名稱／依藝人／最近加入）、篩選（全部／喜愛／已下載）；
 /// 依名稱、依藝人時分 A–Z 段（標題固定在上緣），超過 20 張時右側有字母索引。見 docs/IOS-UI.md「專輯」。
 struct AlbumsView: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
     @State private var model = AlbumsModel()
     @State private var sort: AlbumSort = .name
-    @State private var starredOnly = false
+    @State private var filter: AlbumFilter = .all
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -23,7 +23,7 @@ struct AlbumsView: View {
                 }
             }
             .onChange(of: sort) { proxy.scrollTo(Self.top) }
-            .onChange(of: starredOnly) { proxy.scrollTo(Self.top) }
+            .onChange(of: filter) { proxy.scrollTo(Self.top) }
             #if DEBUG
             .task(id: model.groups.count) {
                 // 截圖用：模擬器不能拖曳，直接跳到指定字母，看固定在上緣的段落標題
@@ -46,25 +46,27 @@ struct AlbumsView: View {
             model.resetNewest()
             await model.loadAll(app)
         }
-        .task(id: "\(app.libraryRevision)-\(starredOnly)") {
-            if starredOnly { await model.loadStarred(app.client) }
+        .task(id: "\(app.libraryRevision)-\(filter)") {
+            if filter == .starred { await model.loadStarred(app.client) }
         }
-        .task(id: "\(sort)-\(starredOnly)-\(model.version)") {
-            await model.regroup(sort: sort, starredOnly: starredOnly)
+        .task(id: "\(sort)-\(filter)-\(model.version)-\(filter == .downloaded ? downloadedAlbums.map(\.id) : [])") {
+            await model.regroup(sort: sort, filter: filter, downloaded: downloadedAlbums)
         }
         #if DEBUG
         .onAppear {
-            // 截圖用：VERBATIM_DEBUG_ALBUM_SORT=name｜artist｜newest、VERBATIM_DEBUG_ALBUM_FILTER=starred
+            // 截圖用：VERBATIM_DEBUG_ALBUM_SORT=name｜artist｜newest、VERBATIM_DEBUG_ALBUM_FILTER=starred｜downloaded
             let env = ProcessInfo.processInfo.environment
             if let value = env["VERBATIM_DEBUG_ALBUM_SORT"], let debugSort = AlbumSort(rawValue: value) { sort = debugSort }
-            if env["VERBATIM_DEBUG_ALBUM_FILTER"] == "starred" { starredOnly = true }
+            if let value = env["VERBATIM_DEBUG_ALBUM_FILTER"], let debugFilter = AlbumFilter(rawValue: value) {
+                filter = debugFilter
+            }
         }
         #endif
         .onChange(of: nav.albumSortRequest, initial: true) { _, request in
             // 首頁「最近加入 ›」：切到最近加入、顯示全部
             guard let request else { return }
             sort = request
-            starredOnly = false
+            filter = .all
             nav.albumSortRequest = nil
         }
     }
@@ -81,7 +83,7 @@ struct AlbumsView: View {
                 Section {
                     ForEach(flatAlbums) { card($0) }
                 } footer: {
-                    if !starredOnly { pager }
+                    if filter == .all { pager }
                 }
             } else {
                 ForEach(visibleGroups) { group in
@@ -136,13 +138,27 @@ struct AlbumsView: View {
     /// 最近加入不分段（喜愛＋最近加入時照伺服器給的順序）。
     private var isFlat: Bool { sort == .newest }
 
+    /// 最近加入時：全部照伺服器的「最近加入」；已下載照下載時間（最近下載的在前面）。
     private var flatAlbums: [Album] {
-        starredOnly ? (model.starred ?? []).filter(app.isStarred) : model.newest
+        switch filter {
+        case .all: model.newest
+        case .starred: (model.starred ?? []).filter(app.isStarred)
+        case .downloaded: downloadedAlbums
+        }
+    }
+
+    /// 「已下載」篩選：主動下載的專輯（只因為播放清單下載的歌不算），最近下載的在前面。
+    /// 整份清單裡有的用清單的資料（藝人、排序名稱），沒有的（例如離線又沒有清單快取）用下載紀錄組出來。
+    private var downloadedAlbums: [Album] {
+        let byID = Dictionary((model.all ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return app.downloads.collections(serverID: app.servers.currentID).filter { !$0.isPlaylist }.map {
+            byID[$0.itemID] ?? app.downloads.album(for: $0)
+        }
     }
 
     /// 喜愛篩選時，剛取消喜愛的專輯立刻拿掉（不等重新載入）。
     private var visibleGroups: [AlbumsModel.LetterGroup] {
-        guard starredOnly else { return model.groups }
+        guard filter == .starred else { return model.groups }
         return model.groups.compactMap { group in
             let albums = group.albums.filter(app.isStarred)
             return albums.isEmpty ? nil : AlbumsModel.LetterGroup(letter: group.letter, albums: albums)
@@ -150,8 +166,11 @@ struct AlbumsView: View {
     }
 
     private var visibleCount: Int? {
-        if starredOnly { return model.starred.map { $0.filter(app.isStarred).count } }
-        return model.all?.count
+        switch filter {
+        case .all: model.all?.count
+        case .starred: model.starred.map { $0.filter(app.isStarred).count }
+        case .downloaded: downloadedAlbums.count
+        }
     }
 
     private var showsIndex: Bool {
@@ -164,17 +183,30 @@ struct AlbumsView: View {
             switch sort {
             case .name: "依名稱排序"
             case .artist: "依藝人排序"
-            case .newest: starredOnly ? nil : "最近加入的在前面"
+            case .newest:
+                switch filter {
+                case .all: "最近加入的在前面"
+                case .starred: nil
+                case .downloaded: "最近下載的在前面"
+                }
             }
-        let count = visibleCount.map { starredOnly ? "\($0.formatted()) 張喜愛的專輯" : "\($0.formatted()) 張專輯" }
+        let count = visibleCount.map { count in
+            switch filter {
+            case .all: "\(count.formatted()) 張專輯"
+            case .starred: "\(count.formatted()) 張喜愛的專輯"
+            case .downloaded: "\(count.formatted()) 張已下載的專輯"
+            }
+        }
         return [count, how].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// 載入中、失敗、空白：蓋在格子上面（格子是空的時候）。
     @ViewBuilder private var stateView: some View {
         let (loading, error, retry): (Bool, String?, () -> Void) =
-            if starredOnly {
+            if filter == .starred {
                 (model.starred == nil || model.isGrouping, model.starredError, { Task { await model.loadStarred(app.client) } })
+            } else if filter == .downloaded {
+                (!isFlat && model.isGrouping, nil, {})
             } else if isFlat {
                 (model.newestHasMore, model.newestError, { Task { await model.loadNewestPage(app.client) } })
             } else {
@@ -182,18 +214,18 @@ struct AlbumsView: View {
             }
         let isEmpty = isFlat ? flatAlbums.isEmpty : visibleGroups.isEmpty
         if isEmpty {
-            if loading, error == nil, !isFlat || starredOnly {
+            if loading, error == nil, !isFlat || filter != .all {
                 VStack(spacing: Space.inline) {
                     ProgressView()
-                    if !starredOnly, model.loadedCount > 0 {
+                    if filter == .all, model.loadedCount > 0 {
                         Text("已載入 \(model.loadedCount.formatted()) 張").font(.vCallout).foregroundStyle(.secondary)
                     }
                 }
             } else if error != nil || !loading {
                 LoadState(
                     loading: false, error: error,
-                    emptyTitle: starredOnly ? "還沒有喜愛的專輯" : "沒有專輯",
-                    emptyIcon: starredOnly ? .heart : .disc, retry: retry)
+                    emptyTitle: filter == .starred ? "還沒有喜愛的專輯" : filter == .downloaded ? "還沒有下載的專輯" : "沒有專輯",
+                    emptyIcon: filter == .starred ? .heart : filter == .downloaded ? .arrowCircleDown : .disc, retry: retry)
             }
         }
     }
@@ -208,9 +240,8 @@ struct AlbumsView: View {
                 }
             }
             Section("篩選") {
-                Picker("篩選", selection: $starredOnly) {
-                    Text("全部").tag(false)
-                    Text("喜愛").tag(true)
+                Picker("篩選", selection: $filter) {
+                    ForEach(AlbumFilter.allCases) { Text($0.title).tag($0) }
                 }
             }
         } label: {

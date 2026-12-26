@@ -35,7 +35,7 @@ struct FormatStack: View {
     }
 }
 
-/// 歌曲列（標準列 56）：封面 44、標題、副標、右側格式。播放中的歌標題用強調色並在封面上疊波形。
+/// 歌曲列（標準列 56）：封面 44、標題、副標、右側格式（已下載的歌前面加記號）。播放中的歌標題用強調色並在封面上疊波形。
 /// 點擊、長按選單由外面決定：`Button { app.play(songs, startAt: i) } label: { SongRow(song: song) }.songMenu(song)`。
 struct SongRow: View {
     @Environment(AppModel.self) private var app
@@ -67,6 +67,7 @@ struct SongRow: View {
                 }
             }
             Spacer(minLength: Space.inline)
+            if app.isDownloaded(song) { DownloadedMark() }
             if showsFormat { FormatStack(song: song) }
         }
         .frame(minHeight: RowSize.standard - 2 * 6)
