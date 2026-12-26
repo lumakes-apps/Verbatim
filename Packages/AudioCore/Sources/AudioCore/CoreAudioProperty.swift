@@ -18,6 +18,8 @@ public func fourCC(_ v: UInt32) -> String {
     return "'" + String(decoding: bytes, as: UTF8.self) + "'"
 }
 
+// AudioObject 屬性讀寫只有 macOS（iOS 沒有 HAL）。
+#if os(macOS)
 func address(
     _ selector: AudioObjectPropertySelector,
     _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal,
@@ -72,3 +74,4 @@ func getString(_ obj: AudioObjectID, _ addr: AudioObjectPropertyAddress) -> Stri
     guard AudioObjectGetPropertyData(obj, &a, 0, nil, &size, &value) == noErr else { return nil }
     return value?.takeRetainedValue() as String?
 }
+#endif

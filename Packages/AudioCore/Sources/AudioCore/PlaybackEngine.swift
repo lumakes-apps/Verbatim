@@ -478,7 +478,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             unit = try makeHALUnit()
             self.unit = unit
         }
+        #if os(macOS)
         try setUnitProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, device.id)
+        #endif
         try setUnitProperty(unit, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Input, 0, client)
         let callback = AURenderCallbackStruct(
             inputProc: engineRenderCallback, inputProcRefCon: Unmanaged.passUnretained(state).toOpaque())

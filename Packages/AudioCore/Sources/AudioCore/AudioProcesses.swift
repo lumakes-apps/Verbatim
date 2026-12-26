@@ -1,3 +1,5 @@
+// 只有 macOS：iOS 版在 iOS/AudioProcesses+iOS.swift。
+#if os(macOS)
 import CoreAudio
 import Foundation
 
@@ -33,3 +35,4 @@ private func processName(_ pid: pid_t) -> String {
     var buf = [CChar](repeating: 0, count: 256)
     return proc_name(pid, &buf, UInt32(buf.count)) > 0 ? String(cString: buf) : "?"
 }
+#endif

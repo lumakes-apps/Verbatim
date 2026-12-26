@@ -1,3 +1,5 @@
+// 只有 macOS：iOS 版在 iOS/DeviceWatcher+iOS.swift。
+#if os(macOS)
 import CoreAudio
 import Foundation
 
@@ -78,3 +80,4 @@ public final class DeviceWatcher: @unchecked Sendable {
         AudioObjectRemovePropertyListenerBlock(r.object, &a, queue, r.block)
     }
 }
+#endif

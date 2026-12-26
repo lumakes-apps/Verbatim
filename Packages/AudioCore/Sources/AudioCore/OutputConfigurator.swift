@@ -13,6 +13,8 @@ public struct OutputConfiguration: Sendable {
     public var hoggedByMe: Bool { hogOwner == getpid() }
 }
 
+// OutputConfigurator／DeviceSnapshot 只有 macOS：iOS 版在 iOS/OutputConfigurator+iOS.swift。
+#if os(macOS)
 public enum OutputConfigurator {
     public static func configure(device: AudioDevice, sampleRate rate: Double, hog: Bool) -> OutputConfiguration {
         var problems: [String] = []
@@ -82,6 +84,7 @@ public struct DeviceSnapshot {
         try? device.setHog(false)
     }
 }
+#endif
 
 public func sameFormat(_ a: AudioStreamBasicDescription, _ b: AudioStreamBasicDescription) -> Bool {
     a.mSampleRate == b.mSampleRate && a.mFormatID == b.mFormatID && a.mFormatFlags == b.mFormatFlags

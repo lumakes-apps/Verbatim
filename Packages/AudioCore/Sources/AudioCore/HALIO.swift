@@ -2,6 +2,8 @@ import AudioToolbox
 import CoreAudio
 import Foundation
 
+// 只有 macOS：iOS 版（RemoteIO）在 iOS/OutputConfigurator+iOS.swift。
+#if os(macOS)
 func makeHALUnit() throws -> AudioUnit {
     var desc = AudioComponentDescription(
         componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
@@ -13,6 +15,7 @@ func makeHALUnit() throws -> AudioUnit {
     try check(AudioComponentInstanceNew(comp, &unit), "建立 AUHAL")
     return unit!
 }
+#endif
 
 func setUnitProperty<T: BitwiseCopyable>(
     _ unit: AudioUnit, _ id: AudioUnitPropertyID, _ scope: AudioUnitScope, _ element: UInt32, _ value: T
@@ -27,6 +30,8 @@ func getUnitFormat(_ unit: AudioUnit, _ scope: AudioUnitScope, _ element: UInt32
     return AudioUnitGetProperty(unit, kAudioUnitProperty_StreamFormat, scope, element, &f, &size) == noErr ? f : nil
 }
 
+// 錄音（null test 用 loopback 裝置）只有 macOS。
+#if os(macOS)
 /// 錄音狀態：預先配置好的緩衝，input callback 只負責 AudioUnitRender 進去。
 final class CaptureState {
     let unit: AudioUnit
@@ -112,3 +117,4 @@ public final class HALRecorder {
     public var overflowed: Bool { state.overflow }
     public var channels: [UnsafeMutablePointer<Float>] { state.channels }
 }
+#endif

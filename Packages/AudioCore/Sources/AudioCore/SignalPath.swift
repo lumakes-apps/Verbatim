@@ -237,6 +237,16 @@ public enum SignalPath {
                     notes.append("實體格式只有 \(cap)-bit，\(bits)-bit 來源會被截斷")
                 }
             }
+            #if os(iOS)
+            // iOS 一定經過系統混音器（Float32），也看不到中間的處理：還沒用 DoP 這類方法證明資料沒變之前，最高只標 Lossless
+            lines.append("iOS 系統混音器（不能獨占）")
+            quality = max(quality, .lossless)
+            notes.append("iOS 一定經過系統混音器，目前無法證明資料完全沒變")
+            if !input.otherProcesses.isEmpty {
+                quality = max(quality, .highQuality)
+                notes.append("與其他 App 混音")
+            }
+            #else
             if o.hoggedByMe {
                 lines.append("獨占：本 APP")
             } else if input.otherProcesses.isEmpty {
@@ -246,6 +256,7 @@ public enum SignalPath {
                 quality = max(quality, .highQuality)
                 notes.append("與其他 APP 混音：\(input.otherProcesses.joined(separator: "、"))")
             }
+            #endif
             if !o.problems.isEmpty {
                 quality = max(quality, .highQuality)
                 notes.append(contentsOf: o.problems)
@@ -284,7 +295,11 @@ public enum SignalPath {
             deviceNotes.append("AirPlay 以 16-bit／44.1 kHz 傳送，高解析來源會被轉換")
         case kAudioDeviceTransportTypeBuiltIn:
             deviceQuality = .highQuality
+            #if os(iOS)
+            deviceNotes.append("iPhone 內建喇叭會經過系統的喇叭處理")
+            #else
             deviceNotes.append("Mac 內建輸出會經過系統的喇叭處理")
+            #endif
         default: break
         }
         if d.volumes.isEmpty {

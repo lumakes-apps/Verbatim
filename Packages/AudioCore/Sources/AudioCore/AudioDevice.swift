@@ -1,6 +1,8 @@
 import CoreAudio
 import Foundation
 
+// AudioDevice／AudioStream 只有 macOS：iOS 版在 iOS/AudioDevice+iOS.swift。下面的格式工具兩邊共用。
+#if os(macOS)
 public struct AudioDevice: Sendable {
     public let id: AudioObjectID
     public let name: String
@@ -166,6 +168,7 @@ public struct AudioStream: Sendable {
         return format
     }
 }
+#endif
 
 func isFloat(_ f: AudioStreamBasicDescription) -> Bool { f.mFormatFlags & kAudioFormatFlagIsFloat != 0 }
 func isNonMixable(_ f: AudioStreamBasicDescription) -> Bool { f.mFormatFlags & kAudioFormatFlagIsNonMixable != 0 }
