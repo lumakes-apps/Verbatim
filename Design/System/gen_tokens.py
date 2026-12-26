@@ -4,6 +4,7 @@
 - Mac：Verbatim/Features/Design/Tokens.swift（Sakura 的顏色、QualityPalette）
 - 手機：android/app/src/main/java/com/lumakes/verbatim/ui/theme/Tokens.kt（App 與小工具共用）
 - 遙控網頁：Verbatim/Remote/remote.css 裡 /* <tokens> */ 與 /* </tokens> */ 之間
+- iOS：ios/VerbatimiOS/Shared/Tokens.swift（尺寸取 phone；字級改用系統 Dynamic Type，不在這裡產生）
 
 只用標準函式庫。執行：python3 Design/System/gen_tokens.py
 """
@@ -17,6 +18,7 @@ SRC = ROOT / "Design/System/tokens.json"
 SWIFT = ROOT / "Verbatim/Features/Design/Tokens.swift"
 KOTLIN = ROOT / "android/app/src/main/java/com/lumakes/verbatim/ui/theme/Tokens.kt"
 CSS = ROOT / "Verbatim/Remote/remote.css"
+IOS = ROOT / "ios/VerbatimiOS/Shared/Tokens.swift"
 HEADER = "由 Design/System/gen_tokens.py 依 tokens.json 產生，不要手改。"
 
 data = json.loads(SRC.read_text())
@@ -258,5 +260,79 @@ if not pattern.search(css):
     sys.exit("remote.css 找不到 /* <tokens> */ … /* </tokens> */ 標記")
 CSS.write_text(pattern.sub(lambda _: generated, css))
 
+# ---------- iOS ----------
+def ios_enum(name: str, doc: str, roles: dict, unit: str = "CGFloat") -> list[str]:
+    out = ["", f"/// {doc}", f"enum {name} {{"]
+    for n, v in roles.items():
+        out += [f"    /// {v.get('_', '')}", f"    static let {n}: {unit} = {v['phone']}"]
+    return out + ["}"]
+
+
+ios = [f"// {HEADER}", "import SwiftUI", "import UIKit", "", "/// 色票（淺色／深色自動切換）。", "enum Sakura {"]
+for name, (lh, la), (dh, da), note in tokens():
+    if note:
+        ios.append(f"    /// {note}")
+    ios.append(f"    static let {name} = Color(light: rgb(0x{lh}, {la:g}), dark: rgb(0x{dh}, {da:g}))")
+ios += ["}", "", "/// 訊號品質燈號（深淺色相同）。", "enum QualityPalette {"]
+for name, hexv in quality.items():
+    ios.append(f"    static let {name} = Color(uiColor: rgb(0x{hexv[1:].upper()}, 1))")
+ios += ["}"]
+ios += ios_enum("IconSize", "圖示大小（手機，pt）。12 以下用 Regular，播放與開啟狀態用 Fill，其他用 Light。", icon_roles)
+ios += ios_enum("Space", f"間距（手機，pt）。刻度：{' '.join(map(str, space['scale']))}；刻度外的值不要用。", space_roles)
+ios += ios_enum("Radius", f"圓角（手機，pt）。刻度：{' '.join(map(str, radius['scale']))}＋膠囊。", radius_roles)[:-1] + [
+    f"    /// {cover['_']}",
+    "    static func cover(_ size: CGFloat) -> CGFloat {",
+    f"        min(max((size / {cover['ratio']}).rounded(), {cover['min']}), {cover['max']})",
+    "    }",
+    "}",
+]
+ios += ios_enum("ControlHeight", "元件高度（手機，pt）。", control_roles)
+ios += ios_enum("Seek", data["seek"]["_說明"], seek_roles)
+ios += ios_enum("Dot", data["dot"]["_說明"], dot_roles)
+ios += ios_enum("RowSize", data["row"]["_說明"], row_roles)
+ios += ["", f"/// {effect['_說明']}", "enum Effect {"]
+for name in ("pressedScale", "disabledOpacity"):
+    ios += [f"    /// {effect[name]['_']}", f"    static let {name}: Double = {effect[name]['value']}"]
+ios += [
+    "}",
+    "",
+    "/// 陰影三級。用法：.elevation(.cover)（SwiftUI 的 radius ≈ CSS blur / 2）",
+    "enum Elevation {",
+] + [f"    /// {v['_']}\n    case {n}" for n, v in shadows.items()] + [
+    "",
+    "    var y: CGFloat {",
+    "        switch self {",
+] + [f"        case .{n}: {v['y']}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "",
+    "    var radius: CGFloat {",
+    "        switch self {",
+] + [f"        case .{n}: {v['blur'] / 2:g}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "",
+    "    var opacity: Double {",
+    "        switch self {",
+] + [f"        case .{n}: {v['alpha']}" for n, v in shadows.items()] + [
+    "        }",
+    "    }",
+    "}",
+    "",
+    "extension Color {",
+    "    fileprivate init(light: UIColor, dark: UIColor) {",
+    "        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })",
+    "    }",
+    "}",
+    "",
+    "private func rgb(_ hex: Int, _ alpha: CGFloat) -> UIColor {",
+    "    UIColor(",
+    "        red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,",
+    "        blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)",
+    "}",
+    "",
+]
+IOS.write_text("\n".join(ios))
+
 print(f"{len(colors)} 個顏色、{len(quality)} 個品質色、{len(type_roles)} 個字級、{len(icon_roles)} 個圖示大小、{len(space_roles)} 個間距、{len(radius_roles) + 1} 個圓角 → "
-      f"{SWIFT.relative_to(ROOT)}、{KOTLIN.relative_to(ROOT)}、{CSS.relative_to(ROOT)}")
+      f"{SWIFT.relative_to(ROOT)}、{KOTLIN.relative_to(ROOT)}、{CSS.relative_to(ROOT)}、{IOS.relative_to(ROOT)}")

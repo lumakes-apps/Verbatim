@@ -17,7 +17,7 @@
 
 | 資料夾 | 給誰用 | 線條粗細 |
 |---|---|---|
-| `custom/light/` | 手機（Fill 字型的字形、小工具）、遙控網頁 | Light |
+| `custom/light/` | 手機（Android 字型的字形、小工具；iOS 自訂 SF Symbol）、遙控網頁 | Light |
 | `custom/regular/` | Mac（自訂 SF Symbol） | Regular |
 
 目前的自訂版：
@@ -32,7 +32,7 @@
 改完執行三個產生器：
 
 ```sh
-python3 scripts/icons/gen_mac_symbols.py      # Mac、遙控網頁
+python3 scripts/icons/gen_mac_symbols.py      # Mac、iOS（ios_icons.txt，Light）、遙控網頁
 python3 android/tools/icons/gen_icons.py      # 手機字型、小工具
 ```
 

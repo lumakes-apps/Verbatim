@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """從 mac_icons.txt 產生 Mac 版的自訂 SF Symbol（Phosphor），放在 Verbatim/Assets.xcassets/Phosphor；
+從 ios_icons.txt 產生 iOS 版的（ios/VerbatimiOS/Assets.xcassets/Phosphor，素材名稱拿掉 -light）；
 從 remote_icons.txt 產生遙控網頁（remote.js）的 ICONS。
 
 自訂 SF Symbol 跟系統圖示一樣：跟著 .font() 縮放、跟文字基線對齊、可以上色。
@@ -24,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[2]
 LIST = Path(__file__).with_name("mac_icons.txt")
 OUT = ROOT / "Verbatim/Assets.xcassets/Phosphor"
 SWIFT = ROOT / "Verbatim/Features/Design/PhosphorNames.swift"
+IOS_LIST = Path(__file__).with_name("ios_icons.txt")
+IOS_OUT = ROOT / "ios/VerbatimiOS/Assets.xcassets/Phosphor"
+IOS_SWIFT = ROOT / "ios/VerbatimiOS/Shared/PhosphorNames.swift"
 REMOTE_LIST = Path(__file__).with_name("remote_icons.txt")
 REMOTE_JS = ROOT / "Verbatim/Remote/remote.js"
 REMOTE_BEGIN = "  // <phosphor-icons> 由 scripts/icons/gen_mac_symbols.py 依 remote_icons.txt 產生，不要手改"
@@ -81,9 +85,9 @@ def build(svg_text):
     return template(pen.getCommands(), x0, x0 + 256 * SCALE)
 
 
-def read_list():
+def read_list(path=LIST):
     icons = []
-    for line in LIST.read_text().splitlines():
+    for line in path.read_text().splitlines():
         line = line.split("#", 1)[0].strip()
         if line:
             icons.append(line)
@@ -124,28 +128,82 @@ def write_remote(assets):
     print(f"{len(rows)} 個遙控網頁圖示 → {REMOTE_JS.relative_to(ROOT)}")
 
 
+def write_symbols(out, assets, icons, family, asset_name):
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    (out / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
+    for icon in icons:
+        src = source(assets, icon, family)
+        name = f"ph.{asset_name(icon)}"
+        d = out / f"{name}.symbolset"
+        d.mkdir()
+        (d / f"{name}.svg").write_text(build(src.read_text()))
+        (d / "Contents.json").write_text(json.dumps(
+            {"info": {"author": "xcode", "version": 1}, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]},
+            indent=2) + "\n")
+
+
+def swift_case(name):
+    case = re.sub(r"-(\w)", lambda m: m.group(1).upper(), name)
+    return f"`{case}`" if case in SWIFT_KEYWORDS else case
+
+
+def ios_name(icon):
+    """iOS 的一般樣式是 Light，素材名稱不帶 -light：heart-light → heart。"""
+    return icon[: -len("-light")] if icon.endswith("-light") else icon
+
+
+def write_ios(assets):
+    icons = read_list(IOS_LIST)
+    write_symbols(IOS_OUT, assets, icons, "light", ios_name)
+    list_hash = hashlib.sha256(IOS_LIST.read_bytes()).hexdigest()[:16]
+    lines = [
+        "// 由 scripts/icons/gen_mac_symbols.py 依 scripts/icons/ios_icons.txt 產生，不要手改。",
+        f"// ios_icons.txt: {list_hash}  Phosphor {CORE_VERSION}",
+        "import SwiftUI",
+        "import UIKit",
+        "",
+        "/// Assets.xcassets/Phosphor 裡有的圖示（一般是 Light，-fill 是開啟／播放狀態）。打錯字或清單漏列就編譯失敗。",
+        "enum Ph: String {",
+    ]
+    lines += [f'    case {swift_case(ios_name(icon))} = "{ios_name(icon)}"' for icon in icons]
+    lines += [
+        "",
+        "    var assetName: String { \"ph.\" + rawValue }",
+        "}",
+        "",
+        "extension Image {",
+        "    init(ph: Ph) { self.init(ph.assetName) }",
+        "}",
+        "",
+        "extension Label where Title == Text, Icon == Image {",
+        "    /// 圖示一律走 template UIImage：用名稱指定的自訂符號放在 List 列、glass 按鈕、長按選單裡會畫不出來。",
+        "    init(_ title: String, ph: Ph) {",
+        "        self.init { Text(title) } icon: { Image(uiImage: UIImage(ph: ph).withRenderingMode(.alwaysTemplate)) }",
+        "    }",
+        "}",
+        "",
+        "extension UIImage {",
+        "    /// 工具列的 Menu 交給 UIKit 畫，用名稱指定的自訂符號會不見，要先轉成 UIImage。",
+        "    convenience init(ph: Ph) { self.init(named: ph.assetName)! }",
+        "}",
+    ]
+    IOS_SWIFT.write_text("\n".join(lines) + "\n")
+    print(f"{len(icons)} 個 iOS 圖示 → {IOS_OUT.relative_to(ROOT)}、{IOS_SWIFT.relative_to(ROOT)}")
+
+
 def main():
     icons = read_list()
     data = urllib.request.urlopen(CORE_TARBALL).read()
     if hashlib.sha256(data).hexdigest() != CORE_SHA256:
         sys.exit("Phosphor core 下載的檔案雜湊不符")
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
-    (OUT / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
     with tempfile.TemporaryDirectory() as tmp, tarfile.open(fileobj=io.BytesIO(data)) as tar:
         tar.extractall(tmp, filter="data")
         assets = Path(tmp) / "package/assets"
-        for icon in icons:
-            src = source(assets, icon, "regular")
-            name = f"ph.{icon}"
-            d = OUT / f"{name}.symbolset"
-            d.mkdir()
-            (d / f"{name}.svg").write_text(build(src.read_text()))
-            (d / "Contents.json").write_text(json.dumps(
-                {"info": {"author": "xcode", "version": 1}, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]},
-                indent=2) + "\n")
+        write_symbols(OUT, assets, icons, "regular", lambda icon: icon)
         write_remote(assets)
+        write_ios(assets)
 
     list_hash = hashlib.sha256(LIST.read_bytes()).hexdigest()[:16]
     lines = [
@@ -156,10 +214,7 @@ def main():
         "enum PhosphorName: String {",
     ]
     for icon in icons:
-        case = re.sub(r"-(\w)", lambda m: m.group(1).upper(), icon)
-        if case in SWIFT_KEYWORDS:
-            case = f"`{case}`"
-        lines.append(f'    case {case} = "{icon}"')
+        lines.append(f'    case {swift_case(icon)} = "{icon}"')
     lines.append("}")
     SWIFT.write_text("\n".join(lines) + "\n")
     print(f"{len(icons)} 個 Mac 圖示 → {OUT.relative_to(ROOT)}、{SWIFT.relative_to(ROOT)}")

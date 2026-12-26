@@ -1,0 +1,67 @@
+# iOS 版用到的 Phosphor 圖示。規則和手機版一樣：一般用 Light、播放控制與開啟／選中狀態用 Fill、12 以下用 Bold。
+# 寫法和 mac_icons.txt 相同（要帶樣式後綴）；產生的素材名稱會拿掉 -light：heart-light → ph.heart、heart-fill → ph.heart-fill。
+# 改完執行 scripts/icons/gen_mac_symbols.py，會重新產生 ios/VerbatimiOS/Assets.xcassets/Phosphor 與 Shared/PhosphorNames.swift。
+
+# 分頁（選中用 Fill）
+house-light
+house-fill
+disc-light
+disc-fill
+microphone-stage-light
+microphone-stage-fill
+playlist-light
+playlist-fill
+magnifying-glass-light
+
+# 播放控制
+play-fill
+pause-fill
+skip-back-fill
+skip-forward-fill
+shuffle-light
+shuffle-fill
+repeat-light
+repeat-fill
+repeat-once-fill
+
+# 正在播放底部切換（開啟用 Fill）
+quotes-light
+quotes-fill
+path-light
+path-fill
+queue-light
+queue-fill
+
+# 動作
+heart-light
+heart-fill
+dots-three-light
+plus-light
+check-light
+check-circle-fill
+trash-light
+x-light
+caret-down-light
+caret-right-light
+sort-ascending-light
+arrow-bend-down-right-light
+list-plus-light
+arrow-clockwise-light
+sign-out-light
+clock-counter-clockwise-light
+
+# 狀態與內容
+waveform-light
+music-note-light
+cloud-slash-light
+warning-light
+warning-fill
+info-light
+speaker-hifi-light
+
+# 設定
+gear-light
+hard-drives-light
+database-light
+stethoscope-light
+code-light
