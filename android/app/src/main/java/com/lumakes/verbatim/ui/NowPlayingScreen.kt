@@ -5,6 +5,8 @@ package com.lumakes.verbatim.ui
 import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.platform.LocalConfiguration
@@ -14,7 +16,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -90,13 +91,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -172,24 +173,10 @@ fun NowPlayingScreen(
     val fadeIn = Modifier.graphicsLayer { alpha = morph.contentAlpha }
 
     // 直向、橫向共用的區塊
-    val headerRow: @Composable () -> Unit = {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(Sym.keyboardArrowDown, "收合", 26.dp, onClick = onClose)
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(if (remoteName != null) "正在遙控" else "正在播放", style = VerbatimTheme.type.caption, color = c.textSecondary)
-                Text(remoteName ?: meta?.albumTitle?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(700),
-                    color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Box {
-                RoundButton(Sym.moreHoriz, "更多", 24.dp) { menu = true }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    albumId?.let { id ->
-                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
-                    }
-                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, IconSize.row) }, onClick = { menu = false; showRoute = true })
-                    DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, IconSize.row, filled = starred) }, onClick = { menu = false; toggleStar() })
-                }
-            }
+    /** 頂部把手（36×4）：提示可以往下滑收合；點一下也收合。沒有收合鈕，這是畫面上唯一看得到、讀得到的收合方式。 */
+    val grabber: @Composable (Modifier) -> Unit = { modifier ->
+        Box(modifier.quietClickable(onClose).semantics { contentDescription = "收合" }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(c.overlayStrong.copy(alpha = 0.2f + c.overlayStrong.alpha)))
         }
     }
     /** 歌名、音質、進度條、播放控制（封面頁）。 */
@@ -239,6 +226,16 @@ fun NowPlayingScreen(
             BottomButton(Sym.queue, "播放佇列", panel == NowPlayingPanel.QUEUE) {
                 panel = if (panel == NowPlayingPanel.QUEUE) NowPlayingPanel.COVER else NowPlayingPanel.QUEUE
             }
+            // 更多：選單錨在這顆按鈕上（下方沒空間時系統會往上開）
+            Box {
+                BottomButton(Sym.moreHoriz, "更多", menu) { menu = true }
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    albumId?.let { id ->
+                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
+                    }
+                    DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, IconSize.row, filled = starred) }, onClick = { menu = false; toggleStar() })
+                }
+            }
         }
     }
     // 螢幕很矮（手機橫放）時改成左右兩欄（設計稿 L1–L3）
@@ -260,8 +257,8 @@ fun NowPlayingScreen(
         if (!landscape) Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             if (panel == NowPlayingPanel.COVER) {
                 Column(Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    // 頁首：收合、來源、更多
-                    headerRow()
+                    // 頁首只留把手（歌名、專輯已在封面下方，不再重複）；位置跟歌詞／佇列的把手相同
+                    grabber(Modifier.fillMaxWidth().height(20.dp))
                     // 封面佔用剩下的空間並保持正方形；螢幕較矮時縮小，讓下方控制列留在畫面內
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val slot = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).onGloballyPositioned { morph.big = morph.boundsOf(it) }
@@ -274,30 +271,19 @@ fun NowPlayingScreen(
             } else {
                 // 歌詞／佇列（設計稿 14、13）：上方小封面＋歌名，中間內容，下方精簡控制列
                 Column(Modifier.weight(1f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.fillMaxWidth().height(20.dp).quietClickable { panel = NowPlayingPanel.COVER }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(c.overlayStrong.copy(alpha = 0.2f + c.overlayStrong.alpha)))
-                    }
+                    grabber(Modifier.fillMaxWidth().height(20.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val slot = Modifier.size(60.dp).onGloballyPositioned { morph.small = morph.boundsOf(it) }
-                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 0.dp)
+                        // 點小封面回到封面頁（同 iOS、Apple Music）；左右滑照樣切歌
+                        GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = 0.dp,
+                            onTap = "回到封面" to { panel = NowPlayingPanel.COVER })
                         Column(Modifier.weight(1f).then(fadeIn), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(meta?.title?.toString().orEmpty(), style = VerbatimTheme.type.headline.weight(800), color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(subtitle, style = VerbatimTheme.type.callout, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Row(Modifier.then(fadeIn), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            // 愛心不加圓形外框，只留圖示
-                            Box(Modifier.size(36.dp).quietClickable(toggleStar), contentAlignment = Alignment.Center) {
-                                Symbol(Sym.favorite, IconSize.toolbar, tint = if (starred) c.accent else c.textPrimary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
-                            }
-                            Box {
-                                SmallRoundButton(Sym.moreHoriz, "更多") { menu = true }
-                                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                    albumId?.let { id ->
-                                        DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
-                                    }
-                                    DropdownMenuItem(text = { Text("訊號路徑") }, leadingIcon = { Symbol(Sym.route, IconSize.row) }, onClick = { menu = false; showRoute = true })
-                                }
-                            }
+                        // 愛心不加圓形外框，只留圖示
+                        Box(Modifier.size(36.dp).then(fadeIn).quietClickable(toggleStar), contentAlignment = Alignment.Center) {
+                            Symbol(Sym.favorite, IconSize.toolbar, tint = if (starred) c.accent else c.textPrimary, filled = starred, contentDescription = if (starred) "從喜愛移除" else "加入喜愛")
                         }
                     }
                     val content = Modifier.weight(1f).fillMaxWidth().then(fadeIn)
@@ -311,26 +297,26 @@ fun NowPlayingScreen(
                     }
                 }
             }
-            // 底部：歌詞、訊號路徑、佇列
-            switcher(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 72.dp), Arrangement.SpaceBetween) // scale-ok：三個切換鈕集中在中間
+            // 底部：歌詞、訊號路徑、佇列、更多（三種面板共用）
+            switcher(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 48.dp), Arrangement.SpaceBetween)
             Spacer(Modifier.height(16.dp))
         } else Row(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 40.dp, end = 40.dp, top = 6.dp, bottom = 10.dp),
+            // 上方 16 留給把手
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 40.dp, end = 40.dp, top = 16.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(if (panel == NowPlayingPanel.COVER) 44.dp else 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (panel == NowPlayingPanel.COVER) {
-                // L1：左邊大封面（以高度為準的正方形），下方歌詞／訊號路徑／佇列（跟 L2／L3 同一組切換器）；右邊資訊與控制
+                // L1：左邊大封面（以高度為準的正方形），下方歌詞／訊號路徑／佇列／更多（跟 L2／L3 同一組切換器）；右邊資訊與控制
                 BoxWithConstraints(Modifier.fillMaxHeight()) {
                     val side = maxHeight - 48.dp
                     Column(Modifier.width(side).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                         val slot = Modifier.size(side).onGloballyPositioned { morph.big = morph.boundsOf(it) }
                         GestureCover(art, coverModifier.then(slot).then(morph.hideWhileMorphing), player, elevation = Tokens.Effect.cover.dp)
-                        switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
+                        switcher(Modifier.fillMaxWidth().height(40.dp).then(fadeIn), Arrangement.SpaceBetween)
                     }
                 }
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-                    headerRow()
                     Column(Modifier.fillMaxWidth().then(fadeIn), verticalArrangement = Arrangement.spacedBy(14.dp)) { trackInfo() }
                 }
             } else {
@@ -353,7 +339,7 @@ fun NowPlayingScreen(
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    switcher(Modifier.height(40.dp).then(fadeIn), Arrangement.spacedBy(8.dp))
+                    switcher(Modifier.fillMaxWidth().height(40.dp).then(fadeIn), Arrangement.SpaceBetween)
                 }
                 }
                 val content = Modifier.weight(1f).fillMaxHeight().then(fadeIn)
@@ -361,6 +347,8 @@ fun NowPlayingScreen(
                 else QueueView(player, state, content)
             }
         }
+        // 橫向：把手放在整個畫面的頂部中間（三種面板都一樣）
+        if (landscape) grabber(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).size(96.dp, 16.dp))
         MorphingCover(art, morph)
     }
     if (showRoute) SignalPathSheet(quality, state, player, snapshot) { showRoute = false }
@@ -371,9 +359,10 @@ private const val COVER_HINT_KEY = "landscapeCoverHintShown"
 /**
  * 橫向歌詞／佇列的封面：點一下播放／暫停（中央閃一下圖示），左右滑切上一首／下一首（封面跟著手指，
  * 滑不夠遠就彈回）。第一次出現時顯示一次操作提示。讀螢幕時提供同樣的三個動作。
+ * 有 [onTap]（讀螢幕的名稱 to 動作）時，點一下改做這件事，例如直向歌詞／佇列的小封面點了回到封面頁。
  */
 @Composable
-private fun GestureCover(art: String?, modifier: Modifier, player: Player, elevation: Dp = Tokens.Effect.cover.dp) {
+private fun GestureCover(art: String?, modifier: Modifier, player: Player, elevation: Dp = Tokens.Effect.cover.dp, onTap: Pair<String, () -> Unit>? = null) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val offset = remember { Animatable(0f) }
@@ -386,6 +375,9 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, eleva
         Util.handlePlayPauseButtonAction(player)
         scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(650, delayMillis = 150)) }
     }
+    // pointerInput 不因 onTap 每次重組都是新的物件而重啟
+    val tapAction by rememberUpdatedState(onTap)
+    fun tap() = tapAction?.second?.invoke() ?: toggle()
     fun skip(next: Boolean, width: Float) = scope.launch {
         offset.animateTo(if (next) -width else width, tween(160))
         if (next) player.seekToNext() else player.seekToPrevious()
@@ -411,13 +403,13 @@ private fun GestureCover(art: String?, modifier: Modifier, player: Player, eleva
                 }
                 .semantics {
                     contentDescription = "封面"
-                    onClick("播放／暫停") { toggle(); true }
+                    onClick(onTap?.first ?: "播放／暫停") { tap(); true }
                     customActions = listOf(
                         CustomAccessibilityAction("上一首") { player.seekToPrevious(); true },
                         CustomAccessibilityAction("下一首") { player.seekToNext(); true },
                     )
                 }
-                .pointerInput(player) { detectTapGestures(onTap = { toggle() }) }
+                .pointerInput(player) { detectTapGestures(onTap = { tap() }) }
                 .pointerInput(player) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -465,24 +457,6 @@ private fun Transport(state: PlayerUiState, player: Player, big: Boolean) {
     }
 }
 
-/** 頁首的半透明圓鈕（40）。 */
-@Composable
-private fun RoundButton(icon: String, label: String, size: Dp, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).quietClickable(onClick).clip(CircleShape).background(VerbatimTheme.colors.overlay), contentAlignment = Alignment.Center) {
-        Symbol(icon, size, contentDescription = label)
-    }
-}
-
-/** 歌詞／佇列頁首的小圓鈕（36、細框）。 */
-@Composable
-private fun SmallRoundButton(icon: String, label: String, filled: Boolean = false, tint: Color = VerbatimTheme.colors.textPrimary, onClick: () -> Unit) {
-    val c = VerbatimTheme.colors
-    Box(
-        Modifier.size(36.dp).quietClickable(onClick).clip(CircleShape).background(c.overlay).border(1.dp, c.glassRim, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { Symbol(icon, IconSize.row, tint = tint, filled = filled, contentDescription = label) }
-}
-
 /** 底部的切換鈕（44 圓形），選中時有淡淡的底色。 */
 @Composable
 private fun BottomButton(icon: String, label: String, active: Boolean, onClick: () -> Unit) {
@@ -493,7 +467,7 @@ private fun BottomButton(icon: String, label: String, active: Boolean, onClick: 
     ) { Symbol(icon, IconSize.toolbar, tint = if (active) c.textPrimary else c.textSecondary, filled = active, contentDescription = label) }
 }
 
-/** 輸出（沒有底色，跟左邊的格式排成一行資訊）：遙控 Mac 時是 Mac 的輸出裝置；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
+/** 輸出（沒有底色，跟左邊的格式排成一行資訊）：遙控 Mac 時是「遙控 Mac 名稱 · Mac 的輸出裝置」；接 USB DAC 時是 DAC 收到的格式；其他是交給系統的格式。 */
 @Composable
 private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: OutputSnapshot, onClick: () -> Unit) {
     val c = VerbatimTheme.colors
@@ -503,7 +477,8 @@ private fun OutputChip(remoteName: String?, remoteDevice: String?, snapshot: Out
     val dacApplied = dac?.applied?.takeIf { remoteName == null && it.matched }
     val x = exclusive?.takeIf { remoteName == null }
     val label = when {
-        remoteName != null -> remoteDevice ?: remoteName
+        // 頁首拿掉後，遙控哪台 Mac 只在這裡看得到，名稱放前面（太長時截掉的是後面的裝置名）
+        remoteName != null -> listOfNotNull("遙控 $remoteName", remoteDevice?.takeIf { it != remoteName }).joinToString(" · ")
         x != null -> "獨占 · ${x.bitDepth}/${khz(x.sampleRate)}"
         dacApplied != null -> "${dacApplied.bitDepth}-bit · ${khz(dacApplied.sampleRate)} kHz"
         snapshot.output != null -> outputLabel(snapshot.output.encoding, snapshot.output.sampleRate)
