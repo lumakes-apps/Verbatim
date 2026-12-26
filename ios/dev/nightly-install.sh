@@ -14,6 +14,7 @@ REPO=${0:A:h:h:h}
 WORKTREE=$HOME/Library/Caches/com.lumakes.verbatim.nightly/src
 DEVICE=${VERBATIM_DEVICE:-00008140-000171C936DB001C}
 TEAM=${VERBATIM_TEAM:-W8R8MN2P83}
+# App 和小工具（.widgets）的描述檔都要處理：比對 App ID 本身或「App ID.」開頭
 APP_ID=$TEAM.com.lumakes.verbatim
 LOG_DIR=$HOME/Library/Logs/Verbatim
 
@@ -36,12 +37,13 @@ for attempt in {1..12}; do
 done
 
 # 免費帳號的描述檔 7 天到期，Xcode 會一直沿用到過期，那樣裝上去的 App 很快又打不開。
-# 剩不到 2 天就刪掉，讓這次編譯重新申請一份 7 天的。
+# 剩不到 2 天就刪掉，讓這次編譯重新申請一份 7 天的（小工具的描述檔也一起，不然小工具會比 App 先失效）。
 for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
   for profile in "$dir"/*.mobileprovision(N); do
     plist=$(mktemp)
     security cms -D -i "$profile" >$plist 2>/dev/null
-    if [[ $(plutil -extract Entitlements.application-identifier raw -o - $plist 2>/dev/null) == $APP_ID ]]; then
+    app_id=$(plutil -extract Entitlements.application-identifier raw -o - $plist 2>/dev/null)
+    if [[ $app_id == $APP_ID || $app_id == $APP_ID.* ]]; then
       expires=$(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$(plutil -extract ExpirationDate raw -o - $plist)" +%s 2>/dev/null || echo 0)
       if (( expires - $(date +%s) < 2 * 86400 )); then
         echo "profile $profile:t expires soon, removing"

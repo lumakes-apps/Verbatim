@@ -13,6 +13,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # App 和小工具的版本號要一樣（不一樣安裝時會警告）
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
 
 packages:
   AudioCore:
@@ -28,6 +31,9 @@ targets:
         - VerbatimiOSUITests
     sources:
       - path: VerbatimiOS
+        type: syncedFolder
+      # 和小工具共用：nowplaying.json 的格式、按鈕的 App Intents、小工具畫面（debug 截圖頁也用）
+      - path: WidgetShared
         type: syncedFolder
       # 和 Mac 版共用的程式（直接編同一份檔案，Mac 那邊不用改）：
       # Subsonic API、伺服器與 Keychain、音檔快取、邊下載邊播、媒體庫快取、離線下載的記錄，以及播放控制（佇列、隨機、gapless、訊號路徑、scrobble）。
@@ -70,6 +76,13 @@ targets:
     dependencies:
       - package: AudioCore
         product: AudioCore
+      # 桌面小工具、控制中心（docs/IOS-WIDGET.md）
+      - target: VerbatimWidgets
+    # 和小工具共用 App Group：App 寫 nowplaying.json、cover.jpg，小工具讀
+    entitlements:
+      path: Config/Verbatim.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.lumakes.verbatim]
     info:
       path: Config/Info.plist
       properties:
@@ -83,6 +96,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # 鎖定螢幕、切到別的 App 時繼續播放
         UIBackgroundModes: [audio]
+        # 小工具點一下打開「正在播放」：verbatim://now-playing
+        CFBundleURLTypes:
+          - CFBundleURLName: com.lumakes.verbatim
+            CFBundleURLSchemes: [verbatim]
         # 自架 Navidrome 常在區網：要有說明，系統才會詢問「區域網路」權限
         NSLocalNetworkUsageDescription: 連線到你在區域網路上的 Navidrome 伺服器。
         NSAppTransportSecurity:
@@ -92,12 +109,45 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.verbatim
         PRODUCT_NAME: Verbatim
-        MARKETING_VERSION: 0.1.0
-        CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: App
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
+
+  # 桌面小工具＋控制中心按鈕（docs/IOS-WIDGET.md）。bundle ID、App Group 是免費帳號第一次編譯時註冊的，不能改名。
+  VerbatimWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VerbatimWidgets
+        type: syncedFolder
+      - path: WidgetShared
+        type: syncedFolder
+      # App 的色票與 Phosphor 圖示名稱（由腳本產生在 App 的資料夾裡）。圖示本身複製一小份在 VerbatimWidgets/Assets.xcassets
+      - path: VerbatimiOS/Shared/Tokens.swift
+        group: Shared
+      - path: VerbatimiOS/Shared/PhosphorNames.swift
+        group: Shared
+    entitlements:
+      path: Config/VerbatimWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.lumakes.verbatim]
+    info:
+      path: Config/VerbatimWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Verbatim
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hant
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lumakes.verbatim.widgets
+        PRODUCT_NAME: VerbatimWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 
   # UI 測試（模擬器不能點，手勢只能用 XCUITest 驗）。跑法見 ios/README.md「UI 測試」。
   VerbatimiOSUITests:

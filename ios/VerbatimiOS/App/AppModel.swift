@@ -28,6 +28,7 @@ final class AppModel {
     @ObservationIgnored let libraryCache = LibraryCache()
 
     @ObservationIgnored private var nowPlaying: NowPlayingBridge?
+    @ObservationIgnored private var widgets: WidgetBridge?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var connectTask: Task<Void, Never>?
     /// 被來電、Siri 打斷時正在播放：中斷結束後要接著播。
@@ -40,6 +41,7 @@ final class AppModel {
         // iOS 不能獨占裝置，hogMode 沒有作用；輸出永遠跟著系統目前的路由
         player = PlayerController(device: .current, hogMode: false)
         nowPlaying = NowPlayingBridge(player: player)
+        widgets = WidgetBridge(player: player) { [weak self] art in self?.coverURL(art, size: 300) }
         player.onTrackChange = { [weak self] in
             self?.trackChanged()
             self?.scheduleQueueSave()
@@ -57,6 +59,8 @@ final class AppModel {
                 ? testTones.entry(for: song) : downloads.store.localEntry(for: song, serverID: serverID)
         }
         downloads.clientFor = { [weak self] serverID in serverID == self?.servers.currentID ? self?.client : nil }
+        // 小工具、控制中心的按鈕（App Intents）由系統在 App 的程序裡執行
+        PlaybackCommands.handler = { [weak self] command in await self?.perform(command) }
         observeInterruptions()
         connect()
         DebugLaunch.start(self)
@@ -359,6 +363,20 @@ final class AppModel {
 
     private func trackChanged() {
         nowPlaying?.update(coverURL: coverURL(player.current?.coverArt, size: 600))
+        widgets?.update()
+    }
+
+    /// 小工具、控制中心按的按鈕。App 剛被系統叫起來時佇列還是空的：等連線、從伺服器還原佇列做完再動作。
+    func perform(_ command: PlaybackCommand) async {
+        if player.current == nil { await connectTask?.value }
+        switch command {
+        case .togglePlayPause: player.togglePlayPause()
+        case .setPlaying(let on): if on != player.isPlaying { player.togglePlayPause() }
+        case .next: player.next()
+        case .previous: player.previous()
+        case .toggleShuffle: player.toggleShuffle()
+        case .cycleRepeat: player.cycleRepeat()
+        }
     }
 
     private func scrobble(_ song: Song, submission: Bool) {

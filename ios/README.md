@@ -4,6 +4,7 @@ iPhone 版的 Verbatim。規劃與進度在 [`docs/IOS-PLAN.md`](../docs/IOS-PLA
 
 - iOS 26.1 以上、只做 iPhone、Swift 6、沒有第三方套件。
 - 圖示：Phosphor Light（開啟狀態 Fill），清單在 `scripts/icons/ios_icons.txt`，`scripts/icons/gen_mac_symbols.py` 產生到 `VerbatimiOS/Assets.xcassets/Phosphor`。色票、尺寸由 `Design/System/gen_tokens.py` 產生 `Shared/Tokens.swift`。
+- 桌面小工具（主畫面小、中）與控制中心按鈕：extension 在 `VerbatimWidgets/`，和 App 共用的程式（nowplaying.json 的格式、按鈕的 App Intents、小工具畫面）在 `WidgetShared/`，兩個 target 都編。App 用 App Group `group.com.lumakes.verbatim` 寫資料給小工具。規劃與實作結果在 [`docs/IOS-WIDGET.md`](../docs/IOS-WIDGET.md)。小工具用的圖示是從 App 的素材複製的一小份（`VerbatimWidgets/Assets.xcassets/Phosphor`），App 那份重新產生時要記得一起換。
 - 播放引擎和 Mac 共用：`Packages/AudioCore`（iOS 版輸出層在 `Sources/AudioCore/iOS/`），以及 Mac 的 Subsonic、伺服器、快取、播放邏輯原始檔（清單在 `project.yml`）。Mac App 的程式（`Verbatim/`）沒有為 iOS 改；AudioCore 只把 HAL 相關的部分用 `#if os(macOS)` 包起來。
 
 ## 建置
@@ -30,10 +31,11 @@ ios/dev/install-device.sh --console  # 安裝後開在診斷頁，每 3 秒印�
 - 第一次安裝後要在 iPhone 的「設定 > 一般 > VPN 與裝置管理」信任開發者。
 - 換手機或帳號：`VERBATIM_DEVICE=<UDID> VERBATIM_TEAM=<Team ID> ios/dev/install-device.sh`。UDID 用 `xcrun devicectl list devices` 查。
 - 和香譜共用編譯鎖 `/tmp/scentlog-xcode.lock`，兩邊不會同時編譯。
+- **新增 App Group 或其他 capability 時**：命令列的 `-allowProvisioningUpdates` 只會在 App ID 打開 capability，不會註冊新的 group（描述檔裡會是空陣列，編譯錯誤是 “doesn't match the entitlements file's value for the com.apple.security.application-groups entitlement”）。要在 Xcode 打開 `VerbatimiOS.xcodeproj`，把相關 target 的 Team 選成自己的 Personal Team，讓 Xcode 註冊一次。之後命令列重新申請的描述檔就會帶著（下次 `xcodegen` 會把 GUI 選的 Team 蓋掉，沒關係）。
 
 ### 每晚自動重裝
 
-`dev/nightly-install.sh` 每晚把 GitHub 上 main 的最新版編譯後裝到 iPhone，7 天的簽章就不會過期。它用獨立的 worktree（`~/Library/Caches/com.lumakes.verbatim.nightly/src`）跟著 `origin/main`，不會裝到還沒合併的程式，也不動 repo 的工作區。簽章剩不到 2 天時，會先刪掉舊的描述檔，讓 Xcode 重新申請一份 7 天的。
+`dev/nightly-install.sh` 每晚把 GitHub 上 main 的最新版編譯後裝到 iPhone，7 天的簽章就不會過期。它用獨立的 worktree（`~/Library/Caches/com.lumakes.verbatim.nightly/src`）跟著 `origin/main`，不會裝到還沒合併的程式，也不動 repo 的工作區。簽章剩不到 2 天時，會先刪掉舊的描述檔（App 和小工具 `.widgets` 的都會刪），讓 Xcode 重新申請一份 7 天的。
 
 - **排程**：`~/Library/LaunchAgents/com.lumakes.verbatim.nightly-install.plist`，每天 03:30（香譜在 03:00）。Mac 在睡眠的話，醒來後補跑。iPhone 要接著線或在同一個 Wi-Fi，最多等一小時。
 - **執行方式**：launchd 透過 `~/Applications/Verbatim Nightly Install.app`（`osacompile` 做的小 App，只有一行 `do shell script`）啟動腳本。背景的 zsh 讀不到「文件」資料夾，這個小 App 只需要允許一次「文件」權限。
@@ -78,13 +80,17 @@ App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
 | `VERBATIM_DEBUG_PLAY` | 測試音檔名（例如 `rate-24-96000.flac`）；登入伺服器時 `first-album` 播最新一張專輯 |
 | `VERBATIM_DEBUG_SERVER` | `網址\|帳號\|密碼`，還沒登入時自動登入（例如 Navidrome 的公開 demo） |
 | `VERBATIM_DEBUG_DUMP` | 每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout |
+| `VERBATIM_DEBUG_WIDGETS` | `card`、`cover`、`tinted`：整個畫面換成小工具截圖頁，畫出小、中尺寸的播放中／暫停／沒在播放（資料讀 App Group，搭配 `VERBATIM_DEBUG_PLAY=first-album`）；後面加 `-sample`（例如 `card-sample`）改用長歌名、FLAC 24/192 的範例檢查會不會擠。`tinted` 只是近似，真正的染色外觀要在手機上看 |
 
 截圖用 `ios/dev/shot.sh`：編譯 → 裝到模擬器 → 帶參數啟動 → 截圖，預設自動登入公開 demo。好幾個人同時開發時用同一把鎖輪流，不會同時編譯。
 
 ```sh
 ios/dev/shot.sh /tmp/album.png dark 10 VERBATIM_DEBUG_TAB=albums VERBATIM_DEBUG_PUSH=album
 ios/dev/shot.sh build    # 只編譯
+ios/dev/shot.sh /tmp/ios-widget-card-light.png light 25 VERBATIM_DEBUG_WIDGETS=card VERBATIM_DEBUG_PLAY=first-album   # 小工具
 ```
+
+`shot.sh` 不會跑 `xcodegen`：改過 `project.yml` 要先在 `ios/` 跑一次（`install-device.sh` 會自己跑）。
 
 看狀態輸出：
 

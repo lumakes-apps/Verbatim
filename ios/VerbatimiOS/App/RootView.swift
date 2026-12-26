@@ -9,7 +9,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if app.servers.current == nil {
+            if let mode = DebugLaunch.widgets {
+                WidgetGallery(mode: mode)
+            } else if app.servers.current == nil {
                 NavigationStack { LoginView() }
             } else {
                 tabs
@@ -17,6 +19,7 @@ struct RootView: View {
         }
         .environment(nav)
         .task { debugLaunch() }
+        .onOpenURL { openURL($0) }
     }
 
     private var tabs: some View {
@@ -49,6 +52,21 @@ struct RootView: View {
         }
         .sheet(isPresented: $nav.showsSettings) {
             SettingsView()
+        }
+    }
+
+    /// verbatim://now-playing（點小工具）：展開正在播放。App 剛被打開時佇列還沒從伺服器還原，等一下（最多 10 秒）。
+    private func openURL(_ url: URL) {
+        guard url.scheme == "verbatim", url.host() == "now-playing" else { return }
+        Task {
+            for _ in 0..<50 {
+                if app.player.current != nil {
+                    nav.showsSettings = false
+                    nav.showsNowPlaying = true
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
         }
     }
 

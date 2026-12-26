@@ -29,6 +29,9 @@ enum DebugLaunch {
         else { return nil }
         return (String(parts[0]), String(parts[1]), String(parts[2]))
     }
+    /// VERBATIM_DEBUG_WIDGETS=card｜cover｜tinted：整個畫面換成小工具截圖頁（WidgetGallery），
+    /// 畫出小、中兩種尺寸的播放中／暫停／沒在播放。搭配 VERBATIM_DEBUG_PLAY=first-album 才有真的歌和封面
+    static var widgets: String? { value("VERBATIM_DEBUG_WIDGETS") }
     /// VERBATIM_DEBUG_DUMP=1：每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout
     static var dump: Bool { value("VERBATIM_DEBUG_DUMP") != nil }
 
