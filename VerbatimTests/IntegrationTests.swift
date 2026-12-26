@@ -133,6 +133,34 @@ final class DownloadIntegrationTests: XCTestCase {
         XCTAssertEqual(audioFiles.filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }, [])
     }
 
+    func testDownloadsRunInParallel() async throws {
+        let client = SubsonicClient(
+            credentials: SubsonicCredentials(
+                baseURL: URL(string: "https://demo.navidrome.org")!, username: "demo", password: "demo"))
+        let albums = try await client.albumList(.newest, size: 1)
+        let album = try await client.album(id: try XCTUnwrap(albums.first).id)
+        let songs = Array((album.song ?? []).prefix(4))
+        XCTAssertEqual(songs.count, 4)
+
+        let root = FileManager.default.temporaryDirectory.appending(path: "lp-parallel-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DownloadStore(root: root)
+        let saved = store.parallel
+        defer { store.parallel = saved }  // 設定存在 UserDefaults，測完還原
+        store.parallel = 3
+        let server = UUID()
+        let collection = DownloadCollection.album(id: album.id, name: album.name)
+        store.download(songs, as: collection, coverArt: nil, client: client, serverID: server)
+        // 進行中的進度是每首的加總：超過 1 首份，代表真的有好幾首同時在下載
+        var peak = 0.0
+        try await waitUntil {
+            peak = max(peak, store.progress[collection.key]?.current ?? 0)
+            return store.progress[collection.key] == nil
+        }
+        XCTAssertGreaterThan(peak, 1)
+        for song in songs { XCTAssertNotNil(store.localEntry(for: song, serverID: server)) }
+    }
+
     private func waitUntil(timeout: TimeInterval = 120, _ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {

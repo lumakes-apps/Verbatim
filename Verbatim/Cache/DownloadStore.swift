@@ -63,17 +63,31 @@ final class DownloadStore {
     private(set) var collections: [CollectionInfo] = []
     /// 進行中的下載（以 collection key 區分）。
     private(set) var progress: [String: Progress] = [:]
+    /// 同時下載幾首（每首一條連線），和 Android、iOS 一樣預設 2。
+    /// 改了立刻生效：多出來的名額馬上開始下一首，減少的等手上的下載完。
+    var parallel: Int {
+        didSet {
+            UserDefaults.standard.set(parallel, forKey: Self.parallelKey)
+            startWorker()
+        }
+    }
+    static let parallelChoices = [1, 2, 3, 4, 6]
+    private static let parallelKey = "downloads.parallel"
 
     @ObservationIgnored let root: URL
     @ObservationIgnored private var queue: [(serverID: UUID, song: Song, key: String, client: SubsonicClient)] = []
-    @ObservationIgnored private var worker: Task<Void, Never>?
-    @ObservationIgnored private var currentJob: (serverID: UUID, key: String, task: Task<Void, Never>)?
+    /// 下載中的歌：每首一個任務，取消整組時可以立刻中斷。
+    @ObservationIgnored private var running: [UUID: (serverID: UUID, key: String, task: Task<Void, Never>)] = [:]
+    /// 下載中每首歌的進度（0…1），同一組的加總就是 `Progress.current`。
+    @ObservationIgnored private var fractions: [UUID: Double] = [:]
 
     init(root: URL? = nil) {
         self.root =
             root
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "downloads")
+        let saved = UserDefaults.standard.integer(forKey: Self.parallelKey)
+        parallel = Self.parallelChoices.contains(saved) ? saved : 2
         load()
     }
 
@@ -184,7 +198,7 @@ final class DownloadStore {
     /// 移除一組下載（下載中就是取消）：排隊中的不再下載，正在下載的那首立刻中斷。
     func remove(_ info: CollectionInfo) {
         queue.removeAll { $0.serverID == info.serverID && $0.key == info.key }
-        if let job = currentJob, job.serverID == info.serverID, job.key == info.key { job.task.cancel() }
+        for job in running.values where job.serverID == info.serverID && job.key == info.key { job.task.cancel() }
         progress[info.key] = nil
         collections.removeAll { $0.id == info.id }
         for songID in info.songIDs {
@@ -203,7 +217,7 @@ final class DownloadStore {
 
     func removeAll() {
         queue.removeAll()
-        worker?.cancel()
+        for job in running.values { job.task.cancel() }
         progress.removeAll()
         records.removeAll()
         collections.removeAll()
@@ -213,22 +227,38 @@ final class DownloadStore {
 
     // MARK: 內部
 
+    /// 名額還沒滿就從佇列開始下一首。
     private func startWorker() {
-        guard worker == nil else { return }
-        worker = Task { [weak self] in
-            while let self, !Task.isCancelled, !self.queue.isEmpty {
-                let job = self.queue.removeFirst()
-                // 每首歌一個子任務，取消整組時可以立刻中斷正在下載的這首
-                let task = Task { await self.run(job) }
-                self.currentJob = (job.serverID, job.key, task)
-                await task.value
-                self.currentJob = nil
+        while running.count < parallel, !queue.isEmpty {
+            let job = queue.removeFirst()
+            let id = UUID()
+            let task = Task { [weak self] in
+                await self?.run(job, id: id)
+                self?.finished(id)
             }
-            self?.worker = nil
+            running[id] = (job.serverID, job.key, task)
         }
     }
 
-    private func run(_ job: (serverID: UUID, song: Song, key: String, client: SubsonicClient)) async {
+    private func finished(_ id: UUID) {
+        let key = running.removeValue(forKey: id)?.key
+        fractions[id] = nil
+        if let key { updateCurrent(key) }
+        startWorker()
+    }
+
+    /// 已經結束的歌晚到的進度不算（`running` 裡已經沒有它）。
+    private func setFraction(_ value: Double, job id: UUID) {
+        guard let key = running[id]?.key else { return }
+        fractions[id] = value
+        updateCurrent(key)
+    }
+
+    private func updateCurrent(_ key: String) {
+        progress[key]?.current = running.reduce(0) { $0 + ($1.value.key == key ? fractions[$1.key] ?? 0 : 0) }
+    }
+
+    private func run(_ job: (serverID: UUID, song: Song, key: String, client: SubsonicClient), id: UUID) async {
         let fileName = Self.fileName(for: job.song)
         let destination = fileURL(serverID: job.serverID, fileName: fileName)
         let key = job.key
@@ -236,15 +266,15 @@ final class DownloadStore {
             let size = try await FileDownloader.download(
                 from: job.client.streamURL(songID: job.song.id), to: destination
             ) { p in
-                Task { @MainActor [weak self] in self?.progress[key]?.current = p }
+                Task { @MainActor [weak self] in self?.setFraction(p, job: id) }
             }
             // 下載途中整組被移除了：commit 會丟掉這個檔案（除非它也屬於其他組）
             guard commit(job.song, key: key, serverID: job.serverID, fileName: fileName, size: size) else { return }
             progress[key]?.done += 1
         } catch {
-            progress[key]?.failed += 1
+            // 整組被移除（取消）的不算失敗：同一組馬上又按下載時，不能算到新的那一輪
+            if !Task.isCancelled { progress[key]?.failed += 1 }
         }
-        progress[key]?.current = 0
         if let p = progress[key], p.done + p.failed >= p.total, p.failed == 0 { progress[key] = nil }
     }
 

@@ -82,7 +82,17 @@ private struct CacheSettings: View {
     @State private var confirmingLibrary = false
 
     var body: some View {
+        @Bindable var downloads = model.downloads
         Form {
+            Section {
+                Picker("同時下載", selection: $downloads.parallel) {
+                    ForEach(DownloadStore.parallelChoices, id: \.self) { Text("\($0) 首").tag($0) }
+                }
+            } header: {
+                Text("下載")
+            } footer: {
+                Text("同時下載幾首歌，每首一條連線。伺服器或網路比較慢時可以調低。").font(.caption).foregroundStyle(.secondary)
+            }
             Section {
                 ForEach([ImageKind.artist, .album, .song, .playlist], id: \.self) { kind in
                     row(kind.title, .images(kind))
