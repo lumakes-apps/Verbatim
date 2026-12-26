@@ -26,10 +26,20 @@ ios/dev/install-device.sh            # 編譯 Debug 版並安裝
 ios/dev/install-device.sh --console  # 安裝後開在診斷頁，每 3 秒印出路由、取樣率切換、訊號路徑
 ```
 
-- 用免費 Apple ID 簽章（Team `W8R8MN2P83`），**7 天後 App 會打不開**，重跑一次就好。
+- 用免費 Apple ID 簽章（Team `W8R8MN2P83`），**7 天後 App 會打不開**，重跑一次就好（或用下面的每晚自動重裝）。
 - 第一次安裝後要在 iPhone 的「設定 > 一般 > VPN 與裝置管理」信任開發者。
 - 換手機或帳號：`VERBATIM_DEVICE=<UDID> VERBATIM_TEAM=<Team ID> ios/dev/install-device.sh`。UDID 用 `xcrun devicectl list devices` 查。
 - 和香譜共用編譯鎖 `/tmp/scentlog-xcode.lock`，兩邊不會同時編譯。
+
+### 每晚自動重裝
+
+`dev/nightly-install.sh` 每晚把 GitHub 上 main 的最新版編譯後裝到 iPhone，7 天的簽章就不會過期。它用獨立的 worktree（`~/Library/Caches/com.lumakes.verbatim.nightly/src`）跟著 `origin/main`，不會裝到還沒合併的程式，也不動 repo 的工作區。簽章剩不到 2 天時，會先刪掉舊的描述檔，讓 Xcode 重新申請一份 7 天的。
+
+- **排程**：`~/Library/LaunchAgents/com.lumakes.verbatim.nightly-install.plist`，每天 03:30（香譜在 03:00）。Mac 在睡眠的話，醒來後補跑。iPhone 要接著線或在同一個 Wi-Fi，最多等一小時。
+- **執行方式**：launchd 透過 `~/Applications/Verbatim Nightly Install.app`（`osacompile` 做的小 App，只有一行 `do shell script`）啟動腳本。背景的 zsh 讀不到「文件」資料夾，這個小 App 只需要允許一次「文件」權限。
+- **記錄**：`~/Library/Logs/Verbatim/`。失敗時會跳 Mac 通知。
+- **馬上跑一次**：`launchctl kickstart gui/$(id -u)/com.lumakes.verbatim.nightly-install`
+- **停用**：`launchctl bootout gui/$(id -u)/com.lumakes.verbatim.nightly-install`
 
 ## 第 0 階段實機驗證
 
