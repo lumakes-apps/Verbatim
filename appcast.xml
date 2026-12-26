@@ -3,37 +3,31 @@
     <channel>
         <title>Verbatim</title>
         <item>
-            <title>1.2.0</title>
-            <pubDate>Sat, 26 Dec 2026 21:19:37 +0800</pubDate>
+            <title>1.3.0</title>
+            <pubDate>Sat, 26 Dec 2026 22:44:58 +0800</pubDate>
             <link>https://github.com/lumakes-apps/Verbatim</link>
             <sparkle:fullReleaseNotesLink>https://github.com/lumakes-apps/Verbatim/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>157</sparkle:version>
-            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <sparkle:version>162</sparkle:version>
+            <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.2.0：按鈕、進度條、列表和陰影統一成同一套樣式。
+            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.3.0：隨機播放改成可開可關的模式，打亂得更平均。
 
 > ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了舊版的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
 
 ## 這一版有什麼
 
-- **按鈕與分段選擇器統一**：專輯、藝人頁的「播放」「隨機」改成膠囊形按鈕（主要按鈕實心、次要按鈕淺底）；訊號路徑的模式切換等分段選擇器改成中性的樣式，選中的那格浮起來、字變粗
-- **進度條統一**：播放列、浮動迷你播放器、選單列的進度條用同一個樣式，已播放的部分是文字色，剩餘時間前面加「−」
-- **品質燈**：分成三種大小，只有代表正在播放的那顆會發光；迷你播放器、格式標籤上的小燈不發光
-- **列表高度一致**：歌曲、專輯、藝人列表的列高統一；播放列的上一首、下一首縮小，不再比右邊的工具按鈕搶眼
-- **陰影與按下效果**：陰影分成三級（細線、浮起、封面），按鈕按下時變淡，停用的圖示按鈕也會變淡
-- **側欄播放清單標題**：收合箭頭跟在標題後面一直顯示，點標題也能收合；「＋」固定在右邊，不會再被擠動
-- 遙控網頁的分段選擇器、按鈕、進度條和陰影也一起換成新樣式
-
-## 修正
-
-- 播放清單頁工具列的「＋」看不到圖示
-- 藝人頁的專輯牆、播放清單頁的卡片沒有和標題對齊
+- **隨機播放改成開關**：播放列的隨機鈕按一下打開、再按一下關掉，開著時按鈕會亮。打開時只打亂接下來的歌，目前這首和聽過的歌不動；關掉就回到原本的順序，從目前這首接著播
+- **打亂得更平均**：同一位藝人、同一張專輯的歌會散開，只要排得開，就不會連續出現；最近聽過的歌會往後放，比較不會一直聽到同幾首
+- **隨機開著時點一首歌**：直接播那首，隨機保持開著
+- **「播放」和「隨機」鈕分清楚**：專輯、藝人、播放清單頁的「播放」鈕照順序從第一首播（會關掉隨機）；「隨機」鈕會打開隨機
+- **重複全部時每一輪重新打亂**：整份播完重來時換一個新的順序，不會每輪都一樣
+- 手機遙控（網頁和 Android App）的隨機鈕也會顯示開關狀態，可以直接關掉
 
 ---
 
-**English** — Verbatim 1.2.0 unifies the look of controls across the app: pill-shaped Play and Shuffle buttons on album and artist pages, a neutral segmented control (signal path mode and others), one progress bar style for the player bar, floating mini player and menu bar (with a "−" before remaining time), three quality-dot sizes where only the dot for the playing track glows, consistent list row heights, smaller previous/next buttons in the player bar, three shadow levels, and buttons that dim when pressed or disabled. The sidebar playlist header now shows its collapse arrow next to the title (clicking the title also collapses) with the "+" fixed on the right. The remote web page gets the same styles. Also fixes the invisible "+" icon in the playlists toolbar and album and playlist grids not lining up with the page title.
+**English** — Verbatim 1.3.0 turns shuffle into an on/off mode: the shuffle button in the player bar lights up when it's on, turning it on shuffles only the upcoming songs (the current and already-played songs stay put), and turning it off returns to the original order. Shuffling is also more even — songs by the same artist or from the same album are spread apart and won't play back to back when that's possible, and recently played songs are moved toward the end. Picking a song while shuffle is on plays it right away and keeps shuffle on. On album, artist and playlist pages, Play now plays in order (turning shuffle off) and Shuffle turns shuffle on. With Repeat All, each round is reshuffled. The shuffle button in the phone remote (web page and Android app) now shows whether shuffle is on and can turn it off.
 ]]></description>
-            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.2.0/Verbatim-1.2.0.dmg" length="8446397" type="application/octet-stream" sparkle:edSignature="LfVIK3e9vNcY3LWHZtxfEI+temCm85fP8tYnGHbM4wbeV94RlqoVVUg5I9jJFNzhjcsr11AaLcMr6LoZ9vMNCg=="/>
+            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.3.0/Verbatim-1.3.0.dmg" length="8487384" type="application/octet-stream" sparkle:edSignature="fYmo1K3G9XCGBHwpKf6ZmGOZwz2fuEmBPiG7Di6TOywUv7oT/BRBx74nhOCuz9qlJXtdrdLdiWm8FV+dXc77CQ=="/>
         </item>
     </channel>
 </rss>
