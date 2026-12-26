@@ -14,9 +14,15 @@ struct DownloadSettingsPage: View {
                 Picker("同時下載", selection: $downloads.parallel) {
                     ForEach(DownloadManager.parallelChoices, id: \.self) { Text("\($0) 首").tag($0) }
                 }
+            } footer: {
+                // HTTP/2（多數 HTTPS）所有歌共用一條連線，連線數上限管不到（docs/IOS-DOWNLOADS.md）
+                Text("伺服器網址是 http:// 時照這個數量下載；HTTPS 伺服器由系統自動安排，通常整組一起下載。")
+            }
+
+            Section {
                 Toggle("只在 Wi‑Fi 下載", isOn: $downloads.wifiOnly)
             } footer: {
-                Text("同時下載幾首，每首一條連線。「只在 Wi‑Fi 下載」打開時不用行動數據；沒有 Wi‑Fi 時，下載會等連上 Wi‑Fi 再繼續。")
+                Text("打開時不用行動數據下載；沒有 Wi‑Fi 時，下載會等連上 Wi‑Fi 再繼續。")
             }
 
             Section {
