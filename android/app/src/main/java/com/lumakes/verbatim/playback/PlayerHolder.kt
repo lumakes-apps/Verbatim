@@ -83,6 +83,8 @@ object PlayerHolder {
         player.addListener(ReplayGainController(player))
         inspector.attach(player)
         com.lumakes.verbatim.widget.WidgetData.attach(player) // 桌面小工具
+        ShuffleController.attach(player) // 隨機順序（要在還原佇列之前）
+        player.addListener(ScrobbleReporter(context, player)) // 回報播放紀錄
         QueueStore.attach(context, player) // 保存佇列，App 被關掉後還能繼續播
         // 設定頁的「耳機拔除時暫停」
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate).launch {

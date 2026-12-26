@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.data
 
+import com.lumakes.verbatim.playback.SmartShuffle
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -119,6 +120,9 @@ object SubsonicParser {
         bitDepth = o.int("bitDepth"),
         samplingRate = o.int("samplingRate"),
         sizeBytes = if (o.has("size") && !o.isNull("size")) o.getLong("size") else null,
+        artistIds = o.optJSONArray("artists").objects().mapNotNull { it.str("id") },
+        artistId = o.str("artistId"),
+        played = SmartShuffle.parsePlayed(o.str("played")),
         replayGain = o.optJSONObject("replayGain")?.let { rg ->
             ReplayGainInfo(rg.float("trackGain"), rg.float("trackPeak"), rg.float("albumGain"), rg.float("albumPeak"))
                 .takeIf { it.trackGain != null || it.albumGain != null }

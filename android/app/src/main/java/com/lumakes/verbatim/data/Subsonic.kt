@@ -38,8 +38,13 @@ class SubsonicUrls(private val config: ServerConfig) {
 
     fun createPlaylist(name: String): String = build("createPlaylist", "name" to name)
 
-    fun search3(query: String, songCount: Int = 50, musicFolderIds: List<String> = emptyList(), albumCount: Int = 0, artistCount: Int = 0): String =
-        build("search3", "query" to query, "songCount" to songCount.toString(), "albumCount" to albumCount.toString(), "artistCount" to artistCount.toString(), *folders(musicFolderIds))
+    fun search3(query: String, songCount: Int = 50, musicFolderIds: List<String> = emptyList(), albumCount: Int = 0, artistCount: Int = 0, songOffset: Int = 0): String =
+        build("search3", "query" to query, "songCount" to songCount.toString(), "albumCount" to albumCount.toString(), "artistCount" to artistCount.toString(),
+            *(if (songOffset > 0) arrayOf("songOffset" to songOffset.toString()) else emptyArray()), *folders(musicFolderIds))
+
+    /** 回報播放紀錄：submission=false 是「正在播放」，true 是聽完一首（[timeMs] 是 epoch 毫秒）。 */
+    fun scrobble(id: String, submission: Boolean, timeMs: Long): String =
+        build("scrobble", "id" to id, "submission" to submission.toString(), "time" to timeMs.toString())
 
     fun starred(musicFolderIds: List<String> = emptyList()): String = build("getStarred2", *folders(musicFolderIds))
 
@@ -114,6 +119,11 @@ data class Song(
     /** 遙控 Mac 時由 Mac 算好的格式標籤（Mac 那邊沒有給位元深度等原始欄位）。 */
     val presetFormat: String? = null,
     val starred: Boolean = false,
+    /** OpenSubsonic `artists` 的 ID（合唱會有好幾位），隨機避免同藝人連續出現用。 */
+    val artistIds: List<String> = emptyList(),
+    val artistId: String? = null,
+    /** OpenSubsonic `played`：上次播放（epoch 毫秒），沒播過或舊伺服器是 null。 */
+    val played: Long? = null,
 ) {
     /** 例：FLAC 24/96、FLAC 16/44.1、MP3 320 */
     val formatLabel: String?
@@ -166,7 +176,8 @@ data class Album(
 
 data class Artist(val id: String, val name: String, val coverArt: String?, val albumCount: Int?)
 
-data class ArtistDetail(val artist: Artist, val albums: List<Album>)
+/** [appearances]：參與的歌；只有遙控 Mac 會跟藝人資料一起給，Navidrome 另外找（Library.appearances）。 */
+data class ArtistDetail(val artist: Artist, val albums: List<Album>, val appearances: List<Song> = emptyList())
 
 data class SearchResults(val songs: List<Song>, val albums: List<Album>, val artists: List<Artist>) {
     val isEmpty get() = songs.isEmpty() && albums.isEmpty() && artists.isEmpty()

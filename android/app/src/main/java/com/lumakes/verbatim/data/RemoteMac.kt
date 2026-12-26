@@ -42,6 +42,8 @@ data class RemoteState(
     val qualityColor: String?,
     val format: String?,
     val repeatMode: String,
+    /** 隨機模式開著（舊版 Mac 沒有這個欄位，當成關著）。 */
+    val shuffle: Boolean = false,
     val starred: Boolean = false,
     val upcomingCount: Int = 0,
     val upcoming: List<UpcomingItem>,
@@ -66,6 +68,7 @@ data class RemoteState(
             qualityColor = o.str("qualityColor"),
             format = o.str("format"),
             repeatMode = o.optString("repeatMode", "off"),
+            shuffle = o.optBoolean("shuffle"),
             starred = o.optBoolean("starred"),
             upcomingCount = o.optInt("upcomingCount"),
             upcoming = o.optJSONArray("upcoming").objects().map {
@@ -117,7 +120,10 @@ class MacClient(val server: MacServer) {
 
     suspend fun artist(id: String): ArtistDetail {
         val o = JSONObject(get("/api/artist?id=${enc(id)}"))
-        return ArtistDetail(artist(o.getJSONObject("artist")), o.optJSONArray("albums").objects().map(::album))
+        return ArtistDetail(
+            artist(o.getJSONObject("artist")), o.optJSONArray("albums").objects().map(::album),
+            appearances = o.optJSONArray("appearances").objects().map(::song),
+        )
     }
 
     suspend fun playlists() = JSONArray(get("/api/playlists")).objects().map(::playlist)
@@ -242,7 +248,7 @@ class MacClient(val server: MacServer) {
     }
 }
 
-class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, Int, Boolean, String?) -> Unit) : Library {
+class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, Int, PlayMode, String?) -> Unit) : Library {
     override val isRemote = true
     private var alphabetical: List<Album>? = null
 
@@ -272,10 +278,12 @@ class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, In
     override suspend fun createPlaylist(name: String) = throw UnsupportedOperationException()
     // Mac 的遙控 API 沒有熱門歌曲
     override suspend fun topSongs(artist: Artist) = emptyList<Song>()
+    // Mac 的 /api/artist 已經一起給了
+    override suspend fun appearances(detail: ArtistDetail) = detail.appearances
     override fun coverUrl(coverId: String?, size: Int) = mac.coverUrl(coverId, size)
 
-    override fun play(context: Context, songs: List<Song>, startIndex: Int, shuffle: Boolean, source: String?) =
-        sendPlay(songs, startIndex, shuffle, source)
+    override fun play(context: Context, songs: List<Song>, startIndex: Int, mode: PlayMode, source: String?) =
+        sendPlay(songs, startIndex, mode, source)
 }
 
 private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }

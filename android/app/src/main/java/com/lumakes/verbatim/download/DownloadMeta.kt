@@ -3,6 +3,7 @@ package com.lumakes.verbatim.download
 import com.lumakes.verbatim.data.Album
 import com.lumakes.verbatim.data.ReplayGainInfo
 import com.lumakes.verbatim.data.Song
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** 存在 DownloadRequest.data 裡的曲目資訊，讓離線時也能列出、播放（不必連伺服器）。 */
@@ -18,6 +19,8 @@ data class DownloadMeta(val song: Song, val albumId: String, val albumName: Stri
             putOpt("coverArt", song.coverArt); putOpt("track", song.track); putOpt("discNumber", song.discNumber)
             putOpt("duration", song.durationSec); putOpt("suffix", song.suffix); putOpt("bitRate", song.bitRate)
             putOpt("bitDepth", song.bitDepth); putOpt("samplingRate", song.samplingRate); putOpt("size", song.sizeBytes)
+            if (song.artistIds.isNotEmpty()) put("artistIds", JSONArray(song.artistIds))
+            putOpt("artistId", song.artistId)
             song.replayGain?.let { rg ->
                 put("replayGain", JSONObject().apply {
                     putOpt("trackGain", rg.trackGain?.toDouble()); putOpt("trackPeak", rg.trackPeak?.toDouble())
@@ -44,6 +47,9 @@ data class DownloadMeta(val song: Song, val albumId: String, val albumName: Stri
                     bitDepth = s.int("bitDepth"), samplingRate = s.int("samplingRate"),
                     replayGain = s.optJSONObject("replayGain")?.let { ReplayGainInfo(it.flt("trackGain"), it.flt("trackPeak"), it.flt("albumGain"), it.flt("albumPeak")) },
                     sizeBytes = if (s.has("size") && !s.isNull("size")) s.getLong("size") else null,
+                    // 舊版下載沒有這兩個欄位：隨機改用藝人名稱
+                    artistIds = s.optJSONArray("artistIds")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+                    artistId = s.str("artistId"),
                 ),
                 albumId = o.getString("albumId"), albumName = o.getString("albumName"),
                 albumArtist = o.str("albumArtist"), albumCover = o.str("albumCover"),

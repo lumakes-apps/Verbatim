@@ -79,12 +79,14 @@ import com.lumakes.verbatim.data.Artist
 import com.lumakes.verbatim.data.ArtistDetail
 import com.lumakes.verbatim.data.Indexing
 import com.lumakes.verbatim.data.Library
+import com.lumakes.verbatim.data.PlayMode
 import com.lumakes.verbatim.data.Playlist
 import com.lumakes.verbatim.data.SearchResults
 import com.lumakes.verbatim.data.Song
 import com.lumakes.verbatim.download.DownloadStore
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -469,10 +471,12 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
     val result by produceState<Result<ArtistDetail>?>(null, artistId, reload) { value = runCatching { lib.artist(artistId) } }
     val detail = result?.getOrNull()
     val top by produceState<List<Song>>(emptyList(), detail) { detail?.let { value = lib.topSongs(it.artist) } }
-    fun playAll(shuffle: Boolean) = scope.launch {
+    // 照 Mac：先放自己的專輯，再放參與的歌（規格第 5 條）
+    fun playAll(mode: PlayMode) = scope.launch {
         val d = detail ?: return@launch
-        val songs = d.albums.flatMap { runCatching { lib.album(it.id).songs }.getOrDefault(emptyList()) }
-        if (songs.isNotEmpty()) lib.play(context, songs, if (shuffle) songs.indices.random() else 0, shuffle, "artist:$artistId")
+        val appearances = async { runCatching { lib.appearances(d) }.getOrDefault(emptyList()) }
+        val songs = d.albums.flatMap { runCatching { lib.album(it.id).songs }.getOrDefault(emptyList()) } + appearances.await()
+        if (songs.isNotEmpty()) lib.play(context, songs, mode = mode, source = "artist:$artistId")
     }
     if (LocalWide.current) {
         // 橫向：跟專輯內頁同一套。左欄藝人照片＋統計＋播放鈕，右欄頂端是名字，下面熱門歌曲和專輯
@@ -487,8 +491,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
                     Text(listOfNotNull("${d.albums.size} 張專輯", songs.takeIf { it > 0 }?.let { "$it 首" }, d.albums.firstNotNullOfOrNull { it.genre })
                         .joinToString(" · "), style = VerbatimTheme.type.callout, color = c.textSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(false) }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(true) }
+                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(PlayMode.IN_ORDER) }
+                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(PlayMode.SHUFFLE) }
                     }
                 }
             }
@@ -553,8 +557,8 @@ fun ArtistScreen(artistId: String, lib: Library, playing: PlayerUiState, bottomI
             else -> {
                 item {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(false) }
-                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(true) }
+                        PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { playAll(PlayMode.IN_ORDER) }
+                        PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) { playAll(PlayMode.SHUFFLE) }
                     }
                 }
                 if (top.isNotEmpty()) item {

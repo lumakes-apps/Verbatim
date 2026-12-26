@@ -61,6 +61,21 @@ class SubsonicParserTest {
     }
 
     @Test
+    fun `parses OpenSubsonic artists, artistId and played for shuffle`() {
+        val songs = SubsonicParser.searchSongs(response(""""searchResult3":{"song":[
+            {"id":"s1","title":"Duet","artist":"A & B","artistId":"ar-a","played":"2026-12-23T17:32:00.552Z",
+             "artists":[{"id":"ar-a","name":"A"},{"id":"ar-b","name":"B"}]},
+            {"id":"s2","title":"Old server","artist":"C"}
+        ]}"""))
+        assertEquals(listOf("ar-a", "ar-b"), songs[0].artistIds)
+        assertEquals("ar-a", songs[0].artistId)
+        assertEquals(1798047120552L, songs[0].played)
+        assertTrue(songs[1].artistIds.isEmpty())
+        assertNull(songs[1].artistId)
+        assertNull(songs[1].played)
+    }
+
+    @Test
     fun `empty replayGain object is treated as absent`() {
         val song = SubsonicParser.searchSongs(response(""""searchResult3":{"song":[{"id":"s","title":"t","replayGain":{}}]}""")).single()
         assertNull(song.replayGain)

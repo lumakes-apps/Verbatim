@@ -31,5 +31,16 @@ class DownloadMetaTest {
     }
 
     @Test
+    fun `artist ids survive the round trip and old downloads still decode`() {
+        val song = Song("s3", "t", "A & B", "Be Better", "al-1", suffix = "flac", bitRate = null, bitDepth = null, samplingRate = null,
+            artistIds = listOf("ar-a", "ar-b"), artistId = "ar-a")
+        assertEquals(song, DownloadMeta.decode(DownloadMeta.of(song, album).encode())!!.song)
+        val old = """{"v":1,"albumId":"al-1","albumName":"Be Better","song":{"id":"s4","title":"t"}}"""
+        val decoded = DownloadMeta.decode(old.toByteArray())!!.song
+        assertEquals(emptyList<String>(), decoded.artistIds)
+        assertNull(decoded.artistId)
+    }
+
+    @Test
     fun `garbage data decodes to null instead of crashing`() = assertNull(DownloadMeta.decode("not json".toByteArray()))
 }

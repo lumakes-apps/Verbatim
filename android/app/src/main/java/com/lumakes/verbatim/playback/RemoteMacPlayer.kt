@@ -13,6 +13,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import com.lumakes.verbatim.data.MacClient
+import com.lumakes.verbatim.data.PlayMode
 import com.lumakes.verbatim.data.RemoteState
 import com.lumakes.verbatim.data.Song
 import kotlinx.coroutines.CoroutineScope
@@ -61,11 +62,16 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
         invalidateState()
     }
 
-    fun playSongs(songs: List<Song>, startIndex: Int, shuffle: Boolean, source: String?) {
+    /** flag：true =「隨機」鈕、false =「播放」鈕（關掉隨機）、不送 = 點一首歌（照 Mac 目前的隨機開關）。 */
+    fun playSongs(songs: List<Song>, startIndex: Int, mode: PlayMode, source: String?) {
         send("play") {
             put("ids", JSONArray(songs.map { it.id }))
             put("index", startIndex)
-            put("flag", shuffle)
+            when (mode) {
+                PlayMode.SHUFFLE -> put("flag", true)
+                PlayMode.IN_ORDER -> put("flag", false)
+                PlayMode.PICK -> {}
+            }
             source?.let { put("context", it) }
         }
     }
@@ -112,6 +118,7 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
                     else -> REPEAT_MODE_OFF
                 },
             )
+            .setShuffleModeEnabled(s.shuffle)
             .build()
     }
 
@@ -163,9 +170,8 @@ class RemoteMacPlayer(val mac: MacClient) : SimpleBasePlayer(Looper.getMainLoope
     // Mac 的重複模式只能依序切換（關 → 全部 → 單曲）
     override fun handleSetRepeatMode(repeatMode: Int): ListenableFuture<*> = send("repeat")
 
-    // Mac 的隨機是把接下來的歌打散一次，不是一個開關
     override fun handleSetShuffleModeEnabled(shuffleModeEnabled: Boolean): ListenableFuture<*> =
-        if (shuffleModeEnabled) send("shuffle") else Futures.immediateVoidFuture()
+        send("shuffle") { put("flag", shuffleModeEnabled) }
 
     override fun handleRemoveMediaItems(fromIndex: Int, toIndex: Int): ListenableFuture<*> {
         val targets = (fromIndex until toIndex).mapNotNull { if (it > 0) remote?.upcoming?.getOrNull(it - 1)?.index else null }

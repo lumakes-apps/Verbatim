@@ -28,6 +28,27 @@ class SubsonicClient(config: ServerConfig) {
 
     suspend fun topSongs(artistName: String): List<Song> = SubsonicParser.topSongs(getResponse(urls.topSongs(artistName)))
 
+    /**
+     * 藝人參與的歌（照 Mac 的 appearances）：Subsonic 沒有「依藝人列出歌曲」，所以用名字搜尋，
+     * 只留下 `artists` 裡真的有這個藝人 ID 的歌（名字相近的其他人不會混進來），並排除他自己專輯裡的歌。
+     */
+    suspend fun appearances(artistId: String, name: String, excludingAlbums: Set<String>, musicFolderIds: List<String> = emptyList()): List<Song> {
+        val matched = mutableListOf<Song>()
+        var offset = 0
+        // 最多看 2000 首搜尋結果，避免很常見的名字一直翻頁
+        while (offset < 2000) {
+            val page = runCatching {
+                SubsonicParser.searchSongs(getResponse(urls.search3(name, 500, musicFolderIds, songOffset = offset)))
+            }.getOrNull() ?: break
+            matched += page.filter { artistId in it.artistIds && (it.albumId ?: "") !in excludingAlbums }
+            if (page.size < 500) break
+            offset += 500
+        }
+        return matched
+    }
+
+    suspend fun scrobble(id: String, submission: Boolean, timeMs: Long) { getResponse(urls.scrobble(id, submission, timeMs)) }
+
     suspend fun star(id: String, on: Boolean) { getResponse(urls.star(id, on)) }
 
     suspend fun createPlaylist(name: String) { getResponse(urls.createPlaylist(name)) }

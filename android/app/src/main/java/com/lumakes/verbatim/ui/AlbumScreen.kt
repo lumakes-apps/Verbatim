@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumakes.verbatim.data.AlbumDetail
 import com.lumakes.verbatim.data.Library
 import com.lumakes.verbatim.data.NavidromeLibrary
+import com.lumakes.verbatim.data.PlayMode
 import com.lumakes.verbatim.download.DownloadStore
 import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
@@ -108,7 +109,7 @@ fun AlbumScreen(
                     }
                     DropdownMenuItem(text = { Text("隨機播放") }, leadingIcon = { Symbol(Sym.shuffle, IconSize.row) }, onClick = {
                         menu = false
-                        if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
+                        if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, mode = PlayMode.SHUFFLE, source = "album:$albumId")
                     })
                 }
             }
@@ -135,9 +136,9 @@ fun AlbumScreen(
     }
     val actions: @Composable (AlbumDetail) -> Unit = { detail ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { lib.play(context, detail.songs, 0, source = "album:$albumId") }
+            PlayButton("播放", Sym.playArrow, Modifier.weight(1f), primary = true) { lib.play(context, detail.songs, mode = PlayMode.IN_ORDER, source = "album:$albumId") }
             PlayButton("隨機", Sym.shuffle, Modifier.weight(1f)) {
-                if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, detail.songs.indices.random(), true, "album:$albumId")
+                if (detail.songs.isNotEmpty()) lib.play(context, detail.songs, mode = PlayMode.SHUFFLE, source = "album:$albumId")
             }
         }
     }

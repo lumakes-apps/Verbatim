@@ -199,10 +199,8 @@ fun NowPlayingScreen(
         }
         ProgressBar(state, player)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.quietClickable {
-                if (player is RemoteMacPlayer) player.shuffleModeEnabled = true
-                else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
-            }) { Symbol(Sym.shuffle, IconSize.row, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
+            // 本機：ShuffleController 會把順序換成只打亂接下來的；遙控：送給 Mac
+            Box(Modifier.quietClickable { player.shuffleModeEnabled = !state.shuffle }) { Symbol(Sym.shuffle, IconSize.row, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
             Transport(state, player, big = true)
             Box(Modifier.quietClickable {
                 player.repeatMode = when (state.repeatMode) {

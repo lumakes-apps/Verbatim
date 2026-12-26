@@ -118,7 +118,7 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
     val disabled by LibraryFilter.disabled.collectAsStateWithLifecycle()
     val folderIds = remember(folders, disabled) { LibraryFilter.effective(folders, disabled) ?: emptyList() }
     val lib = remember(remotePlayer, client, folderIds) {
-        remotePlayer?.let { p -> RemoteMacLibrary(p.mac) { songs, index, shuffle, source -> p.playSongs(songs, index, shuffle, source) } }
+        remotePlayer?.let { p -> RemoteMacLibrary(p.mac) { songs, index, mode, source -> p.playSongs(songs, index, mode, source) } }
             ?: NavidromeLibrary(client!!, folderIds)
     }
 

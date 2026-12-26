@@ -9,7 +9,6 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.lumakes.verbatim.playback.PlaybackService
 import com.lumakes.verbatim.playback.PlayerHolder
-import com.lumakes.verbatim.playback.Queue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -40,7 +39,7 @@ object WidgetControl {
             }
             "next" -> player.seekToNext()
             "prev" -> player.seekToPrevious()
-            "shuffle" -> if (player.shuffleModeEnabled) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
+            "shuffle" -> player.shuffleModeEnabled = !player.shuffleModeEnabled // 順序由 ShuffleController 換成我們的
             "repeat" -> player.repeatMode = when (player.repeatMode) {
                 Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
                 Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE

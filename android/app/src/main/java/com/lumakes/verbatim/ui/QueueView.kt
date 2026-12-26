@@ -58,7 +58,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import com.lumakes.verbatim.playback.QueueEdit
-import com.lumakes.verbatim.playback.Queue
 import com.lumakes.verbatim.playback.RemoteMacPlayer
 import com.lumakes.verbatim.download.DownloadStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -193,10 +192,7 @@ fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifie
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     // 隨機、重複（設計稿 Mode Toggles）
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ModeToggle(Sym.shuffle, "隨機", state.shuffle, Modifier.weight(1f)) {
-            if (remote != null) player.shuffleModeEnabled = true
-            else if (state.shuffle) player.shuffleModeEnabled = false else Queue.shuffleFromCurrent(player)
-        }
+        ModeToggle(Sym.shuffle, "隨機", state.shuffle, Modifier.weight(1f)) { player.shuffleModeEnabled = !state.shuffle }
         ModeToggle(
             if (state.repeatMode == Player.REPEAT_MODE_ONE) Sym.repeatOne else Sym.repeat,
             when (state.repeatMode) { Player.REPEAT_MODE_ONE -> "單曲重複"; Player.REPEAT_MODE_ALL -> "重複"; else -> "重複" },

@@ -13,7 +13,6 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -81,8 +80,10 @@ object QueueStore {
                     player.setMediaItems(items, index, state.optLong("positionMs", 0).coerceAtLeast(0))
                     player.repeatMode = state.optInt("repeat", Player.REPEAT_MODE_OFF)
                     val order = state.optJSONArray("shuffleOrder")?.let { a -> IntArray(a.length()) { a.getInt(it) } }
-                    if (order != null && order.size == items.size) player.setShuffleOrder(DefaultShuffleOrder(order, System.nanoTime()))
-                    player.shuffleModeEnabled = state.optBoolean("shuffle", false)
+                    val shuffle = state.optBoolean("shuffle", false)
+                    // 接著用保存的隨機順序，不要重新打亂；沒存到順序才由 ShuffleController 重算
+                    if (shuffle && order != null && order.size == items.size) ShuffleController.setOrder(player, order)
+                    else player.shuffleModeEnabled = shuffle
                     savedQueueKey = queueKey(player)
                     // 不 prepare：等使用者按播放（Util.handlePlayPauseButtonAction／小工具會 prepare），避免一開 App 就連線緩衝
                     Log.i(TAG, "還原佇列 ${items.size} 首，第 ${index + 1} 首、${state.optLong("positionMs") / 1000} 秒")
