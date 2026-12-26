@@ -60,6 +60,8 @@ struct CoverImage: View {
     let coverArt: String?
     var size: CGFloat?
     var circle = false
+    /// 指定跟伺服器要的像素（不給就依 size 選級距）。正在播放的大小封面用同一張，縮放時不用換圖。
+    var pixels: Int?
 
     var body: some View {
         if let size {
@@ -72,7 +74,7 @@ struct CoverImage: View {
     }
 
     private func content(_ side: CGFloat) -> some View {
-        Loaded(url: app.coverURL(coverArt, size: Self.pixels(for: side)), side: side)
+        Loaded(url: app.coverURL(coverArt, size: pixels ?? Self.pixels(for: side)), side: side)
             .frame(width: side, height: side)
             .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: Radius.cover(side))))
     }

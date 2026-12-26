@@ -58,6 +58,7 @@ ios/dev/uitest.sh NowPlayingUITests/testSwipeDownOnCoverCollapses   # 單一
 | `testDiagonalSwipesOnCover` | 斜著往左滑換歌不收合；大致往下滑收合 |
 | `testVerticalDragOnSeekBarDoesNotCollapse` | 進度條上往下拖不收合 |
 | `testMoreMenuAndSignalPathSheet` | 「更多」標籤正確；選單有前往專輯、前往藝人、喜愛，沒有「訊號路徑」；點外面關選單不收合；點底部「訊號路徑」出現 sheet；存截圖 |
+| `testPanelSwitching` | （後來加的，見「面板切換動畫」）封面 → 歌詞 → 封面 → 佇列 → 歌詞 → 佇列 → 封面，每一步確認面板對了再停 1.5 秒；帶 `VERBATIM_DEBUG_LYRICS=sample` |
 
 注意：
 - 測試自己帶 `VERBATIM_DEBUG_SERVER`／`PLAY=first-album`／`NOWPLAYING=cover`。demo 偶爾載不到專輯（`DebugLaunch` 的 first-album 失敗只印錯誤、不重試，畫面停在首頁沒有迷你播放器，第一次跑就碰到一次），所以 `launch()` 等 45 秒打不開就重新啟動，最多三次。
@@ -81,3 +82,68 @@ ios/dev/uitest.sh NowPlayingUITests/testSwipeDownOnCoverCollapses   # 單一
 5. **歌詞、佇列的內容區往下拖**：沒要求，也沒測；ScrollView／List 會先拿去捲動。
 6. 建議核心：`DebugLaunch` 的 first-album 失敗可以重試幾次（或印到看得到的地方），UI 測試就不用重新啟動 App。
 7. 迷你播放器整列的 `.isButton`、hint 會套到每個子元素（標題、封面都被當按鈕），讀屏可能逐一讀到好幾個「按鈕」。原本就是這樣，我沒動；可以考慮 `.accessibilityElement(children: .combine)`，但要另外處理裡面的播放、下一首按鈕。
+
+## 面板切換動畫（打開／關閉歌詞、切到佇列）
+
+使用者在 iPhone 上回報「打開歌詞、關閉歌詞，還有切換到接下來播放的動畫有點問題」，沒說是哪裡。先錄影逐格找問題，修完再用同樣方法錄一次對照。這一節的程式改動取代 `now-playing.md` 裡「大封面用 matchedGeometryEffect 縮到左上 60」那句。
+
+### 怎麼錄、怎麼看
+
+- 新測試 `testPanelSwitching`（上表）。`launch()` 多一個 `extra:` 參數可以加啟動環境變數。
+- 錄影：拿 `/tmp/verbatim-ios-ui.lock`（同 `uitest.sh`）→ `build-for-testing` → 背景 `xcrun simctl io <模擬器> recordVideo --codec h264` → `test-without-building -only-testing:VerbatimiOSUITests/NowPlayingUITests/testPanelSwitching` → 送 SIGINT 停錄 → 放鎖。我用的腳本在 `/tmp/verbatim-anim-tools/`（`rec.sh` 錄影、`segments.py` 找出有動的時段、`rawsheet.sh` 拼 contact sheet；放在 /tmp，沒進 repo），derived data 用 `/tmp/verbatim-dd-anim`。
+- `simctl` 錄的是變動幀率（畫面沒變就不寫），動畫期間約 60 fps。用 `-fps_mode passthrough` 把**每一張實際錄到的畫面**依序拼起來，比 `fps=30` 補格準（補格時起點會被吃掉，一開始我就因此漏看了前 0.2 秒）。轉場時間用相鄰畫面差異（`tblend=difference`＋`signalstats`）找。
+- 下面的「第 N 張」是 contact sheet 由左到右、由上到下從 0 開始數，每列 8 張，每張間隔約 1/60 秒。
+
+### 找到的問題（修改前）
+
+| # | 現象 | 在哪裡看得到 | 原因 |
+|---|---|---|---|
+| 1 | **封面沒有縮放**：大封面維持 354pt 原尺寸、整塊往左上滑出螢幕並淡出；同時另一張 60pt 的小封面從大封面中間飛到頁首。看起來是兩張大小不同的封面交錯、重影 | `before-light-1-open-lyrics.png` 第 4–18 張（小封面從第 7 張出現在大封面右下角）；關閉時反過來，`before-light-2-close-lyrics.png` 第 6–17 張，大封面從螢幕外左上角以原尺寸飛回來 | `matchedGeometryEffect` 只給位置和「提議的大小」，兩邊的 `CoverImage(size:)` 內部是固定 `.frame(width: side)`，不會跟著縮放；`if/else` 兩邊同時存在，預設 `.opacity` 交叉淡化，所以兩張都看得到 |
+| 2 | **圖層順序錯**：飛行中的大封面被頁首的歌名、副標蓋在上面（字壓在封面上） | `before-light-1` 第 6–10 張 | 封面畫在各自的面板裡，新插入的 DetailPanel 疊在舊面板上面 |
+| 3 | **兩組控制列重影**：封面面板的大控制列（隨機、上一首、68 播放、下一首、重複）和歌詞／佇列的小控制列（60 播放）位置不同，交叉淡化約 0.4 秒，上一首、下一首、播放鍵都變成兩個；封面面板的歌名、品質列、進度條也半透明壓在歌詞區 | `before-light-1` 第 5–20 張；`before-light-3-open-queue.png`、`before-light-6-close-queue.png` 同樣 | 兩個面板同時存在、同時用同一個 spring 淡入淡出，沒有先後 |
+| 4 | **歌詞 ↔ 佇列文字疊字**：歌詞 → 佇列兩邊都半透明疊在一起約 0.25 秒；佇列 → 歌詞更嚴重，歌詞一開始就是全不透明，壓在還沒開始淡出的佇列上，之後佇列才淡出 | `before-light-5-lyrics-to-queue.png` 第 6–15 張；`before-light-4-queue-to-lyrics.png` 第 3–11 張（兩邊都全不透明）、之後佇列才淡出 | 交叉淡化本身就會疊字；佇列 → 歌詞那個是因為 `NowPlayingLyrics` 的 body 是 `Group { switch state }`，面板轉場被分到每個分支上，載入完才換上的 `LyricsScroll` 是另一個分支、不在轉場裡，直接全不透明出現 |
+| 5 | **每次打開歌詞先閃「載入歌詞中…」**，然後整段歌詞沒有任何轉場跳出來，接著目前那行再「變大、變亮」一次 | `before-light-1` 第 7 張起一直是「載入歌詞中…」；原始錄影 `anim-before-light.mp4` 約 25.4 秒歌詞跳出、25.5–26.0 秒目前那行放大 | `NowPlayingLyrics` 每次出現都從 `.loading` 開始，就算有快取也要等一輪 async；第一次設定目前行時套到了 `.animation(_, value: isCurrent)` |
+
+沒看到的：整頁跳動（兩個面板疊在同一格，底部切換列位置不變）、動畫過程中文字被擠壓或換行、封面先閃預設圖（錄影時封面都已經在磁碟快取裡；但小封面 60 原本要的是 300px，和大封面 1200px 是不同網址，第一次打開某張專輯時會先閃音符預設圖再跳出圖片，這次順便改掉）。
+
+### 怎麼修
+
+照 Android 的 `CoverMorph`／`MorphingCover`：
+
+- **最上層畫一張縮放用的封面**（`NowPlayingView.swift` 的 `MorphingCover`）。兩個位置的封面用 `.nowPlayingCoverSlot(.big／.small, hidden:)` 回報範圍（`anchorPreference`），`overlayPreferenceValue` 讀目前面板那個位置。`MorphingCover` 是 `Animatable`，`rect`（位置＋大小）和陰影一起內插，圓角由 `CoverImage` 依當下邊長算（60 → 10、354 → 16），陰影從大封面的 `.elevation(.cover)` 漸變到小封面的沒有陰影。它一直都在（透明、停在目前位置），所以圖片早就載好；只有縮放期間看得到，那時兩個位置的封面設成透明（不移除）。
+- **兩輪切換**：`select()` 先 `morphing = true`（藏起原位置的封面、最上層封面出現在原位，沒有動畫），`onChange(of: pendingPanel)` 下一輪才在 `withAnimation(.spring(duration: 0.4, bounce: 0.1), completionCriteria: .removed)` 裡換面板。原因：被移除的面板會停在最後一次的樣子淡出，同一輪就換的話它帶著沒藏起來的大封面淡出，原地留一張重影。`.removed` 是等 spring 完全停下才換回原位置的封面（實測換回那一格前後畫面沒有差別）。
+- **內容換場不疊**：`NowPlayingView.contentTransition` = 舊的 0.12 秒淡出、新的等 0.12 秒再淡入 0.24 秒（0.36 秒結束）。兩個面板、歌詞 ↔ 佇列都放進 `ZStack` 疊在同一格，都用這個轉場。
+- **歌詞**：`NowPlayingLyrics` 的 body 改用 `ZStack`（轉場套在整個歌詞面板上，不會分到分支）；載入超過 0.3 秒才顯示「載入歌詞中…」（有快取時不會閃）；載入完成用 0.2 秒淡入；第一次設定目前行用 `disablesAnimations`，打開時目前那行直接是亮的。
+- **封面圖同一張**：`CoverImage` 加 `pixels:`（不給就照舊依 size 選級距，其他頁面都沒傳，行為不變）。正在播放的大封面、小封面、縮放中的封面都用 `NowPlayingView.coverPixels = 1200`（大封面本來就是這級），小封面不用另外載入。
+- **減少動態效果**：`accessibilityReduceMotion` 時不縮放，封面跟著面板一起淡出淡入（同一個 `contentTransition`）。
+- 歌詞 ↔ 佇列封面不動，只換內容。縮放中又點一次（例如剛打開歌詞馬上點回封面），封面從當下的位置轉向，`morphCount` 讓只有最後一次的動畫結束縮放。
+
+### 修改後（同樣方法錄影）
+
+- 封面從大封面的位置連續縮到頁首（位置、大小、圓角、陰影一起變），一直在最上層，沒有第二張封面；舊內容先淡出、新內容再淡入，控制列、歌詞、佇列都不再疊在一起：`after-light-1-open-lyrics.png` 第 4–17 張縮放、第 9 張起舊內容已經淡完、第 13 張起新內容淡入。
+- 佇列 ↔ 歌詞：先淡出再淡入，沒有疊字；打開歌詞時目前那行直接是亮的：`after-light-4-queue-to-lyrics.png`、`after-light-5-lyrics-to-queue.png`。
+- 第一次打開某首歌的歌詞（要等伺服器）：「載入歌詞中…」0.3 秒後才出現，歌詞到了 0.2 秒淡入：`after-dark-1-open-lyrics.png`。
+- 縮放結束、換回原位置封面那一格：裁切放大逐格比對，沒有跳動。
+- 減少動態效果（測試期間在模擬器用 `defaults write com.apple.Accessibility ReduceMotionEnabled`，錄完已改回）：沒有位移，只有淡出淡入：`after-reducemotion-1-open-lyrics.png`。
+- 淺色、深色都錄了。
+
+### 檔案
+
+全部在 `/tmp/np-anim/`：
+
+- 修改前（淺色）：`before-light-1-open-lyrics.png`、`-2-close-lyrics`、`-3-open-queue`、`-4-queue-to-lyrics`、`-5-lyrics-to-queue`、`-6-close-queue`；錄影 `anim-before-light.mp4`
+- 修改後（淺色）：`after-light-1` 到 `-6`（同上六段）；錄影 `anim-after-light.mp4`
+- 修改後（深色）：`after-dark-1` 到 `-6`；錄影 `anim-after-dark.mp4`
+- 減少動態效果：`after-reducemotion-1-open-lyrics.png`；錄影 `anim-after-reduce.mp4`
+
+### 驗證
+
+- `ios/dev/uitest.sh` 全部（淺色）：**Executed 12 tests, with 0 failures in 224 s**（原本 11 個＋`testPanelSwitching`）
+- `ios/dev/shot.sh build`：成功，NowPlaying、ImageStore 沒有警告（先 touch 改過的檔案強制重編再看記錄）。
+
+### 要在實機確認的
+
+1. **手感與時間**：0.4 秒 spring＋內容 0.12／0.24 秒淡出淡入是在模擬器上調的；實機（120 Hz）看看會不會覺得內容出現得太晚，或中間「只剩封面在動」那一下太空。要調就改 `NowPlayingView.morphAnimation`、`contentTransition`。
+2. **縮放期間原位置的封面是透明的**（spring 完全停下才恢復，約 0.4–0.8 秒）：這段時間點封面不會有反應（透明的 view 不吃點擊），一切完馬上點小封面回封面、或點大封面暫停，可能要點第二次。正常使用應該碰不到，實機注意一下。
+3. **第一次打開某張專輯的小封面**：現在和大封面共用 1200px，理論上不會再閃預設圖；模擬器的封面都已在快取裡，沒辦法重現「第一次」，實機清除封面快取（設定）後試一次。
+4. 縮放中換歌（例如自動播到下一首）：最上層封面會換新歌的封面；新歌的大封面如果還沒載好，縮放那 0.4 秒會是預設圖。很少碰到，沒特別處理。

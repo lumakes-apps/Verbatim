@@ -4,7 +4,8 @@ import SwiftUI
 /// 封面面板：方形大封面（吃掉剩下的高度，矮螢幕自動縮小）→ 歌名＋「藝人 — 專輯」＋愛心 → 品質列 → 進度條 → 控制列。
 struct NowPlayingCoverPanel: View {
     @Environment(AppModel.self) private var app
-    let coverSpace: Namespace.ID
+    /// 切換面板、封面縮放中：大封面先藏起來（由 NowPlayingView 最上層的封面代畫）
+    let hidesCover: Bool
     let openSignalPath: () -> Void
 
     var body: some View {
@@ -12,7 +13,7 @@ struct NowPlayingCoverPanel: View {
         VStack(spacing: 20) {
             GeometryReader { geo in
                 GestureCover(coverArt: player.current?.coverArt, side: min(geo.size.width, geo.size.height))
-                    .matchedGeometryEffect(id: NowPlayingView.coverID, in: coverSpace)
+                    .nowPlayingCoverSlot(.big, hidden: hidesCover)
                     .frame(width: geo.size.width, height: geo.size.height)
             }
             if let song = player.current {
@@ -119,7 +120,7 @@ private struct GestureCover: View {
     var body: some View {
         // 至少要滑 48pt 才算，避免不小心切歌
         let threshold = max(side * 0.28, 48)
-        CoverImage(coverArt: coverArt, size: side)
+        CoverImage(coverArt: coverArt, size: side, pixels: NowPlayingView.coverPixels)
             // 沒有封面時預設圖是半透明的：墊一層不透明的底、先合成再加陰影，陰影才是方形的，不會變成音符的影子
             .background(RoundedRectangle(cornerRadius: Radius.cover(side)).fill(Sakura.surface))
             .compositingGroup()

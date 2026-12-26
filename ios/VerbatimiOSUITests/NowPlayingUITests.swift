@@ -159,18 +159,68 @@ final class NowPlayingUITests: XCTestCase {
         save(XCUIScreen.main.screenshot(), name: "np2-signal-sheet")
     }
 
+    // MARK: - 面板切換
+
+    /// 封面 → 歌詞 → 封面 → 佇列 → 歌詞 → 佇列 → 封面，每一步確認面板對了，再停 1.5 秒讓轉場跑完
+    /// （錄影檢查轉場也用這個測試：`ios/handoffs/now-playing-v2.md` 的「面板切換動畫」）。
+    @MainActor
+    func testPanelSwitching() throws {
+        let app = launch(extra: ["VERBATIM_DEBUG_LYRICS": "sample"])
+        let lyrics = app.buttons["nowPlaying.lyrics"]
+        let queue = app.buttons["nowPlaying.queue"]
+        sleep(1)
+
+        step(app, tap: lyrics, expect: .lyrics)
+        step(app, tap: lyrics, expect: .cover)
+        step(app, tap: queue, expect: .queue)
+        step(app, tap: lyrics, expect: .lyrics)
+        step(app, tap: queue, expect: .queue)
+        step(app, tap: queue, expect: .cover)
+    }
+
+    private enum Panel { case cover, lyrics, queue }
+
+    @MainActor
+    private func step(
+        _ app: XCUIApplication, tap button: XCUIElement, expect panel: Panel, file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        button.tap()
+        let header = app.staticTexts["nowPlaying.headerTitle"]
+        let title = app.staticTexts["nowPlaying.title"]
+        switch panel {
+        case .cover:
+            XCTAssertTrue(header.waitForNonExistence(timeout: 5), "小封面列沒有消失", file: file, line: line)
+            XCTAssertTrue(title.waitForExistence(timeout: 5), "沒有回到封面面板", file: file, line: line)
+            XCTAssertFalse(app.buttons["nowPlaying.lyrics"].isSelected, file: file, line: line)
+            XCTAssertFalse(app.buttons["nowPlaying.queue"].isSelected, file: file, line: line)
+        case .lyrics:
+            XCTAssertTrue(header.waitForExistence(timeout: 5), "歌詞面板沒有打開", file: file, line: line)
+            // 假歌詞要等 demo 伺服器回「沒有歌詞」才換上
+            XCTAssertTrue(app.staticTexts["清晨的光落在窗台"].waitForExistence(timeout: 10), "沒有歌詞", file: file, line: line)
+            XCTAssertTrue(title.waitForNonExistence(timeout: 5), "封面面板還在", file: file, line: line)
+            XCTAssertTrue(app.buttons["nowPlaying.lyrics"].isSelected, file: file, line: line)
+        case .queue:
+            XCTAssertTrue(header.waitForExistence(timeout: 5), "佇列面板沒有打開", file: file, line: line)
+            XCTAssertTrue(app.staticTexts["接下來播放"].waitForExistence(timeout: 5), "沒有佇列", file: file, line: line)
+            XCTAssertTrue(title.waitForNonExistence(timeout: 5), "封面面板還在", file: file, line: line)
+            XCTAssertTrue(app.buttons["nowPlaying.queue"].isSelected, file: file, line: line)
+        }
+        usleep(1_500_000)
+    }
+
     // MARK: - 工具
 
     /// 啟動並等到正在播放打開（`VERBATIM_DEBUG_NOWPLAYING`）。
     /// demo 伺服器偶爾載不到專輯（DebugLaunch 失敗不重試，畫面停在首頁），所以打不開就重新啟動，最多三次。
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(extra: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment = [
             "VERBATIM_DEBUG_SERVER": "https://demo.navidrome.org|demo|demo",
             "VERBATIM_DEBUG_PLAY": "first-album",
             "VERBATIM_DEBUG_NOWPLAYING": "cover",
-        ]
+        ].merging(extra) { $1 }
         var opened = false
         for _ in 1...3 where !opened {
             app.launch()

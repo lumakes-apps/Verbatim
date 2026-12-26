@@ -4,6 +4,8 @@ import SwiftUI
 struct NowPlayingLyrics: View {
     @Environment(AppModel.self) private var app
     @State private var state = LoadingState.loading
+    /// 載入超過 0.3 秒才顯示「載入歌詞中…」：已經抓過的歌詞馬上就好，不要每次打開都先閃一下這行字。
+    @State private var showsLoading = false
 
     private enum LoadingState: Equatable {
         case loading, none
@@ -11,9 +13,12 @@ struct NowPlayingLyrics: View {
     }
 
     var body: some View {
-        Group {
+        // 用 ZStack 不用 Group：Group 會把面板的淡入轉場套到裡面每個分支，
+        // 載入完才換上的歌詞不在轉場裡，會直接全不透明地跳出來、壓在還沒淡出的佇列上
+        ZStack {
             switch state {
-            case .loading: message("載入歌詞中…")
+            case .loading:
+                if showsLoading { message("載入歌詞中…") } else { Color.clear }
             case .none: message("這首歌沒有歌詞")
             case .loaded(let songID, let timeline):
                 // 換歌時整個重建：捲動位置、「使用者剛捲過」都要歸零
@@ -35,6 +40,12 @@ struct NowPlayingLyrics: View {
             return
         }
         state = .loading
+        showsLoading = false
+        let reveal = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { showsLoading = true }
+        }
+        defer { reveal.cancel() }
         var timeline = await app.lyrics(for: song)
         #if DEBUG
         if timeline == nil, ProcessInfo.processInfo.environment["VERBATIM_DEBUG_LYRICS"] == "sample" {
@@ -42,10 +53,13 @@ struct NowPlayingLyrics: View {
         }
         #endif
         guard !Task.isCancelled else { return }
-        if let timeline, !timeline.groups.isEmpty {
-            state = .loaded(songID: song.id, timeline)
-        } else {
-            state = .none
+        // 要等伺服器時，歌詞可能在面板淡入之後才到：淡入，不要整段突然跳出來
+        withAnimation(.easeOut(duration: 0.2)) {
+            if let timeline, !timeline.groups.isEmpty {
+                state = .loaded(songID: song.id, timeline)
+            } else {
+                state = .none
+            }
         }
     }
 }
@@ -104,7 +118,16 @@ private struct LyricsScroll: View {
             if timeline.synced {
                 TimelineView(.periodic(from: .now, by: 0.1)) { context in
                     let index = timeline.index(at: app.player.livePosition(at: context.date) + Self.lead)
-                    Color.clear.onChange(of: index, initial: true) { _, new in current = new }
+                    Color.clear.onChange(of: index, initial: true) { _, new in
+                        if current == nil {
+                            // 剛打開：目前這行直接是亮的，不要再播一次「變大、變亮」
+                            var transaction = Transaction()
+                            transaction.disablesAnimations = true
+                            withTransaction(transaction) { current = new }
+                        } else {
+                            current = new
+                        }
+                    }
                 }
             }
         }
