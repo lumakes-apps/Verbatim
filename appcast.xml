@@ -3,38 +3,37 @@
     <channel>
         <title>Verbatim</title>
         <item>
-            <title>1.1.0</title>
-            <pubDate>Thu, 17 Dec 2026 23:14:41 +0800</pubDate>
+            <title>1.2.0</title>
+            <pubDate>Sat, 26 Dec 2026 21:19:37 +0800</pubDate>
             <link>https://github.com/lumakes-apps/Verbatim</link>
             <sparkle:fullReleaseNotesLink>https://github.com/lumakes-apps/Verbatim/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>133</sparkle:version>
-            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:version>157</sparkle:version>
+            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.1.0：全新的圖示與整理過的外觀。
+            <description sparkle:format="markdown"><![CDATA[Verbatim（原音）1.2.0：按鈕、進度條、列表和陰影統一成同一套樣式。
 
 > ⚠️ **這是預先發行版（Pre-release）**：還沒有 Apple 的簽章與公證。已經裝了舊版的話，從選單「Verbatim → 檢查更新…」更新即可；第一次安裝請參考 [1.0.0 的安裝步驟](https://github.com/lumakes-apps/Verbatim/releases/tag/v1.0.0)。
 
 ## 這一版有什麼
 
-- **全新圖示**：整個 App 和遙控網頁改用同一套圖示（[Phosphor](https://phosphoricons.com)），大小依用途統一：列表、工具列、播放控制各有固定的大小
-- **開啟狀態看得出來**：側邊欄選中的項目、歌詞與佇列開著時、重複播放開啟時、迷你播放器開著時，按鈕會變成實心。播放清單、佇列、迷你播放器這三個圖示是 Verbatim 自己畫的實心版：形狀不變，只把音符、箭頭、小視窗塗滿
-- **整理過的外觀**：
-  - 字級統一：頁面標題、專輯名、列表、說明文字各有固定的大小
-  - 顏色統一成一組玫瑰色
-  - 間距與圓角統一：專輯頁、藝人頁、搜尋頁的左右留白一致了
-  - 封面的圓角依大小自動調整，大小封面看起來一樣圓潤
-- **同一個意思用同一個圖示**：播放中一律用波形，快取改用資料庫圖示，跟手機版一致
+- **按鈕與分段選擇器統一**：專輯、藝人頁的「播放」「隨機」改成膠囊形按鈕（主要按鈕實心、次要按鈕淺底）；訊號路徑的模式切換等分段選擇器改成中性的樣式，選中的那格浮起來、字變粗
+- **進度條統一**：播放列、浮動迷你播放器、選單列的進度條用同一個樣式，已播放的部分是文字色，剩餘時間前面加「−」
+- **品質燈**：分成三種大小，只有代表正在播放的那顆會發光；迷你播放器、格式標籤上的小燈不發光
+- **列表高度一致**：歌曲、專輯、藝人列表的列高統一；播放列的上一首、下一首縮小，不再比右邊的工具按鈕搶眼
+- **陰影與按下效果**：陰影分成三級（細線、浮起、封面），按鈕按下時變淡，停用的圖示按鈕也會變淡
+- **側欄播放清單標題**：收合箭頭跟在標題後面一直顯示，點標題也能收合；「＋」固定在右邊，不會再被擠動
+- 遙控網頁的分段選擇器、按鈕、進度條和陰影也一起換成新樣式
 
 ## 修正
 
-- 側邊欄的資料庫圖示有時候不見
-- 圓形播放鈕裡的播放三角形看起來偏左
+- 播放清單頁工具列的「＋」看不到圖示
+- 藝人頁的專輯牆、播放清單頁的卡片沒有和標題對齊
 
 ---
 
-**English** — Verbatim 1.1.0 brings a new look: the app and the remote web page now use one icon set (Phosphor) with consistent sizes, selected and active buttons (sidebar, lyrics, queue, repeat, mini player) switch to filled icons — with custom filled versions of the playlist, queue and mini-player icons that keep their shape — and type sizes, colors, spacing and corner radii are unified across pages. Cover corners now scale with cover size. Also fixes sidebar library icons occasionally missing and the play triangle looking off-center in the round play button.
+**English** — Verbatim 1.2.0 unifies the look of controls across the app: pill-shaped Play and Shuffle buttons on album and artist pages, a neutral segmented control (signal path mode and others), one progress bar style for the player bar, floating mini player and menu bar (with a "−" before remaining time), three quality-dot sizes where only the dot for the playing track glows, consistent list row heights, smaller previous/next buttons in the player bar, three shadow levels, and buttons that dim when pressed or disabled. The sidebar playlist header now shows its collapse arrow next to the title (clicking the title also collapses) with the "+" fixed on the right. The remote web page gets the same styles. Also fixes the invisible "+" icon in the playlists toolbar and album and playlist grids not lining up with the page title.
 ]]></description>
-            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.1.0/Verbatim-1.1.0.dmg" length="8452477" type="application/octet-stream" sparkle:edSignature="lXFWupo3alExJbu1R766nTvCTgi7XNrql+9zD2Ou/czyAlbgEdf2gQSnQ8lfH7+a/T29yP6S6bLeYj/zbfIOAw=="/>
+            <enclosure url="https://github.com/lumakes-apps/Verbatim/releases/download/v1.2.0/Verbatim-1.2.0.dmg" length="8446397" type="application/octet-stream" sparkle:edSignature="LfVIK3e9vNcY3LWHZtxfEI+temCm85fP8tYnGHbM4wbeV94RlqoVVUg5I9jJFNzhjcsr11AaLcMr6LoZ9vMNCg=="/>
         </item>
     </channel>
 </rss>
