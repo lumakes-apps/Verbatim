@@ -1,0 +1,90 @@
+import AVFoundation
+import AudioCore
+import Foundation
+
+/// 只給 Debug 版的自動化測試用（模擬器不能點按）：用環境變數指定開在哪一頁、自動登入、自動播放。
+/// `xcrun simctl launch` 時加上 SIMCTL_CHILD_ 前綴傳入，`devicectl` 用 `-e '{"…":"…"}'`。Release 版一律沒有作用。
+enum DebugLaunch {
+    /// VERBATIM_DEBUG_TAB=home｜albums｜artists｜playlists｜search｜diagnostics（diagnostics 會打開設定 > 診斷工具）
+    static var tab: String? { value("VERBATIM_DEBUG_TAB") }
+    /// VERBATIM_DEBUG_PUSH=album｜artist｜playlist｜starred：在目前分頁推進第一張專輯／第一位藝人／第一個播放清單／喜愛的歌曲
+    static var push: String? { value("VERBATIM_DEBUG_PUSH") }
+    /// VERBATIM_DEBUG_NOWPLAYING=cover｜lyrics｜queue｜signal：開始播放後打開正在播放，並切到指定面板
+    static var nowPlaying: String? { value("VERBATIM_DEBUG_NOWPLAYING") }
+    /// VERBATIM_DEBUG_SETTINGS=1｜servers｜playback｜cache：打開設定（可指定子頁）
+    static var settings: String? { value("VERBATIM_DEBUG_SETTINGS") }
+    /// VERBATIM_DEBUG_SEARCH=關鍵字：搜尋分頁預先填入
+    static var search: String? { value("VERBATIM_DEBUG_SEARCH") }
+    /// VERBATIM_DEBUG_PLAY=測試音檔名（例如 rate-24-96000.flac）；登入伺服器時 first-album 播最新一張專輯
+    static var playTone: String? { value("VERBATIM_DEBUG_PLAY") }
+    /// VERBATIM_DEBUG_SERVER=https://demo.navidrome.org|demo|demo：還沒登入時自動登入
+    static var server: (address: String, username: String, password: String)? {
+        guard let parts = value("VERBATIM_DEBUG_SERVER")?.split(separator: "|", omittingEmptySubsequences: false),
+            parts.count == 3
+        else { return nil }
+        return (String(parts[0]), String(parts[1]), String(parts[2]))
+    }
+    /// VERBATIM_DEBUG_DUMP=1：每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout
+    static var dump: Bool { value("VERBATIM_DEBUG_DUMP") != nil }
+
+    private static func value(_ key: String) -> String? {
+        #if DEBUG
+        ProcessInfo.processInfo.environment[key].flatMap { $0.isEmpty ? nil : $0 }
+        #else
+        nil
+        #endif
+    }
+
+    /// AppModel 建立後呼叫：自動登入、自動播放、狀態輸出。
+    @MainActor
+    static func start(_ app: AppModel) {
+        #if DEBUG
+        if let file = playTone,
+            let group = app.testTones.groups.first(where: { $0.tones.contains { $0.file == file } }),
+            let index = group.tones.firstIndex(where: { $0.file == file })
+        {
+            app.playTestTones(group.tones, startAt: index)
+        }
+        if dump { startDump(app) }
+        guard server != nil || playTone == "first-album" else { return }
+        Task {
+            do {
+                if app.client == nil, let server {
+                    try await app.signIn(
+                        name: "", address: server.address, username: server.username, password: server.password)
+                }
+                guard playTone == "first-album", let client = app.client,
+                    let album = try await client.albumList(.newest, size: 1).first
+                else { return }
+                app.play(try await client.album(id: album.id).song ?? [])
+            } catch {
+                print("Debug 登入或播放失敗：\(error)")
+            }
+        }
+        #endif
+    }
+
+    @MainActor
+    private static func startDump(_ app: AppModel) {
+        Task { @MainActor [weak app] in
+            while let app {
+                let session = AVAudioSession.sharedInstance()
+                let player = app.player
+                var out = [
+                    "--- \(session.currentRoute.outputs.first?.portName ?? "沒有輸出")"
+                        + " 系統 \(formatRate(session.sampleRate))"
+                        + " 要求 \(session.preferredSampleRate > 0 ? formatRate(session.preferredSampleRate) : "—")"
+                        + " 狀態 \(player.status) 斷音 \(player.underruns)"
+                ]
+                out += OutputConfigurator.lastLog.map { "  切換：\($0)" }
+                for node in player.signalPath {
+                    out.append("  [\(node.quality.title)] \(node.title)")
+                    out += (node.lines + node.notes).map { "      \($0)" }
+                }
+                if let warning = player.outputRateWarning { out.append("  警告：\(warning)") }
+                print(out.joined(separator: "\n"))
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
+    }
+}

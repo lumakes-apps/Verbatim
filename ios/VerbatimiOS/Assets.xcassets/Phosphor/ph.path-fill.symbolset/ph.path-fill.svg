@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- 由 scripts/icons/gen_mac_symbols.py 產生（Phosphor 2.1.1），不要手改。 -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+<g id="Notes">
+<rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+<text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+</g>
+<g id="Guides">
+<line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+<line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+<line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+<line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.541" y2="1055.541"/>
+<line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+<line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.541" y2="1485.541"/>
+<line id="left-margin-Regular-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="1587.255" x2="1587.255" y1="976" y2="1176"/>
+<line id="right-margin-Regular-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="1712.745" x2="1712.745" y1="976" y2="1176"/>
+</g>
+<g id="Symbols">
+<g id="Regular-M">
+<path d="M1699.02 1126.294C1699.017 1133.107 1694.018 1138.888 1687.276 1139.871C1680.534 1140.855 1674.091 1136.744 1672.142 1130.216H1622.549C1609.554 1130.216 1599.02 1119.681 1599.02 1106.686C1599.02 1093.691 1609.554 1083.157 1622.549 1083.157H1669.608C1676.105 1083.157 1681.373 1077.89 1681.373 1071.392C1681.373 1064.895 1676.105 1059.627 1669.608 1059.627H1622.549C1620.383 1059.627 1618.627 1057.872 1618.627 1055.706C1618.627 1053.54 1620.383 1051.784 1622.549 1051.784H1669.608C1680.437 1051.784 1689.216 1060.563 1689.216 1071.392C1689.216 1082.221 1680.437 1091 1669.608 1091H1622.549C1613.886 1091 1606.863 1098.023 1606.863 1106.686C1606.863 1115.35 1613.886 1122.373 1622.549 1122.373H1672.142C1674.091 1115.844 1680.534 1111.733 1687.276 1112.717C1694.018 1113.701 1699.017 1119.481 1699.02 1126.294Z"/>
+</g>
+</g>
+</svg>

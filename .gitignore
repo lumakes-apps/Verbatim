@@ -19,3 +19,6 @@ Packages/AudioCore/testdata/
 # 發布用的建置與 DMG（scripts/release.sh）
 build-release/
 dist/
+
+# iOS 診斷頁的測試音（由 ios/dev/make-test-tones.sh 產生）
+ios/TestTones/

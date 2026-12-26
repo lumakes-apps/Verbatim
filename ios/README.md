@@ -1,0 +1,96 @@
+# Verbatim iOS
+
+iPhone 版的 Verbatim。規劃與進度在 [`docs/IOS-PLAN.md`](../docs/IOS-PLAN.md)，介面規劃在 [`docs/IOS-UI.md`](../docs/IOS-UI.md)。
+
+- iOS 26.1 以上、只做 iPhone、Swift 6、沒有第三方套件。
+- 圖示：Phosphor Light（開啟狀態 Fill），清單在 `scripts/icons/ios_icons.txt`，`scripts/icons/gen_mac_symbols.py` 產生到 `VerbatimiOS/Assets.xcassets/Phosphor`。色票、尺寸由 `Design/System/gen_tokens.py` 產生 `Shared/Tokens.swift`。
+- 播放引擎和 Mac 共用：`Packages/AudioCore`（iOS 版輸出層在 `Sources/AudioCore/iOS/`），以及 Mac 的 Subsonic、伺服器、快取、播放邏輯原始檔（清單在 `project.yml`）。Mac App 的程式（`Verbatim/`）沒有為 iOS 改；AudioCore 只把 HAL 相關的部分用 `#if os(macOS)` 包起來。
+
+## 建置
+
+需要 Xcode 27、[XcodeGen](https://github.com/yonaskolb/XcodeGen)（`brew install xcodegen`）。
+
+```sh
+cd ios
+./dev/make-test-tones.sh   # 第一次：產生診斷頁的測試音到 TestTones/（需要 sox、flac、ffmpeg）
+xcodegen generate          # 改過 project.yml 或新增檔案後要重跑
+open VerbatimiOS.xcodeproj
+```
+
+`VerbatimiOS.xcodeproj` 是產生的，不進 git，不要手改。
+
+## 裝到 iPhone
+
+```sh
+ios/dev/install-device.sh            # 編譯 Debug 版並安裝
+ios/dev/install-device.sh --console  # 安裝後開在診斷頁，每 3 秒印出路由、取樣率切換、訊號路徑
+```
+
+- 用免費 Apple ID 簽章（Team `W8R8MN2P83`），**7 天後 App 會打不開**，重跑一次就好。
+- 第一次安裝後要在 iPhone 的「設定 > 一般 > VPN 與裝置管理」信任開發者。
+- 換手機或帳號：`VERBATIM_DEVICE=<UDID> VERBATIM_TEAM=<Team ID> ios/dev/install-device.sh`。UDID 用 `xcrun devicectl list devices` 查。
+- 和香譜共用編譯鎖 `/tmp/scentlog-xcode.lock`，兩邊不會同時編譯。
+
+## 第 0 階段實機驗證
+
+App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
+
+1. 先用 Onkyo HF Player 或 Neutron 在同一台 iPhone＋DAC 上播 24/96、24/192，看 DAC 面板有沒有跟著切，當作基準。
+2. 接上 DAC，在「取樣率」依序播放全部：DAC 面板、「系統取樣率」、訊號路徑裡的「實際輸出速率」都要等於檔案的取樣率。
+3. 「無縫播放」三段聽起來要是一個不斷的長音；「換取樣率」兩首音高相同（鎖定螢幕再試一次）。
+4. 「DoP 驗位元」：iPhone 音量調到最大，DAC 顯示 DSD 並聽到 1 kHz，才代表整條路徑沒有改到任何一個位元。
+5. 拔 DAC、來電、Siri 的行為。
+
+「取樣率切換」區可以改切換方式（自動／直接要求／停用再啟用），並列出最近幾次要求與讀回的結果。
+
+## Debug 用的啟動參數
+
+模擬器不能點按，Debug 版可以用環境變數指定啟動行為（Release 版沒有作用，定義在 `App/DebugLaunch.swift`）。`simctl launch` 前面加 `SIMCTL_CHILD_`，`devicectl` 用 `-e '{"…":"…"}'`。
+
+| 變數 | 作用 |
+|---|---|
+| `VERBATIM_DEBUG_TAB` | `home`、`albums`、`artists`、`playlists`、`search`；`diagnostics` 會打開設定 > 診斷工具 |
+| `VERBATIM_DEBUG_PUSH` | `album`、`artist`、`playlist`、`starred`：在目前分頁推進第一個項目 |
+| `VERBATIM_DEBUG_NOWPLAYING` | `cover`、`lyrics`、`queue`、`signal`：開始播放後打開正在播放的指定面板 |
+| `VERBATIM_DEBUG_SETTINGS` | `1`、`servers`、`playback`、`cache`、`add`（加入伺服器）：打開設定（可指定子頁） |
+| `VERBATIM_DEBUG_SEARCH` | 搜尋分頁預先填入的關鍵字 |
+| `VERBATIM_DEBUG_SEARCH_SCOPE` | `songs`、`albums`、`artists`、`playlists`：搜尋一開始的範圍 |
+| `VERBATIM_DEBUG_SEARCH_ACTIVE` | `1`：搜尋欄一開始就進入使用中（看得到範圍列） |
+| `VERBATIM_DEBUG_RECENTS` | `a\|b\|c`：預先放幾筆最近搜尋 |
+| `VERBATIM_DEBUG_LYRICS` | `sample`：沒有歌詞時用假的同步歌詞（demo 伺服器沒有歌詞） |
+| `VERBATIM_DEBUG_ALBUM_SORT` | `name`、`artist`、`newest`：專輯分頁的排序 |
+| `VERBATIM_DEBUG_ALBUM_FILTER` | `starred`：專輯分頁只看喜愛 |
+| `VERBATIM_DEBUG_ALBUM_LETTER` | 例如 `M`：專輯分頁載入後跳到那個字母 |
+| `VERBATIM_DEBUG_SCROLL` | `bottom`：首頁開在最下面 |
+| `VERBATIM_DEBUG_HOME_OFFLINE` | `1`：首頁工具列假裝離線（看紅色雲朵） |
+| `VERBATIM_DEBUG_PLAY` | 測試音檔名（例如 `rate-24-96000.flac`）；登入伺服器時 `first-album` 播最新一張專輯 |
+| `VERBATIM_DEBUG_SERVER` | `網址\|帳號\|密碼`，還沒登入時自動登入（例如 Navidrome 的公開 demo） |
+| `VERBATIM_DEBUG_DUMP` | 每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout |
+
+截圖用 `ios/dev/shot.sh`：編譯 → 裝到模擬器 → 帶參數啟動 → 截圖，預設自動登入公開 demo。好幾個人同時開發時用同一把鎖輪流，不會同時編譯。
+
+```sh
+ios/dev/shot.sh /tmp/album.png dark 10 VERBATIM_DEBUG_TAB=albums VERBATIM_DEBUG_PUSH=album
+ios/dev/shot.sh build    # 只編譯
+```
+
+看狀態輸出：
+
+```sh
+SIMCTL_CHILD_VERBATIM_DEBUG_PLAY=gapless-1-24-96000.flac SIMCTL_CHILD_VERBATIM_DEBUG_DUMP=1 \
+  xcrun simctl launch --console-pty booted com.lumakes.verbatim
+```
+
+模擬器的音訊走 Mac 的輸出，取樣率會照要求切換，但不能代表 iPhone＋DAC 的結果。
+
+## UI 測試
+
+模擬器不能用滑鼠點，手勢（往下拖收合、左右滑換歌）、選單只能用 XCUITest 驗。測試在 `VerbatimiOSUITests/`（target `VerbatimiOSUITests`，掛在 `VerbatimiOS` scheme 的 test 裡；`build` 不會編它）。測試自己帶 `VERBATIM_DEBUG_SERVER`（公開 demo）、`VERBATIM_DEBUG_PLAY=first-album`、`VERBATIM_DEBUG_NOWPLAYING=cover` 啟動；demo 偶爾載不到專輯，打不開正在播放會重新啟動，最多三次。元素用 `accessibilityIdentifier` 找（`nowPlaying.grabber`、`nowPlaying.cover`、`nowPlaying.more`、`miniPlayer.title`…）。
+
+```sh
+ios/dev/uitest.sh                                             # 全部（約 4 分鐘）
+ios/dev/uitest.sh NowPlayingUITests/testSwipeDownOnCoverCollapses   # 只跑一個，可以給好幾個
+VERBATIM_APPEARANCE=dark ios/dev/uitest.sh                    # 先把模擬器切到深色
+```
+
+和 `shot.sh` 共用同一把鎖、同一台模擬器。記錄在 `$VERBATIM_DD.test.log`，結果（含失敗時的畫面、錄影）在 `$VERBATIM_DD.xcresult`，用 `xcrun xcresulttool export attachments --path … --output-path …` 匯出。測試裡 `save(_:name:)` 的截圖另外寫一份到 `/tmp/<name>.png`。

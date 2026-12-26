@@ -1,0 +1,223 @@
+import SwiftUI
+
+/// 專輯分頁：兩欄格子；排序（依名稱／依藝人／最近加入）、篩選（全部／喜愛）；
+/// 依名稱、依藝人時分 A–Z 段（標題固定在上緣），超過 20 張時右側有字母索引。見 docs/IOS-UI.md「專輯」。
+struct AlbumsView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Navigator.self) private var nav
+    @State private var model = AlbumsModel()
+    @State private var sort: AlbumSort = .name
+    @State private var starredOnly = false
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                Color.clear.frame(height: 0).id(Self.top)
+                grid
+            }
+            .overlay(alignment: .trailing) {
+                if showsIndex {
+                    AlphabetIndex(letters: visibleGroups.map(\.letter)) { letter in
+                        proxy.scrollTo(letter, anchor: .top)
+                    }
+                }
+            }
+            .onChange(of: sort) { proxy.scrollTo(Self.top) }
+            .onChange(of: starredOnly) { proxy.scrollTo(Self.top) }
+            #if DEBUG
+            .task(id: model.groups.count) {
+                // 截圖用：模擬器不能拖曳，直接跳到指定字母，看固定在上緣的段落標題
+                if let letter = ProcessInfo.processInfo.environment["VERBATIM_DEBUG_ALBUM_LETTER"],
+                    model.groups.contains(where: { $0.letter == letter })
+                {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    proxy.scrollTo(letter, anchor: .top)
+                }
+            }
+            #endif
+        }
+        .overlay { stateView }
+        .navigationTitle("專輯")
+        .navigationSubtitle(caption)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { menu }
+        }
+        .task(id: app.libraryRevision) {
+            model.resetNewest()
+            await model.loadAll(app)
+        }
+        .task(id: "\(app.libraryRevision)-\(starredOnly)") {
+            if starredOnly { await model.loadStarred(app.client) }
+        }
+        .task(id: "\(sort)-\(starredOnly)-\(model.version)") {
+            await model.regroup(sort: sort, starredOnly: starredOnly)
+        }
+        #if DEBUG
+        .onAppear {
+            // 截圖用：VERBATIM_DEBUG_ALBUM_SORT=name｜artist｜newest、VERBATIM_DEBUG_ALBUM_FILTER=starred
+            let env = ProcessInfo.processInfo.environment
+            if let value = env["VERBATIM_DEBUG_ALBUM_SORT"], let debugSort = AlbumSort(rawValue: value) { sort = debugSort }
+            if env["VERBATIM_DEBUG_ALBUM_FILTER"] == "starred" { starredOnly = true }
+        }
+        #endif
+        .onChange(of: nav.albumSortRequest, initial: true) { _, request in
+            // 首頁「最近加入 ›」：切到最近加入、顯示全部
+            guard let request else { return }
+            sort = request
+            starredOnly = false
+            nav.albumSortRequest = nil
+        }
+    }
+
+    // MARK: 格子
+
+    private var grid: some View {
+        LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: Space.cards), GridItem(.flexible())],
+            spacing: Space.page,  // 列距 20（文件：欄 12、列 20）
+            pinnedViews: [.sectionHeaders]
+        ) {
+            if isFlat {
+                Section {
+                    ForEach(flatAlbums) { card($0) }
+                } footer: {
+                    if !starredOnly { pager }
+                }
+            } else {
+                ForEach(visibleGroups) { group in
+                    Section {
+                        ForEach(group.albums) { card($0) }
+                    } header: {
+                        letterHeader(group.letter)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, Space.page)
+        .padding(.bottom, Space.section)
+    }
+
+    private func card(_ album: Album) -> some View {
+        NavigationLink(value: Route.album(album)) { AlbumCard(album: album) }
+            .buttonStyle(.pressable)
+    }
+
+    private func letterHeader(_ letter: String) -> some View {
+        Text(letter)
+            .font(.vSection)
+            .foregroundStyle(Sakura.accent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // 下面已經有格子的列距，只留上方
+            .padding(.top, Space.tight * 3)
+            // 固定在上緣時蓋住底下捲過去的卡片
+            .background(Color(uiColor: .systemBackground))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 最近加入的下一頁：捲到底部、這一列出現時才載入。
+    @ViewBuilder private var pager: some View {
+        if let error = model.newestError {
+            // 第一頁就失敗時由 stateView 顯示整頁的錯誤
+            if !model.newest.isEmpty {
+                Button("載入失敗，點一下重試") { Task { await model.loadNewestPage(app.client) } }
+                    .accessibilityHint(error)
+                    .padding(.vertical, Space.cards)
+            }
+        } else if model.newestHasMore {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Space.cards)
+                .task(id: model.newest.count) { await model.loadNewestPage(app.client) }
+        }
+    }
+
+    // MARK: 目前顯示的內容
+
+    /// 最近加入不分段（喜愛＋最近加入時照伺服器給的順序）。
+    private var isFlat: Bool { sort == .newest }
+
+    private var flatAlbums: [Album] {
+        starredOnly ? (model.starred ?? []).filter(app.isStarred) : model.newest
+    }
+
+    /// 喜愛篩選時，剛取消喜愛的專輯立刻拿掉（不等重新載入）。
+    private var visibleGroups: [AlbumsModel.LetterGroup] {
+        guard starredOnly else { return model.groups }
+        return model.groups.compactMap { group in
+            let albums = group.albums.filter(app.isStarred)
+            return albums.isEmpty ? nil : AlbumsModel.LetterGroup(letter: group.letter, albums: albums)
+        }
+    }
+
+    private var visibleCount: Int? {
+        if starredOnly { return model.starred.map { $0.filter(app.isStarred).count } }
+        return model.all?.count
+    }
+
+    private var showsIndex: Bool {
+        !isFlat && visibleGroups.count > 1 && visibleGroups.reduce(0) { $0 + $1.albums.count } > 20
+    }
+
+    /// 標題下的說明：「1,234 張專輯 · 依名稱排序」。
+    private var caption: String {
+        let how: String? =
+            switch sort {
+            case .name: "依名稱排序"
+            case .artist: "依藝人排序"
+            case .newest: starredOnly ? nil : "最近加入的在前面"
+            }
+        let count = visibleCount.map { starredOnly ? "\($0.formatted()) 張喜愛的專輯" : "\($0.formatted()) 張專輯" }
+        return [count, how].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// 載入中、失敗、空白：蓋在格子上面（格子是空的時候）。
+    @ViewBuilder private var stateView: some View {
+        let (loading, error, retry): (Bool, String?, () -> Void) =
+            if starredOnly {
+                (model.starred == nil || model.isGrouping, model.starredError, { Task { await model.loadStarred(app.client) } })
+            } else if isFlat {
+                (model.newestHasMore, model.newestError, { Task { await model.loadNewestPage(app.client) } })
+            } else {
+                (model.all == nil || model.isGrouping, model.allError, { Task { await model.loadAll(app) } })
+            }
+        let isEmpty = isFlat ? flatAlbums.isEmpty : visibleGroups.isEmpty
+        if isEmpty {
+            if loading, error == nil, !isFlat || starredOnly {
+                VStack(spacing: Space.inline) {
+                    ProgressView()
+                    if !starredOnly, model.loadedCount > 0 {
+                        Text("已載入 \(model.loadedCount.formatted()) 張").font(.vCallout).foregroundStyle(.secondary)
+                    }
+                }
+            } else if error != nil || !loading {
+                LoadState(
+                    loading: false, error: error,
+                    emptyTitle: starredOnly ? "還沒有喜愛的專輯" : "沒有專輯",
+                    emptyIcon: starredOnly ? .heart : .disc, retry: retry)
+            }
+        }
+    }
+
+    // MARK: 工具列
+
+    private var menu: some View {
+        Menu {
+            Section("排序") {
+                Picker("排序", selection: $sort) {
+                    ForEach(AlbumSort.allCases) { Text($0.title).tag($0) }
+                }
+            }
+            Section("篩選") {
+                Picker("篩選", selection: $starredOnly) {
+                    Text("全部").tag(false)
+                    Text("喜愛").tag(true)
+                }
+            }
+        } label: {
+            Image.toolbar(.sortAscending)
+        }
+        .accessibilityLabel("排序與篩選")
+    }
+
+    private static let top = "top"
+}
