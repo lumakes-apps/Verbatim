@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 設定 > 下載：只在 Wi‑Fi 下載、已下載的大小、查看已下載的內容、移除全部下載（要確認）。見 docs/IOS-DOWNLOADS.md。
+/// 設定 > 下載：同時下載幾首、只在 Wi‑Fi 下載、已下載的大小、查看已下載的內容、移除全部下載（要確認）。見 docs/IOS-DOWNLOADS.md。
 struct DownloadSettingsPage: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
@@ -11,9 +11,12 @@ struct DownloadSettingsPage: View {
         let store = downloads.store
         Form {
             Section {
+                Picker("同時下載", selection: $downloads.parallel) {
+                    ForEach(DownloadManager.parallelChoices, id: \.self) { Text("\($0) 首").tag($0) }
+                }
                 Toggle("只在 Wi‑Fi 下載", isOn: $downloads.wifiOnly)
             } footer: {
-                Text("打開時不用行動數據下載；沒有 Wi‑Fi 時，下載會等連上 Wi‑Fi 再繼續。")
+                Text("同時下載幾首，每首一條連線。「只在 Wi‑Fi 下載」打開時不用行動數據；沒有 Wi‑Fi 時，下載會等連上 Wi‑Fi 再繼續。")
             }
 
             Section {

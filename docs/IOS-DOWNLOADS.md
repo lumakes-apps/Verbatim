@@ -91,6 +91,8 @@
 - **圖示**用 `arrow-circle-down`（Light 下載、Fill 已下載，和 Apple Music 一樣），沒用 Mac 的 `download-simple`／`check`。每首歌的已下載記號也是 Fill，顏色用第三層文字色。
 - **取消下載＝移除這一組**（和 Mac 一樣），已經下載的歌也一起刪；確認對話框有寫。全部跑完還有失敗時，對話框多一個「重試失敗的 N 首」。
 - **改「只在 Wi‑Fi 下載」時**：還在等的任務換成套用新設定的任務，正在下載的那一兩首會從頭下。
+- **「同時下載」**（設定 > 下載，1、2、3、4、6 首，預設 2，照 Android）：就是背景 session 的 `httpMaximumConnectionsPerHost`，存在 UserDefaults `downloads.parallel`。session 建好後改不了，所以改了就換一個同 identifier 的 session：正在下載的歌先 `cancelByProducingResumeData` 取出續傳資料，其他記下原本的請求，`invalidateAndCancel` 後等 `didBecomeInvalidWithError` 才建新的（兩個不能同時存在），再把還在等的歌重新建任務，有續傳資料的接著下載，進度不歸零。換到一半又改了，新 session 用最新的值。
+  - **只管得到 HTTP/1.1 的伺服器**（區網 http:// 直連 Navidrome）。HTTP/2、HTTP/3（demo 伺服器、多數 HTTPS 反向代理）所有歌共用一條連線一起下載，這個上限沒有作用：demo 伺服器設 1 時 11 首同時在下載。原本寫死的 2 也一樣管不到。要真的限制首數，得改成 App 自己排隊（只啟動 N 個任務），但 App 在背景時新啟動的任務會被系統當成可延後的（`isDiscretionary`），背景下載會變慢，所以沒做。
 - **「已下載」頁**：下載中的一組只出現在「下載中」，完成後才移到「播放清單」「專輯」。左滑「移除」不能整個滑到底，免得誤刪。標題下面是「N 組 · 共 X MB」（這台伺服器）。進度只到「一組」，沒有 Android 那種每首歌的佇列頁。
 - **首頁卡片**只在有下載時出現：平常在「播放清單」後面，離線時移到最上面。首數是這台伺服器已下載的歌，下載中時加「· 下載中」。
 - **專輯列表的「已下載」篩選**只列主動下載的專輯（只因為播放清單而下載的歌不算，同 Android）。排序選「最近加入」時改成依下載時間。
@@ -105,6 +107,10 @@
 - 下載中用 `simctl terminate` 關掉 App：系統繼續下載，下載完在背景重新啟動 App（`UIHandleBackgroundURLSessionAction`），`.backgroundTask(.urlSession)` 收到事件、寫完紀錄才回傳。
 - `VERBATIM_DEBUG_OFFLINE`（請求都打到不會回應的位址）：首頁「已下載」卡片在最上面，專輯頁只顯示已下載的曲目並有提示，按播放可以播、封面從本機讀。
 - UI 測試 `DownloadUITests`：下載小專輯 → 已下載 → 離線從「已下載」頁進去播放 → 線上左滑移除後消失。
+- 「同時下載」（暫時加 log 每 0.5 秒數 `allTasks` 裡正在收資料的任務；HTTP/1.1 用本機限速伺服器，伺服器端數同時在送的回應）：
+  - 本機 HTTP/1.1 設 4：伺服器同時最多 4 個回應、4 條連線輪流用，11 首分 4＋4＋3 三批。
+  - 本機 HTTP/1.1 下載中從 4 改成 1：舊 session 19 ms 失效、11 個任務都重建；下載中的 4 首用 Range 從 1.2–1.28 MB 接著下載，之後一次一首，11 首全部完成。
+  - demo 伺服器（HTTP/2）下載中從 4 改成 1：8 首未完成的都拿到續傳資料，從 0.67–6.77 MB 接著下載；11 首大小和伺服器回報的一樣，index.json 11 筆、pending.json 清空。設 4 或 1 都是全部同時下載（見上）。
 
 ### 實機要驗的
 

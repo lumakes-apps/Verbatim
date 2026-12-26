@@ -7,6 +7,7 @@ import Observation
 /// - 每個任務的 `taskDescription` 記伺服器、專輯／清單、歌曲；App 被系統關掉再叫醒時用 `allTasks` 對回去。
 /// - 還沒完成的歌（等待中、失敗）存在 `pending.json`（和 index.json 同一個資料夾），重開 App 後進度、重試都還在。
 /// - 系統在背景叫醒 App 時由 `VerbatimiOSApp` 的 `.backgroundTask(.urlSession)` 呼叫 `handleBackgroundEvents()`。
+/// - 「同時下載」是 session 的每台主機連線數，改了要換一個 session（`rebuildSession`）。
 /// 見 docs/IOS-DOWNLOADS.md。
 @MainActor @Observable
 final class DownloadManager {
@@ -60,6 +61,18 @@ final class DownloadManager {
             restartWaiting()
         }
     }
+    /// 同時下載幾首（每首一條連線，`httpMaximumConnectionsPerHost`），1–6、預設 2，和 Android 一樣。
+    /// 背景 session 建好後改不了連線數：改了就換一個 session（`rebuildSession`）。
+    /// 只管得到 HTTP/1.1 的伺服器（例如區網 http:// 直連 Navidrome）；HTTP/2、HTTP/3（多數 HTTPS 反向代理）
+    /// 所有歌共用一條連線、一起下載，這個上限沒有作用（demo 伺服器設 1 也是 11 首同時下載）。
+    var parallel: Int {
+        didSet {
+            guard parallel != oldValue else { return }
+            defaults.set(parallel, forKey: Self.parallelKey)
+            rebuildSession()
+        }
+    }
+    static let parallelChoices = [1, 2, 3, 4, 6]
     /// 向伺服器要歌用的 client（只有目前登入的伺服器有）。由 AppModel 設定。
     @ObservationIgnored var clientFor: ((UUID) -> SubsonicClient?)?
 
@@ -67,31 +80,43 @@ final class DownloadManager {
     /// 下載中的歌已經下載的比例（0…1）。只放記憶體。
     private var fractions: [Tag: Double] = [:]
     @ObservationIgnored private var tasks: [Tag: URLSessionTask] = [:]
-    @ObservationIgnored private let session: URLSession
+    @ObservationIgnored private var session: URLSession
     @ObservationIgnored private let delegate: SessionDelegate
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var backgroundWaiters: [CheckedContinuation<Void, Never>] = []
     /// `urlSessionDidFinishEvents` 比 `.backgroundTask` 的 closure 先到。
     @ObservationIgnored private var eventsFinishedEarly = false
+    /// 正在換 session（舊的還沒失效）：這段時間不建任務，舊任務的取消事件略過。
+    @ObservationIgnored private var rebuilding = false
+    /// 換 session 時從舊任務帶過去的：原本的請求，下載到一半的還有續傳資料。
+    @ObservationIgnored private var carryOver: [Tag: (request: URLRequest, resumeData: Data?)] = [:]
 
     private static let wifiOnlyKey = "downloads.wifiOnly"
+    private static let parallelKey = "downloads.parallel"
 
     init(store: DownloadStore = DownloadStore(), defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
         wifiOnly = defaults.bool(forKey: Self.wifiOnlyKey)
-        let config = URLSessionConfiguration.background(withIdentifier: Self.sessionID)
-        config.isDiscretionary = false
-        config.sessionSendsLaunchEvents = true
-        config.httpMaximumConnectionsPerHost = 2
+        let saved = defaults.integer(forKey: Self.parallelKey)
+        let parallel = saved > 0 ? min(saved, 6) : 2
+        self.parallel = parallel
         // delegate 在 main queue 收事件：下載完成時要在回傳前把暫存檔搬走，直接在 MainActor 上寫進 DownloadStore
         let delegate = SessionDelegate()
         self.delegate = delegate
-        session = URLSession(configuration: config, delegate: delegate, delegateQueue: .main)
+        session = Self.makeSession(parallel: parallel, delegate: delegate)
         delegate.owner = self
         loadPending()
         excludeFromBackup()
         Task { await reconnect() }
+    }
+
+    private static func makeSession(parallel: Int, delegate: SessionDelegate) -> URLSession {
+        let config = URLSessionConfiguration.background(withIdentifier: sessionID)
+        config.isDiscretionary = false
+        config.sessionSendsLaunchEvents = true
+        config.httpMaximumConnectionsPerHost = parallel
+        return URLSession(configuration: config, delegate: delegate, delegateQueue: .main)
     }
 
     // MARK: 查詢
@@ -210,7 +235,7 @@ final class DownloadManager {
     // MARK: URLSession 事件（SessionDelegate 在 main queue 呼叫）
 
     fileprivate func progressed(_ task: URLSessionTask, written: Int64, expected: Int64) {
-        guard let tag = Tag(task.taskDescription), tasks[tag].map({ $0 === task }) ?? true,
+        guard !rebuilding, let tag = Tag(task.taskDescription), tasks[tag].map({ $0 === task }) ?? true,
             let i = index(of: tag), jobs[i].state == .waiting
         else { return }
         let total = expected > 0 ? expected : (jobs[i].song.size ?? 0)
@@ -249,8 +274,11 @@ final class DownloadManager {
     }
 
     /// 任務結束。成功的已經在 `finished` 處理過，這裡只管失敗。
+    /// 換 session 時舊任務被取消的事件略過：那些歌還是等待中，新 session 建好後接著下載。
     fileprivate func completed(_ task: URLSessionTask, error: (any Error)?) {
-        guard let error, let tag = Tag(task.taskDescription), let i = index(of: tag), jobs[i].state != .done else { return }
+        guard let error, !rebuilding, let tag = Tag(task.taskDescription), let i = index(of: tag),
+            jobs[i].state != .done
+        else { return }
         // 被換掉的舊任務（改了 Wi‑Fi 設定、重新排入）
         if let current = tasks[tag], current !== task { return }
         tasks[tag] = nil
@@ -273,6 +301,27 @@ final class DownloadManager {
         if backgroundWaiters.isEmpty { eventsFinishedEarly = true } else { resumeWaiters() }
     }
 
+    /// 舊 session 失效了（`rebuildSession` 呼叫 `invalidateAndCancel` 之後的最後一個事件）：
+    /// 用最新的「同時下載」建新的，還在等的歌在新 session 重新建任務，下載到一半的從續傳資料接著下載。
+    fileprivate func invalidated() {
+        guard rebuilding else { return }
+        session = Self.makeSession(parallel: parallel, delegate: delegate)
+        rebuilding = false
+        for job in jobs where job.state == .waiting && tasks[job.tag] == nil {
+            if let carry = carryOver[job.tag] {
+                // 換 session 期間又改了「只在 Wi‑Fi」：續傳資料裡是舊設定的請求，改從頭下載
+                var request = carry.request
+                let resumeData = request.allowsCellularAccess == !wifiOnly ? carry.resumeData : nil
+                request.allowsCellularAccess = !wifiOnly
+                start(job, request: request, resumeData: resumeData)
+            } else if let client = clientFor?(job.serverID) {
+                // 換 session 期間才按下載、重試的
+                start(job, client: client)
+            }
+        }
+        carryOver = [:]
+    }
+
     // MARK: 內部
 
     private func index(of tag: Tag) -> Int? { jobs.firstIndex { $0.tag == tag } }
@@ -280,12 +329,41 @@ final class DownloadManager {
     private func start(_ job: Job, client: SubsonicClient) {
         var request = URLRequest(url: client.streamURL(songID: job.song.id))
         request.allowsCellularAccess = !wifiOnly
-        let task = session.downloadTask(with: request)
+        start(job, request: request)
+    }
+
+    /// 建任務。有續傳資料（換 session 前下載到一半）就從那裡接著下載，進度不歸零。
+    /// 換 session 中不建（舊 session 已經不能用），等新的建好後由 `invalidated` 一起開始。
+    private func start(_ job: Job, request: URLRequest, resumeData: Data? = nil) {
+        guard !rebuilding else { return }
+        let task = resumeData.map { session.downloadTask(withResumeData: $0) } ?? session.downloadTask(with: request)
         task.taskDescription = job.tag.encoded
         if let size = job.song.size, size > 0 { task.countOfBytesClientExpectsToReceive = size }
         tasks[job.tag] = task
-        fractions[job.tag] = nil
+        if resumeData == nil { fractions[job.tag] = nil }
         task.resume()
+    }
+
+    /// 改了「同時下載」：背景 session 建好後改不了 `httpMaximumConnectionsPerHost`，要換一個同 identifier 的，
+    /// 兩個不能同時存在，所以先讓舊的失效（`invalidated` 收到後才建新的）。
+    /// 正在下載的歌先取出續傳資料（伺服器支援續傳時有，Navidrome 原始檔有）再停掉，其他任務記下原本的請求，
+    /// 到新 session 重新建立。換到一半又改了：新 session 建立時讀最新的值，不用再換一次。
+    private func rebuildSession() {
+        guard !rebuilding else { return }
+        rebuilding = true
+        let old = tasks
+        tasks = [:]
+        Task {
+            for (tag, task) in old {
+                guard let request = task.originalRequest else { continue }
+                var resumeData: Data?
+                if task.countOfBytesReceived > 0, let download = task as? URLSessionDownloadTask {
+                    resumeData = await download.cancelByProducingResumeData()
+                }
+                carryOver[tag] = (request, resumeData)
+            }
+            session.invalidateAndCancel()
+        }
     }
 
     /// 改了「只在 Wi‑Fi 下載」：還在等的任務換成套用新設定的（舊任務的取消事件因為 tasks 已經換掉而略過）。
@@ -385,5 +463,9 @@ private final class SessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
 
     func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
         MainActor.assumeIsolated { owner?.eventsFinished() }
+    }
+
+    func urlSession(_ session: URLSession, didBecomeInvalidWithError error: (any Error)?) {
+        MainActor.assumeIsolated { owner?.invalidated() }
     }
 }
