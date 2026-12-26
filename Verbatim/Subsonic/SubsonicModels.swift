@@ -39,6 +39,8 @@ struct Song: Codable, Identifiable, Hashable, Sendable {
     var sortName: String? = nil
     /// OpenSubsonic：所有參與的藝人（多歌手時有好幾位）。`artistId` 只是第一位。
     var artists: [ArtistRef]? = nil
+    /// OpenSubsonic：上次播放的時間（ISO 8601，可能帶毫秒，例 `2026-12-23T17:32:00.552Z`）；沒播過是 nil。隨機的「少重複」用。
+    var played: String? = nil
 
     /// 可以跳轉的藝人：有 `artists` 用它，否則退回 `artistId`＋`artist`。
     var artistLinks: [ArtistRef] {

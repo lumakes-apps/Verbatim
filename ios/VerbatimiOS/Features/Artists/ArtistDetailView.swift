@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 藝人內頁：頂部滿版大圖（藝人照片，沒有就用第一張專輯封面）往下漸層到底色、名稱、「N 張專輯 · N 首」、
-/// 播放／隨機（全部專輯）、熱門歌曲（前 5 首）、專輯（橫向卡片，新到舊）。見 docs/IOS-UI.md「藝人內頁」。
+/// 播放／隨機（全部專輯＋參與的歌，跟 Mac 一樣）、熱門歌曲（前 5 首）、專輯（橫向卡片，新到舊）。見 docs/IOS-UI.md「藝人內頁」。
 /// 用 ScrollView：大圖要延伸到狀態列底下，List 做不到；熱門歌曲因此只有長按選單、沒有滑動動作。
 struct ArtistDetailView: View {
     @Environment(AppModel.self) private var app
@@ -12,6 +12,8 @@ struct ArtistDetailView: View {
     @State private var error: String?
     /// 按「播放」「隨機」時才去抓每張專輯的曲目，抓過就留著。
     @State private var allSongs: [Song]?
+    /// 他參與、但不在他自己專輯裡的歌（播放、隨機時接在專輯後面）。
+    @State private var appearances: [Song] = []
     @State private var preparing = false
     /// 名稱捲到導覽列底下後，導覽列中間才顯示名稱。
     @State private var showsTitle = false
@@ -98,7 +100,7 @@ struct ArtistDetailView: View {
                 play: { Task { await playAll(shuffled: false) } },
                 shuffle: { Task { await playAll(shuffled: true) } }
             )
-            .disabled(albums.isEmpty || preparing)
+            .disabled((albums.isEmpty && appearances.isEmpty) || preparing)
             .padding(.horizontal, Space.page)
             if !topSongs.isEmpty { topSection }
             if !albums.isEmpty { albumSection }
@@ -156,11 +158,16 @@ struct ArtistDetailView: View {
             self.error = error.localizedDescription
         }
         topSongs = await top ?? []
+        if let artist {
+            appearances = await client.appearances(
+                ofArtist: artistID, name: artist.name, excluding: Set((artist.album ?? []).map(\.id)))
+        }
     }
 
-    /// 平行抓各專輯的曲目，照伺服器給的專輯順序接起來；某張抓不到就跳過，不讓整個播放失敗。
+    /// 平行抓各專輯的曲目，照伺服器給的專輯順序接起來，最後接參與的歌；某張抓不到就跳過，不讓整個播放失敗。
     private func playAll(shuffled: Bool) async {
-        guard let client = app.client, let list = artist?.album, !list.isEmpty else { return }
+        guard let client = app.client, artist != nil else { return }
+        let list = artist?.album ?? []
         if allSongs == nil {
             preparing = true
             defer { preparing = false }
@@ -174,8 +181,9 @@ struct ArtistDetailView: View {
             }
             allSongs = parts.sorted { $0.0 < $1.0 }.flatMap(\.1)
         }
-        guard let songs = allSongs, !songs.isEmpty else { return }
-        if shuffled { app.shufflePlay(songs) } else { app.play(songs) }
+        let songs = (allSongs ?? []) + appearances  // 先播自己的專輯，再播參與的歌
+        guard !songs.isEmpty else { return }
+        if shuffled { app.shufflePlay(songs) } else { app.playInOrder(songs) }
     }
 
     private static let albumCard: CGFloat = 140

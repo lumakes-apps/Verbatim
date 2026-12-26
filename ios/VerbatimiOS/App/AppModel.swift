@@ -296,14 +296,29 @@ final class AppModel {
 
     // MARK: 播放
 
-    /// 從這份清單的第 index 首開始播。
+    /// 點一首歌：從這份清單的第 index 首開始播（隨機開著時照 Spotify 的做法，見 PlayerController.play）。
     func play(_ songs: [Song], startAt index: Int = 0) {
-        guard !songs.isEmpty, let client, let profile = servers.current else { return }
-        player.source = (client, profile.id)
+        guard prepareSource(songs) else { return }
         player.play(songs, startAt: index)
     }
 
-    func shufflePlay(_ songs: [Song]) { play(songs.shuffled()) }
+    /// 「播放」鈕：關掉隨機，照順序從第一首播。
+    func playInOrder(_ songs: [Song]) {
+        guard prepareSource(songs) else { return }
+        player.playInOrder(songs)
+    }
+
+    /// 「隨機」鈕：打開隨機，從隨機的一首開始播。
+    func shufflePlay(_ songs: [Song]) {
+        guard prepareSource(songs) else { return }
+        player.playShuffled(songs)
+    }
+
+    private func prepareSource(_ songs: [Song]) -> Bool {
+        guard !songs.isEmpty, let client, let profile = servers.current else { return false }
+        player.source = (client, profile.id)
+        return true
+    }
 
     /// 下一首播放（佇列是空的就直接播）。
     func playNext(_ songs: [Song]) {

@@ -96,7 +96,7 @@ private struct SongCollectionPage<Cover: View>: View {
             header
                 .listRowSeparator(.hidden)
             if let songs {
-                PlayShuffleButtons(play: { app.play(songs) }, shuffle: { app.shufflePlay(songs) })
+                PlayShuffleButtons(play: { app.playInOrder(songs) }, shuffle: { app.shufflePlay(songs) })
                     .disabled(songs.isEmpty)
                     .listRowSeparator(.hidden)
                 if songs.isEmpty {

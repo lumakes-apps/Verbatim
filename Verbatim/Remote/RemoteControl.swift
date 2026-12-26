@@ -37,6 +37,8 @@ struct RemoteState: Codable, Equatable, Sendable {
     var rating: Int
     /// off／all／one
     var repeatMode: String
+    /// 隨機模式是否開著（Android 的隨機鈕靠它顯示開啟狀態）。
+    var shuffle: Bool
     /// Bit-perfect 模式是 nil（APP 不調音量）。
     var volume: Double?
     var currentIndex: Int?
@@ -301,6 +303,7 @@ final class RemoteControl {
             starred: song.map(model.isStarred) ?? false,
             rating: song.map(model.rating) ?? 0,
             repeatMode: player.repeatMode.rawValue,
+            shuffle: player.shuffle,
             volume: model.output.mode == .bitPerfect ? nil : model.output.volume,
             currentIndex: player.currentIndex,
             upcoming: upcoming.enumerated().map { i, s in
@@ -390,15 +393,17 @@ final class RemoteControl {
         case "rate":
             if let song = player.current, let v = command.value { model.setRating(max(0, min(5, Int(v))), songs: [song]) }
         case "repeat": player.cycleRepeat()
-        case "shuffle": player.shuffleUpcoming()
-        // 以歌曲 ID 指定的播放（ID 來自手機剛拿到的列表）
+        // flag 設定開關；沒有 flag 就切換（舊版 Android 只送「開」，收到等於切換）
+        case "shuffle": player.setShuffle(command.flag ?? !player.shuffle)
+        // 以歌曲 ID 指定的播放（ID 來自手機剛拿到的列表）。
+        // flag true =「隨機」鈕、false =「播放」鈕（關掉隨機）；沒有 flag = 點一首歌（照目前的隨機開關）
         case "play":
             let list = songs(for: command.ids)
             guard !list.isEmpty else { break }
-            if command.flag == true {
-                player.play(list.shuffled())
-            } else {
-                player.play(list, startAt: min(max(0, command.index ?? 0), list.count - 1))
+            switch command.flag {
+            case true?: player.playShuffled(list)
+            case false?: player.playInOrder(list)
+            case nil: player.play(list, startAt: min(max(0, command.index ?? 0), list.count - 1))
             }
         case "playNext": player.insertNext(songs(for: command.ids))
         case "enqueue": player.enqueue(songs(for: command.ids))

@@ -21,7 +21,7 @@ struct AlbumDetailView: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: Space.page, bottom: Space.cards, trailing: Space.page))
                 .listRowSeparator(.hidden)
             // 按鈕自成一列：List 的列裡有好幾個按鈕時，點整列會誤觸
-            PlayShuffleButtons(play: { app.play(songs) }, shuffle: { app.shufflePlay(songs) })
+            PlayShuffleButtons(play: { app.playInOrder(songs) }, shuffle: { app.shufflePlay(songs) })
                 .disabled(songs.isEmpty)
                 .listRowInsets(EdgeInsets(top: 0, leading: Space.page, bottom: Space.section, trailing: Space.page))
                 .listRowSeparator(.hidden)

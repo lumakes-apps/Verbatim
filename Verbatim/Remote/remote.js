@@ -60,6 +60,7 @@
     repeatOneFill: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z"/></svg>', // repeat-once-fill
     lyricsFill: '<svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M116,72v88a48.05,48.05,0,0,1-48,48,8,8,0,0,1,0-16,32,32,0,0,0,32-32v-8H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56h60A16,16,0,0,1,116,72ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Z"/></svg>', // quotes-fill
     queueFill: '<svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M34,64a6,6,0,0,1,6-6H216a6,6,0,0,1,0,12H40A6,6,0,0,1,34,64Zm102,58H40a6,6,0,0,0,0,12h96a6,6,0,0,0,0-12Zm0,64H40a6,6,0,0,0,0,12h96a6,6,0,0,0,0-12Zm110-26a6,6,0,0,1-2.82,5.09l-64,40A6,6,0,0,1,170,200V120a6,6,0,0,1,9.18-5.09l64,40A6,6,0,0,1,246,160Z"/></svg>', // queue-fill
+    shuffleFill: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,200,208V192a72.15,72.15,0,0,1-57.65-30.14l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.08,56.08,0,0,0,200,176V160a8,8,0,0,1,13.66-5.66ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.08,56.08,0,0,1,200,80V96a8,8,0,0,0,13.66,5.66l24-24a8,8,0,0,0,0-11.32l-24-24A8,8,0,0,0,200,48V64a72.15,72.15,0,0,0-57.65,30.14l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg>', // shuffle-fill
   };
   // </phosphor-icons>
   const icon = (name) => { const s = h("span"); s.innerHTML = ICONS[name]; return s.firstChild; };
@@ -221,6 +222,10 @@
 
     $("repeat").classList.toggle("on", s.repeatMode !== "off");
     setIcon($("repeat"), s.repeatMode === "one" ? "repeatOneFill" : s.repeatMode === "all" ? "repeatFill" : "repeat");
+    // 隨機是開關（舊版 Mac 沒有 shuffle 欄位，當作關著）
+    $("shuffle").classList.toggle("on", !!s.shuffle);
+    $("shuffle").setAttribute("aria-pressed", String(!!s.shuffle));
+    setIcon($("shuffle"), s.shuffle ? "shuffleFill" : "shuffle");
 
 
     renderQueue(s);
@@ -250,7 +255,6 @@
   function renderQueue(s) {
     const key = s.currentIndex + ":" + s.upcoming.map((i) => i.index + i.title).join("|");
     $("queueTitle").textContent = `接下來 · ${s.upcomingCount} 首`;
-    $("shuffle").disabled = s.upcomingCount < 2;
     $("clear").disabled = s.upcomingCount < 1;
     const more = s.upcomingCount - s.upcoming.length;
     $("more").classList.toggle("hidden", more <= 0);
@@ -346,7 +350,7 @@
   $("heart").addEventListener("click", () => send("star"));
   $("heart2").addEventListener("click", () => send("star"));
   $("repeat").addEventListener("click", () => send("repeat"));
-  $("shuffle").addEventListener("click", () => send("shuffle"));
+  $("shuffle").addEventListener("click", () => send("shuffle", { flag: !(state && state.shuffle) }));
   $("clear").addEventListener("click", () => optionsSheet("清除接下來的歌？", [["清除", () => send("clear"), { danger: true }]]));
   $("miniToggle").addEventListener("click", () => send("toggle"));
   $("miniNext").addEventListener("click", () => send("next"));
@@ -595,7 +599,7 @@
   function playButtons(songsOrLoader, context) {
     const get = typeof songsOrLoader === "function" ? songsOrLoader : async () => songsOrLoader;
     return h("div", { class: "actions" },
-      h("button", { class: "primary", onclick: async () => { const s = await get(); if (s.length) send("play", { ids: s.map((x) => x.id), context }); } },
+      h("button", { class: "primary", onclick: async () => { const s = await get(); if (s.length) send("play", { ids: s.map((x) => x.id), flag: false, context }); } },
         icon("play"), "播放"),
       h("button", { class: "secondary", onclick: async () => { const s = await get(); if (s.length) send("play", { ids: s.map((x) => x.id), flag: true, context }); } },
         icon("shuffle"), "隨機"));

@@ -50,6 +50,7 @@ repeat
 repeat-fill
 repeat-once-fill
 shuffle
+shuffle-fill
 skip-back-fill
 skip-forward-fill
 speaker-hifi

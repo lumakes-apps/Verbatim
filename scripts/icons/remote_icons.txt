@@ -31,3 +31,4 @@ repeatFill   repeat-fill             20
 repeatOneFill repeat-once-fill       20
 lyricsFill   quotes-fill             24
 queueFill    queue-fill              24
+shuffleFill  shuffle-fill            20

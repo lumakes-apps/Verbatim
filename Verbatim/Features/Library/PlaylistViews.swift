@@ -295,7 +295,7 @@ struct PlaylistGridView: View {
         guard let client = model.client else { return }
         Task {
             guard let songs = try? await client.playlist(id: list.id).entry, !songs.isEmpty else { return }
-            model.player.play(shuffled ? songs.shuffled() : songs)
+            if shuffled { model.player.playShuffled(songs) } else { model.player.playInOrder(songs) }
         }
     }
 }

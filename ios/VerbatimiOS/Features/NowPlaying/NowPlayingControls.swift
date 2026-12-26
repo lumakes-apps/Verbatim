@@ -148,29 +148,26 @@ struct NowPlayingSkipButton: View {
     }
 }
 
-/// 隨機排序「接下來」的歌。只是一次性的動作（PlayerController 沒有隨機模式），所以沒有開啟狀態，按下時跳一下。
+/// 隨機模式：打開時只打亂接下來的歌，關掉回到原本的順序。開啟時用強調色＋Fill 圖示（同重複）。
 struct NowPlayingShuffleButton: View {
     @Environment(AppModel.self) private var app
-    @State private var count = 0
 
     var body: some View {
-        let enabled = app.player.upcoming.count > 1
+        let on = app.player.shuffle
         Button {
-            app.player.shuffleUpcoming()
-            count += 1
+            app.player.toggleShuffle()
         } label: {
-            Image(ph: .shuffle)
+            Image(ph: on ? .shuffleFill : .shuffle)
                 .font(.system(size: IconSize.row))
-                .symbolEffect(.bounce, value: count)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Sakura.text2)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : Effect.disabledOpacity)
-        .sensoryFeedback(.impact(weight: .light), trigger: count)
-        .accessibilityLabel("隨機排序接下來的歌")
+        .foregroundStyle(on ? Sakura.accent : Sakura.text2)
+        .sensoryFeedback(.impact(weight: .light), trigger: on)
+        .accessibilityLabel("隨機")
+        .accessibilityValue(on ? "開啟" : "關閉")
+        .accessibilityIdentifier("nowPlaying.shuffle")
     }
 }
 

@@ -230,7 +230,7 @@ struct ArtistDetailView: View {
         ].compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// 播放這位藝人的全部歌曲：平行取各專輯曲目，依專輯順序排好（或全部打亂）。
+    /// 播放這位藝人的全部歌曲：平行取各專輯曲目，依專輯順序排好（或打開隨機）。
     private func playAll(shuffled: Bool) async {
         guard let client = model.client, !(albums.isEmpty && appearances.isEmpty) else { return }
         isPreparing = true
@@ -246,7 +246,7 @@ struct ArtistDetailView: View {
         }) ?? []
         let all = songs + appearances  // 先播自己的專輯，再播參與的歌
         guard !all.isEmpty else { return }
-        model.player.play(shuffled ? all.shuffled() : all)
+        if shuffled { model.player.playShuffled(all) } else { model.player.playInOrder(all) }
     }
 
     private func load() async {
@@ -262,28 +262,4 @@ struct ArtistDetailView: View {
             self.error = error.localizedDescription
         }
     }
-}
-
-extension SubsonicClient {
-    /// 找出這位藝人參與的歌：Subsonic 沒有「依藝人列出歌曲」，所以用名字搜尋，
-    /// 再只留下 `artists` 裡真的有這個藝人 ID 的歌（名字相近的其他人不會混進來），並排除他自己專輯裡的歌。
-    func appearances(ofArtist id: String, name: String, excluding albumIDs: Set<String>) async -> [Song] {
-        var matched: [Song] = []
-        var offset = 0
-        // 最多看 2000 首搜尋結果，避免很常見的名字一直翻頁
-        while offset < 2000 {
-            guard
-                let page = try? await search(
-                    name, artistCount: 0, albumCount: 0, songCount: 500, songOffset: offset
-                ).song
-            else { break }
-            matched += page.filter { song in
-                song.artistLinks.contains { $0.id == id } && !albumIDs.contains(song.albumId ?? "")
-            }
-            if page.count < 500 { break }
-            offset += 500
-        }
-        return matched
-    }
-
 }

@@ -69,6 +69,10 @@ final class PlayerController {
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
     var repeatMode: RepeatMode = .off
+    /// 隨機模式（docs/SHUFFLE.md）：開著時 `queue` 是打亂後的順序，`original` 記著原本的順序，關掉時換回去。
+    /// 不另外保存：重開後從伺服器還原的佇列是關著隨機的。
+    private(set) var shuffle = false
+    @ObservationIgnored private var original: [Song] = []
     /// 目前曲目之後的歌。
     var upcoming: ArraySlice<Song> {
         guard let i = currentIndex, i + 1 < queue.count else { return [] }
@@ -126,16 +130,81 @@ final class PlayerController {
 
     // MARK: 佇列操作
 
+    /// 點一首歌：從這份清單的第 `index` 首開始播。隨機開著時照 Spotify 的做法，隨機保持開著：
+    /// 同一份清單（歌曲 ID 和順序跟原順序一樣）就把那首移到目前這首後面立刻播，其他歌的打亂順序不變；
+    /// 別的清單就換成新清單，點的那首先播，其他歌打亂接在後面。
     func play(_ songs: [Song], startAt index: Int = 0) {
         guard songs.indices.contains(index) else { return }
-        queue = songs
-        currentIndex = index
+        guard shuffle else {
+            queue = songs
+            currentIndex = index
+            return loadCurrent(autoplay: true)
+        }
+        let song = songs[index]
+        if let i = currentIndex, songs.map(\.id) == original.map(\.id),
+            let at = queue.indices.first(where: { $0 > i && queue[$0].id == song.id })
+                ?? queue.firstIndex(where: { $0.id == song.id })
+        {
+            if at != i {
+                queue.remove(at: at)
+                queue.insert(song, at: at < i ? i : i + 1)
+                currentIndex = at < i ? i : i + 1
+            }
+        } else {
+            original = songs
+            var rest = songs
+            rest.remove(at: index)
+            queue = [song] + SmartShuffle.shuffle(rest, previous: song)
+            currentIndex = 0
+        }
         loadCurrent(autoplay: true)
     }
 
+    /// 「播放」鈕：關掉隨機，照順序從第一首播。
+    func playInOrder(_ songs: [Song]) {
+        shuffle = false
+        original = []
+        play(songs)
+    }
+
+    /// 「隨機」鈕：打開隨機，整份打亂後從第一首播。
+    func playShuffled(_ songs: [Song]) {
+        guard !songs.isEmpty else { return }
+        shuffle = true
+        original = songs
+        queue = SmartShuffle.shuffle(songs, previous: nil)
+        currentIndex = 0
+        loadCurrent(autoplay: true)
+    }
+
+    /// 打開：目前這首和之前的不動，只打亂接下來的歌；關掉：換回原順序，從目前這首在原順序的位置接著播。
+    func setShuffle(_ on: Bool) {
+        guard on != shuffle else { return }
+        shuffle = on
+        if on {
+            original = queue
+            guard let i = currentIndex else { return }
+            queue = Array(queue[...i]) + SmartShuffle.shuffle(Array(queue[(i + 1)...]), previous: queue[i])
+            queueEdited()
+        } else {
+            // 找不到目前這首（例如預載中被移除又放回去的歌）就維持現在的順序
+            if let song = current, let k = original.firstIndex(where: { $0.id == song.id }) {
+                queue = original
+                currentIndex = k
+                queueEdited()
+            }
+            original = []
+        }
+    }
+
+    func toggleShuffle() { setShuffle(!shuffle) }
+
     /// 還原伺服器上保存的佇列：只設定佇列與位置，不自動播放（按播放才下載、從該位置開始）。
+    /// 伺服器只存實際播放的順序，所以還原後隨機是關的。
     func restore(_ songs: [Song], currentID: String?, position: TimeInterval) {
         guard !songs.isEmpty, queue.isEmpty else { return }
+        shuffle = false
+        original = []
         queue = songs
         currentIndex = songs.firstIndex { $0.id == currentID } ?? 0
         self.position = position
@@ -144,9 +213,11 @@ final class PlayerController {
         onTrackChange?()
     }
 
+    /// 加到佇列最後（隨機開著時原順序也加在最後）。
     func enqueue(_ songs: [Song]) {
         let wasLast = currentIndex.map { $0 == queue.count - 1 } ?? false
         queue.append(contentsOf: songs)
+        if shuffle { original.append(contentsOf: songs) }
         if currentIndex == nil, !queue.isEmpty {
             currentIndex = 0
             loadCurrent(autoplay: true)
@@ -161,11 +232,14 @@ final class PlayerController {
         loadCurrent(autoplay: true)
     }
 
+    /// 引擎播完自動換曲也走這裡（startPolling），重複全部＋隨機的換輪只有這一個入口。
     func next() {
         guard let i = currentIndex else { return }
         if i + 1 < queue.count {
             jump(to: i + 1)
         } else if repeatMode == .all, !queue.isEmpty {
+            // 重複全部＋隨機：每一輪重新打亂，新一輪的第一首也避開上一輪最後一首（不跨輪預載，換輪時才算）
+            if shuffle, !original.isEmpty { queue = SmartShuffle.shuffle(original, previous: queue[i]) }
             jump(to: 0)
         } else {
             // 佇列播完：停在最後一首的結尾
@@ -188,6 +262,7 @@ final class PlayerController {
     // MARK: 佇列編輯（只動「接下來」的部分，目前曲目不受影響）
 
     /// 把接下來的第 `from` 首移到第 `to` 個位置（以 upcoming 的索引計，與 SwiftUI onMove 相同語意）。
+    /// 隨機開著時只改佇列，原順序不動。
     func moveUpcoming(from offsets: IndexSet, to destination: Int) {
         guard let i = currentIndex else { return }
         var rest = Array(queue[(i + 1)...])
@@ -196,15 +271,22 @@ final class PlayerController {
         queueEdited()
     }
 
+    /// 隨機開著時原順序也移除那幾首。
     func removeUpcoming(at offsets: IndexSet) {
         guard let i = currentIndex else { return }
         var rest = Array(queue[(i + 1)...])
+        if shuffle {
+            // 同一首歌可能出現兩次：從原順序的後面找，比較不會刪到目前這首或聽過的那一份
+            for song in offsets.compactMap({ rest.indices.contains($0) ? rest[$0] : nil }) {
+                if let k = original.lastIndex(where: { $0.id == song.id }) { original.remove(at: k) }
+            }
+        }
         rest.remove(atOffsets: offsets)
         queue = Array(queue[...i]) + rest
         queueEdited()
     }
 
-    /// 插在目前這首之後（「下一首播放」）；佇列是空的就直接開始播。
+    /// 插在目前這首之後（「下一首播放」，隨機開著也一定是下一首；原順序裡也插在目前這首後面）；佇列是空的就直接開始播。
     func insertNext(_ songs: [Song]) {
         guard !songs.isEmpty else { return }
         guard let i = currentIndex else {
@@ -212,18 +294,18 @@ final class PlayerController {
             return
         }
         queue.insert(contentsOf: songs, at: i + 1)
+        if shuffle {
+            let k = original.firstIndex { $0.id == queue[i].id }
+            original.insert(contentsOf: songs, at: k.map { $0 + 1 } ?? original.count)
+        }
         queueEdited()
     }
 
+    /// 清除接下來的歌；隨機開著時原順序也換成目前的佇列（關掉隨機時不會再冒出來）。
     func clearUpcoming() {
         guard let i = currentIndex else { return }
         queue = Array(queue[...i])
-        queueEdited()
-    }
-
-    func shuffleUpcoming() {
-        guard let i = currentIndex else { return }
-        queue = Array(queue[...i]) + queue[(i + 1)...].shuffled()
+        if shuffle { original = queue }
         queueEdited()
     }
 

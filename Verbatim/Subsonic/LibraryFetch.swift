@@ -29,6 +29,27 @@ extension SubsonicClient {
         }
         return all
     }
+
+    /// 找出這位藝人參與的歌：Subsonic 沒有「依藝人列出歌曲」，所以用名字搜尋，
+    /// 再只留下 `artists` 裡真的有這個藝人 ID 的歌（名字相近的其他人不會混進來），並排除他自己專輯裡的歌。
+    func appearances(ofArtist id: String, name: String, excluding albumIDs: Set<String>) async -> [Song] {
+        var matched: [Song] = []
+        var offset = 0
+        // 最多看 2000 首搜尋結果，避免很常見的名字一直翻頁
+        while offset < 2000 {
+            guard
+                let page = try? await search(
+                    name, artistCount: 0, albumCount: 0, songCount: 500, songOffset: offset
+                ).song
+            else { break }
+            matched += page.filter { song in
+                song.artistLinks.contains { $0.id == id } && !albumIDs.contains(song.albumId ?? "")
+            }
+            if page.count < 500 { break }
+            offset += 500
+        }
+        return matched
+    }
 }
 
 extension AppModel {

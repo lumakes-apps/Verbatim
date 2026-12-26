@@ -198,9 +198,11 @@ struct QueuePanel: View {
                 }
                 .help(player.repeatMode == .off ? "重複：關閉（點一下改為重複全部）"
                       : player.repeatMode == .all ? "重複：全部（點一下改為單曲）" : "重複：單曲（點一下關閉）")
-                Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
-                    .disabled(upcoming.count < 2)
-                    .help("隨機排序接下來的歌")
+                Button { player.toggleShuffle() } label: {
+                    Image(ph: player.shuffle ? .shuffleFill : .shuffle)
+                        .foregroundStyle(player.shuffle ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
+                }
+                .help(player.shuffle ? "隨機：開啟（點一下關閉，回到原本的順序）" : "隨機：關閉（點一下打亂接下來的歌）")
                 Button { player.clearUpcoming() } label: { Image(ph: .trash) }
                     .disabled(upcoming.isEmpty)
                     .help("清除接下來的歌")

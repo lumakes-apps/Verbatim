@@ -110,14 +110,14 @@ struct DetailHeader<Subtitle: View, Actions: View>: View {
                 }
                 HStack(spacing: 10) {
                     Button {
-                        model.player.play(songs)
+                        model.player.playInOrder(songs)
                     } label: {
                         Label("播放", ph: .playFill)
                     }
                     .buttonStyle(PillButtonStyle())
                     .disabled(songs.isEmpty)
                     Button {
-                        model.player.play(songs.shuffled())
+                        model.player.playShuffled(songs)
                     } label: {
                         Label("隨機", ph: .shuffle)
                     }

@@ -35,19 +35,25 @@ struct NowPlayingQueue: View {
         }
     }
 
-    /// 隨機（一次性：把接下來的歌打亂）、重複（關 → 全部 → 單曲，開啟時是強調色的實心膠囊）。
+    /// 隨機（開關：打開只打亂接下來的歌，關掉回原順序）、重複（關 → 全部 → 單曲）。開啟時是強調色的實心膠囊。
     private var modeToggles: some View {
         let player = app.player
         let mode = player.repeatMode
         return HStack(spacing: Space.cards) {
-            Button {
-                player.shuffleUpcoming()
+            let shuffleButton = Button {
+                player.toggleShuffle()
             } label: {
-                Label("隨機", ph: .shuffle).frame(maxWidth: .infinity).foregroundStyle(Sakura.text)
+                Label("隨機", ph: player.shuffle ? .shuffleFill : .shuffle)
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(player.shuffle ? Sakura.onAccent : Sakura.text)
             }
-            .buttonStyle(.glass)
-            .disabled(player.upcoming.count < 2)
-            .accessibilityHint("隨機排序接下來的歌")
+            .accessibilityValue(player.shuffle ? "開啟" : "關閉")
+            .accessibilityIdentifier("queue.shuffle")
+            if player.shuffle {
+                shuffleButton.buttonStyle(.glassProminent)
+            } else {
+                shuffleButton.buttonStyle(.glass)
+            }
 
             let repeatButton = Button {
                 player.cycleRepeat()

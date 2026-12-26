@@ -200,9 +200,10 @@ struct TransportControls: View {
     /// 播放列用：一排單純的圖示（隨機、上一首、播放、下一首、重複）。
     private var bar: some View {
         HStack(spacing: 4) {  // 每個按鈕本身至少 32pt 寬，間距改小，視覺上和原本差不多
-            Button { player.shuffleUpcoming() } label: { Image(ph: .shuffle) }
-                .font(.system(size: IconSize.row)).foregroundStyle(.secondary)
-                .help("隨機排序接下來的歌")
+            Button { player.toggleShuffle() } label: { Image(ph: player.shuffle ? .shuffleFill : .shuffle) }
+                .font(.system(size: IconSize.row))
+                .foregroundStyle(player.shuffle ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
+                .help(player.shuffle ? "隨機：開啟" : "隨機：關閉")
             // 實心圖示看起來比同大小的細線圖示重：播放列上跟右邊工具（16）放在一起，上／下一首用 16、播放用 20，才不會搶走歌名的注意力
             Button(action: player.previous) { Image(ph: .skipBackFill) }
                 .font(.system(size: IconSize.toolbar))

@@ -130,7 +130,7 @@ private struct DownloadCollectionRow: View {
             }
             HStack(spacing: 16) {
                 Button {
-                    model.player.play(songs)
+                    model.player.playInOrder(songs)
                 } label: {
                     Image(ph: .playFill)
                 }

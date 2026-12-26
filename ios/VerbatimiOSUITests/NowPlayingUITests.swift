@@ -159,6 +159,33 @@ final class NowPlayingUITests: XCTestCase {
         save(XCUIScreen.main.screenshot(), name: "np2-signal-sheet")
     }
 
+    // MARK: - 隨機
+
+    /// 隨機是開關：封面面板的隨機鈕和佇列面板的「隨機」膠囊顯示同一個狀態，開啟時是 Fill 圖示＋強調色。
+    @MainActor
+    func testShuffleToggle() throws {
+        let app = launch()
+        let shuffle = app.buttons["nowPlaying.shuffle"]
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 10), "封面面板沒有隨機鈕")
+        XCTAssertEqual(shuffle.value as? String, "關閉")
+        shuffle.tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { shuffle.value as? String == "開啟" }, "點了隨機鈕沒有打開")
+        sleep(1)  // 等圖示換成 Fill 的動畫跑完再截圖
+        save(XCUIScreen.main.screenshot(), name: "np2-shuffle-on")
+
+        open(app, panel: "nowPlaying.queue")
+        let capsule = app.buttons["queue.shuffle"]
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5), "佇列面板沒有「隨機」")
+        XCTAssertEqual(capsule.value as? String, "開啟", "佇列面板的隨機狀態跟封面面板不一致")
+        save(XCUIScreen.main.screenshot(), name: "np2-queue-shuffle-on")
+        capsule.tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { capsule.value as? String == "關閉" }, "點「隨機」沒有關掉")
+
+        app.buttons["nowPlaying.queue"].tap()
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 5))
+        XCTAssertEqual(shuffle.value as? String, "關閉")
+    }
+
     // MARK: - 面板切換
 
     /// 封面 → 歌詞 → 封面 → 佇列 → 歌詞 → 佇列 → 封面，每一步確認面板對了，再停 1.5 秒讓轉場跑完
