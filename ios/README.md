@@ -64,6 +64,8 @@ App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
 | `VERBATIM_DEBUG_TAB` | `home`、`albums`、`artists`、`playlists`、`search`；`diagnostics` 會打開設定 > 診斷工具 |
 | `VERBATIM_DEBUG_PUSH` | `album`、`artist`、`playlist`、`starred`：在目前分頁推進第一個項目；`small-album`：最近加入裡最短的一張專輯（下載測試用）；`downloads`：「已下載」頁 |
 | `VERBATIM_DEBUG_DOWNLOAD` | `1`：推進專輯後馬上下載它（截下載中、已下載的畫面） |
+| `VERBATIM_DEBUG_DOWNLOAD_STATES` | `list`、`detail`、`album`：放兩組假的下載（失敗、下載中、重試中、等待網路、排隊、已完成、熔斷暫停），不會真的下載；打開「已下載」頁／下載詳情頁／專輯頁。下次不帶這個參數啟動時自動清掉 |
+| `VERBATIM_DEBUG_DOWNLOAD_LOG` | `1`：每秒記一次下載任務數、真的在收資料的任務數（os_log，subsystem `com.lumakes.verbatim`、category `downloads`，用 `xcrun simctl spawn booted log show --predicate 'category == "downloads"'` 看） |
 | `VERBATIM_DEBUG_OFFLINE` | `1`：模擬連不上伺服器（所有請求打到不會回應的位址），只能播已下載、已暫存的歌 |
 | `VERBATIM_DEBUG_NOWPLAYING` | `cover`、`lyrics`、`queue`、`signal`：開始播放後打開正在播放的指定面板 |
 | `VERBATIM_DEBUG_SETTINGS` | `1`、`servers`、`playback`、`downloads`、`cache`、`add`（加入伺服器）：打開設定（可指定子頁） |
@@ -108,7 +110,7 @@ SIMCTL_CHILD_VERBATIM_DEBUG_PLAY=gapless-1-24-96000.flac SIMCTL_CHILD_VERBATIM_D
 ```sh
 ios/dev/uitest.sh                                             # 全部（約 5 分鐘）
 ios/dev/uitest.sh NowPlayingUITests/testSwipeDownOnCoverCollapses   # 只跑一個，可以給好幾個
-ios/dev/uitest.sh DownloadUITests                             # 離線下載：下載小專輯 → 已下載頁 → 離線播放 → 移除
+ios/dev/uitest.sh DownloadUITests                             # 離線下載：下載小專輯 → 已下載頁 → 離線打開下載詳情、播放 → 移除；下載詳情的分段、重試、暫停、停止、移除
 VERBATIM_APPEARANCE=dark ios/dev/uitest.sh                    # 先把模擬器切到深色
 ```
 

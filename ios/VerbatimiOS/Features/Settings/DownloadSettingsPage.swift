@@ -15,8 +15,10 @@ struct DownloadSettingsPage: View {
                     ForEach(DownloadManager.parallelChoices, id: \.self) { Text("\($0) 首").tag($0) }
                 }
             } footer: {
-                // HTTP/2（多數 HTTPS）所有歌共用一條連線，連線數上限管不到（docs/IOS-DOWNLOADS.md）
-                Text("伺服器網址是 http:// 時照這個數量下載；HTTPS 伺服器由系統自動安排，通常整組一起下載。")
+                // App 自己排隊（docs/DOWNLOADS-V2.md）：前景照設定值，背景一次交給系統一批（DownloadPolicy.backgroundBatch）
+                Text(
+                    "App 開著時照這個數量一首一首接著下載（http:// 和 HTTPS 伺服器都一樣）。切到背景後一次交給系統 \(DownloadPolicy.backgroundBatch) 首，由系統安排：插電、用 Wi‑Fi 時通常照常下載，用行動網路或沒插電時可能晚一點才開始。"
+                )
             }
 
             Section {

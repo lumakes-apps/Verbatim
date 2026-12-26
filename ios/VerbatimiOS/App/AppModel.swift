@@ -89,6 +89,8 @@ final class AppModel {
         self.client = client
         player.source = (client, profile.id)
         connection = .connecting
+        // 換了伺服器：這台還沒下載完的歌接著排
+        downloads.fill()
         connectTask = Task {
             await ping()
             guard case .connected = connection else { return }

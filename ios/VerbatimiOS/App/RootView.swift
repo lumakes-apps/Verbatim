@@ -121,6 +121,31 @@ struct RootView: View {
                 }
             }
         }
+        if let mode = DebugLaunch.downloadStates {
+            Task {
+                while app.client == nil { try? await Task.sleep(for: .milliseconds(300)) }
+                guard let client = app.client, let serverID = app.servers.currentID else { return }
+                // 假資料用 demo 上真的專輯（有封面）：一張至少 12 首的放各種狀態，一張至少 4 首的整組熔斷暫停
+                let albums = (try? await client.albumList(.newest, size: 60)) ?? []
+                guard let big = albums.first(where: { ($0.songCount ?? 0) >= 12 }),
+                    let small = albums.first(where: { $0.id != big.id && (4...10).contains($0.songCount ?? 0) }),
+                    let bigSongs = try? await client.album(id: big.id).song,
+                    let smallSongs = try? await client.album(id: small.id).song
+                else { return }
+                app.downloads.installDebugStates(
+                    [
+                        (bigSongs, .album(id: big.id, name: big.name), big.coverArt),
+                        (smallSongs, .album(id: small.id, name: small.name), small.coverArt),
+                    ], client: client, serverID: serverID)
+                switch mode {
+                case "detail":
+                    nav.open(.downloads)
+                    nav.open(.downloadDetail(key: DownloadCollection.album(id: big.id, name: big.name).key))
+                case "album": nav.open(.album(big))
+                default: nav.open(.downloads)
+                }
+            }
+        }
         #endif
     }
 }

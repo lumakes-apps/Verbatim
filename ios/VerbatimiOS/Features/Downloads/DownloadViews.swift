@@ -1,12 +1,15 @@
 import SwiftUI
 
-// 離線下載的畫面：專輯／播放清單頁的下載鈕、歌曲列的已下載記號、「已下載」頁、首頁的入口卡片。
-// 資料在 DownloadManager（App/DownloadManager.swift）。見 docs/IOS-DOWNLOADS.md「介面」。
+// 離線下載的畫面：專輯／播放清單頁的下載鈕、歌曲列的已下載記號、「已下載」頁（第一層）、首頁的入口卡片。
+// 第二層（下載詳情）在 DownloadDetailView.swift。資料在 DownloadManager（App/DownloadManager.swift）。
+// 見 docs/DOWNLOADS-V2.md「二、兩層下載頁」。
 
-/// 專輯、播放清單頁工具列的下載鈕（照 Android 的三種狀態）：
-/// 下載（Light）→ 下載中（進度圈，按了問要不要取消；有失敗的可以重試）→ 已下載（Fill＋強調色，按了問要不要移除）。
+/// 專輯、播放清單頁工具列的下載鈕：
+/// 下載（Light）→ 下載中（進度圈，按了打開這一組的下載詳情頁）→ 已下載（Fill＋強調色，按了問要不要移除）。
+/// 下載過但缺歌（停止下載了、清單後來加了歌）：Light 加強調色小點，按了問要不要下載剩下的。
 struct DownloadToolbarButton: View {
     @Environment(AppModel.self) private var app
+    @Environment(Navigator.self) private var nav
     let songs: [Song]
     let collection: DownloadCollection
     var coverArt: String?
@@ -17,18 +20,24 @@ struct DownloadToolbarButton: View {
         let label: String =
             switch state {
             case .notDownloaded: "下載"
+            case .partial(let missing): "缺少 \(missing) 首"
             case .downloading: "下載中"
             case .downloaded: "已下載"
             }
         Button {
-            if state == .notDownloaded {
-                app.download(songs, as: collection, coverArt: coverArt)
-            } else {
-                confirming = true
+            switch state {
+            case .notDownloaded: app.download(songs, as: collection, coverArt: coverArt)
+            case .downloading: nav.open(.downloadDetail(key: collection.key))
+            case .partial, .downloaded: confirming = true
             }
         } label: {
             switch state {
             case .notDownloaded: Image.toolbar(.arrowCircleDown)
+            case .partial:
+                Image.toolbar(.arrowCircleDown)
+                    .overlay(alignment: .topTrailing) {
+                        Circle().fill(Sakura.accent).frame(width: 7, height: 7).offset(x: 1, y: -1)
+                    }
             case .downloading(let p): DownloadRing(fraction: p.fraction, failed: p.failed > 0)
             case .downloaded: Image.toolbar(.arrowCircleDownFill).foregroundStyle(Sakura.accent)
             }
@@ -37,20 +46,19 @@ struct DownloadToolbarButton: View {
         .accessibilityIdentifier("download.toolbar")
         .accessibilityLabel(label)
         .accessibilityValue(state.progress.map { "\($0.done)/\($0.total) 首" } ?? "")
-        .confirmationDialog(
-            state == .downloaded ? "移除下載？" : "取消下載？", isPresented: $confirming, titleVisibility: .visible
-        ) {
-            if let p = state.progress, p.failed > 0, p.done + p.failed == p.total, !app.connection.isOffline {
-                Button("重試失敗的 \(p.failed) 首") { retry() }
+        .confirmationDialog(dialogTitle(state), isPresented: $confirming, titleVisibility: .visible) {
+            if case .partial(let missing) = state, !app.connection.isOffline {
+                Button("下載剩下的 \(missing) 首") { app.download(songs, as: collection, coverArt: coverArt) }
             }
-            Button(state == .downloaded ? "移除下載" : "取消下載", role: .destructive) { remove() }
+            Button("移除下載", role: .destructive) { remove() }
         } message: {
-            if state == .downloaded {
-                Text("會刪除「\(collection.name)」已下載的歌，之後播放會改用串流。")
-            } else {
-                Text("「\(collection.name)」已經下載的歌也會一起移除。")
-            }
+            Text("會刪除「\(collection.name)」已下載的歌，之後播放會改用串流。")
         }
+    }
+
+    private func dialogTitle(_ state: DownloadManager.CollectionState) -> String {
+        if case .partial(let missing) = state { return "還有 \(missing) 首沒下載" }
+        return "移除下載？"
     }
 
     private func remove() {
@@ -58,28 +66,21 @@ struct DownloadToolbarButton: View {
         else { return }
         app.downloads.remove(info)
     }
-
-    private func retry() {
-        guard let serverID = app.servers.currentID else { return }
-        app.downloads.retry(collection.key, serverID: serverID)
-    }
 }
 
-/// 下載中的進度圈，中間的方塊表示按了可以停止。有失敗時改成危險色。
+/// 下載中的進度圈（按了打開下載詳情）。有失敗時改成警告色：整組照樣在下載，不標成失敗。
 struct DownloadRing: View {
     let fraction: Double
     var failed = false
     var size: CGFloat = 20
 
     var body: some View {
-        let color = failed ? Sakura.danger : Sakura.accent
         ZStack {
             Circle().stroke(Sakura.line, lineWidth: 2.5)
             Circle()
                 .trim(from: 0, to: max(0.03, min(1, fraction)))
-                .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .stroke(failed ? Sakura.warning : Sakura.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: size * 0.3, height: size * 0.3)
         }
         .frame(width: size, height: size)
         .animation(.linear(duration: 0.2), value: fraction)
@@ -96,12 +97,11 @@ struct DownloadedMark: View {
     }
 }
 
-/// 「已下載」頁（首頁卡片、設定 > 下載進來）：
-/// 下載中（進度、取消、失敗的重試）→ 已下載的播放清單 → 專輯（封面、名稱、大小，左滑移除，點進去是專輯／清單頁）。
-/// 標題下面是總大小。
+/// 「已下載」頁（第一層，首頁卡片、設定 > 下載進來）：
+/// 下載中（每組一列：封面、名稱、整組進度、狀態和「812／1,099 首 · 12 首失敗」）→ 已下載的播放清單 → 專輯。
+/// 點任何一組都進下載詳情（第二層）；已完成的可以左滑移除。標題下面是總大小。
 struct DownloadsView: View {
     @Environment(AppModel.self) private var app
-    @State private var cancelling: DownloadStore.CollectionInfo?
 
     var body: some View {
         let downloads = app.downloads
@@ -117,7 +117,7 @@ struct DownloadsView: View {
                 List {
                     if !active.isEmpty {
                         Section {
-                            ForEach(active) { ActiveDownloadRow(info: $0) { cancelling = $0 } }
+                            ForEach(active) { ActiveDownloadRow(info: $0) }
                         } header: {
                             Text("下載中")
                         } footer: {
@@ -134,14 +134,6 @@ struct DownloadsView: View {
         .navigationSubtitle(
             all.isEmpty ? "" : "\(all.count) 組 · 共 \(SettingsView.bytes(downloads.totalSize(serverID: app.servers.currentID)))"
         )
-        .confirmationDialog(
-            "取消下載？", isPresented: Binding(get: { cancelling != nil }, set: { if !$0 { cancelling = nil } }),
-            titleVisibility: .visible, presenting: cancelling
-        ) { info in
-            Button("取消下載", role: .destructive) { app.downloads.remove(info) }
-        } message: { info in
-            Text("「\(info.name)」已經下載的歌也會一起移除。")
-        }
     }
 
     @ViewBuilder
@@ -154,7 +146,7 @@ struct DownloadsView: View {
     }
 }
 
-/// 已下載的一組：封面、名稱、首數與大小。點進去是專輯／清單頁；左滑「移除」（不能整個滑到底，免得誤刪）。
+/// 已下載的一組：封面、名稱、首數與大小。點進去是下載詳情；左滑「移除」（不能整個滑到底，免得誤刪）。
 private struct DownloadedRow: View {
     @Environment(AppModel.self) private var app
     let info: DownloadStore.CollectionInfo
@@ -162,13 +154,13 @@ private struct DownloadedRow: View {
     var body: some View {
         let downloads = app.downloads
         let count = downloads.store.songs(in: info).count
-        NavigationLink(value: downloads.route(for: info)) {
+        NavigationLink(value: Route.downloadDetail(key: info.key)) {
             HStack(spacing: Space.row - 2) {
                 CoverImage(coverArt: info.coverArt, size: RowSize.coverLarge)
                 VStack(alignment: .leading, spacing: Space.tight) {
                     Text(info.name).lineLimit(1)
                     Text(
-                        (count == info.songIDs.count ? "\(count) 首" : "\(count)/\(info.songIDs.count) 首")
+                        (count == info.songIDs.count ? "\(count) 首" : "\(count)／\(info.songIDs.count) 首")
                             + " · \(SettingsView.bytes(downloads.store.size(of: info)))"
                     )
                     .font(.subheadline)
@@ -184,51 +176,33 @@ private struct DownloadedRow: View {
     }
 }
 
-/// 下載中的一組：封面、名稱、進度條、「3/12 首 · 1 首失敗」；右邊重試（全部跑完還有失敗時）、取消。
+/// 下載中的一組：封面、名稱、整組進度條、「下載中 · 812／1,099 首 · 12 首失敗」。有失敗時用警告色，整組照樣繼續下載。
+/// 點進去是下載詳情（重試、暫停、停止、移除都在那裡）。
 private struct ActiveDownloadRow: View {
     @Environment(AppModel.self) private var app
     let info: DownloadStore.CollectionInfo
-    let cancel: (DownloadStore.CollectionInfo) -> Void
 
     var body: some View {
         let downloads = app.downloads
-        if let p = downloads.progress(info.key, serverID: info.serverID) {
-            let stalled = p.failed > 0 && p.done + p.failed == p.total
+        let p = downloads.progress(info.key, serverID: info.serverID) ?? .init(total: 0, done: 0, failed: 0, current: 0)
+        let status = downloads.status(info.key, serverID: info.serverID)
+        let warn = p.failed > 0 || status?.needsAttention == true
+        NavigationLink(value: Route.downloadDetail(key: info.key)) {
             HStack(spacing: Space.row - 2) {
                 CoverImage(coverArt: info.coverArt, size: RowSize.coverLarge)
                 VStack(alignment: .leading, spacing: Space.tight * 2) {
                     Text(info.name).lineLimit(1)
                     ProgressView(value: min(1, p.fraction))
-                        .tint(p.failed > 0 ? Sakura.danger : Sakura.accent)
-                    Text(status(p, error: downloads.failure(info.key, serverID: info.serverID)))
+                        .tint(warn ? Sakura.warning : Sakura.accent)
+                    Text([status?.title, p.summary].compactMap { $0 }.joined(separator: " · "))
                         .font(.subheadline)
-                        .foregroundStyle(p.failed > 0 ? AnyShapeStyle(Sakura.danger) : AnyShapeStyle(.secondary))
-                        .lineLimit(1)
+                        .foregroundStyle(warn ? AnyShapeStyle(Sakura.warning) : AnyShapeStyle(.secondary))
+                        .lineLimit(2)
                 }
-                Group {
-                    if stalled {
-                        Button { downloads.retry(info.key, serverID: info.serverID) } label: {
-                            Image.toolbar(.arrowClockwise)
-                        }
-                        .accessibilityLabel("重試")
-                        .disabled(app.connection.isOffline)
-                    }
-                    Button { cancel(info) } label: { Image.toolbar(.x) }
-                        .accessibilityLabel("取消下載")
-                }
-                .font(.title3)
             }
-            // 列裡有好幾個按鈕：只讓按鈕本身可以點
-            .buttonStyle(.borderless)
             .frame(minHeight: RowSize.large - 2 * 8)
-            .accessibilityIdentifier("downloads.active")
         }
-    }
-
-    private func status(_ p: DownloadStore.Progress, error: String?) -> String {
-        var text = "\(p.done)/\(p.total) 首"
-        if p.failed > 0 { text += " · \(p.failed) 首失敗" + (error.map { "（\($0)）" } ?? "") }
-        return text
+        .accessibilityIdentifier("downloads.active")
     }
 }
 
@@ -270,6 +244,28 @@ extension DownloadManager.CollectionState {
 extension DownloadStore.Progress {
     /// 整組完成的比例（失敗的歌也算在總數裡）。
     var fraction: Double { (Double(done) + current) / Double(max(total, 1)) }
+    /// 「812／1,099 首 · 12 首失敗」
+    var summary: String {
+        "\(done.formatted())／\(total.formatted()) 首" + (failed > 0 ? " · \(failed.formatted()) 首失敗" : "")
+    }
+}
+
+extension DownloadManager.GroupStatus {
+    /// 第一層、詳情頁的狀態標示。
+    var title: String {
+        switch self {
+        case .downloading: "下載中"
+        case .waitingNetwork: "等待網路"
+        case .waitingWifi: "等待 Wi‑Fi"
+        case .paused(let reason): reason.map { "已暫停：\($0)" } ?? "已暫停"
+        case .partlyFailed: "部分失敗"
+        }
+    }
+
+    /// 熔斷、登入失效、空間不足而暫停：要使用者處理，用警告色。
+    var needsAttention: Bool {
+        if case .paused(let reason) = self { reason != nil } else { false }
+    }
 }
 
 extension DownloadStore.CollectionInfo {

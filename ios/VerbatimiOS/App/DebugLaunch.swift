@@ -12,6 +12,11 @@ enum DebugLaunch {
     static var push: String? { value("VERBATIM_DEBUG_PUSH") }
     /// VERBATIM_DEBUG_DOWNLOAD=1：推進專輯後馬上下載它（截下載中、已下載的畫面用）
     static var download: Bool { value("VERBATIM_DEBUG_DOWNLOAD") != nil }
+    /// VERBATIM_DEBUG_DOWNLOAD_STATES=list｜detail｜album：放兩組假的下載（失敗、下載中、重試中、等待網路、排隊、已完成、熔斷暫停），
+    /// 不會真的下載；打開「已下載」頁／第一組的下載詳情頁／第一組的專輯頁。下次不帶這個參數啟動時自動清掉
+    static var downloadStates: String? { value("VERBATIM_DEBUG_DOWNLOAD_STATES") }
+    /// VERBATIM_DEBUG_DOWNLOAD_LOG=1：每秒記一次下載任務數、真的在收資料的任務數（os_log，category downloads）
+    static var downloadLog: Bool { value("VERBATIM_DEBUG_DOWNLOAD_LOG") != nil }
     /// VERBATIM_DEBUG_OFFLINE=1：模擬連不上伺服器（所有請求打到不會回應的位址）
     static var offline: Bool { value("VERBATIM_DEBUG_OFFLINE") != nil }
     /// VERBATIM_DEBUG_NOWPLAYING=cover｜lyrics｜queue｜signal：開始播放後打開正在播放，並切到指定面板

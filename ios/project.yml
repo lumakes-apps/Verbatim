@@ -56,6 +56,11 @@ targets:
       # 離線下載的記錄、檔案位置、移除規則（傳輸換成背景 URLSession，在 VerbatimiOS/App/DownloadManager.swift）
       - path: ../Verbatim/Cache/DownloadStore.swift
         group: Shared
+      # 下載的共用規則（錯誤分類、重試、熔斷、降速、同時數）和佇列檔格式（pending.json），見 docs/DOWNLOADS-V2.md
+      - path: ../Verbatim/Cache/DownloadPolicy.swift
+        group: Shared
+      - path: ../Verbatim/Cache/DownloadJob.swift
+        group: Shared
       - path: ../Verbatim/Playback/PlayerController.swift
         group: Shared
       - path: ../Verbatim/Playback/PlaybackLogic.swift
