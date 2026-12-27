@@ -183,6 +183,37 @@ final class DownloadManager {
         return p.total > 0 ? p : nil
     }
 
+    /// 這台伺服器還有歌要下載（排隊、下載中、重試中、等待網路）。
+    func isDownloading(serverID: UUID?) -> Bool {
+        jobs.contains { $0.serverID == serverID && $0.state.isActive }
+    }
+
+    /// 首頁工具列要不要顯示下載圖示：還有歌要下載，或有失敗、被迫暫停（熔斷、登入失效、空間不足）的歌要處理，
+    /// 免得下載跑完只剩失敗時使用者不知道。使用者自己按暫停的不算。重試成功或移除那組後就消失。
+    /// 只看 `jobs`、不讀每首的進度，首頁整頁不會跟著進度一直重畫。
+    func showsHomeStatus(serverID: UUID?) -> Bool {
+        jobs.contains { $0.serverID == serverID && Self.showsOnHome($0) }
+    }
+
+    private static func showsOnHome(_ job: DownloadJob) -> Bool {
+        job.state.isActive || job.state == .failed || (job.state == .paused && job.error != nil)
+    }
+
+    /// 首頁工具列的整體進度：還有歌要下載、或有失敗要處理的組合起來算（使用者自己暫停的組不算）。沒有就是 nil。
+    func overallProgress(serverID: UUID?) -> DownloadStore.Progress? {
+        guard let serverID else { return nil }
+        let keys = Set(jobs.filter { $0.serverID == serverID && Self.showsOnHome($0) }.map(\.key))
+        guard !keys.isEmpty else { return nil }
+        var total = DownloadStore.Progress(total: 0, done: 0, failed: 0, current: 0)
+        for p in keys.compactMap({ progress($0, serverID: serverID) }) {
+            total.total += p.total
+            total.done += p.done
+            total.failed += p.failed
+            total.current += p.current
+        }
+        return total
+    }
+
     /// 這一組的狀況；沒有進行中的工作是 nil。
     func status(_ key: String, serverID: UUID) -> GroupStatus? {
         let group = jobs.filter { $0.serverID == serverID && $0.key == key }
@@ -221,6 +252,19 @@ final class DownloadManager {
     func downloadedSongs(albumID: String, serverID: UUID?) -> [Song] {
         store.records.values.filter { $0.serverID == serverID && $0.song.albumId == albumID }.map(\.song)
             .sorted { ($0.discNumber ?? 1, $0.track ?? 0) < ($1.discNumber ?? 1, $1.track ?? 0) }
+    }
+
+    /// 這台伺服器所有已下載的歌（「已下載的歌曲」頁），不分是跟著哪個專輯、清單下載的，同一首只出現一次。
+    /// 紀錄沒有每首的下載時間，所以照組排：最近下載的組在前面、組內照曲序；
+    /// 不在任何一組現在的曲目裡的（例如清單後來拿掉的歌，檔案還在）放最後。只用本機紀錄，離線也能用。
+    func downloadedSongs(serverID: UUID?) -> [Song] {
+        var seen = Set<String>()
+        var songs: [Song] = []
+        for info in collections(serverID: serverID) {
+            for song in store.songs(in: info) where seen.insert(song.id).inserted { songs.append(song) }
+        }
+        let rest = store.records.values.filter { $0.serverID == serverID && !seen.contains($0.song.id) }.map(\.song)
+        return songs + rest.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
     /// 這台伺服器已下載的專輯與播放清單，最近下載的在前面。
@@ -721,12 +765,15 @@ final class DownloadManager {
     private static let debugGroupsKey = "debug.downloadStates"
 
     /// VERBATIM_DEBUG_DOWNLOAD_STATES：放兩組假的下載給截圖、UI 測試用，不會真的下載（`frozen`）。
-    /// 第一組照曲序是：已完成 5 首（假檔案）、失敗 3 首、下載中 2 首、重試中、等待網路各 1 首，其他排隊；第二組整組因熔斷暫停。
-    /// 下次不帶這個參數啟動時自動清掉（`removeDebugLeftovers`）。
+    /// 第一組照曲序是：已完成 5 首（假檔案）、失敗 3 首、下載中 2 首、重試中、等待網路各 1 首，其他排隊；第二組整組因熔斷暫停；
+    /// 第三組以後整組已下載（假檔案，播放清單的「已下載」篩選、「已下載的歌曲」頁用）。
+    /// 下次不帶這個參數啟動時自動清掉（`removeDebugLeftovers`）；帶參數又離線（VERBATIM_DEBUG_OFFLINE）時沿用上次的。
     func installDebugStates(
         _ groups: [(songs: [Song], collection: DownloadCollection, coverArt: String?)], client: SubsonicClient,
         serverID: UUID
     ) {
+        // 上次的假資料先清掉（demo 上挑到的播放清單可能換了）
+        removeDebugGroups()
         for group in groups {
             if let info = store.collection(group.collection, serverID: serverID) { remove(info) }
         }
@@ -742,7 +789,9 @@ final class DownloadManager {
                     job.error = reason
                     job.detail = detail
                 }
-                if g > 0 {
+                if g > 1 {
+                    job.state = .done
+                } else if g == 1 {
                     job.state = n < 2 ? .done : .paused
                     if n >= 2 { job.error = "連續 10 首下載失敗" }
                 } else {
@@ -775,7 +824,8 @@ final class DownloadManager {
                     FileManager.default.createFile(atPath: url.path, contents: Data(count: 16))
                     store.commit(song, key: key, serverID: serverID, fileName: name, size: song.size ?? 0)
                 }
-                jobs.append(job)
+                // 整組已下載的不留工作（和真的下載完一樣，clearIfComplete）
+                if g <= 1 { jobs.append(job) }
             }
         }
         defaults.set(groups.map { "\(serverID.uuidString)|\($0.collection.key)" }, forKey: Self.debugGroupsKey)
@@ -783,8 +833,13 @@ final class DownloadManager {
     }
 
     /// 上次 VERBATIM_DEBUG_DOWNLOAD_STATES 留下的假資料：這次沒帶參數就清掉（假檔案不能播，也不要真的開始下載）。
+    /// 帶參數時也先清掉，等這次重新放好（免得畫面先出現上次的、測試搶先點到）；只有離線時沿用（拿不到 demo 的資料）。
     private func removeDebugLeftovers() {
-        guard !frozen, let saved = defaults.stringArray(forKey: Self.debugGroupsKey) else { return }
+        if !(frozen && DebugLaunch.offline) { removeDebugGroups() }
+    }
+
+    private func removeDebugGroups() {
+        guard let saved = defaults.stringArray(forKey: Self.debugGroupsKey) else { return }
         defaults.removeObject(forKey: Self.debugGroupsKey)
         for entry in saved {
             let parts = entry.split(separator: "|", maxSplits: 1).map(String.init)

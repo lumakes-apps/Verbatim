@@ -1,5 +1,5 @@
 // 由 scripts/icons/gen_mac_symbols.py 依 scripts/icons/ios_icons.txt 產生，不要手改。
-// ios_icons.txt: fb41e1eb4015937d  Phosphor 2.1.1
+// ios_icons.txt: f3ca9e2dda8aa4de  Phosphor 2.1.1
 import SwiftUI
 import UIKit
 
@@ -9,6 +9,7 @@ enum Ph: String {
     case arrowCircleDownFill = "arrow-circle-down-fill"
     case arrowCircleDown = "arrow-circle-down"
     case arrowClockwise = "arrow-clockwise"
+    case arrowDown = "arrow-down"
     case caretDown = "caret-down"
     case caretRight = "caret-right"
     case checkCircleFill = "check-circle-fill"
@@ -20,6 +21,8 @@ enum Ph: String {
     case discFill = "disc-fill"
     case disc = "disc"
     case dotsThree = "dots-three"
+    case funnelFill = "funnel-fill"
+    case funnel = "funnel"
     case gear = "gear"
     case hardDrives = "hard-drives"
     case heartFill = "heart-fill"

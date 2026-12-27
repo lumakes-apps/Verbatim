@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 設定 > 下載：同時下載幾首、只在 Wi‑Fi 下載、已下載的大小、查看已下載的內容、移除全部下載（要確認）。見 docs/IOS-DOWNLOADS.md。
+/// 設定 > 下載：同時下載幾首、只在 Wi‑Fi 下載、已下載的項目（組數、大小，點了打開「已下載」頁）、已使用、移除全部下載（要確認）。見 docs/IOS-DOWNLOADS.md。
 struct DownloadSettingsPage: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
@@ -28,9 +28,25 @@ struct DownloadSettingsPage: View {
             }
 
             Section {
-                LabeledContent("已使用", value: SettingsView.bytes(store.totalSize))
-                // 「已下載」頁在分頁的導覽堆疊裡：關掉設定再推進去
-                Button("查看已下載的內容") { nav.open(.downloads) }
+                // 「已下載」頁在分頁的導覽堆疊裡：關掉設定再推進去。組數、大小和那一頁一樣，是目前這台伺服器的
+                let serverID = app.servers.currentID
+                Button { nav.open(.downloads) } label: {
+                    LabeledContent("已下載的項目") {
+                        HStack(spacing: Space.inline) {
+                            Text(
+                                "\(downloads.collections(serverID: serverID).count) 組 · \(SettingsView.bytes(downloads.totalSize(serverID: serverID)))"
+                            )
+                            Image(ph: .caretRight).font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                    }
+                }
+                // 按鈕預設是強調色；這一列和其他列一樣用一般文字色
+                .tint(.primary)
+                .accessibilityIdentifier("settings.downloads.items")
+                // 所有伺服器合計；只有這台有下載時跟上一列一樣，就不重複顯示
+                if store.totalSize != downloads.totalSize(serverID: serverID) {
+                    LabeledContent("所有伺服器共用", value: SettingsView.bytes(store.totalSize))
+                }
                 Button("移除全部下載", role: .destructive) { confirming = true }
                     .disabled(store.collections.isEmpty)
             } header: {

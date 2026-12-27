@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 離線下載的畫面：專輯／播放清單頁的下載鈕、歌曲列的已下載記號、「已下載」頁（第一層）、首頁的入口卡片。
+// 離線下載的畫面：專輯／播放清單頁的下載鈕、歌曲列的已下載記號、「已下載」頁（第一層）、首頁工具列的下載進度。
 // 第二層（下載詳情）在 DownloadDetailView.swift。資料在 DownloadManager（App/DownloadManager.swift）。
 // 見 docs/DOWNLOADS-V2.md「二、兩層下載頁」。
 
@@ -97,7 +97,7 @@ struct DownloadedMark: View {
     }
 }
 
-/// 「已下載」頁（第一層，首頁卡片、設定 > 下載進來）：
+/// 「已下載」頁（第一層，首頁工具列的下載進度、設定 > 下載 > 已下載的項目進來）：
 /// 下載中（每組一列：封面、名稱、整組進度、狀態和「812／1,099 首 · 12 首失敗」）→ 已下載的播放清單 → 專輯。
 /// 點任何一組都進下載詳情（第二層）；已完成的可以左滑移除。標題下面是總大小。
 struct DownloadsView: View {
@@ -206,32 +206,27 @@ private struct ActiveDownloadRow: View {
     }
 }
 
-/// 首頁的「已下載」入口（照 Android 的釘選卡片）：圖示方塊、「已下載」、首數（下載中時加上「下載中」）。
-struct DownloadsCard: View {
+/// 首頁工具列的下載進度（齒輪旁邊）：有歌正在下載、或有失敗要處理時才出現（首頁看 `DownloadManager.showsHomeStatus`），
+/// 下載圖示外圍一圈這些組合起來的進度（`overallProgress`），有失敗時用警告色。點下去打開「已下載」頁（下載中的組在最上面）。
+/// 進度在這個 view 裡讀：進度一直變，只重畫這顆按鈕。
+struct DownloadsToolbarButton: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
 
     var body: some View {
-        let serverID = app.servers.currentID
-        let downloading = app.downloads.collections(serverID: serverID)
-            .contains { app.downloads.progress($0.key, serverID: $0.serverID) != nil }
+        let progress =
+            app.downloads.overallProgress(serverID: app.servers.currentID) ?? .init(total: 0, done: 0, failed: 0, current: 0)
+        // 沒在下載還顯示，就是只剩失敗或被迫暫停的組要處理：也用警告色
+        let downloading = app.downloads.isDownloading(serverID: app.servers.currentID)
         Button { nav.open(.downloads) } label: {
-            HStack(spacing: Space.row) {
-                SettingsIcon(.arrowCircleDownFill, size: 40)
-                VStack(alignment: .leading, spacing: Space.tight) {
-                    Text("已下載").font(.headline).foregroundStyle(.primary)
-                    Text("\(app.downloads.songCount(serverID: serverID)) 首" + (downloading ? " · 下載中" : ""))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(ph: .caretRight).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            ZStack {
+                DownloadRing(fraction: progress.fraction, failed: progress.failed > 0 || !downloading, size: 22)
+                Image.toolbar(.arrowDown).resizable().scaledToFit().frame(width: 11, height: 11)
             }
-            .padding(Space.row)
-            .background(Sakura.field, in: RoundedRectangle(cornerRadius: Radius.card))
         }
-        .buttonStyle(.pressable)
         .accessibilityIdentifier("home.downloads")
+        .accessibilityLabel(downloading ? "下載中" : "下載有失敗")
+        .accessibilityValue(progress.summary)
     }
 }
 
@@ -282,14 +277,14 @@ extension DownloadManager {
             songCount: info.songIDs.count, duration: nil, year: nil, genre: nil, starred: nil, song: nil)
     }
 
+    /// 從下載紀錄組出播放清單（播放清單分頁的「已下載」篩選、離線時用）。清單頁會再向伺服器要完整資料。
+    func playlist(for info: DownloadStore.CollectionInfo) -> Playlist {
+        Playlist(
+            id: info.itemID, name: info.name, songCount: info.songIDs.count, duration: nil, owner: nil,
+            coverArt: info.coverArt, readonly: nil, entry: nil)
+    }
+
     func route(for info: DownloadStore.CollectionInfo) -> Route {
-        if info.isPlaylist {
-            .playlist(
-                Playlist(
-                    id: info.itemID, name: info.name, songCount: info.songIDs.count, duration: nil, owner: nil,
-                    coverArt: info.coverArt, readonly: nil, entry: nil))
-        } else {
-            .album(album(for: info))
-        }
+        info.isPlaylist ? .playlist(playlist(for: info)) : .album(album(for: info))
     }
 }

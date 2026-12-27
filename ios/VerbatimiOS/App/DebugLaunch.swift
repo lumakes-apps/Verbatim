@@ -7,13 +7,14 @@ import Foundation
 enum DebugLaunch {
     /// VERBATIM_DEBUG_TAB=home｜albums｜artists｜playlists｜search｜diagnostics（diagnostics 會打開設定 > 診斷工具）
     static var tab: String? { value("VERBATIM_DEBUG_TAB") }
-    /// VERBATIM_DEBUG_PUSH=album｜artist｜playlist｜starred｜small-album｜downloads：在目前分頁推進第一張專輯／第一位藝人／
-    /// 第一個播放清單／喜愛的歌曲／最近加入裡最短的一張專輯（下載測試用）／已下載
+    /// VERBATIM_DEBUG_PUSH=album｜artist｜playlist｜starred｜small-album｜downloads｜downloaded-songs：在目前分頁推進第一張專輯／
+    /// 第一位藝人／第一個播放清單／喜愛的歌曲／最近加入裡最短的一張專輯（下載測試用）／已下載／已下載的歌曲
     static var push: String? { value("VERBATIM_DEBUG_PUSH") }
     /// VERBATIM_DEBUG_DOWNLOAD=1：推進專輯後馬上下載它（截下載中、已下載的畫面用）
     static var download: Bool { value("VERBATIM_DEBUG_DOWNLOAD") != nil }
-    /// VERBATIM_DEBUG_DOWNLOAD_STATES=list｜detail｜album：放兩組假的下載（失敗、下載中、重試中、等待網路、排隊、已完成、熔斷暫停），
-    /// 不會真的下載；打開「已下載」頁／第一組的下載詳情頁／第一組的專輯頁。下次不帶這個參數啟動時自動清掉
+    /// VERBATIM_DEBUG_DOWNLOAD_STATES=list｜detail｜album｜none：放假的下載（失敗、下載中、重試中、等待網路、排隊、已完成、熔斷暫停，
+    /// 再加一個整組已下載的播放清單），不會真的下載；打開「已下載」頁／第一組的下載詳情頁／第一組的專輯頁／不打開任何頁面
+    /// （看首頁的下載進度、播放清單分頁）。下次不帶這個參數啟動時自動清掉
     static var downloadStates: String? { value("VERBATIM_DEBUG_DOWNLOAD_STATES") }
     /// VERBATIM_DEBUG_DOWNLOAD_LOG=1：每秒記一次下載任務數、真的在收資料的任務數（os_log，category downloads）
     static var downloadLog: Bool { value("VERBATIM_DEBUG_DOWNLOAD_LOG") != nil }

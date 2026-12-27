@@ -10,6 +10,8 @@ enum Route: Hashable {
     case starred
     /// 已下載（離線下載的管理頁）
     case downloads
+    /// 已下載的歌曲（所有已下載的歌，不分專輯、清單）
+    case downloadedSongs
     /// 一組下載的詳情（每首的狀態、重試、暫停、停止、移除）；key 是 `DownloadCollection.key`，伺服器是目前這台。
     case downloadDetail(key: String)
 }
@@ -89,6 +91,7 @@ extension View {
             case .playlist(let playlist): PlaylistDetailView(playlist: playlist)
             case .starred: StarredSongsView()
             case .downloads: DownloadsView()
+            case .downloadedSongs: DownloadedSongsView()
             case .downloadDetail(let key): DownloadDetailView(key: key)
             }
         }

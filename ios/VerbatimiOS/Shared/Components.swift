@@ -210,6 +210,18 @@ struct StarredCover: View {
     }
 }
 
+/// 「已下載的歌曲」的封面：和喜愛的愛心圖塊同一個做法（field 底＋強調色的已下載圖示，已下載用 Fill）。
+struct DownloadedCover: View {
+    var size: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: Radius.cover(size))
+            .fill(Sakura.field)
+            .frame(width: size, height: size)
+            .overlay { Image(ph: .arrowCircleDownFill).font(.system(size: size * 0.4)).foregroundStyle(Sakura.accent) }
+    }
+}
+
 /// 區塊標題（section 20/800）＋右邊的數量；有 action 時整列可點、帶 › 箭頭。
 struct SectionHeader: View {
     let title: String

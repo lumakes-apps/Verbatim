@@ -97,7 +97,28 @@ struct StarredSongsView: View {
     }
 }
 
-/// 播放清單內頁與喜愛的歌曲共用的版面（Android 的 SongListPage）：
+/// 已下載的歌曲（播放清單分頁最上面那一列進來）：和喜愛的歌曲同一個版面，封面是已下載圖塊。
+/// 這台伺服器所有已下載的歌，不分是跟著哪個專輯、清單下載的，同一首只出現一次，最近下載的組在前面
+/// （`DownloadManager.downloadedSongs`）。只用本機的下載紀錄，離線也打得開。
+struct DownloadedSongsView: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        SongCollectionPage(
+            title: "已下載的歌曲",
+            songs: app.downloads.downloadedSongs(serverID: app.servers.currentID),
+            fallbackSummary: nil,
+            error: nil,
+            emptyTitle: "還沒有下載的歌曲",
+            emptyDescription: "在專輯或播放清單頁按右上角的下載鈕，沒有網路時也能播放。",
+            retry: {}
+        ) {
+            DownloadedCover(size: collectionCoverSize)
+        }
+    }
+}
+
+/// 播放清單內頁、喜愛的歌曲、已下載的歌曲共用的版面（Android 的 SongListPage）：
 /// 置中大封面、名稱（title）、「N 首 · X 小時 Y 分」、播放／隨機，下面是歌曲列（標準列 56，副標是藝人）。
 /// 名稱已經在頁首，捲過頁首才在導覽列顯示，免得同一個名字出現兩次（和 Apple Music 一樣）。
 private struct SongCollectionPage<Cover: View>: View {

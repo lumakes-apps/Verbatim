@@ -44,6 +44,8 @@ x-light
 caret-down-light
 caret-right-light
 sort-ascending-light
+funnel-light
+funnel-fill
 arrow-bend-down-right-light
 list-plus-light
 arrow-clockwise-light
@@ -53,6 +55,8 @@ clock-counter-clockwise-light
 # 離線下載（下載用 Light、已下載用 Fill）
 arrow-circle-down-light
 arrow-circle-down-fill
+# 首頁工具列下載中：進度圈中間的箭頭
+arrow-down-light
 
 # 狀態與內容
 waveform-light

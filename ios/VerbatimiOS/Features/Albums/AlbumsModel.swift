@@ -14,6 +14,35 @@ enum AlbumFilter: String, CaseIterable, Identifiable {
     }
 }
 
+/// 專輯、播放清單分頁的篩選：離線時自動改看「已下載」，恢復連線後回到使用者原本選的；
+/// 離線時使用者自己改了篩選，就以使用者的選擇為準（恢復連線後也照這個）。
+struct OfflineAwareFilter<Filter: Equatable> {
+    /// 使用者選的
+    private var chosen: Filter
+    let offlineValue: Filter
+    private var auto = false
+    private var offline = false
+
+    init(_ chosen: Filter, offline offlineValue: Filter) {
+        self.chosen = chosen
+        self.offlineValue = offlineValue
+    }
+
+    var current: Filter { auto ? offlineValue : chosen }
+
+    mutating func choose(_ filter: Filter) {
+        chosen = filter
+        auto = false
+    }
+
+    /// 只在連線狀態真的變了才動（畫面重新出現時又收到同一個值，不要蓋掉使用者離線時的選擇）。
+    mutating func connectionChanged(offline: Bool) {
+        guard offline != self.offline else { return }
+        self.offline = offline
+        auto = offline
+    }
+}
+
 /// 專輯分頁的資料：整份專輯（媒體庫快取）、最近加入（分頁抓）、喜愛的專輯，以及依目前排序分好的 A–Z 段。
 @MainActor @Observable
 final class AlbumsModel {

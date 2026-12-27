@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// 專輯分頁：兩欄格子；排序（依名稱／依藝人／最近加入）、篩選（全部／喜愛／已下載）；
+/// 專輯分頁：兩欄格子；排序（依名稱／依藝人／最近加入）、篩選（全部／喜愛／已下載，離線時自動切到已下載）；
 /// 依名稱、依藝人時分 A–Z 段（標題固定在上緣），超過 20 張時右側有字母索引。見 docs/IOS-UI.md「專輯」。
 struct AlbumsView: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
     @State private var model = AlbumsModel()
     @State private var sort: AlbumSort = .name
-    @State private var filter: AlbumFilter = .all
+    @State private var filterState = OfflineAwareFilter(AlbumFilter.all, offline: .downloaded)
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -58,7 +58,7 @@ struct AlbumsView: View {
             let env = ProcessInfo.processInfo.environment
             if let value = env["VERBATIM_DEBUG_ALBUM_SORT"], let debugSort = AlbumSort(rawValue: value) { sort = debugSort }
             if let value = env["VERBATIM_DEBUG_ALBUM_FILTER"], let debugFilter = AlbumFilter(rawValue: value) {
-                filter = debugFilter
+                filterState.choose(debugFilter)
             }
         }
         #endif
@@ -66,8 +66,11 @@ struct AlbumsView: View {
             // 首頁「最近加入 ›」：切到最近加入、顯示全部
             guard let request else { return }
             sort = request
-            filter = .all
+            filterState.choose(.all)
             nav.albumSortRequest = nil
+        }
+        .onChange(of: app.connection.isOffline, initial: true) { _, offline in
+            filterState.connectionChanged(offline: offline)
         }
     }
 
@@ -134,6 +137,8 @@ struct AlbumsView: View {
     }
 
     // MARK: 目前顯示的內容
+
+    private var filter: AlbumFilter { filterState.current }
 
     /// 最近加入不分段（喜愛＋最近加入時照伺服器給的順序）。
     private var isFlat: Bool { sort == .newest }
@@ -240,7 +245,7 @@ struct AlbumsView: View {
                 }
             }
             Section("篩選") {
-                Picker("篩選", selection: $filter) {
+                Picker("篩選", selection: Binding(get: { filter }, set: { filterState.choose($0) })) {
                     ForEach(AlbumFilter.allCases) { Text($0.title).tag($0) }
                 }
             }
