@@ -222,9 +222,9 @@ struct QueuePanel: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                             .contentShape(Rectangle())
-                            .onTapGesture(count: 2) { player.jump(to: (player.currentIndex ?? 0) + 1 + offset) }
+                            .onTapGesture(count: 2) { player.playFromQueue(at: (player.currentIndex ?? 0) + 1 + offset) }
                             .contextMenu {
-                                Button("播放") { player.jump(to: (player.currentIndex ?? 0) + 1 + offset) }
+                                Button("播放") { player.playFromQueue(at: (player.currentIndex ?? 0) + 1 + offset) }
                                 Button("從佇列移除") { player.removeUpcoming(at: [offset]) }
                             }
                     }

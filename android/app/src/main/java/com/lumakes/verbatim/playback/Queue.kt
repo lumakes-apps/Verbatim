@@ -75,10 +75,15 @@ object Queue {
         val player = PlayerHolder.get(context)
         scope.launch {
             val shuffle = mode == PlayMode.SHUFFLE || (mode == PlayMode.PICK && player.shuffleModeEnabled)
-            // 隨機開著時點同一份清單裡的歌：不換佇列，那首插到目前這首後面立刻播，其他歌的打亂順序不變
-            if (mode == PlayMode.PICK && player.shuffleModeEnabled && songs.map { it.id } == (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }) {
-                ShuffleController.setOrder(player, ShuffleOrders.playNext(QueueEdit.shuffledOrder(player), player.currentMediaItemIndex, startIndex))
-                player.seekTo(startIndex, 0L)
+            val queueIds = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }
+            // 隨機開著時點同一份清單裡的歌：不換佇列、播過的紀錄留著，那首插到目前這首後面立刻播，其他歌的打亂順序不變。
+            // 同一份清單只看歌一樣、不看順序：關掉再打開隨機後，原順序（時間軸）是從某首繞一圈的，跟清單頁的順序不同
+            if (mode == PlayMode.PICK && player.shuffleModeEnabled && songs.map { it.id }.sorted() == queueIds.sorted()) {
+                val order = QueueEdit.shuffledOrder(player)
+                val current = player.currentMediaItemIndex
+                val picked = ShuffleOrders.find(order, current, queueIds, songs[startIndex].id)
+                ShuffleController.setOrder(player, ShuffleOrders.playNext(order, current, picked))
+                player.seekTo(picked, 0L)
                 player.prepare()
                 player.play()
                 return@launch
@@ -94,8 +99,10 @@ object Queue {
                 }
             }
             val t1 = android.os.SystemClock.elapsedRealtime()
+            // 隨機關著時點同一份清單（歌曲 ID 和順序都一樣）還是同一輪；其他情況新一輪開始
+            if (!(mode == PlayMode.PICK && !shuffle && songs.map { it.id } == queueIds)) ShuffleController.newRound()
             player.setMediaItems(items, order?.first() ?: startIndex, 0L)
-            if (order != null) ShuffleController.setOrder(player, order) else player.shuffleModeEnabled = false
+            if (order != null) ShuffleController.setOrder(player, order) else ShuffleController.setInOrder(player)
             player.prepare()
             player.play()
             android.util.Log.i("Verbatim", "queue ${items.size} items: build ${t1 - t0} ms (background), set ${android.os.SystemClock.elapsedRealtime() - t1} ms (main)")

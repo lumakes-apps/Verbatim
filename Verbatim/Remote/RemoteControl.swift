@@ -387,7 +387,7 @@ final class RemoteControl {
         case "next": player.next()
         case "previous": player.previous()
         case "seek": if let v = command.value { player.seek(to: v) }
-        case "jump": if let i = command.index { player.jump(to: i) }
+        case "jump": if let i = command.index { player.playFromQueue(at: i) }
         case "star":
             if let song = player.current { model.setStarred(!model.isStarred(song), songs: [song]) }
         case "rate":

@@ -81,7 +81,7 @@ struct NowPlayingQueue: View {
             // 同一首歌可能出現兩次：id 用位置，不用歌曲 id
             ForEach(Array(upcoming.enumerated()), id: \.offset) { offset, song in
                 Button {
-                    player.jump(to: base + offset)
+                    player.playFromQueue(at: base + offset)
                 } label: {
                     QueueRow(song: song)
                 }

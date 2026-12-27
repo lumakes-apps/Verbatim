@@ -132,7 +132,7 @@
 | `play`／`pause`／`next`／`prev` | — |
 | `seek` | `position`（秒） |
 | `volume` | `0.0–1.0` |
-| `jump` | 佇列索引 |
+| `jump` | 佇列索引（點的是下一首之後的歌：先移到目前這首後面再播，中間的歌留著，見 docs/SHUFFLE.md） |
 | `enqueue` | `songIds`、`mode`（`next`／`last`／`replace`） |
 | `remove` | 佇列索引 |
 

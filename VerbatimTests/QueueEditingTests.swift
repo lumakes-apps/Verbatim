@@ -55,20 +55,102 @@ final class QueueEditingTests: XCTestCase {
 
     private func ids(_ songs: some Collection<Song>) -> [String] { songs.map(\.id) }
 
-    func testShuffleOnKeepsHistoryAndOffRestoresOrder() throws {
-        let p = try player(queue: 8, current: 2)
+    /// 共同測試 9：隨機關著時點第 5 首，播完 5、正在播 6 時打開：前面沒播過的 1～4 也洗進去。
+    func testShuffleOnIncludesEarlierUnplayedSongs() throws {
+        let p = try player(queue: 10, current: 4)
+        p.next()
         p.setShuffle(true)
         XCTAssertTrue(p.shuffle)
-        XCTAssertEqual(ids(p.queue.prefix(3)), ["s0", "s1", "s2"], "目前這首和之前的不動")
-        XCTAssertEqual(p.currentIndex, 2)
-        XCTAssertEqual(Set(ids(p.upcoming)), Set((3..<8).map { "s\($0)" }))
+        XCTAssertEqual(ids(p.queue.prefix(2)), ["s4", "s5"], "播過的排在前面，上一首回得去")
+        XCTAssertEqual(p.currentIndex, 1)
+        XCTAssertEqual(ids(p.upcoming).sorted(), ["s0", "s1", "s2", "s3", "s6", "s7", "s8", "s9"])
+    }
+
+    /// 共同測試 7（例子那張表）：隨機播完兩首、正在播第三首時關掉：照原順序從下一首繞一圈，補上沒播過的；
+    /// 再播一首後打開：只洗還沒播過的。
+    func testShuffleOffWrapsAroundAndOnShufflesOnlyUnplayed() throws {
+        let list = songs(10)
+        let p = try player(queue: 1, current: 0)
+        p.playShuffled(list)
         p.next()
-        let current = try XCTUnwrap(p.current?.id)
+        p.next()
+        let heard = ids(p.queue.prefix(3))
+        let k = Int(heard[2].dropFirst())!
+        let rotation = (1..<10).map { "s\((k + $0) % 10)" }.filter { !heard.contains($0) }
         p.setShuffle(false)
-        XCTAssertFalse(p.shuffle)
-        XCTAssertEqual(ids(p.queue), (0..<8).map { "s\($0)" }, "關掉回原順序")
-        XCTAssertEqual(p.current?.id, current, "從目前這首在原順序的位置接著播")
-        XCTAssertEqual(p.currentIndex, Int(current.dropFirst()))
+        XCTAssertEqual(ids(p.queue), heard + rotation, "播過的＋目前這首＋原順序繞一圈的")
+        XCTAssertEqual(p.currentIndex, 2)
+        XCTAssertEqual(p.upcoming.count, 7)
+        p.next()
+        p.setShuffle(true)
+        XCTAssertEqual(ids(p.queue.prefix(4)), heard + [rotation[0]])
+        XCTAssertEqual(p.currentIndex, 3)
+        XCTAssertEqual(ids(p.upcoming).sorted(), rotation.dropFirst().sorted())
+    }
+
+    /// 共同測試 8：開關隨機很多次也不會少歌、不會重播；全部播完時每首剛好播過一次。
+    func testTogglingShuffleNeverDropsOrRepeatsSongs() throws {
+        let list = songs(12)
+        let all = Set(ids(list))
+        for _ in 0..<30 {
+            let p = try player(queue: 1, current: 0)
+            p.play(list, startAt: Int.random(in: 0..<12))
+            var heard = [try XCTUnwrap(p.current?.id)]
+            for _ in 0..<20 {
+                p.setShuffle(!p.shuffle)
+                let i = try XCTUnwrap(p.currentIndex)
+                XCTAssertEqual(ids(p.queue).sorted(), ids(list).sorted(), "佇列一首都不少")
+                XCTAssertEqual(Set(ids(p.queue[...i])), Set(heard), "前面都是播過的")
+                XCTAssertEqual(Set(ids(p.upcoming)), all.subtracting(heard), "接下來都是沒播過的")
+                for _ in 0..<Int.random(in: 0...2) where !p.upcoming.isEmpty {
+                    p.next()
+                    heard.append(try XCTUnwrap(p.current?.id))
+                }
+            }
+            while !p.upcoming.isEmpty {
+                p.next()
+                heard.append(try XCTUnwrap(p.current?.id))
+            }
+            XCTAssertEqual(heard.sorted(), ids(list).sorted(), "每首剛好播一次")
+        }
+    }
+
+    /// 共同測試 10：按上一首回去再打開，排在後面但播過的歌移到前面。
+    func testShuffleOnAfterGoingBackMovesPlayedToHistory() throws {
+        let p = try player(queue: 10, current: 0)
+        p.next()
+        p.next()
+        p.previous()
+        XCTAssertEqual(p.current?.id, "s1")
+        p.setShuffle(true)
+        XCTAssertEqual(ids(p.queue.prefix(3)), ["s0", "s2", "s1"])
+        XCTAssertEqual(p.currentIndex, 2)
+        XCTAssertEqual(ids(p.upcoming).sorted(), (3..<10).map { "s\($0)" })
+    }
+
+    /// 共同測試 11：「接下來」清單點歌：點的那首移到下一首立刻播，中間的歌留著；點聽過的直接跳過去。
+    func testTapInUpNextMovesSongNext() throws {
+        let p = try player(queue: 6, current: 0)
+        p.playFromQueue(at: 3)
+        XCTAssertEqual(p.current?.id, "s3")
+        XCTAssertEqual(ids(p.queue), ["s0", "s3", "s1", "s2", "s4", "s5"])
+        XCTAssertEqual(ids(p.upcoming), ["s1", "s2", "s4", "s5"])
+        p.playFromQueue(at: 0)
+        XCTAssertEqual(p.current?.id, "s0")
+        XCTAssertEqual(ids(p.queue), ["s0", "s3", "s1", "s2", "s4", "s5"], "點聽過的只是跳過去")
+        p.playFromQueue(at: 1)
+        XCTAssertEqual(p.current?.id, "s3", "點下一首直接播")
+    }
+
+    /// 共同測試 12：同一首歌出現兩次，播了一份還有一份要播。
+    func testDuplicateSongCountsCopies() throws {
+        let a = songs(1, prefix: "a")[0]
+        let b = songs(1, prefix: "b")[0]
+        let p = try player(queue: 1, current: 0)
+        p.play([a, b, a], startAt: 0)
+        p.setShuffle(true)
+        XCTAssertEqual(p.currentIndex, 0)
+        XCTAssertEqual(ids(p.upcoming).sorted(), ["a0", "b0"])
     }
 
     func testPlayButtonsSetShuffle() throws {
@@ -106,6 +188,23 @@ final class QueueEditingTests: XCTestCase {
         XCTAssertEqual(ids(p.queue.filter { $0.id != played.id }), ids(snapshot.filter { $0.id != played.id }))
     }
 
+    /// 關掉再打開隨機後（原順序變成從某首繞一圈的），點清單頁的歌還是算同一份清單：不重洗、播過的留著。
+    func testTapSameListAfterTogglingKeepsRound() throws {
+        let list = songs(10)
+        let p = try player(queue: 1, current: 0)
+        p.playShuffled(list)
+        p.next()
+        p.setShuffle(false)
+        p.setShuffle(true)
+        let history = ids(p.queue.prefix(2))
+        let target = try XCTUnwrap(p.upcoming.last)
+        p.play(list, startAt: Int(target.id.dropFirst())!)
+        XCTAssertTrue(p.shuffle)
+        XCTAssertEqual(ids(p.queue.prefix(3)), history + [target.id], "播過的留著，點的那首接在目前這首後面")
+        XCTAssertEqual(p.currentIndex, 2)
+        XCTAssertEqual(p.queue.count, 10)
+    }
+
     /// 隨機開著、點別的清單：點的那首先播，其他歌打亂接在後面；關掉隨機回到新清單的順序。
     func testTapOtherListShufflesRest() throws {
         let p = try player(queue: 1, current: 0)
@@ -117,8 +216,8 @@ final class QueueEditingTests: XCTestCase {
         XCTAssertEqual(p.current?.id, "o3")
         XCTAssertEqual(ids(p.queue).sorted(), ids(other).sorted())
         p.setShuffle(false)
-        XCTAssertEqual(ids(p.queue), ids(other))
-        XCTAssertEqual(p.currentIndex, 3)
+        XCTAssertEqual(ids(p.queue), ["o3", "o4", "o5", "o6", "o7", "o0", "o1", "o2"], "從點的那首往下繞一圈")
+        XCTAssertEqual(p.currentIndex, 0)
     }
 
     func testTapWithShuffleOffPlaysInOrder() throws {
@@ -147,8 +246,10 @@ final class QueueEditingTests: XCTestCase {
             orders.insert(ids(p.queue))
         }
         XCTAssertGreaterThan(orders.count, 1, "每一輪重新打亂")
+        let first = try XCTUnwrap(p.current?.id)
+        let k = Int(first.dropFirst())!
         p.setShuffle(false)
-        XCTAssertEqual(ids(p.queue), ids(list), "原順序不變")
+        XCTAssertEqual(ids(p.queue), (0..<8).map { "s\((k + $0) % 8)" }, "新一輪播過的紀錄清空，原順序不變")
     }
 
     /// 下一首播放一定是下一首，原順序也插在目前這首後面；加到佇列兩邊都加在最後；移除兩邊都移除。
@@ -165,8 +266,8 @@ final class QueueEditingTests: XCTestCase {
         p.removeUpcoming(at: [removed])
         XCTAssertFalse(ids(p.queue).contains("s4"))
         p.setShuffle(false)
-        XCTAssertEqual(ids(p.queue), ["s0", "s1", "s2", "x0", "s3", "s5", "y0"])
-        XCTAssertEqual(p.currentIndex, 2)
+        XCTAssertEqual(ids(p.queue), ["s2", "x0", "s3", "s5", "y0", "s0", "s1"])
+        XCTAssertEqual(p.currentIndex, 0)
     }
 
     /// 拖曳排序只改佇列；清除接下來後原順序 = 目前的佇列。
@@ -175,15 +276,15 @@ final class QueueEditingTests: XCTestCase {
         p.setShuffle(true)
         p.moveUpcoming(from: [2], to: 0)
         p.setShuffle(false)
-        XCTAssertEqual(ids(p.queue), (0..<6).map { "s\($0)" }, "拖曳不改原順序")
+        XCTAssertEqual(ids(p.queue), ["s2", "s3", "s4", "s5", "s0", "s1"], "拖曳不改原順序")
 
         p.setShuffle(true)
         p.next()
         let current = try XCTUnwrap(p.current?.id)
         p.clearUpcoming()
         p.setShuffle(false)
-        XCTAssertEqual(ids(p.queue), ["s0", "s1", "s2", current], "清除的歌關掉隨機時不會再冒出來")
-        XCTAssertEqual(p.currentIndex, 3)
+        XCTAssertEqual(ids(p.queue), ["s2", current], "清除的歌關掉隨機時不會再冒出來")
+        XCTAssertEqual(p.currentIndex, 1)
     }
 
     func testRestoreTurnsShuffleOff() throws {
@@ -193,5 +294,8 @@ final class QueueEditingTests: XCTestCase {
         p.restore(songs(4), currentID: "s1", position: 0)
         XCTAssertFalse(p.shuffle, "伺服器還原的佇列是關著隨機的")
         XCTAssertEqual(p.currentIndex, 1)
+        p.setShuffle(true)
+        XCTAssertEqual(ids(p.queue.prefix(2)), ["s0", "s1"], "還原時目前這首和前面的算播過")
+        XCTAssertEqual(ids(p.upcoming).sorted(), ["s2", "s3"])
     }
 }

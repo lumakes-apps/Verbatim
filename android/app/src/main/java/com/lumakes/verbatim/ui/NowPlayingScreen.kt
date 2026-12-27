@@ -199,7 +199,7 @@ fun NowPlayingScreen(
         }
         ProgressBar(state, player)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            // 本機：ShuffleController 會把順序換成只打亂接下來的；遙控：送給 Mac
+            // 本機：ShuffleController 會照這一輪播過的歌重排（打開只洗沒播過的，關掉照原順序繞一圈）；遙控：送給 Mac
             Box(Modifier.quietClickable { player.shuffleModeEnabled = !state.shuffle }) { Symbol(Sym.shuffle, IconSize.row, tint = if (state.shuffle) c.accent else c.textSecondary, filled = state.shuffle, contentDescription = "隨機播放") }
             Transport(state, player, big = true)
             Box(Modifier.quietClickable {

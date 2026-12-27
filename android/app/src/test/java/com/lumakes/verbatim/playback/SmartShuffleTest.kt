@@ -160,16 +160,17 @@ class SmartShuffleTest {
 
     private fun assertPermutation(n: Int, order: IntArray) = assertEquals((0 until n).toList(), order.sorted())
 
-    @Test fun `turning shuffle on keeps the current song and history`() {
+    @Test fun `turning shuffle on keeps played songs before the current one`() {
         val random = Random(10)
+        val played = (0..4).associate { "s$it" to 1 }
         repeat(200) {
             val tracks = mixedTracks(12)
-            val order = ShuffleOrders.enable(tracks, current = 4, now = now, random = random)
+            val order = ShuffleOrders.enable(tracks, current = 4, played = played, now = now, random = random)
             assertPermutation(12, order)
             assertEquals(listOf(0, 1, 2, 3, 4), order.take(5))
             assertNotEquals("下一首避開目前這首的藝人", tracks[4].artistKeys, tracks[order[5]].artistKeys)
         }
-        assertArrayEquals(intArrayOf(0, 1, 2), ShuffleOrders.enable(mixedTracks(3), current = 2))
+        assertArrayEquals(intArrayOf(0, 1, 2), ShuffleOrders.enable(mixedTracks(3), current = 2, played = played))
     }
 
     @Test fun `shuffle button shuffles everything`() {
