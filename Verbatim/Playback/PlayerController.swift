@@ -63,8 +63,13 @@ final class PlayerController {
     /// 實測輸出速率與送出的取樣率不符時的說明（播放速度／音高錯誤）；正常時為 nil。
     private(set) var outputRateWarning: String?
     @ObservationIgnored private var rateProbe = OutputRateProbe()
-    /// 這首歌是否已經為了輸出速率不對重建過 AUHAL（只試一次，修不好才顯示警告）。
+    /// 這首歌是否已經為了輸出速率不對重建過 AUHAL（只試一次，修不好才顯示警告）。只有 Mac 會重建。
     @ObservationIgnored private var rateRepairTried = false
+    /// iOS：連續幾次量到速率超標。到 `rateMismatchConfirmations` 次才顯示警告（iOS 不重建輸出）。
+    @ObservationIgnored private var rateMismatchStreak = 0
+    static let rateMismatchConfirmations = 3
+    /// 診斷記錄用：上次測速的結果（nil = 還沒量到、false = 正常、true = 超標），只在結果改變或超標時記。
+    @ObservationIgnored private var lastRateVerdict: Bool?
     var quality: SignalQuality? { signalPath.isEmpty ? nil : SignalPath.overall(signalPath) }
 
     var current: Song? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
@@ -96,7 +101,18 @@ final class PlayerController {
     @ObservationIgnored var localLookup: ((Song, UUID) -> AudioCache.Entry?)?
     /// 依目前設定算出某首歌的增益；Bit-perfect 模式一律回傳 unity。
     @ObservationIgnored var gainFor: (Song) -> GainDecision = { _ in .unity }
+    /// 目前這首是否還在邊下載邊播（下載還沒完成）。換曲時不先清掉，等確定新的一首從哪裡來（串流、本機檔、快取）才更新，
+    /// 免得中間短暫變成 false。iOS 用來讓離線下載先讓出頻寬（AppModel → `DownloadManager.playbackStreaming`）。
+    @ObservationIgnored private(set) var isStreamingCurrent = false {
+        didSet { if isStreamingCurrent != oldValue { onStreamingChange?(isStreamingCurrent) } }
+    }
+    @ObservationIgnored var onStreamingChange: ((Bool) -> Void)?
+    /// 診斷記錄（測速、斷音、預載）。iOS 的 Debug 版開了 VERBATIM_DEBUG_PLAYBACK_LOG 才設定；Mac 不設定，不印。
+    @ObservationIgnored var debugLog: ((String) -> Void)?
 
+    /// 目前的輸出裝置。iOS 的名稱每次讀都向系統查（路由隨時會變），所以每個裝置事件都重新讀一次（`handle`）。
+    /// 不是 private：測試換掉它來模擬 iOS 的路由改名；其他地方換裝置要用 `setDevice`。
+    @ObservationIgnored var device: AudioDevice
     @ObservationIgnored private let engine: PlaybackEngine
     @ObservationIgnored private let engineQueue = DispatchQueue(label: "com.lumakes.verbatim.engine", qos: .userInitiated)
     @ObservationIgnored private var watcher: DeviceWatcher?
@@ -112,14 +128,15 @@ final class PlayerController {
     @ObservationIgnored private var preloadedSong: Song?
     @ObservationIgnored private var currentGain: GainDecision = .unity
     @ObservationIgnored private var streaming: StreamingDownload?
-    /// 串流還沒下載完：傳輸是否被轉碼還無法判斷。
-    @ObservationIgnored private var transportPending = false
+    /// 串流還沒下載完：傳輸是否被轉碼還無法判斷，也還不預載下一首（`prefetchNext`）。不是 private：測試用。
+    @ObservationIgnored var transportPending = false
     @ObservationIgnored private var scrobble: ScrobbleTracker?
     /// (歌曲, submission)：false = 正在播放，true = 已聽完一首（計入播放次數）。
     @ObservationIgnored var onScrobble: ((Song, Bool) -> Void)?
 
     init(device: AudioDevice, hogMode: Bool, cache: AudioCache = AudioCache()) {
         engine = PlaybackEngine(device: device, hogMode: hogMode)
+        self.device = device
         deviceName = device.name
         self.cache = cache
         watcher = DeviceWatcher { [weak self] event in
@@ -375,6 +392,7 @@ final class PlayerController {
     func setDevice(_ device: AudioDevice) {
         let resumeAt = position
         let wasPlaying = isPlaying
+        self.device = device
         deviceName = device.name
         watcher?.watch(device)
         withEngine { $0.setDevice(device) }
@@ -454,6 +472,7 @@ final class PlayerController {
                     try await self?.stream(song, source: source, autoplay: autoplay, startAt: startAt, gain: gain, gen: gen)
                     return
                 }
+                if let self, self.generation == gen { self.isStreamingCurrent = false }
                 let (entry, fromCache) = try await Self.fetch(song, source: source, cache: cache, local: cachedEntry) { p in
                     Task { @MainActor in
                         if let self, self.generation == gen { self.status = .loading(progress: p) }
@@ -482,6 +501,7 @@ final class PlayerController {
             } catch is CancellationError {
             } catch {
                 guard let self, self.generation == gen else { return }
+                self.isStreamingCurrent = false
                 self.status = .failed(error.localizedDescription)
                 self.onTrackChange?()
             }
@@ -502,6 +522,7 @@ final class PlayerController {
             }
         }
         streaming = download
+        if generation == gen { isStreamingCurrent = true }
         let progressive = try await download.start()
         guard generation == gen else { return download.cancel() }
         let engine = engine
@@ -534,12 +555,14 @@ final class PlayerController {
                 guard let self, self.generation == gen else { return }
                 self.streamProgress = nil
                 self.transportPending = false
+                self.isStreamingCurrent = false
                 if let entry { self.currentEntry = (entry, false) }
                 self.refreshSignalPath()
                 self.prefetchNext()
             } catch {
                 guard let self, self.generation == gen else { return }
                 self.streamProgress = nil
+                self.isStreamingCurrent = false
                 self.withEngine { $0.stop() }
                 self.status = .failed("下載中斷：\(error.localizedDescription)")
                 self.onTrackChange?()
@@ -559,14 +582,21 @@ final class PlayerController {
     }
 
     /// 預先下載下一首，下載好就交給引擎預載（格式相同時可無縫接續）。
-    private func prefetchNext() {
+    /// 目前這首還在邊下載邊播時不開始（兩個下載搶頻寬，播放會斷音）：下載完成時 `stream` 會再呼叫一次。
+    /// 不是 private：測試用。
+    func prefetchNext() {
         guard let i = currentIndex, i + 1 < queue.count, let source, let current else { return }
         let nextIndex = i + 1
         let next = queue[nextIndex]
+        guard !transportPending else {
+            debugLog?("預載略過：目前這首還在下載，下載完才預載「\(next.title)」")
+            return
+        }
         let keepURL = cache.fileURL(for: current, serverID: source.serverID)
         let gen = generation
         prefetchTask?.cancel()
         let local = localLookup?(next, source.serverID)
+        debugLog?("預載開始：「\(next.title)」")
         prefetchTask = Task { [weak self, cache] in
             var fromCache = true
             var entry = local
@@ -577,14 +607,22 @@ final class PlayerController {
                     next, serverID: source.serverID, from: source.client.streamURL(songID: next.id),
                     keeping: [keepURL], progress: { _ in })
             }
+            let origin = local != nil ? "本機檔" : fromCache ? "快取" : "下載"
             guard let self, let entry, self.generation == gen, !Task.isCancelled,
                 self.currentIndex == i, self.queue.indices.contains(nextIndex), self.queue[nextIndex].id == next.id
-            else { return }
+            else {
+                self?.debugLog?("預載結束：「\(next.title)」沒有完成（取消、換曲或下載失敗）")
+                return
+            }
             // 單曲重複：檔案先下載好，但不交給引擎無縫接續
-            guard self.repeatMode != .one else { return }
+            guard self.repeatMode != .one else {
+                self.debugLog?("預載結束：「\(next.title)」（\(origin)），單曲重複不接續")
+                return
+            }
             let engine = self.engine
             let gain = self.gainFor(next).linear
             let chained = (try? await self.onEngine { try engine.preloadNext(url: entry.url, gain: gain) }) ?? false
+            self.debugLog?("預載結束：「\(next.title)」（\(origin)），\(chained ? "可以無縫接續" : "格式不同，播完再換曲")")
             guard self.generation == gen, chained else { return }
             self.preloaded = (nextIndex, next.id, entry, fromCache)
             self.preloadedSong = next
@@ -618,6 +656,12 @@ final class PlayerController {
                 }
                 if transitioned { self.didChainToNext(format: format) }
                 if self.status == .playing { self.position = time }
+                if let log = self.debugLog, underruns > self.underruns {
+                    let download = self.streamProgress.map {
+                        "下載 \(Int($0 * 100))%（約到 \(String(format: "%.1f", $0 * self.duration)) 秒）"
+                    } ?? "檔案已完整在本機"
+                    log("斷音 +\(underruns - self.underruns)（共 \(underruns)）：位置 \(String(format: "%.1f", time)) 秒，\(download)")
+                }
                 self.underruns = underruns
                 if var tracker = self.scrobble, let song = self.current, tracker.songID == song.id {
                     if tracker.update(position: time, isPlaying: self.status == .playing) { self.onScrobble?(song, true) }
@@ -706,6 +750,7 @@ final class PlayerController {
                 })
             else { return }
             let warning = SignalPath.rateMismatch(measured: measuredRate, expected: playbackRate)
+            #if os(macOS)
             // 第一次測到速率不對：多半是 AUHAL 沒察覺裝置取樣率變了，重建 AUHAL 後重新量，還是不對才警告
             if warning != nil, !self.rateRepairTried, self.generation == gen {
                 self.rateRepairTried = true
@@ -715,16 +760,49 @@ final class PlayerController {
             }
             self.signalPath = SignalPath.build(input)
             self.outputRateWarning = warning
+            #else
+            // iOS 不依測速結果重建輸出（重建會讓聲音斷一下）：RemoteIO 本來就跟著系統的硬體取樣率走。
+            // 鎖定、在背景時 IO buffer 約 4096 frames，5 秒內的量測誤差可達約 ±1.8%，會誤判超過 1% 的門檻，
+            // 所以連續量到 `rateMismatchConfirmations` 次超標才顯示警告；還沒確認前訊號路徑也不標低品質。
+            self.rateMismatchStreak = warning == nil ? 0 : self.rateMismatchStreak + 1
+            let confirmed = self.rateMismatchStreak >= Self.rateMismatchConfirmations
+            self.logRate(
+                measuredRate, expected: playbackRate, warning: warning,
+                action: "iOS 略過重建，第 \(self.rateMismatchStreak) 次"
+                    + (confirmed ? "，顯示警告" : "，連續 \(Self.rateMismatchConfirmations) 次才警告"))
+            var shown = input
+            if warning != nil, !confirmed { shown.measuredOutputRate = nil }
+            self.signalPath = SignalPath.build(shown)
+            self.outputRateWarning = confirmed ? warning : nil
+            #endif
         }
     }
 
-    private func handle(_ event: DeviceWatcher.Event) {
+    /// 診斷記錄：測速結果。正常的只在剛量到（或從超標恢復）時記一次，超標每次都記。
+    private func logRate(_ measured: Double?, expected: Double, warning: String?, action: String) {
+        guard let debugLog else { return }
+        let verdict = measured.map { _ in warning != nil }
+        defer { lastRateVerdict = verdict }
+        guard let measured, verdict == true || lastRateVerdict != false else { return }
+        let percent = expected > 0 ? String(format: "%+.2f%%", (measured / expected - 1) * 100) : "—"
+        debugLog(
+            "測速：每秒 \(String(format: "%.1f", measured)) frames，送出 \(formatRate(expected))（\(percent)）"
+                + (warning == nil ? "，正常" : "，超標（門檻 ±\(Int(SignalPath.rateTolerance * 100))%）→ \(action)"))
+    }
+
+    /// 不是 private：測試用。
+    func handle(_ event: DeviceWatcher.Event) {
+        // iOS 的裝置名稱是目前的路由，拔掉 DAC、切到藍牙都會變，每個事件都重新讀（Mac 的名稱固定，不會變）。
+        // 有變才指定，免得多餘的重畫；「已中斷連線」要用變之前的名稱。
+        let previousName = deviceName
+        let name = device.name
+        if name != deviceName { deviceName = name }
         switch event {
         case .propertiesChanged:
             refreshSignalPath()
         case .deviceDied:
             withEngine { $0.stop() }
-            status = .deviceLost("輸出裝置「\(deviceName)」已中斷連線")
+            status = .deviceLost("輸出裝置「\(previousName)」已中斷連線")
             signalPath = []
             onTrackChange?()
         case .deviceListChanged:

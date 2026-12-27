@@ -89,6 +89,19 @@ final class DownloadManager {
         }
     }
     static let parallelChoices = [1, 2, 3, 4, 6]
+    /// 目前這首正在邊下載邊播（由 AppModel 設定）：同時下載暫時降到 1 首，背景的一批也一樣，頻寬先給播放。
+    /// 已經在跑的任務不取消，只是不再補新的；這首下載完、或換成本機檔案、快取時恢復。
+    @ObservationIgnored var playbackStreaming = false {
+        didSet {
+            guard playbackStreaming != oldValue else { return }
+            #if DEBUG
+            if DebugLaunch.playbackLog {
+                DebugLaunch.log(playbackStreaming ? "離線下載讓路：邊下載邊播中，同時只補到 1 首（進行中 \(tasks.count)）" : "離線下載恢復原本的同時數")
+            }
+            #endif
+            fill()
+        }
+    }
     /// 向伺服器要歌用的 client（只有目前登入的伺服器有）。由 AppModel 設定。
     @ObservationIgnored var clientFor: ((UUID) -> SubsonicClient?)?
 
@@ -293,8 +306,10 @@ final class DownloadManager {
     func fill() {
         guard ready, !rebuilding, !frozen else { return }
         let now = Date()
-        let limit = throttle.limit(parallel)
-        var slots = DownloadPolicy.slotsToFill(running: tasks.count, inBackground: isInBackground, limit: limit)
+        // 邊下載邊播時前景、背景都只補到 1 首（playbackStreaming）
+        let limit = playbackStreaming ? 1 : throttle.limit(parallel)
+        var slots = DownloadPolicy.slotsToFill(
+            running: tasks.count, inBackground: isInBackground && !playbackStreaming, limit: limit)
         var started = 0
         for i in jobs.indices where slots > 0 && isReady(jobs[i], now: now) {
             guard let client = clientFor?(jobs[i].serverID) else { continue }
@@ -304,7 +319,10 @@ final class DownloadManager {
         }
         // 不用存檔：啟動時有任務的「排隊」也會對回來（reconnect）
         if started > 0 {
-            let mode = isInBackground ? "背景，一批 \(DownloadPolicy.backgroundBatch)" : "前景，上限 \(limit)"
+            let mode =
+                playbackStreaming
+                ? "邊下載邊播中，上限 1"
+                : isInBackground ? "背景，一批 \(DownloadPolicy.backgroundBatch)" : "前景，上限 \(limit)"
             Self.log.notice("開始 \(started) 首，進行中 \(self.tasks.count)（\(mode, privacy: .public)）")
         }
         scheduleRetryTimer()

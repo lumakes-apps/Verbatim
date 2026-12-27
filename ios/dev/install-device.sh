@@ -1,7 +1,8 @@
 #!/bin/zsh
 # 編譯 Debug 版並裝到 iPhone（免費 Apple ID 簽章，7 天後要重裝）。
 #   ios/dev/install-device.sh            裝好就結束
-#   ios/dev/install-device.sh --console  裝好後開在診斷頁，每 3 秒印出路由、取樣率切換經過、訊號路徑（Ctrl-C 結束）
+#   ios/dev/install-device.sh --console  裝好後開在診斷頁，每 3 秒印出路由、取樣率切換經過、訊號路徑，
+#                                        並加上時間記下播放事件（測速、斷音、路由改變、被打斷、預載）（Ctrl-C 結束）
 # 換手機或開發者帳號：VERBATIM_DEVICE=<UDID> VERBATIM_TEAM=<Team ID> ios/dev/install-device.sh
 set -eu
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin
@@ -48,5 +49,5 @@ echo "已安裝。第一次要到「設定 > 一般 > VPN 與裝置管理」信�
 
 if [[ ${1:-} == --console ]]; then
   xcrun devicectl device process launch --device $DEVICE --terminate-existing --console \
-    -e '{"VERBATIM_DEBUG_TAB":"diagnostics","VERBATIM_DEBUG_DUMP":"1"}' $BUNDLE_ID
+    -e '{"VERBATIM_DEBUG_TAB":"diagnostics","VERBATIM_DEBUG_DUMP":"1","VERBATIM_DEBUG_PLAYBACK_LOG":"1"}' $BUNDLE_ID
 fi

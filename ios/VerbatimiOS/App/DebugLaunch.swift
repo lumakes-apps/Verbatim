@@ -39,6 +39,16 @@ enum DebugLaunch {
     static var widgets: String? { value("VERBATIM_DEBUG_WIDGETS") }
     /// VERBATIM_DEBUG_DUMP=1：每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout
     static var dump: Bool { value("VERBATIM_DEBUG_DUMP") != nil }
+    /// VERBATIM_DEBUG_PLAYBACK_LOG=1：播放的事件加上時間印到 stdout——測速結果（iOS 略過重建）、斷音次數增加、
+    /// 路由改變（原因代碼、前後的輸出名稱）、被打斷的開始和結束、預載開始和結束、離線下載讓路
+    static var playbackLog: Bool { value("VERBATIM_DEBUG_PLAYBACK_LOG") != nil }
+
+    private static let stamp = Date.ISO8601FormatStyle(timeZone: .current).time(includingFractionalSeconds: true)
+
+    /// 加上時間（時:分:秒.毫秒）印到 stdout，`install-device.sh --console` 看得到。
+    static func log(_ message: String) {
+        print("\(Date.now.formatted(stamp)) \(message)")
+    }
 
     private static func value(_ key: String) -> String? {
         #if DEBUG
@@ -59,6 +69,7 @@ enum DebugLaunch {
             app.playTestTones(group.tones, startAt: index)
         }
         if dump { startDump(app) }
+        if playbackLog { startPlaybackLog(app) }
         guard server != nil || playTone == "first-album" else { return }
         Task {
             do {
@@ -84,9 +95,10 @@ enum DebugLaunch {
                 let session = AVAudioSession.sharedInstance()
                 let player = app.player
                 var out = [
-                    "--- \(session.currentRoute.outputs.first?.portName ?? "沒有輸出")"
+                    "--- \(Date.now.formatted(stamp)) \(session.currentRoute.outputs.first?.portName ?? "沒有輸出")"
                         + " 系統 \(formatRate(session.sampleRate))"
                         + " 要求 \(session.preferredSampleRate > 0 ? formatRate(session.preferredSampleRate) : "—")"
+                        + " IO buffer \(String(format: "%.1f", session.ioBufferDuration * 1000)) ms"
                         + " 狀態 \(player.status) 斷音 \(player.underruns)"
                 ]
                 out += OutputConfigurator.lastLog.map { "  切換：\($0)" }
@@ -98,6 +110,56 @@ enum DebugLaunch {
                 print(out.joined(separator: "\n"))
                 try? await Task.sleep(for: .seconds(3))
             }
+        }
+    }
+
+    /// 播放事件的記錄：測速、斷音、預載由 PlayerController 的 `debugLog` 送來；路由改變、被打斷在這裡直接聽系統通知
+    /// （AppModel、DeviceWatcher 各自照常處理，這裡只記錄）。observer 跟著 App 活著，不用移除。
+    @MainActor
+    private static func startPlaybackLog(_ app: AppModel) {
+        app.player.debugLog = { log($0) }
+        let center = NotificationCenter.default
+        let session = AVAudioSession.sharedInstance()
+        _ = center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: nil) { note in
+            let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            let reason = raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:)).map(routeReasonName) ?? "未知"
+            let before = (note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription)
+                .map(outputNames) ?? "—"
+            let now = AVAudioSession.sharedInstance()
+            log("路由改變：原因 \(raw.map(String.init) ?? "?")（\(reason)），\(before) → \(outputNames(now.currentRoute))，系統 \(formatRate(now.sampleRate))")
+        }
+        _ = center.addObserver(forName: AVAudioSession.interruptionNotification, object: session, queue: nil) { note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                .flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+            let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt)
+                .map(AVAudioSession.InterruptionOptions.init(rawValue:)) ?? []
+            switch type {
+            case .began?: log("被打斷：開始")
+            case .ended?: log("被打斷：結束（\(options.contains(.shouldResume) ? "系統說可以接著播" : "系統沒說可以接著播")）")
+            default: log("被打斷：未知的類型")
+            }
+        }
+        _ = center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: nil) {
+            _ in log("媒體服務重設")
+        }
+        log("播放記錄開啟：輸出 \(outputNames(session.currentRoute))，系統 \(formatRate(session.sampleRate))，IO buffer \(String(format: "%.1f", session.ioBufferDuration * 1000)) ms")
+    }
+
+    private static func outputNames(_ route: AVAudioSessionRouteDescription) -> String {
+        route.outputs.isEmpty ? "沒有輸出" : route.outputs.map(\.portName).joined(separator: "＋")
+    }
+
+    private static func routeReasonName(_ reason: AVAudioSession.RouteChangeReason) -> String {
+        switch reason {
+        case .unknown: "unknown"
+        case .newDeviceAvailable: "newDeviceAvailable：接上新裝置"
+        case .oldDeviceUnavailable: "oldDeviceUnavailable：拔掉目前的裝置"
+        case .categoryChange: "categoryChange"
+        case .override: "override"
+        case .wakeFromSleep: "wakeFromSleep"
+        case .noSuitableRouteForCategory: "noSuitableRouteForCategory"
+        case .routeConfigurationChange: "routeConfigurationChange"
+        @unknown default: "其他"
         }
     }
 }

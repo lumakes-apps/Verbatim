@@ -59,6 +59,8 @@ final class AppModel {
                 ? testTones.entry(for: song) : downloads.store.localEntry(for: song, serverID: serverID)
         }
         downloads.clientFor = { [weak self] serverID in serverID == self?.servers.currentID ? self?.client : nil }
+        // 目前這首還在邊下載邊播：離線下載先讓出頻寬（同時只補到 1 首），這首下載完或換成本機檔、快取時恢復
+        player.onStreamingChange = { [downloads] streaming in downloads.playbackStreaming = streaming }
         // 小工具、控制中心的按鈕（App Intents）由系統在 App 的程序裡執行
         PlaybackCommands.handler = { [weak self] command in await self?.perform(command) }
         observeInterruptions()

@@ -24,7 +24,7 @@ open VerbatimiOS.xcodeproj
 
 ```sh
 ios/dev/install-device.sh            # 編譯 Debug 版並安裝
-ios/dev/install-device.sh --console  # 安裝後開在診斷頁，每 3 秒印出路由、取樣率切換、訊號路徑
+ios/dev/install-device.sh --console  # 安裝後開在診斷頁，每 3 秒印出路由、取樣率切換、訊號路徑，並記下播放事件（見下面「播放記錄」）
 ```
 
 - 用免費 Apple ID 簽章（Team `W8R8MN2P83`），**7 天後 App 會打不開**，重跑一次就好（或用下面的每晚自動重裝）。
@@ -81,7 +81,8 @@ App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
 | `VERBATIM_DEBUG_HOME_OFFLINE` | `1`：首頁工具列假裝離線（看紅色雲朵） |
 | `VERBATIM_DEBUG_PLAY` | 測試音檔名（例如 `rate-24-96000.flac`）；登入伺服器時 `first-album` 播最新一張專輯 |
 | `VERBATIM_DEBUG_SERVER` | `網址\|帳號\|密碼`，還沒登入時自動登入（例如 Navidrome 的公開 demo） |
-| `VERBATIM_DEBUG_DUMP` | 每 3 秒把路由、取樣率切換經過、訊號路徑印到 stdout |
+| `VERBATIM_DEBUG_DUMP` | 每 3 秒把時間、路由、取樣率、IO buffer、取樣率切換經過、訊號路徑印到 stdout |
+| `VERBATIM_DEBUG_PLAYBACK_LOG` | `1`：播放事件加上時間印到 stdout（測速、斷音、路由改變、被打斷、預載、離線下載讓路），見下面「播放記錄」 |
 | `VERBATIM_DEBUG_WIDGETS` | `card`、`cover`、`tinted`：整個畫面換成小工具截圖頁，畫出小、中尺寸的播放中／暫停／沒在播放（資料讀 App Group，搭配 `VERBATIM_DEBUG_PLAY=first-album`）；後面加 `-sample`（例如 `card-sample`）改用長歌名、FLAC 24/192 的範例檢查會不會擠。`tinted` 只是近似，真正的染色外觀要在手機上看 |
 
 截圖用 `ios/dev/shot.sh`：編譯 → 裝到模擬器 → 帶參數啟動 → 截圖，預設自動登入公開 demo。好幾個人同時開發時用同一把鎖輪流，不會同時編譯。
@@ -102,6 +103,21 @@ SIMCTL_CHILD_VERBATIM_DEBUG_PLAY=gapless-1-24-96000.flac SIMCTL_CHILD_VERBATIM_D
 ```
 
 模擬器的音訊走 Mac 的輸出，取樣率會照要求切換，但不能代表 iPhone＋DAC 的結果。
+
+### 播放記錄
+
+`VERBATIM_DEBUG_PLAYBACK_LOG=1` 時，播放事件會加上時間（時:分:秒.毫秒）印到 stdout，平常（沒帶這個參數、Release 版）不印。`ios/dev/install-device.sh --console` 已經帶上，手機上直接看；模擬器在上面的指令加 `SIMCTL_CHILD_VERBATIM_DEBUG_PLAYBACK_LOG=1`。記錄的事件：
+
+| 開頭 | 什麼時候記 |
+|---|---|
+| `測速：` | 實測輸出速率剛量到、從超標恢復時記一次；超標每次都記，並寫明「iOS 略過重建」和第幾次（連續 3 次才顯示警告） |
+| `斷音 +N` | 斷音次數增加時，記播放位置和下載進度（檔案已完整在本機時也會寫出來） |
+| `路由改變：` | 原因代碼和名稱（例如 `2（oldDeviceUnavailable：拔掉目前的裝置）`）、改變前後的輸出名稱、系統取樣率 |
+| `被打斷：` | 來電、Siri 等打斷的開始和結束（系統有沒有說可以接著播） |
+| `預載開始`／`預載結束`／`預載略過` | 預載下一首；目前這首還在邊下載邊播時會略過，等下載完才開始 |
+| `離線下載讓路`／`恢復` | 邊下載邊播開始、結束時，離線下載的同時數降到 1 首、恢復原本的設定 |
+
+查「播到一半卡一下」時，看卡的時間點附近有沒有 `斷音 +N`，以及前面有沒有 `測速：…超標`（原因見 docs/IOS-PLAN.md「實機問題：播放卡一下、裝置名稱沒更新」）。
 
 ## UI 測試
 
