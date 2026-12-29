@@ -89,8 +89,9 @@ final class WidgetBridge {
         coverTask?.cancel()
         loadingCover = art
         coverTask = Task { [weak self] in
-            let data = try? await URLSession.shared.data(from: url).0
-            let jpeg = if let data { await Self.thumbnail(data, maxPixels: 300) } else { Data?.none }
+            // 走 ImageStore 的快取（和 App 裡 300px 級距的封面同一張），離線時看過的封面也寫得出來
+            let image = await ImageStore.shared.load(url)
+            let jpeg = if let image { await Self.thumbnail(image, maxPixels: 300) } else { Data?.none }
             guard !Task.isCancelled, let self, self.loadingCover == art else { return }
             // 失敗（例如離線）也清掉，下次換曲、播放時再試
             self.loadingCover = nil
@@ -103,8 +104,7 @@ final class WidgetBridge {
         }
     }
 
-    nonisolated private static func thumbnail(_ data: Data, maxPixels: CGFloat) async -> Data? {
-        guard let image = UIImage(data: data) else { return nil }
+    nonisolated private static func thumbnail(_ image: UIImage, maxPixels: CGFloat) async -> Data? {
         let longest = max(image.size.width * image.scale, image.size.height * image.scale)
         let ratio = min(1, maxPixels / max(longest, 1))
         let size = CGSize(

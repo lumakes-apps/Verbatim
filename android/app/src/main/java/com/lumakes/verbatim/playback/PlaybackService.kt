@@ -31,6 +31,7 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, PlayerHolder.sessionPlayer(this))
             .setSessionActivity(openApp)
             .setCallback(ResumptionCallback())
+            .setBitmapLoader(CoilBitmapLoader(this))
             .build()
     }
 

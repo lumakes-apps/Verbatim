@@ -72,9 +72,9 @@ final class NowPlayingBridge {
     private func loadArtwork(_ url: URL?, songID: String) {
         artworkTask?.cancel()
         guard let url else { return }
+        // 和 App 裡的封面共用 ImageStore 的快取：換歌不用重抓，離線時看過的封面也有
         artworkTask = Task { [weak self] in
-            guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data),
-                let self, self.artworkSongID == songID
+            guard let image = await ImageStore.shared.load(url), let self, self.artworkSongID == songID
             else { return }
             let art = Self.makeArtwork(image)
             self.artwork = art

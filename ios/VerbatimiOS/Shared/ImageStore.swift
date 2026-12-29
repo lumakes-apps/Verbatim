@@ -98,6 +98,13 @@ struct CoverImage: View {
         let side: CGFloat
         @State private var image: UIImage?
 
+        /// 記憶體裡有的話一出現就畫出來；等 .task 才拿的話第一格是音符，捲清單時會一直閃。
+        init(url: URL?, side: CGFloat) {
+            self.url = url
+            self.side = side
+            _image = State(initialValue: url.flatMap { ImageStore.shared.cached($0) })
+        }
+
         var body: some View {
             ZStack {
                 Rectangle().fill(Sakura.field)
