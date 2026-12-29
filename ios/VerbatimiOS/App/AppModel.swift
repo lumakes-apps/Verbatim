@@ -211,6 +211,7 @@ final class AppModel {
     func refreshLibrary() {
         forcedSyncAt = Date()
         lyricsCache = [:]
+        lyricsStore.clearCache()
         libraryRevision += 1
         Task { await refreshPlaylists() }
     }
@@ -305,17 +306,70 @@ final class AppModel {
     // MARK: 歌詞
 
     @ObservationIgnored private var lyricsCache: [String: LyricsTimeline?] = [:]
+    @ObservationIgnored private lazy var lyricsStore = LyricsStore(downloads: downloads.store)
+    /// 「重新整理封面與歌詞」後 +1：歌詞面板重新載入。
+    private(set) var lyricsRevision = 0
+    /// 「重新整理封面與歌詞」後 +1：畫面上的封面重新載入（CoverImage）。
+    private(set) var coverRevision = 0
 
-    /// 同一首只向伺服器要一次（只存在記憶體）；沒有歌詞回傳 nil，「沒有歌詞」也快取，網路錯誤不快取。
+    /// 記憶體 → 手機上存的（LyricsStore，離線也有）→ 伺服器；抓到的存起來。
+    /// 沒有歌詞回傳 nil，「沒有歌詞」只記在記憶體，網路錯誤不記。
     func lyrics(for song: Song) async -> LyricsTimeline? {
         if let cached = lyricsCache[song.id] { return cached }
-        guard let client, !TestTones.isTestTone(song) else { return nil }
+        guard let serverID = servers.currentID, !TestTones.isTestTone(song) else { return nil }
+        if let saved = lyricsStore.load(songID: song.id, serverID: serverID) {
+            let timeline = LyricsTimeline(saved)
+            lyricsCache[song.id] = timeline
+            return timeline
+        }
+        guard let client else { return nil }
         do {
-            let timeline = try await client.lyrics(for: song).map(LyricsTimeline.init)
+            let lyrics = try await client.lyrics(for: song)
+            // 下載過的歌（包括這個功能之前下載的）存到下載資料夾，之後離線也看得到
+            if lyrics != nil { lyricsStore.save(lyrics, songID: song.id, serverID: serverID, downloaded: isDownloaded(song)) }
+            let timeline = lyrics.map(LyricsTimeline.init)
             lyricsCache[song.id] = timeline
             return timeline
         } catch {
             return nil
+        }
+    }
+
+    /// 下載時把歌詞一起存到下載資料夾（離線也看得到）。已經存過的跳過；Caches 裡有的直接搬過去。
+    private func downloadLyrics(_ songs: [Song], client: SubsonicClient, serverID: UUID) {
+        Task {
+            for song in songs where !lyricsStore.hasDownloaded(songID: song.id, serverID: serverID) {
+                if let saved = lyricsStore.load(songID: song.id, serverID: serverID) {
+                    lyricsStore.save(saved, songID: song.id, serverID: serverID, downloaded: true)
+                } else if let lyrics = try? await client.lyrics(for: song) {
+                    lyricsStore.save(lyrics, songID: song.id, serverID: serverID, downloaded: true)
+                }
+            }
+        }
+    }
+
+    /// 正在播放「更多 > 重新整理封面與歌詞」：這首的封面、歌詞重新向伺服器要，蓋掉手機上存的（包括已下載的）。
+    /// 抓不到（例如離線）就保留原本的。
+    func refreshArtworkAndLyrics(for song: Song) async {
+        guard let client, let serverID = servers.currentID, !TestTones.isTestTone(song) else { return }
+        if let art = song.coverArt {
+            await downloads.store.refreshCover(art, client: client, serverID: serverID)
+            var urls = CoverImage.pixelTiers.map { client.coverArtURL(id: art, size: $0) }
+            if let local = downloads.store.localCover(id: art, serverID: serverID) { urls.append(local) }
+            ImageStore.shared.evict(urls)
+            coverRevision += 1
+            if player.current?.id == song.id {
+                nowPlaying?.reloadArtwork(coverURL: coverURL(art, size: 600))
+                widgets?.reloadCover()
+            }
+        }
+        do {
+            let lyrics = try await client.lyrics(for: song)
+            lyricsStore.save(lyrics, songID: song.id, serverID: serverID, downloaded: isDownloaded(song))
+            lyricsCache[song.id] = lyrics.map(LyricsTimeline.init)
+            lyricsRevision += 1
+        } catch {
+            // 離線或伺服器錯誤：手機上的歌詞照舊
         }
     }
 
@@ -426,6 +480,7 @@ final class AppModel {
     func download(_ songs: [Song], as collection: DownloadCollection, coverArt: String?) {
         guard let client, let serverID = servers.currentID else { return }
         downloads.download(songs, as: collection, coverArt: coverArt, client: client, serverID: serverID)
+        downloadLyrics(songs, client: client, serverID: serverID)
     }
 
     func downloadState(of collection: DownloadCollection, songs: [Song]) -> DownloadManager.CollectionState {

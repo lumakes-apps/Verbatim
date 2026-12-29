@@ -25,7 +25,8 @@ struct NowPlayingLyrics: View {
                 LyricsScroll(timeline: timeline).id(songID)
             }
         }
-        .task(id: app.player.current?.id) { await load() }
+        // 換歌、或按了「重新整理封面與歌詞」就重新載入
+        .task(id: "\(app.lyricsRevision) \(app.player.current?.id ?? "")") { await load() }
     }
 
     private func message(_ text: String) -> some View {

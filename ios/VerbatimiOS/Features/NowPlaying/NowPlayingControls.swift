@@ -233,7 +233,7 @@ struct NowPlayingStarButton: View {
     }
 }
 
-/// 「更多」選單：前往專輯、前往藝人、加入／移除喜愛（訊號路徑在底部切換列，不重複放）。
+/// 「更多」選單：前往專輯、前往藝人、加入／移除喜愛、加入播放清單、重新整理封面與歌詞（訊號路徑在底部切換列，不重複放）。
 /// 前往某一頁時 `nav.open` 會順便關掉正在播放。
 /// 選單交給 UIKit 畫：圖示用 `Label(_:ph:)`（template UIImage），用名稱指定的自訂符號會不見。
 struct NowPlayingMenuItems: View {
@@ -264,6 +264,22 @@ struct NowPlayingMenuItems: View {
                 app.toggleStar(song)
             } label: {
                 Label(starred ? "從喜愛移除" : "加入喜愛", ph: starred ? .heartFill : .heart)
+            }
+            let editable = app.playlists.filter { $0.readonly != true }
+            if !editable.isEmpty {
+                Menu {
+                    ForEach(editable) { list in
+                        Button(list.name) { app.addToPlaylist(list.id, songs: [song]) }
+                    }
+                } label: {
+                    Label("加入播放清單", ph: .plus)
+                }
+            }
+            Divider()
+            Button {
+                Task { await app.refreshArtworkAndLyrics(for: song) }
+            } label: {
+                Label("重新整理封面與歌詞", ph: .arrowClockwise)
             }
         }
     }

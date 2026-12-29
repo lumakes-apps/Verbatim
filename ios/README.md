@@ -68,6 +68,8 @@ App 的「診斷」分頁就是驗證清單（`docs/IOS-PLAN.md` 第五節）：
 | `VERBATIM_DEBUG_DOWNLOAD_LOG` | `1`：每秒記一次下載任務數、真的在收資料的任務數（os_log，subsystem `com.lumakes.verbatim`、category `downloads`，用 `xcrun simctl spawn booted log show --predicate 'category == "downloads"'` 看） |
 | `VERBATIM_DEBUG_OFFLINE` | `1`：模擬連不上伺服器（所有請求打到不會回應的位址），只能播已下載、已暫存的歌 |
 | `VERBATIM_DEBUG_NOWPLAYING` | `cover`、`lyrics`、`queue`、`signal`：開始播放後打開正在播放的指定面板 |
+| `VERBATIM_DEBUG_COVER_OFFSET` | 例如 `0.44`：正在播放的大封面停在滑到一半的位置（封面邊長的倍數，負數往左），截滑動換歌中的畫面 |
+| `VERBATIM_DEBUG_COVER_SKIP` | `1`：正在播放打開 3 秒後自動滑到下一首，滑回來的動畫放慢成 20 秒，截換歌途中的畫面（等待秒數給 32 左右） |
 | `VERBATIM_DEBUG_SETTINGS` | `1`、`servers`、`playback`、`downloads`、`cache`、`add`（加入伺服器）：打開設定（可指定子頁） |
 | `VERBATIM_DEBUG_SEARCH` | 搜尋分頁預先填入的關鍵字 |
 | `VERBATIM_DEBUG_SEARCH_SCOPE` | `songs`、`albums`、`artists`、`playlists`：搜尋一開始的範圍 |

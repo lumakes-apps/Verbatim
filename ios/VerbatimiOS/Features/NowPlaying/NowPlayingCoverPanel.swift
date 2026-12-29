@@ -165,6 +165,15 @@ private struct GestureCover: View {
             .accessibilityAction(named: "上一首") { app.player.previous() }
             .accessibilityAction(named: "下一首") { app.player.next() }
             .task(id: side >= 150) { await showHintOnce() }
+            .task(id: app.player.currentIndex) { await prefetchNeighbors() }
+            #if DEBUG
+            .task(id: side) { if let f = DebugLaunch.coverOffset { offset = side * f } }
+            .task {
+                guard DebugLaunch.coverSkip else { return }
+                try? await Task.sleep(for: .seconds(3))
+                skip(forward: true)
+            }
+            #endif
     }
 
     private var flash: some View {
@@ -190,6 +199,18 @@ private struct GestureCover: View {
         flashCount += 1
     }
 
+    /// 上一首、下一首的封面先載進記憶體：滑動換歌時新封面一滑進來就有圖，不用等滑進來才開始載。
+    private func prefetchNeighbors() async {
+        let player = app.player
+        guard let i = player.currentIndex else { return }
+        for j in [i + 1, i - 1] where player.queue.indices.contains(j) {
+            guard !Task.isCancelled else { return }
+            if let url = app.coverURL(player.queue[j].coverArt, size: NowPlayingView.coverPixels) {
+                _ = await ImageStore.shared.load(url)
+            }
+        }
+    }
+
     /// 封面先滑出去、換歌，再從另一邊滑回來。
     private func skip(forward: Bool) {
         withAnimation(.easeIn(duration: 0.16)) {
@@ -197,8 +218,15 @@ private struct GestureCover: View {
         } completion: {
             if forward { app.player.next() } else { app.player.previous() }
             offset = forward ? side * 0.6 : -side * 0.6
-            withAnimation(.spring(duration: 0.35, bounce: 0.15)) { offset = 0 }
+            withAnimation(Self.slideIn) { offset = 0 }
         }
+    }
+
+    private static var slideIn: Animation {
+        #if DEBUG
+        if DebugLaunch.coverSkip { return .linear(duration: 20) }
+        #endif
+        return .spring(duration: 0.35, bounce: 0.15)
     }
 
     /// 提示只在夠大的封面上顯示，真的顯示滿 4 秒才記下來。

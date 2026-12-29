@@ -276,6 +276,8 @@ class RemoteMacLibrary(val mac: MacClient, private val sendPlay: (List<Song>, In
     override suspend fun setStarred(songId: String, on: Boolean) { mac.command("starSong") { put("id", songId); put("flag", on) } }
     override val canCreatePlaylist = false
     override suspend fun createPlaylist(name: String) = throw UnsupportedOperationException()
+    override val canEditPlaylists = false
+    override suspend fun addToPlaylist(playlistId: String, songIds: List<String>) = throw UnsupportedOperationException()
     // Mac 的遙控 API 沒有熱門歌曲
     override suspend fun topSongs(artist: Artist) = emptyList<Song>()
     // Mac 的 /api/artist 已經一起給了

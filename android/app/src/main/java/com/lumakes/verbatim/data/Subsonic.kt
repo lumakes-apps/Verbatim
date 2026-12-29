@@ -38,6 +38,9 @@ class SubsonicUrls(private val config: ServerConfig) {
 
     fun createPlaylist(name: String): String = build("createPlaylist", "name" to name)
 
+    fun addToPlaylist(playlistId: String, songIds: List<String>): String =
+        build("updatePlaylist", "playlistId" to playlistId, *songIds.map { "songIdToAdd" to it }.toTypedArray())
+
     fun search3(query: String, songCount: Int = 50, musicFolderIds: List<String> = emptyList(), albumCount: Int = 0, artistCount: Int = 0, songOffset: Int = 0): String =
         build("search3", "query" to query, "songCount" to songCount.toString(), "albumCount" to albumCount.toString(), "artistCount" to artistCount.toString(),
             *(if (songOffset > 0) arrayOf("songOffset" to songOffset.toString()) else emptyArray()), *folders(musicFolderIds))
@@ -77,6 +80,12 @@ class SubsonicUrls(private val config: ServerConfig) {
 
     /** OpenSubsonic songLyrics；enhanced=true 讓支援 v2 的伺服器回傳較完整的資料，v1 伺服器會忽略。 */
     fun lyrics(songId: String): String = build("getLyricsBySongId", "id" to songId, "enhanced" to "true")
+
+    /** 舊版 getLyrics：只有純文字，用歌手＋歌名找（伺服器沒有 structuredLyrics 時用，和 iOS、Mac 一樣）。 */
+    fun plainLyrics(artist: String, title: String): String = build("getLyrics", "artist" to artist, "title" to title)
+
+    /** 這台伺服器＋帳號的代號：手機上的歌詞快取依它分資料夾，換伺服器不會拿到別台的歌詞。 */
+    val serverKey: String get() = "${config.baseUrl.trimEnd('/')}|${config.user}".hashCode().toUInt().toString(16)
 
     private fun build(endpoint: String, vararg params: Pair<String, String>): String {
         val all = listOf(
@@ -156,6 +165,8 @@ data class Playlist(
     val owner: String?,
     val coverArt: String?,
     val comment: String?,
+    /** 不能改（例如 Navidrome 的智慧播放清單、別人的清單）：不出現在「加入播放清單」。 */
+    val readonly: Boolean = false,
 )
 
 data class PlaylistDetail(val playlist: Playlist, val songs: List<Song>)

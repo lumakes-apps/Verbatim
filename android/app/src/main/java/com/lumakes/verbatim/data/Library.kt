@@ -33,6 +33,9 @@ interface Library {
     /** 新增播放清單；來源不支援時是 false。 */
     val canCreatePlaylist: Boolean
     suspend fun createPlaylist(name: String)
+    /** 把歌加進播放清單（正在播放的「加入播放清單」）；來源不支援時 [canEditPlaylists] 是 false。 */
+    val canEditPlaylists: Boolean
+    suspend fun addToPlaylist(playlistId: String, songIds: List<String>)
     /** 藝人的熱門歌曲；來源沒有這個資料時回傳空清單。 */
     suspend fun topSongs(artist: Artist): List<Song>
     /** 藝人參與的歌（不在他自己的專輯裡），藝人頁的播放／隨機接在他的專輯後面（照 Mac）。 */
@@ -69,6 +72,8 @@ class NavidromeLibrary(val client: SubsonicClient, private val folderIds: List<S
     override suspend fun setStarred(songId: String, on: Boolean) = client.star(songId, on)
     override val canCreatePlaylist = true
     override suspend fun createPlaylist(name: String) = client.createPlaylist(name)
+    override val canEditPlaylists = true
+    override suspend fun addToPlaylist(playlistId: String, songIds: List<String>) = client.addToPlaylist(playlistId, songIds)
     override suspend fun topSongs(artist: Artist) = runCatching { client.topSongs(artist.name) }.getOrDefault(emptyList())
     override suspend fun appearances(detail: ArtistDetail) =
         client.appearances(detail.artist.id, detail.artist.name, detail.albums.map { it.id }.toSet(), folderIds)

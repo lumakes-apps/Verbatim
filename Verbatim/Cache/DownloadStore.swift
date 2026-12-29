@@ -110,6 +110,18 @@ final class DownloadStore {
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
+    /// 下載的歌的歌詞（JSON）放這裡：和封面一樣不會被系統清掉，離線也看得到。iOS 下載時一起存（LyricsStore）。
+    func lyricsURL(songID: String, serverID: UUID) -> URL {
+        root.appending(path: serverID.uuidString).appending(path: "lyrics")
+            .appending(path: AudioCache.safeName(songID) + ".json")
+    }
+
+    /// 重新下載已下載的封面（iOS 正在播放的「重新整理封面與歌詞」）；沒下載過的不動，失敗時保留舊檔。
+    func refreshCover(_ id: String, client: SubsonicClient, serverID: UUID) async {
+        guard let destination = localCover(id: id, serverID: serverID) else { return }
+        _ = try? await FileDownloader.download(from: client.coverArtURL(id: id, size: 600), to: destination) { _ in }
+    }
+
     func collection(_ c: DownloadCollection, serverID: UUID) -> CollectionInfo? {
         collections.first { $0.serverID == serverID && $0.key == c.key }
     }

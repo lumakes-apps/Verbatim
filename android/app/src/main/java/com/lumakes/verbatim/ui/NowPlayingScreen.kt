@@ -2,6 +2,7 @@
 
 package com.lumakes.verbatim.ui
 
+import androidx.compose.runtime.key
 import com.lumakes.verbatim.ui.theme.Tokens
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsets
@@ -100,6 +101,10 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import com.lumakes.verbatim.data.Playlist
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.TextButton
 import com.lumakes.verbatim.playback.RemoteMacPlayer
 import androidx.compose.ui.draw.blur
@@ -131,7 +136,9 @@ fun NowPlayingScreen(
     state: PlayerUiState,
     player: Player,
     lib: Library,
-    loadLyrics: suspend (String) -> Lyrics?,
+    loadLyrics: suspend (songId: String, artist: String?, title: String?) -> Lyrics?,
+    /** 「更多 > 重新整理封面與歌詞」；遙控 Mac 時是 null（不顯示）。 */
+    refreshArtwork: (suspend (songId: String, coverId: String?, artist: String?, title: String?) -> Unit)? = null,
     remoteName: String? = null,
     coverModifier: Modifier = Modifier,
     onClose: () -> Unit,
@@ -147,10 +154,14 @@ fun NowPlayingScreen(
     var panel by rememberSaveable { mutableStateOf(NowPlayingPanel.COVER) }
     var showRoute by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var pickingPlaylist by remember { mutableStateOf(false) }
     val mediaId = state.item?.mediaId
-    val lyricsState by produceState<LyricsState>(LyricsState.Loading, mediaId) {
+    /** 「重新整理封面與歌詞」後 +1，歌詞重新載入。 */
+    var lyricsRevision by remember { mutableIntStateOf(0) }
+    val lyricsState by produceState<LyricsState>(LyricsState.Loading, mediaId, lyricsRevision) {
         value = LyricsState.Loading
-        value = mediaId?.let { runCatching { loadLyrics(it) }.getOrNull() }?.let { LyricsState.Loaded(it) } ?: LyricsState.None
+        value = mediaId?.let { runCatching { loadLyrics(it, meta?.artist?.toString(), meta?.title?.toString()) }.getOrNull() }
+            ?.let { LyricsState.Loaded(it) } ?: LyricsState.None
     }
     // 喜愛：先照 metadata，按下後立刻反映，不等伺服器
     var starredOverride by remember(mediaId) { mutableStateOf<Boolean?>(null) }
@@ -232,6 +243,19 @@ fun NowPlayingScreen(
                         DropdownMenuItem(text = { Text("前往專輯") }, leadingIcon = { Symbol(Sym.album, IconSize.row) }, onClick = { menu = false; onClose(); nav.album(id) })
                     }
                     DropdownMenuItem(text = { Text(if (starred) "從喜愛移除" else "加入喜愛") }, leadingIcon = { Symbol(Sym.favorite, IconSize.row, filled = starred) }, onClick = { menu = false; toggleStar() })
+                    if (lib.canEditPlaylists && mediaId != null) {
+                        DropdownMenuItem(text = { Text("加入播放清單") }, leadingIcon = { Symbol(Sym.add, IconSize.row) }, onClick = { menu = false; pickingPlaylist = true })
+                    }
+                    if (refreshArtwork != null && mediaId != null) {
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text("重新整理封面與歌詞") }, leadingIcon = { Symbol(Sym.refresh, IconSize.row) }, onClick = {
+                            menu = false
+                            scope.launch {
+                                refreshArtwork(mediaId, CoverCache.coverId(art), meta?.artist?.toString(), meta?.title?.toString())
+                                lyricsRevision++
+                            }
+                        })
+                    }
                 }
             }
         }
@@ -350,6 +374,42 @@ fun NowPlayingScreen(
         MorphingCover(art, morph)
     }
     if (showRoute) SignalPathSheet(quality, state, player, snapshot) { showRoute = false }
+    if (pickingPlaylist && mediaId != null) {
+        AddToPlaylistDialog(lib, onPick = { playlist ->
+            pickingPlaylist = false
+            scope.launch { runCatching { lib.addToPlaylist(playlist.id, listOf(mediaId)) } }
+        }, onDismiss = { pickingPlaylist = false })
+    }
+}
+
+/** 「加入播放清單」：列出可以改的播放清單，點一個就加進去（和 iOS 的子選單一樣，不另外提示）。 */
+@Composable
+private fun AddToPlaylistDialog(lib: Library, onPick: (Playlist) -> Unit, onDismiss: () -> Unit) {
+    val c = VerbatimTheme.colors
+    val lists by produceState<Result<List<Playlist>>?>(null, lib) { value = runCatching { lib.playlists().filter { !it.readonly } } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("加入播放清單") },
+        text = {
+            val result = lists
+            val items = result?.getOrNull()
+            when {
+                result == null -> Text("載入中…", color = c.textSecondary)
+                items == null -> Text("無法載入播放清單", color = c.textSecondary)
+                items.isEmpty() -> Text("沒有可以加入的播放清單", color = c.textSecondary)
+                else -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(items, key = { it.id }) { p ->
+                        Text(
+                            p.name, style = VerbatimTheme.type.body, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().quietClickable { onPick(p) }.padding(vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }
 
 private const val COVER_HINT_KEY = "landscapeCoverHintShown"
@@ -749,7 +809,7 @@ private fun MorphingCover(art: String?, morph: CoverMorph) {
                 .clip(shape)
                 .background(VerbatimTheme.colors.surface),
         ) {
-            if (request != null) AsyncImage(request, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (request != null) key(CoverCache.revision) { AsyncImage(request, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
     }
 }

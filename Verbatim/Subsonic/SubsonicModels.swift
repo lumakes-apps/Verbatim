@@ -154,8 +154,8 @@ struct LyricsList: Decodable, Sendable {
     let structuredLyrics: [StructuredLyrics]?
 }
 
-struct StructuredLyrics: Decodable, Sendable, Equatable {
-    struct Line: Decodable, Sendable, Equatable {
+struct StructuredLyrics: Codable, Sendable, Equatable {
+    struct Line: Codable, Sendable, Equatable {
         /// 毫秒；未同步的歌詞沒有。
         let start: Int?
         let value: String

@@ -1,5 +1,6 @@
 package com.lumakes.verbatim.ui
 
+import com.lumakes.verbatim.data.LyricsRepository
 import com.lumakes.verbatim.ui.theme.Tokens
 import com.lumakes.verbatim.playback.usb.UsbExclusive
 import com.lumakes.verbatim.playback.UsbDac
@@ -321,6 +322,8 @@ fun ServersScreen(
             Group(null, scanMessage) {
                 if (activeMac == null && config != null) {
                     SettingRow(Sym.sync, Tile.SKY, "重新整理媒體庫", onClick = {
+                        // 掃描後伺服器可能補了歌詞檔：手機上快取的歌詞重抓（下載的留著）
+                        LyricsRepository.clearCache()
                         scope.launch {
                             scanMessage = "要求伺服器重新掃描…"
                             scanMessage = runCatching { (lib as? NavidromeLibrary)?.client?.startScan() }

@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import com.lumakes.verbatim.data.Album
 import com.lumakes.verbatim.data.AlbumDetail
+import com.lumakes.verbatim.data.LyricsRepository
 import com.lumakes.verbatim.data.Playlist
 import com.lumakes.verbatim.data.PlaylistDetail
 import com.lumakes.verbatim.data.Song
@@ -277,43 +278,63 @@ object DownloadStore {
         return lyricsDir()?.resolve("$songId.json")?.takeIf { it.isFile }?.readText()
     }
 
-    private fun saveLyrics(urls: SubsonicUrls, songIds: List<String>) {
+    /** 播放時抓到歌詞（LyricsRepository）：這首已下載就存進下載庫（之前下載、當時沒存到歌詞的也補上），回傳有沒有存。 */
+    fun storeLyricsIfDownloaded(songId: String, json: String): Boolean {
+        if (_downloads.value[songId]?.completed != true) return false
+        val dir = lyricsDir() ?: return false
+        return runCatching { dir.mkdirs(); dir.resolve("$songId.json").writeText(json) }.isSuccess
+    }
+
+    /** 重新整理後伺服器說沒有歌詞：下載庫裡的舊歌詞也刪掉。 */
+    fun deleteLyrics(songId: String) {
+        lyricsDir()?.resolve("$songId.json")?.delete()
+    }
+
+    /** 下載時把歌詞一起存下來；伺服器沒有逐句歌詞時改存純文字歌詞（LyricsRepository.fetch）。 */
+    private fun saveLyrics(urls: SubsonicUrls, songs: List<Song>) {
         val dir = lyricsDir() ?: return
         scope.launch(smallFiles) {
             dir.mkdirs()
-            songIds.forEach { id ->
-                val target = dir.resolve("$id.json")
+            songs.distinctBy { it.id }.forEach { song ->
+                val target = dir.resolve("${song.id}.json")
                 if (target.isFile) return@forEach
                 runCatching {
-                    val conn = java.net.URL(urls.lyrics(id)).openConnection() as java.net.HttpURLConnection
-                    conn.setRequestProperty("User-Agent", "Verbatim")
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    conn.disconnect()
-                    val response = org.json.JSONObject(body).getJSONObject("subsonic-response")
                     // 沒有歌詞的歌也不存檔，之後有網路時仍會向伺服器要
-                    if ((response.optJSONObject("lyricsList")?.optJSONArray("structuredLyrics")?.length() ?: 0) > 0) {
-                        target.writeText(response.toString())
-                    }
-                }.onFailure { Log.w(TAG, "lyrics $id failed", it) }
+                    LyricsRepository.fetch(urls, song.id, song.artist, song.title)?.let { target.writeText(it.toString()) }
+                }.onFailure { Log.w(TAG, "lyrics ${song.id} failed", it) }
             }
         }
     }
 
     private fun saveCover(urls: SubsonicUrls, coverId: String, size: Int = 800) {
         if (coverId in savedCovers) return
+        scope.launch(smallFiles) { writeCover(urls, coverId, size) }
+    }
+
+    /** 正在播放「重新整理封面與歌詞」：已下載的封面重新下載；沒下載過的不動，失敗時保留舊檔。 */
+    suspend fun refreshCover(urls: SubsonicUrls, coverId: String) {
+        if (coverId !in savedCovers) return
+        withContext(smallFiles) { writeCover(urls, coverId, 800) }
+    }
+
+    /** 先寫 .part，完整下載完才換掉正式檔，中斷不會留下半張圖。 */
+    private fun writeCover(urls: SubsonicUrls, coverId: String, size: Int) {
         val dir = coversDir() ?: return
-        scope.launch(smallFiles) {
-            runCatching {
-                dir.mkdirs()
-                val target = dir.resolve("$coverId.jpg")
-                val tmp = dir.resolve("$coverId.part")
-                val conn = java.net.URL(urls.coverArt(coverId, size)).openConnection() as java.net.HttpURLConnection
-                conn.setRequestProperty("User-Agent", "Verbatim")
+        runCatching {
+            dir.mkdirs()
+            val target = dir.resolve("$coverId.jpg")
+            val tmp = dir.resolve("$coverId.part")
+            val conn = java.net.URL(urls.coverArt(coverId, size)).openConnection() as java.net.HttpURLConnection
+            conn.setRequestProperty("User-Agent", "Verbatim")
+            try {
+                // Subsonic 出錯時會用 200 回 JSON／XML：不能當成圖片存，蓋掉原本的封面
+                if (conn.responseCode != 200 || conn.contentType?.let { "json" in it || "xml" in it } == true) error("HTTP ${conn.responseCode} ${conn.contentType}")
                 conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            } finally {
                 conn.disconnect()
-                if (tmp.renameTo(target)) savedCovers += coverId
-            }.onFailure { Log.w(TAG, "cover $coverId failed", it) }
-        }
+            }
+            if (tmp.renameTo(target)) savedCovers += coverId
+        }.onFailure { Log.w(TAG, "cover $coverId failed", it) }
     }
 
     fun requireManager(): DownloadManager = checkNotNull(manager) { "下載庫無法使用" }
@@ -334,7 +355,7 @@ object DownloadStore {
         if (!_available.value) return
         setPinned(_pinnedAlbums.value + detail.album.id)
         detail.album.coverArt?.let { saveCover(urls, it) }
-        saveLyrics(urls, detail.songs.map { it.id })
+        saveLyrics(urls, detail.songs)
         addAll(context, urls, detail.songs.map { it to detail.album })
     }
 
@@ -352,7 +373,7 @@ object DownloadStore {
 
         val albumCover = detail.songs.groupBy { it.albumId }.mapValues { (_, s) -> s.firstNotNullOfOrNull { it.coverArt } }
         albumCover.values.filterNotNull().forEach { saveCover(urls, it, size = 600) }
-        saveLyrics(urls, detail.songs.map { it.id })
+        saveLyrics(urls, detail.songs)
         addAll(context, urls, detail.songs.distinctBy { it.id }.map { song ->
             song to Album(song.albumId ?: "", song.album.orEmpty(), song.artist, albumCover[song.albumId], null, null, null, null)
         })

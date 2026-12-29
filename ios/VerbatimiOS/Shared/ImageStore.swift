@@ -52,6 +52,14 @@ final class ImageStore {
         return image
     }
 
+    /// 「重新整理封面與歌詞」：這幾個網址（同一張封面的各種尺寸）從記憶體和磁碟快取拿掉，下次重新向伺服器要。
+    func evict(_ urls: [URL]) {
+        for url in urls {
+            memory.removeObject(forKey: url as NSURL)
+            session.configuration.urlCache?.removeCachedResponse(for: URLRequest(url: url))
+        }
+    }
+
     /// 設定頁「清除封面」。
     func clear() {
         memory.removeAllObjects()
@@ -82,7 +90,7 @@ struct CoverImage: View {
     }
 
     private func content(_ side: CGFloat) -> some View {
-        Loaded(url: app.coverURL(coverArt, size: pixels ?? Self.pixels(for: side)), side: side)
+        Loaded(url: app.coverURL(coverArt, size: pixels ?? Self.pixels(for: side)), side: side, revision: app.coverRevision)
             .frame(width: side, height: side)
             .clipShape(circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: Radius.cover(side))))
     }
@@ -90,33 +98,43 @@ struct CoverImage: View {
     /// 向伺服器要的像素：分成幾個固定大小，同一張封面在不同頁面可以共用快取。
     static func pixels(for side: CGFloat) -> Int {
         let needed = side * 3
-        return [150, 300, 600, 1200].first { CGFloat($0) >= needed } ?? 1200
+        return pixelTiers.first { CGFloat($0) >= needed } ?? 1200
     }
+
+    /// 所有級距（鎖定畫面的 600、小工具的 300 也在裡面）。重新整理封面時每一級都要清掉。
+    static let pixelTiers = [150, 300, 600, 1200]
 
     private struct Loaded: View {
         let url: URL?
         let side: CGFloat
+        /// AppModel.coverRevision：重新整理封面後變了，網址一樣也要重新載入。
+        let revision: Int
         @State private var image: UIImage?
 
         /// 記憶體裡有的話一出現就畫出來；等 .task 才拿的話第一格是音符，捲清單時會一直閃。
-        init(url: URL?, side: CGFloat) {
+        init(url: URL?, side: CGFloat, revision: Int) {
             self.url = url
             self.side = side
+            self.revision = revision
             _image = State(initialValue: url.flatMap { ImageStore.shared.cached($0) })
         }
 
+        /// 還沒有封面時給 Image 的空圖（1×1，避免 0×0 的圖算比例時除以零）。
+        private static let blank = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in }
+
         var body: some View {
+            // 音符和封面一直都在，只換透明度，不用 if／else：正在播放滑動換歌時封面正在動畫，
+            // 途中才插進來的元件不會跟著滑，會直接畫在終點（原位），看起來外框在滑、圖片沒動
             ZStack {
                 Rectangle().fill(Sakura.field)
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Image(ph: .musicNote)
-                        .font(.system(size: max(12, side * 0.3)))
-                        .foregroundStyle(Sakura.text3)
-                }
+                Image(ph: .musicNote)
+                    .font(.system(size: max(12, side * 0.3)))
+                    .foregroundStyle(Sakura.text3)
+                    .opacity(image == nil ? 1 : 0)
+                Image(uiImage: image ?? Self.blank).resizable().scaledToFill()
+                    .opacity(image == nil ? 0 : 1)
             }
-            .task(id: url) {
+            .task(id: "\(revision) \(url?.absoluteString ?? "")") {
                 guard let url else { image = nil; return }
                 image = ImageStore.shared.cached(url)
                 if image == nil { image = await ImageStore.shared.load(url) }

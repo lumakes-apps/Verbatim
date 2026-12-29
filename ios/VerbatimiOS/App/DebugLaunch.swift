@@ -22,6 +22,10 @@ enum DebugLaunch {
     static var offline: Bool { value("VERBATIM_DEBUG_OFFLINE") != nil }
     /// VERBATIM_DEBUG_NOWPLAYING=cover｜lyrics｜queue｜signal：開始播放後打開正在播放，並切到指定面板
     static var nowPlaying: String? { value("VERBATIM_DEBUG_NOWPLAYING") }
+    /// VERBATIM_DEBUG_COVER_OFFSET=0.44：正在播放的大封面停在滑到一半的位置（封面邊長的倍數，負數往左），截滑動中的畫面用
+    static var coverOffset: CGFloat? { value("VERBATIM_DEBUG_COVER_OFFSET").flatMap(Double.init).map { CGFloat($0) } }
+    /// VERBATIM_DEBUG_COVER_SKIP=1：正在播放打開 3 秒後自動滑到下一首，滑回來的動畫放慢成 20 秒（截換歌途中的畫面用）
+    static var coverSkip: Bool { value("VERBATIM_DEBUG_COVER_SKIP") != nil }
     /// VERBATIM_DEBUG_SETTINGS=1｜servers｜playback｜cache｜downloads：打開設定（可指定子頁）
     static var settings: String? { value("VERBATIM_DEBUG_SETTINGS") }
     /// VERBATIM_DEBUG_SEARCH=關鍵字：搜尋分頁預先填入

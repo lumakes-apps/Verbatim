@@ -89,6 +89,7 @@ object SubsonicParser {
         owner = o.str("owner"),
         coverArt = o.str("coverArt"),
         comment = o.str("comment"),
+        readonly = o.optBoolean("readonly", false),
     )
 
     fun album(o: JSONObject) = Album(

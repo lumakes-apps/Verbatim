@@ -60,4 +60,19 @@ class LyricsTest {
             {"synced":true,"lang":"zho","offset":0,"line":[{"start":1000,"value":"甲"},{"start":3000,"value":"乙"}]}]}"""))!!
         assertEquals(listOf("a" to listOf("甲"), "b" to listOf("乙")), l.lines.map { it.text to it.translations })
     }
+
+    @Test
+    fun `plain getLyrics text becomes unsynced lines`() {
+        val l = SubsonicParser.lyrics(LyricsRepository.plainResponse(response(""""lyrics":{"artist":"IU","title":"Love wins all","value":"첫 줄\n\n둘째 줄"}"""))!!)!!
+        assertFalse(l.synced)
+        assertEquals(listOf("첫 줄", "", "둘째 줄"), l.lines.map { it.text })
+        assertEquals(listOf(null, null, null), l.lines.map { it.startMs })
+    }
+
+    @Test
+    fun `empty or missing plain lyrics means no lyrics`() {
+        assertNull(LyricsRepository.plainResponse(response(""""lyrics":{"value":"  \n "}""")))
+        assertNull(LyricsRepository.plainResponse(response(""""lyrics":{}""")))
+        assertNull(LyricsRepository.plainResponse(response(""""lyrics":{"value":null}""")))
+    }
 }

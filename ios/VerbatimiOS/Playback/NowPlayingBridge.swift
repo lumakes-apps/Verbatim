@@ -63,6 +63,12 @@ final class NowPlayingBridge {
         }
     }
 
+    /// 「重新整理封面與歌詞」之後：同一首也重新載入封面。
+    func reloadArtwork(coverURL: URL?) {
+        artworkSongID = nil
+        update(coverURL: coverURL)
+    }
+
     /// MediaPlayer 會在自己的背景 queue 呼叫 requestHandler；closure 若在 MainActor 內建立，
     /// Swift 6 的執行期隔離檢查會直接終止 App。所以在 nonisolated 函式裡建立。
     nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {

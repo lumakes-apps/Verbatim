@@ -2,6 +2,7 @@
 
 package com.lumakes.verbatim.ui
 
+import androidx.compose.runtime.key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -113,7 +114,10 @@ fun CoverArt(url: String?, modifier: Modifier = Modifier, shape: Shape = CoverSh
             .background(VerbatimTheme.colors.field),
     ) {
         if (url != null) {
-            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            // 「重新整理封面與歌詞」之後網址一樣也要重新載入
+            key(CoverCache.revision) {
+                AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            }
         }
     }
 }

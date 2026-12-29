@@ -300,9 +300,15 @@ private fun MainScreen(session: SessionStore, config: ServerConfig?, mac: MacSer
         ) {
             NowPlayingScreen(
                 playerState, player, lib,
-                loadLyrics = { id ->
+                loadLyrics = { id, artist, title ->
                     if (remotePlayer != null) remotePlayer.mac.lyrics().takeIf { it.first == id }?.second
-                    else client?.let { LyricsRepository.load(it, id) }
+                    else client?.let { LyricsRepository.load(it, id, artist, title) }
+                },
+                refreshArtwork = client?.takeIf { remotePlayer == null }?.let { c ->
+                    { id, coverId, artist, title ->
+                        coverId?.let { CoverCache.refresh(context, c.urls, it) }
+                        LyricsRepository.refresh(c, id, artist, title)
+                    }
                 },
                 remoteName = mac?.name,
                 coverModifier = Modifier.sharedElement(rememberSharedContentState(COVER_KEY), animatedVisibilityScope = this),

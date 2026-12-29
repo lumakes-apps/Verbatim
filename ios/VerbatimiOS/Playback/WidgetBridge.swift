@@ -51,6 +51,12 @@ final class WidgetBridge {
         if let art, art != coverInFile, art != loadingCover { loadCover(art) }
     }
 
+    /// 「重新整理封面與歌詞」之後：cover.jpg 重做（同一張封面也重新載入）。
+    func reloadCover() {
+        coverInFile = nil
+        update()
+    }
+
     /// 隨機、重複、音質燈改變：只改這幾個欄位（位置照舊，不然播放中每秒都會寫一次）。
     private func observe() {
         withObservationTracking {

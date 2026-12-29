@@ -53,6 +53,8 @@ class SubsonicClient(config: ServerConfig) {
 
     suspend fun createPlaylist(name: String) { getResponse(urls.createPlaylist(name)) }
 
+    suspend fun addToPlaylist(playlistId: String, songIds: List<String>) { getResponse(urls.addToPlaylist(playlistId, songIds)) }
+
     suspend fun albumList(type: String, size: Int, offset: Int = 0, musicFolderIds: List<String> = emptyList()): List<Album> =
         SubsonicParser.albumList(getResponse(urls.albumList(type, size, offset, musicFolderIds)))
 
@@ -68,9 +70,6 @@ class SubsonicClient(config: ServerConfig) {
         SubsonicParser.artists(getResponse(urls.artists(musicFolderIds)))
 
     suspend fun artist(id: String): ArtistDetail = SubsonicParser.artistDetail(getResponse(urls.artist(id)))
-
-    /** 回傳原始回應（下載時存檔用）與解析結果。 */
-    suspend fun lyricsRaw(songId: String): JSONObject = getResponse(urls.lyrics(songId))
 
     private suspend fun getResponse(url: String): JSONObject = withContext(Dispatchers.IO) {
         val conn = URL(url).openConnection() as HttpURLConnection
