@@ -128,18 +128,26 @@ final class QueueEditingTests: XCTestCase {
         XCTAssertEqual(ids(p.upcoming).sorted(), (3..<10).map { "s\($0)" })
     }
 
-    /// 共同測試 11：「接下來」清單點歌：點的那首移到下一首立刻播，中間的歌留著；點聽過的直接跳過去。
-    func testTapInUpNextMovesSongNext() throws {
-        let p = try player(queue: 6, current: 0)
-        p.playFromQueue(at: 3)
-        XCTAssertEqual(p.current?.id, "s3")
-        XCTAssertEqual(ids(p.queue), ["s0", "s3", "s1", "s2", "s4", "s5"])
-        XCTAssertEqual(ids(p.upcoming), ["s1", "s2", "s4", "s5"])
-        p.playFromQueue(at: 0)
-        XCTAssertEqual(p.current?.id, "s0")
-        XCTAssertEqual(ids(p.queue), ["s0", "s3", "s1", "s2", "s4", "s5"], "點聽過的只是跳過去")
-        p.playFromQueue(at: 1)
-        XCTAssertEqual(p.current?.id, "s3", "點下一首直接播")
+    /// 共同測試 11：「接下來」清單點歌：直接跳過去，中間滑過的歌算播過，開關隨機都不會再排進接下來。
+    func testTapInUpNextSkipsSongsBetween() throws {
+        for shuffleOn in [false, true] {
+            let p = try player(queue: 6, current: 0)
+            p.setShuffle(shuffleOn)
+            let before = ids(p.queue)  // 隨機開著時是 s0＋打亂的 s1～s5
+            p.playFromQueue(at: 3)
+            XCTAssertEqual(p.current?.id, before[3])
+            XCTAssertEqual(ids(p.queue), before, "佇列不動")
+            XCTAssertEqual(ids(p.upcoming), Array(before[4...]))
+            p.previous()
+            XCTAssertEqual(p.current?.id, before[2], "上一首回得到跳過的歌")
+            p.next()
+            // 切換隨機（關著的切兩次）：跳過的歌留在前面，不會再排進接下來
+            p.setShuffle(!shuffleOn)
+            if !shuffleOn { p.setShuffle(false) }
+            XCTAssertEqual(p.current?.id, before[3])
+            XCTAssertEqual(ids(p.queue.prefix(3)), Array(before[..<3]))
+            XCTAssertEqual(ids(p.upcoming).sorted(), before[4...].sorted(), "跳過的算播過")
+        }
     }
 
     /// 共同測試 12：同一首歌出現兩次，播了一份還有一份要播。

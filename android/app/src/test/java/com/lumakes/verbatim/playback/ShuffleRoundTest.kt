@@ -1,6 +1,5 @@
 package com.lumakes.verbatim.playback
 
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -79,15 +78,14 @@ class ShuffleRoundTest {
             go(picked)
         }
 
-        /** QueueEdit.playFromUpcoming：[position] 是目前這首之後的第幾首（1 = 下一首）。 */
+        /** QueueEdit.playFromUpcoming（ShuffleController.skipTo 再跳過去）：[position] 是目前這首之後的第幾首（1 = 下一首）。 */
         fun tapUpcoming(position: Int) {
             val o = playbackOrder()
             val index = o[o.indexOf(current) + position]
-            when {
-                position == 1 -> go(index)
-                shuffle -> { order = ShuffleOrders.playNext(order, current, index); go(index) }
-                else -> { timeline = QueueEdit.move(timeline, index, current + 1); go(current + 1) }
+            for (i in ShuffleOrders.skipped(o.toIntArray(), current, index)) {
+                ShuffleOrders.markPlayed(played, timeline[i].id, timeline.count { it.id == timeline[i].id })
             }
+            go(index)
         }
 
         val playing: String get() = timeline[current].id
@@ -174,22 +172,27 @@ class ShuffleRoundTest {
         assertEquals((4..10).map { "$it" }.sorted(), s.upcoming.sorted())
     }
 
-    @Test fun `11 tapping in up next moves the song next`() {
+    @Test fun `11 tapping in up next skips the songs in between`() {
         val six = (1..6).map { "$it" }
         for (shuffle in listOf(false, true)) {
             val s = Sim()
             if (shuffle) s.playShuffled(six, fixed = intArrayOf(0, 1, 2, 3, 4, 5)) else s.playInOrder(six, 0)
             s.tapUpcoming(3)
             assertEquals("4", s.playing)
-            assertEquals(listOf("2", "3", "5", "6"), s.upcoming)
-            assertEquals(listOf("1"), s.previousSongs)
-            assertEquals("中間的歌不算播過", mapOf("1" to 1, "4" to 1), s.played)
-            s.tapUpcoming(1)
-            assertEquals("點下一首直接播", "2", s.playing)
-            assertEquals(listOf("3", "5", "6"), s.upcoming)
+            assertEquals(listOf("5", "6"), s.upcoming)
+            assertEquals("上一首回得到跳過的歌", listOf("3", "2", "1"), s.previousSongs)
+            assertEquals("中間的歌算播過", six.take(4).associateWith { 1 }, s.played)
+            assertEquals("佇列不動", six, s.ids())
+            // 切換隨機（關著的切兩次）：跳過的歌留在前面，不會再排進接下來
+            s.turnShuffle(!shuffle)
+            if (!shuffle) s.turnShuffle(false)
+            assertEquals("4", s.playing)
+            assertEquals(listOf("5", "6"), s.upcoming.sorted())
+            assertEquals(listOf("1", "2", "3"), s.previousSongs.sorted())
         }
-        // 隨機時原順序（時間軸）不動
-        assertArrayEquals(intArrayOf(0, 3, 1, 2, 4, 5), ShuffleOrders.playNext(intArrayOf(0, 1, 2, 3, 4, 5), current = 0, picked = 3))
+        assertEquals(listOf(2, 0), ShuffleOrders.skipped(intArrayOf(1, 2, 0, 3), current = 1, target = 3))
+        assertEquals("點下一首不跳過任何歌", emptyList<Int>(), ShuffleOrders.skipped(intArrayOf(1, 2, 0, 3), current = 1, target = 2))
+        assertEquals("點聽過的歌不跳過任何歌", emptyList<Int>(), ShuffleOrders.skipped(intArrayOf(1, 2, 0, 3), current = 0, target = 2))
     }
 
     @Test fun `12 a song listed twice still has one copy left`() {

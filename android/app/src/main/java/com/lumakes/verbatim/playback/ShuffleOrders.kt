@@ -31,6 +31,13 @@ object ShuffleOrders {
         played[id] = minOf((played[id] ?: 0) + 1, maxOf(copies, 1))
     }
 
+    /** 照播放順序 [order]，從 [current] 跳到後面的 [target] 會滑過哪些歌（不含兩端）；[target] 不在後面就沒有。 */
+    fun skipped(order: IntArray, current: Int, target: Int): List<Int> {
+        val from = order.indexOf(current)
+        val to = order.indexOf(target)
+        return if (from < 0 || to <= from) emptyList() else order.slice(from + 1 until to)
+    }
+
     /** 還原保存的佇列（存的是實際播放順序）：照 [order]，目前這首和它前面的都算播過。 */
     fun history(order: IntArray, current: Int, ids: List<String>): Map<String, Int> {
         val played = HashMap<String, Int>()
@@ -86,8 +93,7 @@ object ShuffleOrders {
     }
 
     /**
-     * [picked] 移到目前這首後面（接著立刻播），其他歌的順序不變：隨機開著時點了同一份清單裡的歌、
-     * 在「接下來」清單點了下一首之後的歌（照順序播放時用在時間軸上，[order] 就是 0 until n）。
+     * [picked] 移到目前這首後面（接著立刻播），其他歌的順序不變：隨機開著時點了同一份清單裡的歌。
      */
     fun playNext(order: IntArray, current: Int, picked: Int): IntArray {
         if (picked == current) return order

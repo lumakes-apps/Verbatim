@@ -87,6 +87,14 @@ object ShuffleController {
         played.putAll(ShuffleOrders.history(playbackOrder(player), player.currentMediaItemIndex, ids(player)))
     }
 
+    /** 在「接下來」清單點了 [index]、跳過去之前呼叫：目前這首和它中間滑過的歌算播過（點的那首在換曲時記）。 */
+    fun skipTo(player: ExoPlayer, index: Int) {
+        val ids = ids(player)
+        for (i in ShuffleOrders.skipped(playbackOrder(player), player.currentMediaItemIndex, index)) {
+            ShuffleOrders.markPlayed(played, ids[i], ids.count { it == ids[i] })
+        }
+    }
+
     private fun apply(player: ExoPlayer, order: IntArray) {
         player.setShuffleOrder(DefaultShuffleOrder(order, System.nanoTime()))
     }

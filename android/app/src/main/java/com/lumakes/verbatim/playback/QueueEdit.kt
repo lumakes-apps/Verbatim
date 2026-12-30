@@ -56,27 +56,13 @@ object QueueEdit {
     }
 
     /**
-     * 在「接下來」清單點一首（[index] 是 media item 的索引，docs/SHUFFLE.md「修訂（2026-12-27）」）：
-     * 下一首之後的歌先移到目前這首後面再播，中間的歌留著（不算播過）；點下一首就直接跳過去。
-     * 隨機播放時改寫隨機順序（原順序不動，跟拖曳一樣），照順序播放時移動 media item。
-     * 遙控 Mac 時不在這裡移動，交給 Mac 的 jump。
+     * 在「接下來」清單點一首（[index] 是 media item 的索引，docs/SHUFFLE.md「修訂（2026-12-30）」）：
+     * 直接跳過去，中間滑過的歌算播過（跳過也算），留在前面、上一首回得去；佇列和隨機順序都不動。
+     * 遙控 Mac 時交給 Mac 的 jump（Mac 自己記播過）。
      */
     fun playFromUpcoming(player: Player, index: Int) {
-        val current = player.currentMediaItemIndex
-        var target = index
-        val exo = player as? ExoPlayer
-        if (exo != null && index != current) {
-            if (player.shuffleModeEnabled) {
-                val order = shuffledOrder(player)
-                if (order.indexOf(index) > order.indexOf(current) + 1) {
-                    exo.setShuffleOrder(DefaultShuffleOrder(ShuffleOrders.playNext(order, current, index), System.nanoTime()))
-                }
-            } else if (index > current + 1) {
-                player.moveMediaItem(index, current + 1)
-                target = current + 1
-            }
-        }
-        player.seekTo(target, 0)
+        (player as? ExoPlayer)?.let { ShuffleController.skipTo(it, index) }
+        player.seekTo(index, 0)
         player.play()
     }
 

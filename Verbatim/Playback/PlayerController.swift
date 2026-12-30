@@ -254,9 +254,9 @@ final class PlayerController {
         return result
     }
 
-    /// 目前這首算這一輪播過。同一首在佇列出現幾份，最多就算幾份（按上一首回去再播不會多算）。
-    private func markPlayed() {
-        guard let song = current else { return }
+    /// `song`（預設是目前這首）算這一輪播過。同一首在佇列出現幾份，最多就算幾份（按上一首回去再播不會多算）。
+    private func markPlayed(_ song: Song? = nil) {
+        guard let song = song ?? current else { return }
         let copies = queue.reduce(0) { $0 + ($1.id == song.id ? 1 : 0) }
         played[song.id] = min((played[song.id] ?? 0) + 1, max(copies, 1))
     }
@@ -299,14 +299,14 @@ final class PlayerController {
         loadCurrent(autoplay: true)
     }
 
-    /// 在「接下來」清單點一首歌：點的是下一首之後的歌，就先移到目前這首後面再播，中間的歌留著（不算播過）；
-    /// 點的是下一首或聽過的歌就直接跳過去。原順序不動，跟拖曳一樣（docs/SHUFFLE.md「修訂（2026-12-27）」）。
+    /// 在「接下來」清單點一首歌：直接跳過去，中間滑過的歌算播過（跳過也算），留在前面、上一首回得去；
+    /// 之後開關隨機都不會再排進接下來。佇列和原順序都不動（docs/SHUFFLE.md「修訂（2026-12-30）」）。
     func playFromQueue(at index: Int) {
         guard queue.indices.contains(index) else { return }
-        guard let i = currentIndex, index > i + 1 else { return jump(to: index) }
-        let song = queue.remove(at: index)
-        queue.insert(song, at: i + 1)
-        jump(to: i + 1)
+        if let i = currentIndex, index > i + 1 {
+            for song in queue[(i + 1)..<index] { markPlayed(song) }
+        }
+        jump(to: index)
     }
 
     /// 引擎播完自動換曲也走這裡（startPolling），重複全部＋隨機的換輪只有這一個入口。

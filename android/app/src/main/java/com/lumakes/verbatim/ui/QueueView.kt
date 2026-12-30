@@ -93,7 +93,7 @@ private fun upcoming(player: Player): List<QueueEntry> {
 private val RowSpacing = 2.dp
 
 /**
- * 佇列：點一首就播（下一首之後的先移到下一首，見 QueueEdit.playFromUpcoming）；右側把手拖曳調整順序；往左滑移除。
+ * 佇列：點一首就跳過去播（中間的歌算播過，見 QueueEdit.playFromUpcoming）；右側把手拖曳調整順序；往左滑移除。
  * 拖曳過程只改畫面上的順序，放開時才一次套用到 player，避免拖到一半佇列被重排。
  */
 @Composable
@@ -252,7 +252,7 @@ fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifie
                                 onDragCancel = { endDrag() },
                             ) { change, amount -> change.consume(); drag(amount.y) }
                         },
-                        onClick = { QueueEdit.playFromUpcoming(player, entry.index); undo = null }, // 可能移動了歌，舊的復原資料不再可靠
+                        onClick = { QueueEdit.playFromUpcoming(player, entry.index) },
                     )
                 }
             }
