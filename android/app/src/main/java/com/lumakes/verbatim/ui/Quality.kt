@@ -30,8 +30,35 @@ fun rememberQuality(state: PlayerUiState): QualityInfo? {
     val snapshot by PlayerHolder.inspector.snapshot.collectAsStateWithLifecycle()
     val dac by UsbDac.status.collectAsStateWithLifecycle()
     val exclusive by UsbExclusive.active.collectAsStateWithLifecycle()
-    val tier = signalTier(extras.getString(Queue.EXTRA_FORMAT), snapshot.result, dac, exclusive)
-    return QualityInfo(tier.title, tier.color, tier.explanation)
+    val format = extras.getString(Queue.EXTRA_FORMAT)
+    val tier = signalTier(format, snapshot.result, dac, exclusive)
+    val reason = limitingReasons(format, snapshot.result, dac, exclusive)
+    return QualityInfo(tier.title, tier.color, reason ?: tier.explanation)
+}
+
+/** 沿用評等的依據。沒有讀值時不推測裝置做了什麼。 */
+internal fun limitingReasons(
+    format: String?,
+    result: BitExactEvaluator.Result?,
+    dac: UsbDac.Status?,
+    exclusive: UsbExclusive.Active?,
+): String? {
+    val codec = LOSSY.firstOrNull { format?.startsWith(it) == true }
+    val reasons = buildList {
+        // 容器名稱本身不足以判斷內容的壓縮格式。
+        if (codec != null && codec != "M4A" && codec != "OGG") add("來源 · $codec 是有損格式")
+        if (exclusive != null) {
+            if (!exclusive.exact) add("USB 輸出 · 從 ${exclusive.sourceBits} 位元截短至 ${exclusive.bitDepth} 位元")
+        } else {
+            if (result?.verdict == BitExactEvaluator.Verdict.DEGRADED) {
+                result.reasons.forEach { add("處理 · $it") }
+            }
+            if (dac?.applied?.clockFault == true) add("USB 輸出 · 播放速度異常，已改由系統轉換取樣率")
+            else if (dac?.applied?.matched == false) add("USB 輸出 · DAC 不支援來源取樣率，已改由系統轉換")
+            if (dac != null && !dac.volumeAtMax) add("USB 輸出 · 手機音量未開到最大，系統會調整音量")
+        }
+    }
+    return reasons.takeIf { it.isNotEmpty() }?.joinToString("\n")
 }
 
 /** 不依賴 Compose 的等級計算（桌面小工具也用）。 */

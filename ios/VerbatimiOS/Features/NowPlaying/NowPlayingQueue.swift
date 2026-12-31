@@ -23,7 +23,10 @@ struct NowPlayingQueue: View {
                             "清除接下來的 \(upcoming.count) 首歌？", isPresented: $confirmsClear, titleVisibility: .visible
                         ) {
                             Button("清除", role: .destructive) { player.clearUpcoming() }
+                        } message: {
+                            Text("目前播放的歌曲和前面播過的歌都會保留。")
                         }
+                        .onChange(of: upcoming.map(\.id)) { confirmsClear = false }
                 }
             }
             if upcoming.isEmpty {

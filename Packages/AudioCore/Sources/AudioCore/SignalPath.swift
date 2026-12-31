@@ -126,6 +126,17 @@ public enum SignalPath {
         nodes.map(\.quality).max() ?? .bitPerfect
     }
 
+    /// 只摘錄決定總評的節點，保留原說明的推測語氣。未驗證的節點不當作確切原因。
+    public static func limitingReasons(_ nodes: [SignalPathNode]) -> String? {
+        let tier = overall(nodes)
+        guard tier > .lossless else { return nil }
+        let reasons = nodes.compactMap { node -> String? in
+            guard node.quality == tier, node.verified, !node.notes.isEmpty else { return nil }
+            return "\(node.title) · \(node.notes.joined(separator: "，"))"
+        }
+        return reasons.isEmpty ? nil : reasons.joined(separator: "\n")
+    }
+
     /// 實測速率與送出的取樣率相差超過這個比例，就視為播放速度錯誤（44.1k／48k 搞錯是 8.8%）。
     public static let rateTolerance = 0.01
 

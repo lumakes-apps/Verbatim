@@ -88,6 +88,7 @@ import com.lumakes.verbatim.ui.theme.VerbatimTheme
 import com.lumakes.verbatim.ui.theme.weight
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** 右上角的伺服器燈號：平常是伺服器圖示，遙控 Mac 時是遙控器，連不上時換成警告。 */
@@ -695,23 +696,26 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var scope by rememberSaveable { mutableStateOf(Scope.ALL) }
-    var results by remember { mutableStateOf<SearchResults?>(null) }
-    var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
-    var message by remember { mutableStateOf<String?>(null) }
+    val term = query.trim()
+    var retry by remember(term, lib) { mutableStateOf(0) }
+    var results by remember(term, lib, retry) { mutableStateOf<SearchResults?>(null) }
+    var message by remember(term, lib, retry) { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
     val allPlaylists by produceState<List<Playlist>>(emptyList(), lib) { value = runCatching { lib.playlists() }.getOrDefault(emptyList()) }
 
     // 打字停 0.35 秒就搜尋
-    LaunchedEffect(query, lib) {
-        val q = query.trim()
-        if (q.isEmpty()) { results = null; message = null; return@LaunchedEffect }
-        delay(350)
-        runCatching { lib.search(q) }
-            .onSuccess { results = it; message = null }
-            .onFailure { message = "搜尋失敗：${it.message}" }
-        playlists = allPlaylists.filter { it.name.contains(q, ignoreCase = true) }
+    val playlists = remember(term, allPlaylists) {
+        if (term.isEmpty()) emptyList() else allPlaylists.filter { it.name.contains(term, ignoreCase = true) }
+    }
+    LaunchedEffect(term, lib, retry) {
+        if (term.isEmpty()) return@LaunchedEffect
+        if (retry == 0) delay(350)
+        val response = runCatching { lib.search(term) }
+        if (!isActive) return@LaunchedEffect
+        response.onSuccess { results = it }
+            .onFailure { message = "搜尋失敗，請再按一次搜尋。" }
     }
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
     DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
@@ -736,7 +740,11 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
                             query, { query = it }, singleLine = true, textStyle = VerbatimTheme.type.body.copy(color = c.textPrimary),
                             cursorBrush = SolidColor(c.accent), modifier = Modifier.fillMaxWidth().focusRequester(focus),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focusManager.clearFocus(force = true) }),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                if (message != null) retry++
+                                keyboard?.hide()
+                                focusManager.clearFocus(force = true)
+                            }),
                         )
                     }
                     if (query.isNotEmpty()) Box(Modifier.quietClickable { query = "" }) { Symbol(Sym.cancel, IconSize.inline, tint = c.textTertiary, filled = true) }
@@ -749,9 +757,21 @@ fun SearchScreen(lib: Library, bottomInset: Dp, onCancel: () -> Unit) {
         item {
             Segmented(Scope.entries.map { it to it.label }, scope, Modifier.fillMaxWidth()) { scope = it }
         }
-        message?.let { item { Text(it, style = VerbatimTheme.type.caption, color = c.textSecondary) } }
-        if (r != null && r.isEmpty && playlists.isEmpty()) item { Text("找不到「${query.trim()}」", style = VerbatimTheme.type.body, color = c.textSecondary) }
+        if (term.isNotEmpty() && r == null) item {
+            Text(message ?: "正在搜尋「$term」…", style = VerbatimTheme.type.body, color = c.textSecondary)
+        }
         if (r != null) {
+            val empty = when (scope) {
+                Scope.ALL -> r.isEmpty && playlists.isEmpty()
+                Scope.SONGS -> r.songs.isEmpty()
+                Scope.ALBUMS -> r.albums.isEmpty()
+                Scope.ARTISTS -> r.artists.isEmpty()
+                Scope.PLAYLISTS -> playlists.isEmpty()
+            }
+            if (empty) item {
+                val label = if (scope == Scope.ALL) "找不到「$term」" else "沒有符合「$term」的${scope.label}"
+                Text(label, style = VerbatimTheme.type.body, color = c.textSecondary)
+            }
             val best = r.songs.firstOrNull()
             if (scope == Scope.ALL && best != null) item {
                 Row(

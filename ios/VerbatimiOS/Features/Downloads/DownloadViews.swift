@@ -216,17 +216,28 @@ struct DownloadsToolbarButton: View {
     var body: some View {
         let progress =
             app.downloads.overallProgress(serverID: app.servers.currentID) ?? .init(total: 0, done: 0, failed: 0, current: 0)
-        // 沒在下載還顯示，就是只剩失敗或被迫暫停的組要處理：也用警告色
         let downloading = app.downloads.isDownloading(serverID: app.servers.currentID)
+        let paused = app.downloads.hasForcedPause(serverID: app.servers.currentID)
+        let failed = progress.failed > 0
+        let symbol: Ph = downloading ? .arrowDown : failed ? .warningFill : .pauseFill
+        let label = downloading ? "下載中" : failed ? "下載有失敗" : "下載已暫停，需要處理"
         Button { nav.open(.downloads) } label: {
             ZStack {
-                DownloadRing(fraction: progress.fraction, failed: progress.failed > 0 || !downloading, size: 22)
-                Image.toolbar(.arrowDown).resizable().scaledToFit().frame(width: 11, height: 11)
+                DownloadRing(fraction: progress.fraction, failed: failed || paused, size: 22)
+                Image.toolbar(symbol).resizable().scaledToFit().frame(width: 12, height: 12)
+            }
+            .overlay(alignment: .topTrailing) {
+                if downloading && (failed || paused) {
+                    Image.toolbar(.warningFill).resizable().scaledToFit().frame(width: 11, height: 11)
+                        .foregroundStyle(Sakura.warning)
+                        .background(.background, in: Circle())
+                        .offset(x: 3, y: -2)
+                }
             }
         }
         .accessibilityIdentifier("home.downloads")
-        .accessibilityLabel(downloading ? "下載中" : "下載有失敗")
-        .accessibilityValue(progress.summary)
+        .accessibilityLabel(label)
+        .accessibilityValue(progress.summary + (paused && (downloading || failed) ? " · 部分下載已暫停" : ""))
     }
 }
 

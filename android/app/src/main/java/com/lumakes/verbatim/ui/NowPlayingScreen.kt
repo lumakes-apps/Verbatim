@@ -633,7 +633,7 @@ private fun SignalPathSheet(quality: QualityInfo?, state: PlayerUiState, player:
                             }
                         }
                     }
-                    if (remote != null || exclusive == null) ControlRow("模式") {
+                    if (remote != null || exclusive == null) ControlRow("播放模式") {
                         val bitPerfect = if (remote != null) output?.bitPerfect ?: true else localMode == OutputMode.BIT_EXACT
                         Segmented(listOf(true to "Bit-perfect", false to "一般"), bitPerfect, fill = false) { v ->
                             if (remote != null) send("mode") { put("id", if (v) "bitPerfect" else "normal") }

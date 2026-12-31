@@ -14,7 +14,7 @@ struct SignalPathSheet: View {
             List {
                 Section { summary }
                 Section {
-                    Picker("模式", selection: $settings.mode) {
+                    Picker("播放模式", selection: $settings.mode) {
                         ForEach(OutputMode.allCases) { Text($0.title).tag($0) }
                     }
                     Picker("ReplayGain", selection: $settings.replayGain) {
@@ -60,7 +60,7 @@ struct SignalPathSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     // 實測輸出速率不符是「播放錯誤」不是音質等級：標題與說明直接講問題（同 Mac）
                     Text(player.outputRateWarning == nil ? quality.title : "播放速度異常").font(.vSection)
-                    Text(player.outputRateWarning ?? quality.explanation)
+                    Text(player.outputRateWarning ?? SignalPath.limitingReasons(player.signalPath) ?? quality.explanation)
                         .font(.vCallout)
                         .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.danger))
                         .fixedSize(horizontal: false, vertical: true)

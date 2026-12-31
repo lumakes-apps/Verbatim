@@ -156,6 +156,7 @@ struct NowPlayingView: View {
 
 /// 正在播放右側的佇列：目前曲目卡片、接下來（可拖曳排序、移除）。
 struct QueuePanel: View {
+    @State private var confirmsClear = false
     @Environment(AppModel.self) private var model
 
     private var player: PlayerController { model.player }
@@ -203,9 +204,17 @@ struct QueuePanel: View {
                         .foregroundStyle(player.shuffle ? AnyShapeStyle(Sakura.accent) : AnyShapeStyle(.secondary))
                 }
                 .help(player.shuffle ? "隨機：開啟（點一下關閉，回到原本的順序）" : "隨機：關閉（點一下打亂接下來的歌）")
-                Button { player.clearUpcoming() } label: { Image(ph: .trash) }
+                Button { confirmsClear = true } label: { Image(ph: .trash) }
                     .disabled(upcoming.isEmpty)
                     .help("清除接下來的歌")
+                    .accessibilityLabel("清除接下來的歌")
+                    .confirmationDialog("清除接下來的 \(upcoming.count) 首歌？", isPresented: $confirmsClear, titleVisibility: .visible) {
+                        Button("清除", role: .destructive) { player.clearUpcoming() }
+                        Button("取消", role: .cancel) {}
+                    } message: {
+                        Text("目前播放的歌曲和前面播過的歌都會保留。")
+                    }
+                    .onChange(of: upcoming.map(\.id)) { confirmsClear = false }
             }
             // 三個都用圖示（同播放列），文字放在滑鼠提示
             .buttonStyle(IconButtonStyle(minSize: 28))

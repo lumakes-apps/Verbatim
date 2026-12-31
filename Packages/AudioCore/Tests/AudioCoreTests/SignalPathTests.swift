@@ -35,6 +35,18 @@ final class SignalPathTests: XCTestCase {
             device: .init(name: "Cayin N7", transportType: transport, volumes: volumes))
     }
 
+    func testSummaryNamesTheLimitingStages() {
+        let mp3 = TrackFormat(
+            sampleRate: 44100, channelCount: 2, frameCount: 1, sourceBitDepth: nil, codecName: "MP3", isLossy: true)
+        let nodes = SignalPath.build(input(track: mp3, sizeMatches: false, output: output(rate: 44100)))
+        let summary = SignalPath.limitingReasons(nodes) ?? ""
+        XCTAssertTrue(summary.contains("來源") && summary.contains("MP3"))
+        XCTAssertTrue(summary.contains("傳輸"))
+        XCTAssertFalse(summary.contains("解碼"))
+        XCTAssertNil(SignalPath.limitingReasons([]))
+        XCTAssertNil(SignalPath.limitingReasons(SignalPath.build(input(output: output(rate: 96000)))))
+    }
+
     func testCleanPathIsBitPerfect() {
         let nodes = SignalPath.build(input())
         XCTAssertEqual(nodes.map(\.stage), [.source, .transport, .decoder, .dsp, .coreAudio, .device])

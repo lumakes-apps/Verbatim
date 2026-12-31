@@ -168,7 +168,7 @@ final class DownloadUITests: XCTestCase {
     }
 
     /// 首頁工具列：有歌正在下載、或有失敗要處理時齒輪旁邊有下載進度（這些組合起來，有失敗用警告色），點了打開「已下載」頁；
-    /// 停止下載後只剩熔斷暫停的組：圖示還在、改成「下載有失敗」。設定 > 下載 > 已下載的項目也打開「已下載」頁。
+    /// 停止下載後只剩熔斷暫停的組：圖示還在、改成「下載已暫停，需要處理」。設定 > 下載 > 已下載的項目也打開「已下載」頁。
     @MainActor
     func testHomeIndicatorAndSettingsRowOpenDownloads() throws {
         let app = XCUIApplication()
@@ -179,7 +179,7 @@ final class DownloadUITests: XCTestCase {
         XCTAssertEqual(indicator.label, "下載中")
         // 第一組（5／12 首、3 首失敗）加上熔斷暫停的第二組（已完成 2 首，其他暫停、不算失敗）；整組已下載的播放清單不算
         let value = try XCTUnwrap(indicator.value as? String)
-        XCTAssertTrue(value.hasPrefix("7／") && value.hasSuffix(" 首 · 3 首失敗"), "進度是 \(value)")
+        XCTAssertTrue(value.hasPrefix("7／") && value.hasSuffix(" 首 · 3 首失敗 · 部分下載已暫停"), "進度是 \(value)")
         save(XCUIScreen.main.screenshot(), name: "entry-uitest-home-indicator")
 
         indicator.tap()
@@ -205,12 +205,12 @@ final class DownloadUITests: XCTestCase {
         back.tap()
         XCTAssertTrue(app.buttons["設定"].waitForExistence(timeout: 5))
         XCTAssertTrue(indicator.waitForExistence(timeout: 5), "還有暫停的組要處理，首頁的下載圖示不見了")
-        XCTAssertEqual(indicator.label, "下載有失敗")
+        XCTAssertEqual(indicator.label, "下載已暫停，需要處理")
         save(XCUIScreen.main.screenshot(), name: "entry-uitest-home-attention")
 
         // 設定 > 下載 > 已下載的項目：組數、大小，點了關掉設定、打開「已下載」頁
         app.buttons["設定"].tap()
-        // 首頁的下載圖示（「下載有失敗」）還在設定底下，要排除
+        // 首頁的下載圖示（「下載已暫停，需要處理」）還在設定底下，要排除
         let downloadsPage = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH '下載' AND identifier != 'home.downloads'")
         ).firstMatch

@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -189,6 +191,29 @@ fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifie
     val downloads by DownloadStore.downloads.collectAsStateWithLifecycle()
     val remote = player as? RemoteMacPlayer
     val upcomingCount = remote?.upcomingCount?.takeIf { it > 0 } ?: (shown.size - 1).coerceAtLeast(0)
+    // 若確認期間換歌、改變順序或切換播放裝置，取消原本的清除。
+    var confirmsClear by remember(player, entries, upcomingCount) { mutableStateOf(false) }
+    if (confirmsClear) AlertDialog(
+        onDismissRequest = { confirmsClear = false },
+        title = { Text("清除接下來的 $upcomingCount 首歌？") },
+        text = { Text("目前播放的歌曲和前面播過的歌都會保留。") },
+        confirmButton = {
+            TextButton(onClick = {
+                confirmsClear = false
+                if (remote != null) {
+                    remote.clearUpcoming()
+                } else if (entries == upcoming(player)) {
+                    val indices = entries.drop(1).map { it.index }
+                    for (range in QueueEdit.removalRanges(indices)) {
+                        player.removeMediaItems(range.first, range.last + 1)
+                    }
+                }
+                undo = null
+                entries = upcoming(player)
+            }) { Text("清除") }
+        },
+        dismissButton = { TextButton(onClick = { confirmsClear = false }) { Text("取消") } },
+    )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     // 隨機、重複（設計稿 Mode Toggles）
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,15 +236,7 @@ fun QueueView(player: Player, state: PlayerUiState, modifier: Modifier = Modifie
             Text("$upcomingCount 首", style = VerbatimTheme.type.caption, color = OnArt.dim)
         }
         if (upcomingCount > 0) Text("清除", style = VerbatimTheme.type.headline, color = VerbatimTheme.colors.accent,
-            modifier = Modifier.quietClickable {
-                if (remote != null) remote.clearUpcoming()
-                else {
-                    val cur = player.currentMediaItemIndex
-                    if (cur + 1 < player.mediaItemCount) player.removeMediaItems(cur + 1, player.mediaItemCount)
-                    if (cur > 0) player.removeMediaItems(0, cur)
-                }
-                entries = upcoming(player)
-            })
+            modifier = Modifier.quietClickable { confirmsClear = true })
     }
     Box(Modifier.weight(1f).fillMaxWidth()) {
     LazyColumn(Modifier.fillMaxSize().queueFade(), state = listState, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(RowSpacing)) {

@@ -8,7 +8,13 @@ struct SearchView: View {
     @State private var query = DebugLaunch.search ?? ""
     @State private var scope = SearchScope.initial
     @State private var results: SearchResults?
-    @State private var error: String?
+    @State private var failure: (query: String, message: String)?
+    @State private var retry = 0
+
+    private struct Request: Equatable {
+        let query: String
+        let retry: Int
+    }
     @State private var recents = RecentSearches.load()
     /// 搜尋欄是否在使用中。範圍列只在使用中出現（系統的標準做法）：
     /// 用 automatic 時範圍列在沒使用搜尋欄時也會浮在清單上，蓋住第一列（iOS 27.2 模擬器實測）。
@@ -21,7 +27,7 @@ struct SearchView: View {
         List {
             if trimmed.isEmpty {
                 recentRows
-            } else if error == nil, let results {
+            } else if let results, results.query == trimmed {
                 resultRows(results)
             }
         }
@@ -37,8 +43,11 @@ struct SearchView: View {
         .searchScopes($scope, activation: .onSearchPresentation) {
             ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
         }
-        .onSubmit(of: .search) { remember(trimmed) }
-        .task(id: trimmed) { await search(trimmed) }
+        .onSubmit(of: .search) {
+            remember(trimmed)
+            if failure?.query == trimmed { retry += 1 }
+        }
+        .task(id: Request(query: trimmed, retry: retry)) { await search(trimmed) }
         // 很少人會按鍵盤的「搜尋」：從結果點進某一頁時也記下這次的關鍵字
         .onChange(of: nav.paths[.search]?.isEmpty ?? true) { _, isEmpty in
             if !isEmpty { remember(results?.query ?? "") }
@@ -56,13 +65,13 @@ struct SearchView: View {
                     Text("輸入歌曲、專輯或藝人的名稱。")
                 }
             }
-        } else if let error {
+        } else if let failure, failure.query == trimmed {
             ContentUnavailableView {
                 Label("搜尋失敗", ph: .warning)
             } description: {
-                Text(error)
+                Text("\(failure.message)\n請再按一次搜尋。")
             }
-        } else if let results {
+        } else if let results, results.query == trimmed {
             if results.isEmpty(scope, playlists: matchedPlaylists(results.query)) {
                 ContentUnavailableView {
                     Label("找不到「\(results.query)」", ph: .magnifyingGlass)
@@ -71,27 +80,29 @@ struct SearchView: View {
                 }
             }
         } else {
-            ProgressView()
+            ProgressView("正在搜尋「\(trimmed)」…")
         }
     }
 
     private func search(_ text: String) async {
-        guard !text.isEmpty else {
-            results = nil
-            error = nil
+        let retrying = failure?.query == text
+        failure = nil
+        if results?.query != text { results = nil }
+        guard !text.isEmpty else { return }
+        if !retrying { try? await Task.sleep(for: .milliseconds(350)) }
+        guard !Task.isCancelled, text == trimmed else { return }
+        guard let client = app.client else {
+            failure = (text, "尚未連線到伺服器。")
             return
         }
-        try? await Task.sleep(for: .milliseconds(350))
-        guard !Task.isCancelled, let client = app.client else { return }
         do {
             let found = try await client.search(text)
+            guard !Task.isCancelled, text == trimmed else { return }
             results = SearchResults(query: text, found)
-            error = nil
         } catch {
-            // 繼續打字會取消上一次查詢，取消造成的錯誤不顯示
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, text == trimmed else { return }
             results = nil
-            self.error = error.localizedDescription
+            failure = (text, error.localizedDescription)
         }
     }
 

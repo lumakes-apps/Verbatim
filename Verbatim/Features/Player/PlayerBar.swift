@@ -414,7 +414,7 @@ struct SignalPathPanel: View {
                         // 實測輸出速率不符是「播放錯誤」而不是音質等級，標題與說明改成直接講問題
                         Text(player.outputRateWarning == nil ? quality.title : "播放速度異常")
                             .font(TypeRole.section.font)
-                        Text(player.outputRateWarning ?? quality.explanation).font(TypeRole.callout.font)
+                        Text(player.outputRateWarning ?? SignalPath.limitingReasons(player.signalPath) ?? quality.explanation).font(TypeRole.callout.font)
                             .foregroundStyle(player.outputRateWarning == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Sakura.danger))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -514,7 +514,7 @@ struct OutputQuickControls: View {
                 OutputRatePicker(compact: true).labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
             }
             GridRow(alignment: .center) {
-                Text("模式").foregroundStyle(.secondary)
+                Text("播放模式").foregroundStyle(.secondary)
                 SegmentedControl(options: OutputMode.allCases.map { ($0, $0.title) }, selection: $output.mode)
             }
             GridRow(alignment: .center) {

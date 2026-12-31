@@ -257,7 +257,7 @@ extension RemoteControl {
         return RemoteDTO.Output(
             mode: model.output.mode.rawValue, deviceUID: model.output.deviceUID, devices: devices,
             hogMode: model.output.hogMode, quality: player.quality?.title, qualityColor: player.quality.map(Self.hex),
-            qualityExplanation: player.quality?.explanation,
+            qualityExplanation: player.outputRateWarning ?? SignalPath.limitingReasons(player.signalPath) ?? player.quality?.explanation,
             nodes: player.signalPath.map {
                 RemoteDTO.Output.Node(title: $0.title, lines: $0.lines, notes: $0.notes, color: Self.hex($0.quality))
             })

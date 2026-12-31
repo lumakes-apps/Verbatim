@@ -66,6 +66,17 @@ object QueueEdit {
         player.play()
     }
 
+    /** 只移除畫面列出的待播位置。隨機時索引不連續，從尾端整段移除才不會改到前面的索引。 */
+    fun removalRanges(upcoming: List<Int>): List<IntRange> {
+        val ranges = mutableListOf<IntRange>()
+        for (index in upcoming.sortedDescending()) {
+            val last = ranges.lastOrNull()
+            if (last != null && index == last.first - 1) ranges[ranges.lastIndex] = index..last.last
+            else ranges += index..index
+        }
+        return ranges
+    }
+
     /** 復原移除需要的資料：原位置、原 MediaItem，隨機播放時還有移除前的隨機順序。 */
     class Removal(val index: Int, val item: MediaItem, val shuffleOrder: IntArray?, val countAfter: Int)
 

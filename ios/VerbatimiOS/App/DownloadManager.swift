@@ -199,6 +199,11 @@ final class DownloadManager {
         job.state.isActive || job.state == .failed || (job.state == .paused && job.error != nil)
     }
 
+    /// 僅計入需要處理的暫停，使用者按下暫停不顯示警告。
+    func hasForcedPause(serverID: UUID?) -> Bool {
+        jobs.contains { $0.serverID == serverID && $0.state == .paused && $0.error != nil }
+    }
+
     /// 首頁工具列的整體進度：還有歌要下載、或有失敗要處理的組合起來算（使用者自己暫停的組不算）。沒有就是 nil。
     func overallProgress(serverID: UUID?) -> DownloadStore.Progress? {
         guard let serverID else { return nil }

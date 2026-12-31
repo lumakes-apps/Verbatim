@@ -61,13 +61,15 @@ struct SongListView: View {
 struct SearchResultsView: View {
     @Environment(AppModel.self) private var model
     let query: String
+    let submission: Int
+    @State private var retry = 0
     @State private var result: SearchResult?
     @State private var error: String?
 
     var body: some View {
         Group {
             if let error {
-                ContentUnavailableView("搜尋失敗", image: PhosphorName.warningLight.asset, description: Text(error))
+                ContentUnavailableView("搜尋失敗", image: PhosphorName.warningLight.asset, description: Text("\(error)\n請按 Return 重試。"))
             } else if let result {
                 if (result.artist ?? []).isEmpty, (result.album ?? []).isEmpty, (result.song ?? []).isEmpty {
                     ContentUnavailableView.search(text: query)
@@ -75,19 +77,22 @@ struct SearchResultsView: View {
                     results(result)
                 }
             } else {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView("正在搜尋「\(query)」…").frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .navigationTitle("搜尋「\(query)」")
-        .task(id: query) {
-            // 停止打字 300ms 後才查詢
-            try? await Task.sleep(for: .milliseconds(300))
+        .onChange(of: submission) { if error != nil { retry += 1 } }
+        .task(id: retry) {
+            error = nil
+            if retry == 0 { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled, let client = model.client else { return }
             do {
-                result = try await client.search(query)
-                error = nil
-            } catch is CancellationError {
+                let found = try await client.search(query)
+                guard !Task.isCancelled else { return }
+                result = found
             } catch {
+                guard !Task.isCancelled else { return }
+                result = nil
                 self.error = error.localizedDescription
             }
         }

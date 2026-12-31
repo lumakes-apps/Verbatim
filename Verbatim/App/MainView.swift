@@ -8,6 +8,7 @@ struct MainView: View {
     @State private var selection: SidebarSelection? = .library(.albums)
     @State private var path = NavigationPath()
     @State private var searchText = ""
+    @State private var searchSubmission = 0
 
     var body: some View {
         @Bindable var model = model
@@ -31,6 +32,7 @@ struct MainView: View {
                 .background(Sakura.background)
             }
             .searchable(text: $searchText, placement: .sidebar, prompt: "搜尋")
+            .onSubmit(of: .search) { searchSubmission += 1 }
             // 正在播放是全畫面：把視窗工具列（側欄按鈕、頁面標題）藏起來，只留紅綠燈
             .toolbarVisibility(ui.showsNowPlaying ? .hidden : .automatic, for: .windowToolbar)
 
@@ -102,7 +104,7 @@ struct MainView: View {
         if model.client == nil {
             ContentUnavailableView("尚未連線到 Navidrome", image: PhosphorName.hardDrivesLight.asset, description: Text("請先登入伺服器"))
         } else if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-            SearchResultsView(query: searchText)
+            SearchResultsView(query: searchText, submission: searchSubmission).id(searchText)
         } else {
             switch selection ?? .library(.albums) {
             case .library(.recentlyAdded): RecentSongsView()
