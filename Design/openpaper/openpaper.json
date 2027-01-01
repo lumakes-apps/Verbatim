@@ -1,0 +1,31 @@
+{
+  "format": "openpaper-design",
+  "formatVersion": 1,
+  "schemaVersion": 1,
+  "id": "01MB92FT6D4Z7PTXBP4W24WKWN",
+  "name": "原音 Verbatim",
+  "createdAt": "2027-01-01T16:49:53.481Z",
+  "pages": [
+    {
+      "type": "page",
+      "id": "p-1-0",
+      "name": "設計系統",
+      "icon": null,
+      "rootId": "root_node_p-1-0"
+    },
+    {
+      "type": "page",
+      "id": "p-2-0",
+      "name": "Android",
+      "icon": null,
+      "rootId": "root_node_p-2-0"
+    },
+    {
+      "type": "page",
+      "id": "p-3-0",
+      "name": "Mac",
+      "icon": null,
+      "rootId": "root_node_p-3-0"
+    }
+  ]
+}

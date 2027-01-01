@@ -1,6 +1,6 @@
 # Verbatim 圖示系統
 
-以 [Phosphor 2.1](https://phosphoricons.com)（MIT）為基礎，三個平台用同一套規則。設計稿見 `Design/verbatim.pen` 的「設計系統」頁：圖示大小、圖示對照、開啟狀態。
+以 [Phosphor 2.1](https://phosphoricons.com)（MIT）為基礎，三個平台用同一套規則。設計稿見 `Design/openpaper/` 的「設計系統」頁：圖示大小、圖示對照、開啟狀態。
 
 ## 規則
 

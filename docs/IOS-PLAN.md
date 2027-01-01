@@ -159,7 +159,7 @@ iPhone 上的 Navidrome 無損播放器：原始檔案不轉碼（`format=raw`�
 
 ## 七、介面
 
-- **設計稿**：`Design/verbatim.pen` 的手機頁本來就照 iOS 26 的方向畫（懸浮玻璃分頁列、大標題、細線圖示）。新增「iOS」分頁，從 Android 頁複製，再改成 iOS 的系統元件。
+- **設計稿**：`Design/openpaper/` 的手機頁本來就照 iOS 26 的方向畫（懸浮玻璃分頁列、大標題、細線圖示）。新增「iOS」分頁，從 Android 頁複製，再改成 iOS 的系統元件。
 - **系統元件優先**：
   - `TabView`：捲動時分頁列會縮小。
   - 迷你播放器用 iOS 26 的 `tabViewBottomAccessory`，和 Apple Music 放在同一個位置。
