@@ -1,0 +1,3 @@
+# Written by OpenPaper: design files stay LF on every computer, assets stay byte for byte.
+*.json text eol=lf
+assets/** -text -diff
