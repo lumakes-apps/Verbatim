@@ -78,12 +78,45 @@ final class OutputSettings {
             song: song, mode: mode, replayGain: replayGain, preventClipping: preventClipping, volume: volume)
     }
 
-    /// 設定的裝置；找不到（例如 DAC 沒接）就退回系統預設。
-    func resolveDevice() -> AudioDevice? {
-        if !deviceUID.isEmpty, let d = try? AudioDevice.outputDevices().first(where: { $0.uid == deviceUID }) {
-            return d
+    /// 保留使用者指定的 UID。自動切換只更新實際輸出，不寫入偏好。
+    private(set) var devices: [AudioDevice] = []
+    private(set) var activeDevice: AudioDevice?
+
+    var selectedUID: String {
+        activeDevice?.uid == deviceUID ? deviceUID : ""
+    }
+
+    var deviceLabel: String {
+        guard let activeDevice else { return "（裝置未連接）" }
+        return selectedUID.isEmpty ? "系統預設（\(activeDevice.name)）" : activeDevice.name
+    }
+
+    func refreshDevices(for player: PlayerController? = nil, userInitiated: Bool = false) {
+        guard let outputs = try? AudioDevice.outputDevices() else { return }
+        updateDevices(
+            outputs.filter(\.isAlive), systemDefault: AudioDevice.defaultOutput(),
+            player: player, userInitiated: userInitiated)
+    }
+
+    func updateDevices(
+        _ outputs: [AudioDevice], systemDefault: AudioDevice?, player: PlayerController?, userInitiated: Bool = false
+    ) {
+        devices = outputs
+        let preferred = outputs.first { !deviceUID.isEmpty && $0.uid == deviceUID }
+        let fallback = outputs.first { $0.id == systemDefault?.id }
+        // 啟動時沿用原有的備援。拔除時等預設裝置就緒，不把聲音送往清單中任意一台。
+        let previous = outputs.first { $0.id == player?.device.id }
+        activeDevice = preferred ?? fallback ?? (player == nil ? outputs.first : previous)
+        guard let player else { return }
+
+        // 預設輸出可能比拔除通知更早變更。自動改用另一台預設裝置時也要先暫停。
+        let defaultChanged = !userInitiated && preferred == nil && fallback != nil && fallback?.id != player.device.id
+        if (previous == nil || defaultChanged) && !player.status.isDeviceFailure {
+            player.outputDisconnected(named: player.deviceName)
         }
-        return AudioDevice.defaultOutput() ?? (try? AudioDevice.outputDevices().first)
+        guard let activeDevice, activeDevice.id != player.device.id || player.status.isDeviceFailure else { return }
+        player.setFixedOutputRate(fixedOutputRate(for: activeDevice.uid), reload: false)
+        player.setDevice(activeDevice)
     }
 }
 
@@ -113,7 +146,8 @@ final class AppModel {
                 .appending(path: Bundle.main.bundleIdentifier ?? "Verbatim").appending(path: "covers"))
         self.servers = servers
         self.output = output
-        guard let device = output.resolveDevice() else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }
+        output.refreshDevices()
+        guard let device = output.activeDevice else { fatalError("這台 Mac 沒有任何音訊輸出裝置") }
         player = PlayerController(device: device, hogMode: output.hogMode)
         player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: false)
         nowPlaying = NowPlayingBridge(player: player)
@@ -123,7 +157,7 @@ final class AppModel {
             self?.scheduleQueueSave()
         }
         player.gainFor = { [output] song in output.gain(for: song) }
-        player.onDeviceListChange = { [weak self] in self?.deviceListChanged() }
+        player.onDeviceListChange = { [weak player, output] in output.refreshDevices(for: player) }
         player.localLookup = { [downloads] song, serverID in downloads.localEntry(for: song, serverID: serverID) }
         player.onScrobble = { [weak self] song, submission in
             guard let client = self?.client else { return }
@@ -131,7 +165,7 @@ final class AppModel {
         }
         output.onChange = { [weak self] change in
             switch change {
-            case .device: self?.applyOutputDevice()
+            case .device: self?.output.refreshDevices(for: self?.player, userInitiated: true)
             case .hogMode: self?.applyHogMode()
             case .gain: self?.applyGainSettings()
             case .outputRate: self?.applyOutputRate()
@@ -550,16 +584,9 @@ final class AppModel {
 
     // MARK: 輸出
 
-    func applyOutputDevice() {
-        guard let device = output.resolveDevice() else { return }
-        // 換裝置時一併換成那台裝置的取樣率設定（setDevice 會重新載入目前的歌）
-        player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: false)
-        player.setDevice(device)
-    }
-
     /// 目前輸出裝置的「輸出取樣率」設定改了：重新載入目前的歌，從原位置接著播。
     func applyOutputRate() {
-        guard let device = output.resolveDevice() else { return }
+        guard let device = output.activeDevice else { return }
         player.setFixedOutputRate(output.fixedOutputRate(for: device.uid), reload: true)
     }
 
@@ -570,15 +597,6 @@ final class AppModel {
     /// 模式、ReplayGain、音量改變時呼叫。
     func applyGainSettings() {
         player.reapplyGain()
-    }
-
-    /// 裝置清單變動：設定的 DAC 重新接上時切回去。
-    private func deviceListChanged() {
-        guard !output.deviceUID.isEmpty,
-            let device = try? AudioDevice.outputDevices().first(where: { $0.uid == output.deviceUID }),
-            device.name != player.deviceName || player.status.isDeviceFailure
-        else { return }
-        player.setDevice(device)
     }
 
     private func updateNowPlaying() {

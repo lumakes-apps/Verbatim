@@ -7,7 +7,7 @@ struct OutputRatePicker: View {
     @Environment(AppModel.self) private var model
     /// 精簡版（訊號路徑面板）：不顯示說明文字。
     var compact = false
-    @State private var device: AudioDevice?
+    private var device: AudioDevice? { model.output.activeDevice }
 
     private static let commonRates: [Double] = [44100, 48000, 88200, 96000, 176400, 192000]
 
@@ -40,7 +40,6 @@ struct OutputRatePicker: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .disabled(device == nil)
-            .task(id: model.output.deviceUID) { device = model.output.resolveDevice() }
         } else {
             full(binding: binding, rates: rates, current: current)
         }
@@ -67,6 +66,5 @@ struct OutputRatePicker: View {
                 : "所有歌都以最高品質重新取樣到 \(formatRate(current!)) 再送給\(device?.name ?? "裝置")（不是 bit-perfect）。只建議用在處理某些取樣率有問題的裝置，例如播 44.1 kHz 會規律斷音的喇叭。")
                 .font(.caption).foregroundStyle(.secondary)
         }
-        .task(id: model.output.deviceUID) { device = model.output.resolveDevice() }
     }
 }

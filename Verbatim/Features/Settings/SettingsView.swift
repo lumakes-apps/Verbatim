@@ -22,15 +22,18 @@ struct SettingsView: View {
 /// 輸出裝置、獨占、播放模式與增益。
 private struct PlaybackSettings: View {
     @Environment(AppModel.self) private var model
-    @State private var devices: [AudioDevice] = []
 
     var body: some View {
         @Bindable var output = model.output
         Form {
             Section("輸出") {
                 Picker("輸出裝置", selection: $output.deviceUID) {
-                    Text("系統預設").tag("")
-                    ForEach(devices, id: \.uid) { device in
+                    if !output.deviceUID.isEmpty && !output.devices.contains(where: { $0.uid == output.deviceUID }) {
+                        // 保留暫用狀態的 tag，使用者仍能明確改選永久跟隨系統預設。
+                        Text(output.deviceLabel).tag(output.deviceUID).disabled(true)
+                    }
+                    Text(output.deviceUID.isEmpty ? output.deviceLabel : "系統預設").tag("")
+                    ForEach(output.devices, id: \.uid) { device in
                         Text("\(device.name)（\(device.transportName)）").tag(device.uid)
                     }
                 }
@@ -58,7 +61,6 @@ private struct PlaybackSettings: View {
             }
         }
         .formStyle(.grouped)
-        .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
     }
 }
 

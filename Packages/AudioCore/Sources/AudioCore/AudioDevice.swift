@@ -40,6 +40,11 @@ public struct AudioDevice: Sendable {
 
     // MARK: 基本屬性
 
+    /// 拔除後，裝置可能暫時還留在 CoreAudio 清單裡。
+    public var isAlive: Bool {
+        (try? getValue(id, address(kAudioDevicePropertyDeviceIsAlive), initial: UInt32(0))) == 1
+    }
+
     public var transportType: UInt32 {
         (try? getValue(id, address(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0
     }

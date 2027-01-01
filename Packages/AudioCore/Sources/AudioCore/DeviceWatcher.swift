@@ -10,7 +10,7 @@ public final class DeviceWatcher: @unchecked Sendable {
         /// 取樣率／格式／獨占／音量改變：重新讀回即可。
         case propertiesChanged
         /// 裝置已經不在（拔掉或關機）。
-        case deviceDied
+        case deviceDied(AudioObjectID)
         /// 系統的裝置清單或預設輸出裝置改變。
         case deviceListChanged
     }
@@ -45,7 +45,7 @@ public final class DeviceWatcher: @unchecked Sendable {
         var targets: [(AudioObjectID, AudioObjectPropertyAddress, Event)] = [
             (device.id, address(kAudioDevicePropertyNominalSampleRate), .propertiesChanged),
             (device.id, address(kAudioDevicePropertyHogMode), .propertiesChanged),
-            (device.id, address(kAudioDevicePropertyDeviceIsAlive), .deviceDied),
+            (device.id, address(kAudioDevicePropertyDeviceIsAlive), .deviceDied(device.id)),
             (device.id, address(kAudioDevicePropertyVolumeScalar, kAudioObjectPropertyScopeOutput), .propertiesChanged),
         ]
         for stream in device.streams(output: true) {
@@ -62,11 +62,14 @@ public final class DeviceWatcher: @unchecked Sendable {
         let onEvent = onEvent
         let block: AudioObjectPropertyListenerBlock = { _, _ in
             // DeviceIsAlive 變成 0 才算拔掉；其他事件照原樣轉發
-            if event == .deviceDied {
+            if case .deviceDied = event {
                 var a = address(kAudioDevicePropertyDeviceIsAlive)
                 var alive: UInt32 = 1
                 var size = UInt32(MemoryLayout<UInt32>.size)
-                if AudioObjectGetPropertyData(object, &a, 0, nil, &size, &alive) == noErr, alive != 0 { return }
+                if AudioObjectGetPropertyData(object, &a, 0, nil, &size, &alive) == noErr, alive != 0 {
+                    onEvent(.deviceListChanged)
+                    return
+                }
             }
             onEvent(event)
         }

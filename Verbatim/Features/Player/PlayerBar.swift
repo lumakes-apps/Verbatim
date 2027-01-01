@@ -72,7 +72,7 @@ struct FloatingPlayerBar: View {
     private var trailing: some View {
         @Bindable var ui = ui
         return HStack(spacing: 16) {
-            if let track = player.track {
+            if player.track != nil || player.status == .paused {
                 Button {
                     ui.showsSignalPath.toggle()
                 } label: {
@@ -85,9 +85,10 @@ struct FloatingPlayerBar: View {
                 .popover(isPresented: $ui.showsSignalPath, arrowEdge: .top) {
                     SignalPathPanel().frame(width: 400)
                 }
-                .help(
+                .help(player.track.map { track in
                     "\(player.quality?.title ?? "檢查中") · \(FormatBadge(track: track, quality: nil).label)"
-                        + (player.streamProgress.map { " · 緩衝 \(Int($0 * 100))%" } ?? "") + "\n點一下查看訊號路徑")
+                        + (player.streamProgress.map { " · 緩衝 \(Int($0 * 100))%" } ?? "") + "\n點一下查看訊號路徑"
+                } ?? "點一下查看輸出裝置")
             }
             moreMenu
             Button { ui.openNowPlaying(.lyrics) } label: { Image(ph: .quotes) }
@@ -479,7 +480,6 @@ private struct NodeRow: View {
 /// 輸出裝置、播放模式、獨占的快速切換（與設定視窗共用同一份設定）。
 struct OutputQuickControls: View {
     @Environment(AppModel.self) private var model
-    @State private var devices: [AudioDevice] = []
 
     var body: some View {
         @Bindable var output = model.output
@@ -489,12 +489,12 @@ struct OutputQuickControls: View {
             GridRow(alignment: .center) {
                 Text("輸出").foregroundStyle(.secondary)
                 Menu {
-                    deviceItem(uid: "", name: "系統預設", selected: output.deviceUID)
+                    deviceItem(uid: "", name: "系統預設", selected: output.selectedUID)
                     Divider()
-                    ForEach(devices, id: \.uid) { deviceItem(uid: $0.uid, name: $0.name, selected: output.deviceUID) }
+                    ForEach(output.devices, id: \.uid) { deviceItem(uid: $0.uid, name: $0.name, selected: output.selectedUID) }
                 } label: {
                     HStack {
-                        Text(deviceName(output.deviceUID)).lineLimit(1)
+                        Text(output.deviceLabel).lineLimit(1)
                         Spacer(minLength: 8)
                         Image(ph: .caretUpDownBold).font(.system(size: IconSize.inline))
                             .foregroundStyle(.secondary)
@@ -544,11 +544,6 @@ struct OutputQuickControls: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .font(TypeRole.callout.font)
-        .task { devices = (try? AudioDevice.outputDevices()) ?? [] }
-    }
-
-    private func deviceName(_ uid: String) -> String {
-        uid.isEmpty ? "系統預設" : devices.first { $0.uid == uid }?.name ?? "（裝置未連接）"
     }
 
     private func deviceItem(uid: String, name: String, selected: String) -> some View {

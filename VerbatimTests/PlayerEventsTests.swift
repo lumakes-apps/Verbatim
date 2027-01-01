@@ -1,3 +1,4 @@
+import AVFoundation
 import AudioCore
 import Observation
 import XCTest
@@ -39,7 +40,7 @@ final class PlayerEventsTests: XCTestCase {
 
         // 拔掉目前的裝置：訊息用拔掉前的名稱，名稱換成新的路由
         p.device = a
-        p.handle(.deviceDied)
+        p.handle(.deviceDied(a.id))
         XCTAssertEqual(p.status, .deviceLost("輸出裝置「\(b.name)」已中斷連線"))
         XCTAssertEqual(p.deviceName, a.name)
     }
@@ -72,5 +73,122 @@ final class PlayerEventsTests: XCTestCase {
         p.transportPending = false
         p.prefetchNext()
         XCTAssertEqual(looked, ["s1"], "下載完成：預載下一首")
+    }
+}
+
+extension PlayerEventsTests {
+    private func outputPair() throws -> (OutputSettings, AudioDevice, AudioDevice) {
+        let devices = try AudioDevice.outputDevices().filter(\.isAlive)
+        guard let a = devices.first, let b = devices.first(where: { $0.id != a.id }) else {
+            throw XCTSkip("需要兩個輸出裝置")
+        }
+        let suite = "VerbatimTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let output = OutputSettings(defaults: defaults)
+        output.deviceUID = a.uid
+        return (output, a, b)
+    }
+
+    func testDeviceListBeforeDisconnectPreservesPreferenceAndPosition() throws {
+        let (output, dac, speaker) = try outputPair()
+        let p = PlayerController(device: dac, hogMode: false)
+        p.restore(songs(2), currentID: "s1", position: 32)
+        output.updateDevices([speaker], systemDefault: speaker, player: p)
+        XCTAssertEqual(p.device.id, speaker.id)
+        XCTAssertEqual(p.status, .paused)
+        XCTAssertEqual(output.deviceUID, dac.uid)
+        XCTAssertEqual(output.selectedUID, "")
+        XCTAssertEqual(output.deviceLabel, "系統預設（\(speaker.name)）")
+        p.handle(.deviceDied(dac.id))
+        XCTAssertEqual(p.status, .paused, "遲到的舊裝置事件不應中斷新裝置")
+        output.updateDevices([speaker, dac], systemDefault: speaker, player: p)
+        XCTAssertEqual(p.device.id, dac.id)
+        XCTAssertEqual(output.deviceLabel, dac.name)
+        XCTAssertEqual(p.status, .paused)
+        XCTAssertEqual(p.current?.id, "s1")
+        XCTAssertEqual(p.position, 32)
+    }
+
+    func testSystemDefaultChangesBeforeOldOutputDisappears() throws {
+        let (output, old, new) = try outputPair()
+        output.deviceUID = ""
+        let p = PlayerController(device: old, hogMode: false)
+        p.restore(songs(1), currentID: "s0", position: 7)
+        output.updateDevices([old, new], systemDefault: new, player: p)
+        XCTAssertEqual(p.status, .paused)
+        XCTAssertEqual(p.device.id, new.id)
+        p.handle(.deviceDied(old.id))
+        XCTAssertEqual(p.status, .paused)
+        XCTAssertEqual(p.position, 7)
+    }
+
+    func testDisconnectBeforeDefaultIsReadyAndManualOverride() throws {
+        let (output, dac, speaker) = try outputPair()
+        let p = PlayerController(device: dac, hogMode: false)
+        p.onDeviceListChange = { [weak p] in
+            output.updateDevices([speaker], systemDefault: dac, player: p)
+        }
+        p.handle(.deviceDied(dac.id))
+        XCTAssertTrue(p.status.isDeviceFailure)
+        XCTAssertNil(output.activeDevice)
+        p.togglePlayPause()
+        XCTAssertTrue(p.status.isDeviceFailure)
+        output.updateDevices([speaker], systemDefault: speaker, player: p)
+        XCTAssertEqual(p.status, .idle)
+        XCTAssertEqual(p.device.id, speaker.id)
+        output.deviceUID = speaker.uid
+        output.updateDevices([speaker, dac], systemDefault: dac, player: p)
+        XCTAssertEqual(p.device.id, speaker.id)
+        XCTAssertEqual(output.selectedUID, speaker.uid)
+        output.deviceUID = ""
+        output.updateDevices([speaker, dac], systemDefault: dac, player: p, userInitiated: true)
+        XCTAssertEqual(p.device.id, dac.id)
+        XCTAssertEqual(output.selectedUID, "")
+    }
+
+    /// 用無聲檔在 BlackHole 驗證手動續播。其他裝置僅模擬拔除，不在其上開啟檔案。
+    func testDisconnectDuringLoadAndResumeOnDefault() async throws {
+        let (output, a, b) = try outputPair()
+        guard let sink = try AudioDevice.findOutput("BlackHole") else { throw XCTSkip("需要 BlackHole") }
+        let dac = a.id == sink.id ? b : a
+        output.deviceUID = dac.uid
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).caf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        do {
+            let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2))
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            let samples = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 48000 * 6))
+            samples.frameLength = samples.frameCapacity
+            try file.write(from: samples)
+        }
+        let p = PlayerController(device: dac, hogMode: false)
+        defer { p.shutdown() }
+        p.localLookup = { _, _ in AudioCache.Entry(url: url, sizeMismatch: false) }
+        p.source = (SubsonicClient(credentials: SubsonicCredentials(
+            baseURL: URL(string: "http://127.0.0.1:9")!, username: "u", password: "p")), UUID())
+        p.restore(songs(1), currentID: "s0", position: 2)
+        p.togglePlayPause()
+        XCTAssertEqual(p.status, .loading(progress: nil))
+        p.onDeviceListChange = { [weak p] in
+            output.updateDevices([sink], systemDefault: sink, player: p)
+        }
+        p.handle(.deviceDied(dac.id))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(p.status, .paused)
+        XCTAssertEqual(p.position, 2)
+        XCTAssertNil(p.track)
+        XCTAssertEqual(p.device.id, sink.id)
+        let playing = expectation(description: "從原位置續播")
+        p.onTrackChange = { [weak p] in if p?.isPlaying == true { playing.fulfill() } }
+        p.togglePlayPause()
+        await fulfillment(of: [playing], timeout: 5)
+        XCTAssertEqual(p.status, .playing)
+        XCTAssertGreaterThanOrEqual(p.position, 2)
+        p.onDeviceListChange = nil
+        output.updateDevices([dac], systemDefault: dac, player: p)
+        XCTAssertEqual(p.status, .paused, "正在播放的輸出消失時，即使指定裝置同時出現也要暫停")
+        XCTAssertEqual(p.device.id, dac.id)
+        XCTAssertGreaterThanOrEqual(p.position, 2)
     }
 }

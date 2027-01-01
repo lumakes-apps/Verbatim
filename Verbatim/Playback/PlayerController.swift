@@ -119,6 +119,7 @@ final class PlayerController {
     @ObservationIgnored private let engine: PlaybackEngine
     @ObservationIgnored private let engineQueue = DispatchQueue(label: "com.lumakes.verbatim.engine", qos: .userInitiated)
     @ObservationIgnored private var watcher: DeviceWatcher?
+    @ObservationIgnored private var autoplayAfterLoad = false
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -426,7 +427,9 @@ final class PlayerController {
             onTrackChange?()
             refreshSignalPath()
         case .paused:
-            if currentIndex != nil, track != nil {
+            if currentIndex != nil, track == nil {
+                loadCurrent(autoplay: true, startAt: position)
+            } else if currentIndex != nil {
                 withEngine { try? $0.play() }
                 status = .playing
                 onTrackChange?()
@@ -457,6 +460,19 @@ final class PlayerController {
         deviceName = device.name
         watcher?.watch(device)
         withEngine { $0.setDevice(device) }
+        #if os(macOS)
+        // 斷線後等使用者按播放才載入，避免暫停時就獨占系統喇叭或更動取樣率。
+        if status.isDeviceFailure {
+            status = current == nil ? .idle : .paused
+            onTrackChange?()
+            return
+        }
+        if case .loading = status {
+            // 接回指定裝置時，上一個載入工作可能已經在舊引擎上開檔。
+            loadCurrent(autoplay: autoplayAfterLoad, startAt: resumeAt)
+            return
+        }
+        #endif
         if currentIndex != nil, track != nil || status.isDeviceFailure {
             loadCurrent(autoplay: wasPlaying, startAt: resumeAt)
         }
@@ -501,11 +517,8 @@ final class PlayerController {
 
     // MARK: 載入
 
-    private func loadCurrent(autoplay: Bool, startAt: TimeInterval = 0) {
-        markPlayed()
-        guard let song = current, let source else { return }
+    private func cancelCurrentLoad() {
         generation += 1
-        let gen = generation
         rateRepairTried = false
         loadTask?.cancel()
         prefetchTask?.cancel()
@@ -516,6 +529,20 @@ final class PlayerController {
         streaming = nil
         streamProgress = nil
         transportPending = false
+    }
+
+    private func loadCurrent(autoplay: Bool, startAt: TimeInterval = 0) {
+        #if os(macOS)
+        if status.isDeviceFailure {
+            onDeviceListChange?()
+            guard !status.isDeviceFailure else { return }
+        }
+        #endif
+        markPlayed()
+        guard let song = current, let source else { return }
+        cancelCurrentLoad()
+        autoplayAfterLoad = autoplay
+        let gen = generation
         status = .loading(progress: nil)
         position = startAt
         duration = TimeInterval(song.duration ?? 0)
@@ -530,6 +557,7 @@ final class PlayerController {
             do {
                 // 本機沒有、而且知道檔案大小 → 邊下載邊播
                 let cachedEntry: AudioCache.Entry? = if let local { local } else { await cache.cached(song, serverID: source.serverID) }
+                guard !Task.isCancelled, self?.generation == gen else { return }
                 if cachedEntry == nil, let size = song.size, size > 0 {
                     try await self?.stream(song, source: source, autoplay: autoplay, startAt: startAt, gain: gain, gen: gen)
                     return
@@ -812,6 +840,7 @@ final class PlayerController {
                     return (input, engine.playbackRate)
                 })
             else { return }
+            guard self.generation == gen else { return }
             let warning = SignalPath.rateMismatch(measured: measuredRate, expected: playbackRate)
             #if os(macOS)
             // 第一次測到速率不對：多半是 AUHAL 沒察覺裝置取樣率變了，重建 AUHAL 後重新量，還是不對才警告
@@ -863,15 +892,35 @@ final class PlayerController {
         switch event {
         case .propertiesChanged:
             refreshSignalPath()
+        #if os(macOS)
+        case .deviceDied(let id):
+            // 清單通知可能先到，舊裝置的事件不能中斷新裝置。
+            guard id == device.id else { return }
+            outputDisconnected(named: previousName)
+            onDeviceListChange?()
+        #else
         case .deviceDied:
             withEngine { $0.stop() }
             status = .deviceLost("輸出裝置「\(previousName)」已中斷連線")
             signalPath = []
             onTrackChange?()
+        #endif
         case .deviceListChanged:
             onDeviceListChange?()
         }
     }
+
+    #if os(macOS)
+    func outputDisconnected(named name: String) {
+        cancelCurrentLoad()
+        isStreamingCurrent = false
+        track = nil
+        signalPath = []
+        withEngine { $0.shutdown() }
+        status = .deviceLost("輸出裝置「\(name)」已中斷連線")
+        onTrackChange?()
+    }
+    #endif
 
     /// 裝置清單改變時通知 AppModel（例如 DAC 重新接上，要切回設定的裝置）。
     @ObservationIgnored var onDeviceListChange: (() -> Void)?
