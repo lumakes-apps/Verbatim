@@ -26,6 +26,13 @@
       "name": "Mac",
       "icon": null,
       "rootId": "root_node_p-3-0"
+    },
+    {
+      "type": "page",
+      "id": "p-4-0",
+      "name": "iOS",
+      "icon": null,
+      "rootId": "root_node_p-4-0"
     }
   ]
 }

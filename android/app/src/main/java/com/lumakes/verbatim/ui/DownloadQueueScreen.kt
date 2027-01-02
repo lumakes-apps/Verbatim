@@ -124,7 +124,7 @@ private fun SummaryCard(active: List<TrackDownload>, waiting: List<TrackDownload
             }
         }
         if (total > 0) Bar(done.toFloat() / total, 6.dp, c.accent)
-        Text("同時下載 $parallel 首，可在 設定 → 串流與下載 調整", style = VerbatimTheme.type.caption, color = c.textTertiary)
+        Text("同時下載 $parallel 首，可在「設定 → 下載與儲存空間 → 同時下載」調整", style = VerbatimTheme.type.caption, color = c.textTertiary)
     }
 }
 
